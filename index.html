@@ -7,13 +7,21 @@
 <title>입찰터미널</title>
 <meta name="description" content="건설 폐기물 용역 입찰 대행. 나라장터 공고 분석과 전국 낙찰 데이터로 투찰가를 잡습니다.">
 <style>
-  body{margin:0;font-family:-apple-system,"Malgun Gothic",sans-serif;background:#0e1116;color:#e8eaf0;
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:#0e1116;color:#e8eaf0;
        display:flex;min-height:100vh;align-items:center;justify-content:center}
-  .wrap{max-width:520px;padding:32px;text-align:center}
+  .wrap{width:100%;max-width:560px;padding:32px 22px;text-align:center}
   h1{font-size:28px;margin:0 0 10px;letter-spacing:-.5px}
   p{color:#9aa3b2;line-height:1.7;margin:0 0 24px}
   a.btn{display:inline-block;padding:13px 22px;border-radius:999px;background:#6c8cff;color:#fff;
         text-decoration:none;font-weight:700}
+  .links{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+  .links a{display:block;height:100%;padding:14px 16px;border-radius:14px;background:#171b23;border:1px solid #262c38;
+           color:#e8eaf0;text-decoration:none;line-height:1.45}
+  .links a:hover{border-color:#6c8cff}
+  .links b{display:block;font-size:16px;margin-bottom:3px}
+  .links span{display:block;font-size:13px;color:#9aa3b2}
+  @media (max-width:420px){.links{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -21,6 +29,12 @@
     <h1>입찰터미널</h1>
     <p>건설 폐기물 용역 입찰을 대행합니다. 나라장터 공고 분석과 전국 낙찰 데이터로 투찰가를 잡습니다.</p>
     <a class="btn" href="/bid-terminal/">홈페이지로 가기</a>
+    <ul class="links">
+      <li><a href="/bid-terminal/diagnose.html"><b>무료 진단</b><span>우리 회사 낙찰 기록 그대로 분석</span></a></li>
+      <li><a href="/bid-terminal/guide/"><b>입찰 가이드</b><span>적격심사·투찰가·서류 준비 실무 글</span></a></li>
+      <li><a href="/bid-terminal/agency.html"><b>발주처별 투찰 편차</b><span>발주처마다 다른 투찰률 비교</span></a></li>
+      <li><a href="/bid-terminal/analysis.html"><b>사정률 분석</b><span>낙찰 사정률 분포와 유리 구간</span></a></li>
+    </ul>
   </div>
 </body>
 </html>
