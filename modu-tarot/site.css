@@ -238,6 +238,66 @@ button{font:inherit;color:inherit}
 .faq details[open] summary::after{content:"–"}
 .faq p{margin:12px 0 0;color:#3a3a3a;font-size:15.5px}
 
+
+/* 흐르는 띠 */
+.ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:40px;padding:12px 0;white-space:nowrap}
+.ticker span{display:inline-block;font-weight:800;font-size:clamp(15px,1.6vw,18px);letter-spacing:-.01em;animation:tick 40s linear infinite;will-change:transform}
+@keyframes tick{to{transform:translate3d(-50%,0,0)}}
+
+/* 나타나기 */
+html.js .rv{opacity:0;transform:translate3d(0,18px,0);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+html.js .rv.in{opacity:1;transform:none}
+
+/* 주제로 한 장 더 */
+.more{max-width:1200px;margin:0 auto;padding:40px var(--pad) 0}
+.more .left{font-size:15px;color:var(--grey);font-weight:500}
+.more .left b{color:var(--ink)}
+.more-sub{margin:0 0 16px;color:#3a3a3a;font-size:15.5px;word-break:keep-all}
+.topics{display:flex;flex-wrap:wrap;gap:8px}
+.topics .pill:disabled{opacity:.4;cursor:default}
+.done{list-style:none;padding:0;margin:18px 0 0;border-top:1px solid var(--line)}
+.done li{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.done b{margin-right:6px}
+.reading.sub{padding:28px 0 0;max-width:none}
+.pop .pdp-img img{animation:pop .5s cubic-bezier(.2,.8,.2,1.2)}
+@keyframes pop{from{transform:scale(.7) rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+.pop .pdp-img img.rev{animation:popr .5s cubic-bezier(.2,.8,.2,1.2)}
+@keyframes popr{from{transform:rotate(180deg) scale(.7);opacity:0}to{transform:rotate(180deg);opacity:1}}
+
+/* 달력 */
+.calwrap{max-width:900px;margin:0 auto;padding:8px var(--pad) 0}
+.calbar{display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px}
+.calbar h2{margin:0;font-size:22px;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .wd{text-align:center;font-size:12.5px;color:var(--grey);font-weight:600;padding:4px 0}
+.cell{position:relative;aspect-ratio:3/4.2;background:var(--soft);border:0;border-radius:6px;padding:0;overflow:hidden;font:inherit;display:block;min-width:0}
+.cell.blank{background:none}
+.cell i{position:absolute;left:5px;top:3px;font-style:normal;font-size:12px;font-weight:600;z-index:2;color:var(--grey)}
+.cell.has i{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.cell img{width:100%;height:100%;object-fit:cover}
+.cell img.rev{transform:rotate(180deg)}
+.cell em{position:absolute;right:4px;bottom:4px;font-style:normal;font-size:11px;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:1px 6px}
+button.cell{cursor:pointer}
+.cell.now{outline:2px solid var(--ink);outline-offset:-2px}
+.cell.on{outline:3px solid #9e3500;outline-offset:-3px}
+.stat{margin:22px 0 0}
+.statline{margin:0 0 10px;font-size:15.5px;word-break:keep-all}
+.bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--grey)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.s-major{background:#111}.s-wands{background:#c2410c}.s-cups{background:#2563eb}.s-swords{background:#64748b}.s-pentacles{background:#ca8a04}
+.day{max-width:900px;margin:0 auto;padding:30px var(--pad) 0}
+.day h2{margin:0 0 12px;font-size:20px}
+.dcard{display:grid;grid-template-columns:96px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.dcard img{width:96px;border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.dcard img.rev{transform:rotate(180deg)}
+.dcard .kick{margin:0;font-size:13.5px;font-weight:600;color:#9e3500}
+.dcard h3{margin:2px 0 4px;font-size:18px}
+.dcard h3 small{font-size:13px;color:var(--grey);font-weight:500}
+.dcard p{margin:0 0 6px;font-size:15px;line-height:1.7;word-break:keep-all}
+.dcard .kw{font-weight:600}
+.dcard .one{background:var(--soft);padding:8px 12px;border-radius:4px}
+
 /* 화면 크기별 */
 @media (max-width:1023px){
   .menu,.util nav,.search input{display:none}
@@ -269,6 +329,10 @@ button{font:inherit;color:inherit}
   .ctas{justify-content:flex-start}
   .foot .cols{grid-template-columns:1fr}
   .stage{height:220svh}
+  .cal{gap:3px}
+  .cell i{font-size:10.5px;left:3px}
+  .dcard{grid-template-columns:72px 1fr}
+  .dcard img{width:72px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

@@ -1,0 +1,96 @@
+/* calendar.js — 내 기록 달력. 날짜별 오늘의 카드, 이번 달 통계 한 줄. 기록은 store.js */
+(function () {
+  "use strict";
+  var S = window.SITE || {};
+  var CARDS = S.cards || [];
+  var TOP = S.topics || {};
+  var ST = window.TarotStore;
+  var IMG = "/modu-tarot/assets/card/";
+  var SUITS = [["major", "메이저"], ["wands", "완드"], ["cups", "컵"], ["swords", "소드"], ["pentacles", "펜타클"]];
+  function suit(i) {
+    if (i < 22) return "major";
+    var k = ["wands", "cups", "swords", "pentacles"];
+    return i < 62 ? k[Math.floor((i - 22) / 10)] : k[Math.floor((i - 62) / 4)];
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  var grid = document.getElementById("cal");
+  var title = document.getElementById("calTitle");
+  var stat = document.getElementById("stat");
+  var day = document.getElementById("day");
+  var today = ST.kstDay();
+  var ym = today.slice(0, 7);
+  var sel = null;
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function shift(m, d) {
+    var y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + d;
+    y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12;
+    return y + "-" + pad(mo + 1);
+  }
+
+  function render() {
+    var all = ST.all();
+    var y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+    title.textContent = y + "년 " + m + "월";
+    var first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    var days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var byDay = {};
+    all.forEach(function (r) { if (r.date.slice(0, 7) === ym) (byDay[r.date] = byDay[r.date] || []).push(r); });
+
+    var html = ["일", "월", "화", "수", "목", "금", "토"].map(function (w) { return '<span class="wd">' + w + "</span>"; }).join("");
+    for (var b = 0; b < first; b++) html += '<span class="cell blank"></span>';
+    for (var d = 1; d <= days; d++) {
+      var key = ym + "-" + pad(d), list = byDay[key] || [];
+      var main = list.filter(function (r) { return r.topic === "today"; })[0] || list[0];
+      var cls = "cell" + (key === today ? " now" : "") + (key === sel ? " on" : "") + (main ? " has" : "");
+      html += main
+        ? '<button type="button" class="' + cls + '" data-d="' + key + '" aria-label="' + d + "일 " + esc(CARDS[main.card].n) + '"><i>' + d + '</i><img src="' + IMG + main.card + '.webp" width="240" height="412" alt="" loading="lazy" decoding="async"' + (main.rev ? ' class="rev"' : "") + ">" + (list.length > 1 ? '<em>+' + (list.length - 1) + "</em>" : "") + "</button>"
+        : '<span class="' + cls + '"><i>' + d + "</i></span>";
+    }
+    grid.innerHTML = html;
+
+    /* 이번 달 통계 한 줄 */
+    var mon = all.filter(function (r) { return r.date.slice(0, 7) === ym; });
+    if (!mon.length) {
+      stat.innerHTML = '<p class="statline">이 달에는 아직 뽑은 카드가 없어. <a href="./#draw">오늘의 카드 뽑기</a></p>';
+    } else {
+      var cnt = {}, sc = {};
+      mon.forEach(function (r) { cnt[r.card] = (cnt[r.card] || 0) + 1; var s = suit(r.card); sc[s] = (sc[s] || 0) + 1; });
+      var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || a - b; })[0];
+      var bar = SUITS.map(function (s) {
+        var n = sc[s[0]] || 0; if (!n) return "";
+        return '<span class="seg s-' + s[0] + '" style="flex:' + n + '" title="' + s[1] + " " + n + '"></span>';
+      }).join("");
+      var legend = SUITS.map(function (s) { return '<span><i class="s-' + s[0] + '"></i>' + s[1] + " " + (sc[s[0]] || 0) + "</span>"; }).join("");
+      stat.innerHTML = '<p class="statline">이번 달 <b>' + mon.length + "장</b> · 가장 많이 나온 카드 <b>" + esc(CARDS[top].n) + "</b> (" + cnt[top] + "번)</p>" +
+        '<div class="bar" role="img" aria-label="수트 분포">' + bar + "</div><div class=\"legend\">" + legend + "</div>";
+    }
+    if (sel) showDay(sel, false);
+  }
+
+  function showDay(key, scroll) {
+    sel = key;
+    var list = ST.byDate(key);
+    if (!list.length) { day.hidden = true; return; }
+    var dd = key.slice(5).replace("-", "월 ").replace(/^0/, "") + "일";
+    day.innerHTML = '<h2>' + dd.replace(/ 0/, " ") + '</h2>' + list.map(function (r) {
+      var c = CARDS[r.card], tp = TOP[r.topic] || { name: r.topic };
+      var line = r.topic !== "today" && tp.up ? (r.rev ? tp.rev : tp.up) : (r.rev ? S.oneline.rev : S.oneline.up);
+      return '<article class="dcard"><img src="' + IMG + r.card + '.webp" width="240" height="412" alt="' + esc(c.n) + ' 카드"' + (r.rev ? ' class="rev"' : "") + ' loading="lazy"><div>' +
+        '<p class="kick">' + esc(tp.name) + "</p><h3>" + esc(c.n) + ' <small>' + (r.rev ? "역방향" : "정방향") + "</small></h3>" +
+        '<p class="kw">' + esc(r.rev ? c.r : c.a) + "</p><p>" + esc(r.rev ? c.dr : c.d) + '</p><p class="one">' + esc(line) + "</p></div></article>";
+    }).join("");
+    day.hidden = false;
+    grid.querySelectorAll(".cell.on").forEach(function (c) { c.classList.remove("on"); });
+    var b = grid.querySelector('[data-d="' + key + '"]'); if (b) b.classList.add("on");
+    if (scroll) day.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  grid.addEventListener("click", function (e) { var b = e.target.closest("[data-d]"); if (b) showDay(b.getAttribute("data-d"), true); });
+  document.getElementById("prevM").addEventListener("click", function () { ym = shift(ym, -1); sel = null; day.hidden = true; render(); });
+  document.getElementById("nextM").addEventListener("click", function () { ym = shift(ym, 1); sel = null; day.hidden = true; render(); });
+
+  render();
+  if (ST.byDate(today).length) showDay(today, false);
+})();

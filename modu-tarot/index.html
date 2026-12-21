@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>모두의 타로 · 오늘의 카드 한 장</title>
 <meta name="description" content="하루에 한 장, 오늘의 타로 카드를 뽑아 보세요. 78장 카드의 뜻과 정·역방향 해석.">
@@ -10,7 +11,7 @@
 <meta property="og:description" content="하루에 한 장, 오늘의 타로 카드를 뽑아 보세요. 78장 카드의 뜻과 정·역방향 해석.">
 <meta property="og:image" content="https://leelees83-boop.github.io/modu-tarot/assets/tile-major.webp?v=6536eb5c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z' fill='%23111'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/modu-tarot/site.css?v=e1722657">
+<link rel="stylesheet" href="/modu-tarot/site.css?v=d8564f11">
 <link rel="preload" as="image" href="/modu-tarot/assets/hero-wide.webp" media="(min-width:720px)" fetchpriority="high">
 <link rel="preload" as="image" href="/modu-tarot/assets/hero-tall.webp" media="(max-width:719px)" fetchpriority="high">
 </head>
@@ -19,7 +20,7 @@
 <div class="util"><div class="in"><span class="util-date" data-today></span><nav aria-label="도움말"><a href="/modu-tarot/guide.html">이용 안내</a><i></i><a href="/modu-tarot/about.html">소개</a><i></i><a href="/modu-tarot/cards.html">카드 78장</a></nav></div></div>
 <header class="nav" id="nav"><div class="in">
   <a class="brand" href="/modu-tarot/" aria-label="모두의 타로 처음으로"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z" fill="#111"/><circle cx="25.5" cy="6.5" r="2.2" fill="#d9b65c"/></svg><span>모두의 타로</span></a>
-  <nav class="menu" aria-label="주 메뉴"><a href="/modu-tarot/#draw">오늘의 카드</a><a href="/modu-tarot/cards.html?s=major">메이저</a><a href="/modu-tarot/cards.html?s=wands">완드</a><a href="/modu-tarot/cards.html?s=cups">컵</a><a href="/modu-tarot/cards.html?s=swords">소드</a><a href="/modu-tarot/cards.html?s=pentacles">펜타클</a></nav>
+  <nav class="menu" aria-label="주 메뉴"><a href="/modu-tarot/#draw">오늘의 카드</a><a href="/modu-tarot/cards.html?s=major">메이저</a><a href="/modu-tarot/cards.html?s=wands">완드</a><a href="/modu-tarot/cards.html?s=cups">컵</a><a href="/modu-tarot/cards.html?s=swords">소드</a><a href="/modu-tarot/cards.html?s=pentacles">펜타클</a><a href="/modu-tarot/calendar.html">내 기록</a></nav>
   <div class="tools">
     <form class="search" action="/modu-tarot/cards.html" role="search"><button type="submit" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><input name="q" type="search" placeholder="카드 검색" aria-label="카드 이름으로 검색" autocomplete="off"></form>
     <button class="icon burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
@@ -27,7 +28,7 @@
 </div></header>
 <div class="drawer" id="drawer" hidden><div class="panel" role="dialog" aria-modal="true" aria-label="메뉴">
   <button class="icon close" type="button" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
-  <nav><a href="/modu-tarot/#draw">오늘의 카드</a><a href="/modu-tarot/cards.html?s=major">메이저</a><a href="/modu-tarot/cards.html?s=wands">완드</a><a href="/modu-tarot/cards.html?s=cups">컵</a><a href="/modu-tarot/cards.html?s=swords">소드</a><a href="/modu-tarot/cards.html?s=pentacles">펜타클</a></nav>
+  <nav><a href="/modu-tarot/#draw">오늘의 카드</a><a href="/modu-tarot/cards.html?s=major">메이저</a><a href="/modu-tarot/cards.html?s=wands">완드</a><a href="/modu-tarot/cards.html?s=cups">컵</a><a href="/modu-tarot/cards.html?s=swords">소드</a><a href="/modu-tarot/cards.html?s=pentacles">펜타클</a><a href="/modu-tarot/calendar.html">내 기록</a></nav>
   <div class="sm"><a href="/modu-tarot/cards.html">카드 78장 전체</a><a href="/modu-tarot/guide.html">이용 안내</a><a href="/modu-tarot/about.html">소개</a></div>
 </div></div>
 <div class="promo"><p data-promo>하루 한 장, 가입 없이 무료로<small><a href="/modu-tarot/guide.html">이용 안내 보기</a></small></p></div>
@@ -40,6 +41,7 @@
     <p class="sub" data-sub>스크롤을 내려 카드가 퍼지면, 한 장을 골라. 하루에 한 번만 뽑혀.</p>
     <div class="ctas"><a class="pill dark" href="#draw" data-cta>카드 뽑기</a><a class="pill line" href="/modu-tarot/cards.html">카드 78장 보기</a></div>
   </div>
+  <div class="ticker" aria-hidden="true"><span> 하루 한 장 · 묻는 데까지 · 78장 · 오늘의 카드 · 애정운 · 재물운 · 일운 · 관계운 · 하루 한 장 · 묻는 데까지 · 78장 · 오늘의 카드 · 애정운 · 재물운 · 일운 · 관계운 · 하루 한 장 · 묻는 데까지 · 78장 · 오늘의 카드 · 애정운 · 재물운 · 일운 · 관계운 · 하루 한 장 · 묻는 데까지 · 78장 · 오늘의 카드 · 애정운 · 재물운 · 일운 · 관계운 · 하루 한 장 · 묻는 데까지 · 78장 · 오늘의 카드 · 애정운 · 재물운 · 일운 · 관계운 · 하루 한 장 · 묻는 데까지 · 78장 · 오늘의 카드 · 애정운 · 재물운 · 일운 · 관계운 ·</span></div>
 </section>
 
 <section class="stageWrap" id="draw" aria-label="카드 뽑기">
@@ -48,6 +50,7 @@
 </section>
 
 <section class="reading" id="reading" hidden aria-live="polite"></section>
+<section class="more" id="more" hidden aria-label="주제로 한 장 더"></section>
 
 <section class="sec wrap" aria-labelledby="h-feat">
   <div class="sec-h"><h2 id="h-feat">둘러보기</h2></div>
@@ -72,11 +75,11 @@
   <div class="names"><div><h3>메이저 아르카나</h3><ul><li><a href="/modu-tarot/cards.html#0">바보</a></li><li><a href="/modu-tarot/cards.html#1">마법사</a></li><li><a href="/modu-tarot/cards.html#2">여사제</a></li><li><a href="/modu-tarot/cards.html#3">여제</a></li><li><a href="/modu-tarot/cards.html#4">황제</a></li><li><a href="/modu-tarot/cards.html#5">교황</a></li><li><a class="more" href="/modu-tarot/cards.html?s=major">전체 22장</a></li></ul></div><div><h3>완드</h3><ul><li><a href="/modu-tarot/cards.html#22">완즈 에이스</a></li><li><a href="/modu-tarot/cards.html#23">완즈 둘</a></li><li><a href="/modu-tarot/cards.html#24">완즈 셋</a></li><li><a href="/modu-tarot/cards.html#25">완즈 넷</a></li><li><a href="/modu-tarot/cards.html#26">완즈 다섯</a></li><li><a href="/modu-tarot/cards.html#27">완즈 여섯</a></li><li><a class="more" href="/modu-tarot/cards.html?s=wands">전체 14장</a></li></ul></div><div><h3>컵</h3><ul><li><a href="/modu-tarot/cards.html#32">컵 에이스</a></li><li><a href="/modu-tarot/cards.html#33">컵 둘</a></li><li><a href="/modu-tarot/cards.html#34">컵 셋</a></li><li><a href="/modu-tarot/cards.html#35">컵 넷</a></li><li><a href="/modu-tarot/cards.html#36">컵 다섯</a></li><li><a href="/modu-tarot/cards.html#37">컵 여섯</a></li><li><a class="more" href="/modu-tarot/cards.html?s=cups">전체 14장</a></li></ul></div><div><h3>소드</h3><ul><li><a href="/modu-tarot/cards.html#42">소드 에이스</a></li><li><a href="/modu-tarot/cards.html#43">소드 둘</a></li><li><a href="/modu-tarot/cards.html#44">소드 셋</a></li><li><a href="/modu-tarot/cards.html#45">소드 넷</a></li><li><a href="/modu-tarot/cards.html#46">소드 다섯</a></li><li><a href="/modu-tarot/cards.html#47">소드 여섯</a></li><li><a class="more" href="/modu-tarot/cards.html?s=swords">전체 14장</a></li></ul></div><div><h3>펜타클</h3><ul><li><a href="/modu-tarot/cards.html#52">펜타클 에이스</a></li><li><a href="/modu-tarot/cards.html#53">펜타클 둘</a></li><li><a href="/modu-tarot/cards.html#54">펜타클 셋</a></li><li><a href="/modu-tarot/cards.html#55">펜타클 넷</a></li><li><a href="/modu-tarot/cards.html#56">펜타클 다섯</a></li><li><a href="/modu-tarot/cards.html#57">펜타클 여섯</a></li><li><a class="more" href="/modu-tarot/cards.html?s=pentacles">전체 14장</a></li></ul></div></div>
 </section>
 </main>
-<footer class="foot"><div class="cols"><div><h4>안내</h4><ul><li><a href="/modu-tarot/guide.html">이용 안내</a></li><li><a href="/modu-tarot/guide.html#faq">자주 묻는 것</a></li><li><a href="/modu-tarot/about.html">소개</a></li></ul></div>
+<footer class="foot"><div class="cols"><div><h4>안내</h4><ul><li><a href="/modu-tarot/guide.html">이용 안내</a></li><li><a href="/modu-tarot/guide.html#faq">자주 묻는 것</a></li><li><a href="/modu-tarot/about.html">소개</a></li><li><a href="/modu-tarot/calendar.html">내 기록</a></li></ul></div>
 <div><h4>카드</h4><ul><li><a href="/modu-tarot/cards.html?s=major">메이저 아르카나</a></li><li><a href="/modu-tarot/cards.html?s=wands">완드</a></li><li><a href="/modu-tarot/cards.html?s=cups">컵</a></li><li><a href="/modu-tarot/cards.html?s=swords">소드</a></li><li><a href="/modu-tarot/cards.html?s=pentacles">펜타클</a></li></ul></div>
 <div><h4>정책</h4><ul><li><a href="/modu-tarot/terms.html">이용약관</a></li><li><a href="/modu-tarot/privacy.html">개인정보처리방침</a></li></ul></div>
 <div class="loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span>대한민국</span></div></div>
 <div class="low"><span>© 2026 모두의 타로</span><span data-footer>하루 한 장, 스스로에게 묻는 시간</span><a href="/modu-tarot/terms.html">이용약관</a><a href="/modu-tarot/privacy.html">개인정보처리방침</a></div></footer>
-<script src="/modu-tarot/content.js?v=3bad101b" defer></script><script src="/modu-tarot/app.js?v=b7d4efa0" defer></script><script src="/modu-tarot/fx.js?v=229756c9" defer></script>
+<script src="/modu-tarot/content.js?v=8fc7bea6" defer></script><script src="/modu-tarot/store.js?v=82e943e7" defer></script><script src="/modu-tarot/app.js?v=5df5db16" defer></script><script src="/modu-tarot/fx.js?v=deeaa83e" defer></script>
 </body>
 </html>

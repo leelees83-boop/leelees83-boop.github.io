@@ -58,6 +58,19 @@
     }, 4500);
   }
 
+
+  /* 나타나기 (CSS 전환, 라이브러리 없음) */
+  if (!reduce && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    document.querySelectorAll(".sec, .page-h, .doc > *, .calwrap, .foot .cols").forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight) return; /* 첫 화면은 그대로 */
+      el.classList.add("rv"); io.observe(el);
+    });
+  }
+
   /* 가로 줄 화살표 */
   function sync(rail) {
     var ar = document.querySelectorAll('[data-rail="' + rail.id + '"]');

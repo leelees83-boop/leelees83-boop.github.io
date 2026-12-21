@@ -1,10 +1,11 @@
-/* app.js — 오늘의 카드 뽑기. 글은 content.js */
+/* app.js — 오늘의 카드 뽑기와 주제 뽑기. 글은 content.js, 기록은 store.js */
 (function () {
   "use strict";
   var S = window.SITE || {};
   var CARDS = S.cards || [];
+  var TOP = S.topics || {};
+  var ST = window.TarotStore;
   var N = 11;
-  var LOCK_KEY = "motd.tarot.v1";
   var IMG = "/modu-tarot/assets/card/";
 
   var stage = document.getElementById("stage");
@@ -13,13 +14,10 @@
   var hintEl = document.getElementById("hint");
   var drawSec = document.getElementById("draw");
   var reading = document.getElementById("reading");
+  var more = document.getElementById("more");
   var cta = document.querySelector("[data-cta]");
   var cards = [], spreadValue = 0, phase = "idle", ticking = false, near = true;
 
-  function todayKey() {
-    var d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  }
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function copyText(t) {
@@ -29,6 +27,11 @@
       try { document.execCommand("copy"); } catch (e) {}
       ta.remove(); res();
     });
+  }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+  function rnd() {
+    if (window.crypto && crypto.getRandomValues) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
+    return Math.random();
   }
 
   /* 글 채우기 */
@@ -66,13 +69,15 @@
   }
   function req() { if (!ticking) { ticking = true; requestAnimationFrame(layout); } }
 
-  /* 뽑기 */
+  /* 오늘의 카드 뽑기 */
   function pick(i) {
     if (phase !== "idle") return;
     if (spreadValue < 0.4) { hintEl.textContent = "조금 더 내려서 카드를 퍼뜨려 봐"; return; }
+    if (ST && ST.today()) { location.reload(); return; } /* 다른 탭에서 이미 뽑음 */
     phase = "picking";
-    var idx = Math.floor(Math.random() * CARDS.length);
-    var rev = Math.random() < 0.3;
+    buzz(18);
+    var idx = Math.floor(rnd() * CARDS.length);
+    var rev = rnd() < 0.3;
     var el = cards[i];
     var pre = new Image(); pre.src = IMG + idx + ".webp";
     cards.forEach(function (c, k) { if (k !== i) c.classList.add("gone"); });
@@ -81,47 +86,85 @@
     el.style.zIndex = "500";
     el.querySelector(".front").style.backgroundImage = "url(" + IMG + idx + ".webp)";
     hintEl.style.opacity = "0";
-    setTimeout(function () { el.classList.add("flipped"); }, 380);
-    setTimeout(function () { commit(idx, rev); }, 1250);
-  }
-  function commit(idx, rev) {
-    try { localStorage.setItem(LOCK_KEY, JSON.stringify({ d: todayKey(), c: idx, rev: rev })); } catch (e) {}
-    renderReading(idx, rev);
-    reading.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(function () { el.classList.add("flipped"); buzz([10, 40, 22]); }, 380);
+    setTimeout(function () {
+      if (ST) ST.add("today", idx, rev);
+      renderReading(reading, idx, rev, "today");
+      renderMore();
+      reading.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 1250);
   }
 
-  /* 해석 */
-  function renderReading(idx, rev, shared) {
+  /* 해석 그리기 (오늘의 카드·주제 뽑기·공유 같이 씀) */
+  function renderReading(box, idx, rev, topic, shared) {
     var c = CARDS[idx]; if (!c) return;
-    var share = location.origin + location.pathname + "?c=" + idx + "&r=" + (rev ? 1 : 0);
-    reading.innerHTML = [
+    var tp = TOP[topic] || TOP.today || { name: "오늘의 카드" };
+    var line = topic && topic !== "today" && tp.up ? (rev ? tp.rev : tp.up) : (rev ? S.oneline.rev : S.oneline.up);
+    var share = location.origin + location.pathname + "?c=" + idx + "&r=" + (rev ? 1 : 0) + (topic && topic !== "today" ? "&t=" + topic : "");
+    box.innerHTML = [
       '<div class="pdp">',
         '<div class="pdp-img"><img src="' + IMG + idx + '.webp" width="240" height="412" alt="' + esc(c.n) + ' 카드' + (rev ? ' (역방향)' : '') + '"' + (rev ? ' class="rev"' : '') + '></div>',
         '<div class="pdp-info">',
-          '<p class="kick">' + esc(shared ? "공유받은 카드" : (S.readingKicker || "오늘의 카드")) + '</p>',
+          '<p class="kick">' + esc(shared ? "공유받은 " + tp.name : tp.name) + '</p>',
           '<h2>' + esc(c.n) + '</h2>',
           '<p class="en">' + esc(c.e) + '</p>',
           '<p class="kw">' + esc(rev ? c.r : c.a) + '</p>',
           '<div class="tags"><span class="tag on">' + (rev ? "역방향" : "정방향") + '</span><a class="tag" href="cards.html#' + idx + '">정·역 둘 다 보기</a></div>',
           '<p class="rtext">' + esc(rev ? c.dr : c.d) + '</p>',
-          '<div class="oneline"><h3>' + esc(S.onelineTitle || "오늘의 한 줄") + '</h3><p>' + esc(rev ? S.oneline.rev : S.oneline.up) + '</p></div>',
+          '<div class="oneline"><h3>' + esc(topic && topic !== "today" ? tp.name + " 한 줄" : (S.onelineTitle || "오늘의 한 줄")) + '</h3><p>' + esc(line) + '</p></div>',
           '<div class="share">',
-            '<button class="pill dark" id="copyBtn" type="button">결과 링크 복사</button>',
-            shared ? '<a class="pill line" href="./">내 카드 뽑으러 가기</a>' : '<a class="pill line" href="cards.html">카드 78장 둘러보기</a>',
+            '<button class="pill dark" data-copy="' + esc(share) + '" type="button">결과 링크 복사</button>',
+            shared ? '<a class="pill line" href="./">내 카드 뽑으러 가기</a>' : '<a class="pill line" href="calendar.html">내 달력에서 보기</a>',
           '</div>',
-          '<p class="rnote">카드는 하루에 한 번만 뽑혀. 내일 다시 오면 새 카드가 기다리고 있어.</p>',
+          shared ? '' : '<p class="rnote">이 결과는 이 기기에 저장됐어. 밤 12시(한국 시간)가 지나면 새 카드가 열려.</p>',
         '</div>',
       '</div>'
     ].join("");
-    reading.hidden = false;
-    var btn = document.getElementById("copyBtn");
-    btn.addEventListener("click", function () {
-      copyText(share).then(function () {
-        btn.textContent = "복사했어";
-        setTimeout(function () { btn.textContent = "결과 링크 복사"; }, 1600);
-      });
-    });
+    box.hidden = false;
   }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copy]"); if (!b) return;
+    copyText(b.getAttribute("data-copy")).then(function () {
+      var t = b.textContent; b.textContent = "복사했어";
+      setTimeout(function () { b.textContent = t; }, 1600);
+    });
+  });
+
+  /* 주제로 한 장 더 (하루 통합 무료 횟수 안에서) */
+  var topicOut = null;
+  function renderMore() {
+    if (!more || !ST) return;
+    var left = ST.freeLeft();
+    var done = ST.byDate(ST.kstDay()).filter(function (r) { return r.topic !== "today"; });
+    var chips = ["love", "money", "work", "relation"].map(function (k) {
+      return '<button class="pill line" type="button" data-topic="' + k + '"' + (left ? "" : " disabled") + '>' + esc(TOP[k].name) + '</button>';
+    }).join("");
+    var prev = done.map(function (r) {
+      var c = CARDS[r.card];
+      return '<li><b>' + esc(TOP[r.topic] ? TOP[r.topic].name : r.topic) + '</b> ' + esc(c.n) + (r.rev ? " (역)" : "") + ' · ' + esc(r.rev ? c.r : c.a) + '</li>';
+    }).join("");
+    more.innerHTML = [
+      '<div class="sec-h"><h2>주제로 한 장 더</h2><span class="left" aria-live="polite">오늘 무료 <b>' + left + '</b>/' + ST.FREE_PER_DAY + '회 남음</span></div>',
+      '<p class="more-sub">' + (left ? "오늘의 카드까지 합쳐 하루 " + ST.FREE_PER_DAY + "번 무료야. 궁금한 주제를 골라." : "오늘 무료 횟수를 다 썼어. 내일 다시 와 줘. 추가 뽑기는 준비 중이야.") + '</p>',
+      '<div class="topics">' + chips + '</div>',
+      prev ? '<ul class="done">' + prev + '</ul>' : '',
+      '<div class="reading sub" id="topicOut" hidden></div>'
+    ].join("");
+    more.hidden = false;
+    topicOut = document.getElementById("topicOut");
+  }
+  if (more) more.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-topic]"); if (!b || b.disabled || !ST) return;
+    if (ST.freeLeft() < 1) { renderMore(); return; }
+    buzz(18);
+    var topic = b.getAttribute("data-topic");
+    var idx = Math.floor(rnd() * CARDS.length), rev = rnd() < 0.3;
+    ST.add(topic, idx, rev);
+    renderMore();
+    topicOut.classList.add("pop");
+    renderReading(topicOut, idx, rev, topic);
+    topicOut.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
   function done(msg) {
     if (sb) sb.textContent = msg;
@@ -135,17 +178,18 @@
   /* 시작 */
   var params = new URLSearchParams(location.search);
   var sharedCard = params.get("c");
-  var saved = null;
-  try { saved = JSON.parse(localStorage.getItem(LOCK_KEY) || "null"); } catch (e) {}
+  var saved = ST ? ST.today() : null;
 
   if (sharedCard !== null && +sharedCard >= 0 && +sharedCard < CARDS.length) {
-    done("공유받은 오늘의 카드야. 내 카드는 내 화면에서 뽑아 봐.");
-    renderReading(parseInt(sharedCard, 10), params.get("r") === "1", true);
+    var st = params.get("t"); if (!TOP[st]) st = "today";
+    done("공유받은 카드야. 내 카드는 내 화면에서 뽑아 봐.");
     if (cta) { cta.textContent = "공유받은 카드 보기"; }
-  } else if (saved && saved.d === todayKey() && typeof saved.c === "number") {
+    renderReading(reading, parseInt(sharedCard, 10), params.get("r") === "1", st, true);
+  } else if (saved) {
     if (h1) h1.textContent = "오늘의 카드";
     done("오늘 카드는 이미 뽑았어. 아래에서 다시 볼 수 있어.");
-    renderReading(saved.c, !!saved.rev);
+    renderReading(reading, saved.card, saved.rev, "today");
+    renderMore();
   } else {
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (e) { near = e[0].isIntersecting; if (near) req(); }, { rootMargin: "200px 0px" }).observe(stage);
