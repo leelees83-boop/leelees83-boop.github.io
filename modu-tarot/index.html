@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>모두의 타로</title>
+<meta name="description" content="하루에 한 장, 오늘의 타로 카드를 뽑아 보세요.">
+<meta name="theme-color" content="#0b0912">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="logo" href="./" data-brand>모두의 타로</a>
+  <nav class="nav">
+    <a href="./" class="on">오늘의 카드</a>
+    <a href="cards.html">카드 78장</a>
+    <a href="guide.html">이용 안내</a>
+    <a href="about.html">소개</a>
+  </nav>
+  <span class="date" data-today></span>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <p class="kicker" data-kicker>하루에 딱 한 장</p>
+    <h1 data-headline>오늘의 카드를 뽑아 보세요</h1>
+    <p class="sub" data-sub>스크롤을 내려 카드가 퍼지면, 한 장을 골라. 하루에 한 번만 뽑혀.</p>
+    <div class="cue" aria-hidden="true">SCROLL</div>
+  </section>
+
+  <section class="stage" id="stage">
+    <div class="stageInner" id="stageInner">
+      <div class="fan" id="fan"></div>
+      <p class="hint" id="hint">스크롤을 내리면 카드가 섞이기 시작해</p>
+    </div>
+  </section>
+
+  <section class="reading" id="reading" hidden></section>
+</main>
+
+<footer class="foot">
+  <p data-footer></p>
+  <nav class="footnav">
+    <a href="guide.html">이용 안내</a>
+    <a href="about.html">소개</a>
+    <a href="terms.html">이용약관</a>
+    <a href="privacy.html">개인정보처리방침</a>
+  </nav>
+</footer>
+
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
