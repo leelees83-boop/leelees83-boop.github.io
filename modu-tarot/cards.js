@@ -1,82 +1,95 @@
-/* cards.js — 78장 목록과 카드 상세. 글은 content.js에서 읽습니다. */
+/* cards.js — 78장 목록(거르기·검색)과 카드 상세. 글은 content.js */
 (function () {
   "use strict";
   var S = window.SITE || {};
   var CARDS = S.cards || [];
-  var COLS = 13, ROWS = 6;
+  var IMG = "/modu-tarot/assets/c/";
   var grid = document.getElementById("grid");
   var detail = document.getElementById("detail");
+  var cnt = document.getElementById("cnt");
+  var empty = document.getElementById("empty");
+  var qIn = document.getElementById("q");
+  var items = Array.prototype.slice.call(grid.querySelectorAll(".pc"));
+  var btns = Array.prototype.slice.call(document.querySelectorAll("[data-s]")).filter(function (b) { return b.tagName === "BUTTON"; });
+  var NAMES = { major: "메이저 아르카나", wands: "완드", cups: "컵", swords: "소드", pentacles: "펜타클" };
+  var params = new URLSearchParams(location.search);
+  var suit = NAMES[params.get("s")] ? params.get("s") : "all";
+  var q = (params.get("q") || "").trim().toLowerCase();
 
-  function facePos(i) {
-    var col = i % COLS, row = Math.floor(i / COLS);
-    return (col * 100 / (COLS - 1)).toFixed(3) + "% " + (row * 100 / (ROWS - 1)).toFixed(3) + "%";
-  }
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function copyText(t) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
     return new Promise(function (res) {
-      var ta = document.createElement("textarea");
-      ta.value = t; document.body.appendChild(ta); ta.select();
+      var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
       try { document.execCommand("copy"); } catch (e) {}
       ta.remove(); res();
     });
   }
 
-  /* 목록 */
-  var thumbs = CARDS.map(function (c, i) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "thumb";
-    b.setAttribute("aria-label", c.n);
-    b.style.backgroundPosition = facePos(i);
-    b.addEventListener("click", function () { show(i); });
-    grid.appendChild(b);
-    return b;
-  });
+  function apply(push) {
+    var n = 0;
+    items.forEach(function (el) {
+      var ok = (suit === "all" || el.dataset.s === suit) && (!q || el.dataset.q.indexOf(q) > -1);
+      el.hidden = !ok; if (ok) n++;
+    });
+    cnt.textContent = "(" + n + ")";
+    empty.hidden = n > 0;
+    btns.forEach(function (b) { b.classList.toggle("on", b.dataset.s === suit); });
+    document.querySelectorAll(".menu a").forEach(function (a) {
+      a.classList.toggle("on", a.getAttribute("href").indexOf("s=" + suit) > -1);
+    });
+    document.title = (suit === "all" ? "카드 78장" : NAMES[suit]) + " · 모두의 타로";
+    if (push) {
+      var u = new URLSearchParams();
+      if (suit !== "all") u.set("s", suit);
+      if (q) u.set("q", q);
+      var s = u.toString();
+      history.replaceState(null, "", location.pathname + (s ? "?" + s : "") + location.hash);
+    }
+  }
+  btns.forEach(function (b) { b.addEventListener("click", function () { suit = b.dataset.s; apply(true); }); });
+  if (qIn) {
+    qIn.value = q;
+    qIn.addEventListener("input", function () { q = qIn.value.trim().toLowerCase(); apply(true); });
+  }
+  var topQ = document.querySelector(".search input"); if (topQ && q) topQ.value = q;
 
-  /* 상세 */
   function show(i, scroll) {
-    var c = CARDS[i];
-    if (!c) return;
-    thumbs.forEach(function (t, k) { t.classList.toggle("on", k === i); });
-
+    var c = CARDS[i]; if (!c) return;
+    items.forEach(function (el) { el.classList.toggle("on", +el.dataset.i === i); });
     var link = location.origin + location.pathname + "#" + i;
     detail.innerHTML = [
-      '<p class="rkicker">' + esc(c.e) + '</p>',
-      '<div class="rgrid">',
-        '<div class="rcard" style="background-position:' + facePos(i) + '"></div>',
-        '<div class="rmeta">',
+      '<div class="pdp">',
+        '<div class="pdp-img"><img src="' + IMG + i + '.webp" width="240" height="412" alt="' + esc(c.n) + ' 카드"></div>',
+        '<div class="pdp-info">',
+          '<p class="kick">' + esc(NAMES[items.filter(function (el) { return +el.dataset.i === i; })[0].dataset.s]) + '</p>',
           '<h2>' + esc(c.n) + '</h2>',
-          '<p class="ren">' + esc(c.e) + '</p>',
-          '<div class="tags">',
-            '<span class="tag on">정방향 · ' + esc(c.a) + '</span>',
-            '<span class="tag">역방향 · ' + esc(c.r) + '</span>',
-          '</div>',
+          '<p class="en">' + esc(c.e) + '</p>',
+          '<div class="tags"><span class="tag on">정방향 · ' + esc(c.a) + '</span><span class="tag">역방향 · ' + esc(c.r) + '</span></div>',
+          '<p class="rtext"><b>정방향.</b> ' + esc(c.d) + '</p>',
+          '<p class="rtext"><b>역방향.</b> ' + esc(c.dr) + '</p>',
+          '<div class="share"><button class="pill dark" id="copyBtn" type="button">이 카드 링크 복사</button><a class="pill line" href="./">오늘 카드 뽑으러 가기</a></div>',
         '</div>',
-      '</div>',
-      '<p class="rtext"><b>정방향.</b> ' + esc(c.d) + '</p>',
-      '<p class="rtext"><b>역방향.</b> ' + esc(c.dr) + '</p>',
-      '<div class="share">',
-        '<button class="btn primary" id="copyBtn" type="button">이 카드 링크 복사</button>',
-        '<a class="btnlink" href="./">오늘 카드 뽑으러 가기</a>',
       '</div>'
     ].join("");
-
     detail.hidden = false;
     var b = document.getElementById("copyBtn");
-    if (b) b.addEventListener("click", function () {
-      copyText(link).then(function () {
-        b.textContent = "복사했어";
-        setTimeout(function () { b.textContent = "이 카드 링크 복사"; }, 1600);
-      });
+    b.addEventListener("click", function () {
+      copyText(link).then(function () { b.textContent = "복사했어"; setTimeout(function () { b.textContent = "이 카드 링크 복사"; }, 1600); });
     });
     if (scroll) detail.scrollIntoView({ behavior: "smooth", block: "start" });
-    history.replaceState(null, "", "#" + i);
   }
 
-  /* 주소에 카드 번호가 있으면 바로 열기 */
-  var h = parseInt((location.hash || "").replace("#", ""), 10);
+  grid.addEventListener("click", function (e) {
+    var a = e.target.closest(".pc"); if (!a) return;
+    e.preventDefault();
+    var i = +a.dataset.i;
+    history.replaceState(null, "", location.pathname + location.search + "#" + i);
+    show(i, true);
+  });
+  window.addEventListener("hashchange", function () { var h = parseInt(location.hash.slice(1), 10); if (h >= 0 && h < CARDS.length) show(h, true); });
+
+  apply(false);
+  var h = parseInt((location.hash || "").slice(1), 10);
   if (h >= 0 && h < CARDS.length) show(h, true);
 })();

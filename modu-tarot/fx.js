@@ -1,117 +1,78 @@
-/* fx.js — 화면 효과만 모아 둔 파일. 페이지마다 이 한 줄만 넣으면 같은 움직임이 붙습니다. */
+/* fx.js — 모든 페이지 공통: 날짜, 메뉴 숨김, 서랍 메뉴, 알림 띠, 가로 줄 화살표 */
 (function () {
   "use strict";
-  var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var reduce = mq.matches;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* 1. 진입 페이드 */
-  document.documentElement.classList.add("js");
-  requestAnimationFrame(function () { document.body.classList.add("loaded"); });
+  var dt = document.querySelector("[data-today]");
+  if (dt) dt.textContent = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
+  var S = window.SITE || {};
+  var ft = document.querySelector("[data-footer]"); if (ft && S.footer) ft.textContent = S.footer;
 
-  /* 2. 상단 바 축소 */
-  var bar = document.querySelector(".bar");
-  var lastY = -1;
-  function onScrollBar() {
-    var y = window.scrollY || 0;
-    if (y === lastY) return;
+  /* 내리면 메뉴 숨기고, 올리면 보이기 */
+  var nav = document.getElementById("nav"), lastY = window.scrollY, tick = false;
+  function onScroll() {
+    tick = false;
+    var y = window.scrollY;
+    if (nav) nav.classList.toggle("hide", y > 160 && y > lastY + 2);
+    if (y < lastY - 2 || y < 160) nav && nav.classList.remove("hide");
     lastY = y;
-    if (bar) bar.classList.toggle("shrink", y > 12);
   }
-  window.addEventListener("scroll", onScrollBar, { passive: true });
-  onScrollBar();
+  window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
-  /* 3. 스크롤 리빌 */
-  var groups = [
-    ".hero .kicker", ".hero h1", ".hero .sub", ".hero .share",
-    ".doc h2", ".doc p", ".doc ul", ".doc ol", ".doc .card-note",
-    ".step", ".faq details", ".listwrap", ".reading .rkicker",
-    ".reading .rgrid", ".reading .rtext", ".reading .oneline", ".reading .share"
+  /* 서랍 메뉴 */
+  var drawer = document.getElementById("drawer"), burger = document.querySelector(".burger");
+  function setDrawer(open) {
+    if (!drawer) return;
+    drawer.hidden = !open;
+    burger && burger.setAttribute("aria-expanded", String(open));
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    if (open) drawer.querySelector(".close").focus(); else burger && burger.focus();
+  }
+  if (burger) burger.addEventListener("click", function () { setDrawer(true); });
+  if (drawer) {
+    drawer.addEventListener("click", function (e) {
+      if (e.target === drawer || e.target.closest(".close")) setDrawer(false);
+      else if (e.target.closest("a")) { drawer.hidden = true; document.documentElement.style.overflow = ""; }
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !drawer.hidden) setDrawer(false); });
+  }
+
+  /* 알림 띠 돌리기 */
+  var promo = document.querySelector("[data-promo]");
+  var msgs = [
+    ['하루 한 장, 가입 없이 무료로', '이용 안내 보기', 'guide.html'],
+    ['밤 12시가 지나면 새 카드가 열려', '오늘 카드 뽑기', './#draw'],
+    ['78장 카드 뜻을 한 장씩', '카드 둘러보기', 'cards.html']
   ];
-  var targets = [];
-  groups.forEach(function (sel) {
-    var els = document.querySelectorAll(sel);
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.closest(".hero")) {
-        // 히어로는 CSS에서 따로 처리
-        continue;
-      }
-      if (el.classList.contains("rv")) continue;
-      el.classList.add("rv");
-      targets.push(el);
+  if (promo && !reduce) {
+    var k = 0;
+    setInterval(function () {
+      if (document.hidden) return;
+      k = (k + 1) % msgs.length;
+      promo.style.opacity = "0";
+      setTimeout(function () {
+        var m = msgs[k];
+        promo.innerHTML = m[0] + '<small><a href="/modu-tarot/' + m[2].replace("./", "") + '">' + m[1] + '</a></small>';
+        promo.style.opacity = "1";
+      }, 350);
+    }, 4500);
+  }
+
+  /* 가로 줄 화살표 */
+  function sync(rail) {
+    var ar = document.querySelectorAll('[data-rail="' + rail.id + '"]');
+    for (var i = 0; i < ar.length; i++) {
+      var d = +ar[i].dataset.dir;
+      ar[i].disabled = d < 0 ? rail.scrollLeft < 4 : rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 4;
     }
+  }
+  document.querySelectorAll(".rail").forEach(function (rail) {
+    sync(rail);
+    rail.addEventListener("scroll", function () { sync(rail); }, { passive: true });
   });
-
-  if (reduce || !("IntersectionObserver" in window)) {
-    targets.forEach(function (el) { el.classList.add("in"); });
-  } else {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var el = e.target;
-        var sibs = el.parentNode ? Array.prototype.filter.call(el.parentNode.children, function (c) {
-          return c.classList && c.classList.contains("rv");
-        }) : [];
-        var idx = Math.max(0, sibs.indexOf(el));
-        el.style.transitionDelay = Math.min(idx, 5) * 70 + "ms";
-        el.classList.add("in");
-        io.unobserve(el);
-      });
-    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.12 });
-    targets.forEach(function (el) { io.observe(el); });
-  }
-
-  /* 4. 히어로 시차 이동 */
-  var hero = document.querySelector(".hero");
-  var heroIn = hero ? hero.querySelector("h1") : null;
-  if (hero && heroIn && !reduce) {
-    var raf = 0;
-    var tick = function () {
-      raf = 0;
-      var y = window.scrollY || 0;
-      var h = hero.offsetHeight || 1;
-      if (y > h * 1.2) return;
-      var p = Math.min(y / h, 1);
-      heroIn.style.transform = "translate3d(0," + (p * 46).toFixed(1) + "px,0)";
-      heroIn.style.opacity = String(1 - p * 0.55);
-    };
-    window.addEventListener("scroll", function () {
-      if (!raf) raf = requestAnimationFrame(tick);
-    }, { passive: true });
-  }
-
-  /* 5. 흐르는 글자 띠 */
-  var words = (window.SITE && window.SITE.ticker) || "하루 한 장 · 묻는 데까지 · 78장 · 오늘의 카드 ·";
-  if (!document.querySelector(".ticker")) {
-    var heroEl = document.querySelector(".hero");
-    if (heroEl && heroEl.parentNode) {
-      var band = document.createElement("div");
-      band.className = "ticker" + (reduce ? " still" : "");
-      band.setAttribute("aria-hidden", "true");
-      var inner = document.createElement("div");
-      inner.className = "tickerIn";
-      inner.textContent = (words + " ").repeat(8);
-      band.appendChild(inner);
-      heroEl.parentNode.insertBefore(band, heroEl.nextSibling);
-    }
-  }
-
-  /* 6. 카드·썸네일 미세 기울임 (마우스 있는 화면만) */
-  if (window.matchMedia("(hover:hover) and (pointer:fine)").matches && !reduce) {
-    document.addEventListener("pointermove", function (ev) {
-      var t = ev.target.closest ? ev.target.closest(".card, .thumb") : null;
-      if (!t) return;
-      var r = t.getBoundingClientRect();
-      var dx = (ev.clientX - r.left) / r.width - 0.5;
-      var dy = (ev.clientY - r.top) / r.height - 0.5;
-      t.style.setProperty("--tx", (dx * 7).toFixed(2) + "deg");
-      t.style.setProperty("--ty", (-dy * 7).toFixed(2) + "deg");
-    }, { passive: true });
-    document.addEventListener("pointerout", function (ev) {
-      var t = ev.target.closest ? ev.target.closest(".card, .thumb") : null;
-      if (!t) return;
-      t.style.removeProperty("--tx");
-      t.style.removeProperty("--ty");
-    }, { passive: true });
-  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-rail]"); if (!b) return;
+    var rail = document.getElementById(b.dataset.rail); if (!rail) return;
+    rail.scrollBy({ left: +b.dataset.dir * rail.clientWidth * 0.9, behavior: reduce ? "auto" : "smooth" });
+  });
 })();
