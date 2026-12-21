@@ -228,3 +228,51 @@ a.logo{color:var(--ink);text-decoration:none}
 .footnav{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:12.5px}
 .footnav a{color:var(--sub);text-decoration:none;padding-bottom:1px;border-bottom:1px solid transparent}
 .footnav a:hover{color:var(--ink);border-bottom-color:var(--gold)}
+
+/* ── 움직임 ── */
+html.js body{opacity:0;transition:opacity .5s ease}
+html.js body.loaded{opacity:1}
+
+.bar{transition:padding .35s cubic-bezier(.2,.7,.2,1),background .35s ease,border-color .35s ease}
+.bar.shrink{padding-top:9px;padding-bottom:9px;background:rgba(11,9,18,.82);border-bottom-color:rgba(255,255,255,.10)}
+.bar.shrink .logo{font-size:14px}
+
+.hero h1{will-change:transform,opacity}
+
+/* 리빌 */
+html.js .rv{opacity:0;transform:translate3d(0,18px,0);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+html.js .rv.in{opacity:1;transform:none}
+
+/* 히어로 진입 */
+.js .hero .kicker,.js .hero h1,.js .hero .sub,.js .hero .share{opacity:0;transform:translate3d(0,22px,0)}
+.js body.loaded .hero .kicker{opacity:1;transform:none;transition:opacity .8s ease .1s,transform .8s cubic-bezier(.2,.7,.2,1) .1s}
+.js body.loaded .hero h1{opacity:1;transform:none;transition:opacity .9s ease .22s,transform .9s cubic-bezier(.2,.7,.2,1) .22s}
+.js body.loaded .hero .sub{opacity:1;transform:none;transition:opacity .9s ease .34s,transform .9s cubic-bezier(.2,.7,.2,1) .34s}
+.js body.loaded .hero .share{opacity:1;transform:none;transition:opacity .9s ease .44s,transform .9s cubic-bezier(.2,.7,.2,1) .44s}
+
+/* 흐르는 띠 */
+.ticker{overflow:hidden;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);padding:14px 0;background:rgba(255,255,255,.02)}
+.tickerIn{
+  display:inline-block;white-space:nowrap;will-change:transform;
+  font-family:"Gowun Batang",serif;font-size:clamp(13px,1.6vw,17px);
+  letter-spacing:.22em;color:rgba(246,243,255,.42);
+  animation:tick 46s linear infinite;
+}
+.ticker.still .tickerIn{animation:none}
+@keyframes tick{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+
+/* 카드 기울임·호버 */
+.card,.thumb{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease,opacity .45s ease,filter .4s ease}
+.thumb:hover{box-shadow:0 16px 34px rgba(0,0,0,.6);transform:translateY(-3px)}
+.card .flip{transform-style:preserve-3d}
+@media (hover:hover) and (pointer:fine){
+  .card:not(.chosen):hover{box-shadow:0 20px 44px rgba(0,0,0,.6)}
+  .card{transform-origin:50% 60%}
+}
+
+@media (prefers-reduced-motion:reduce){
+  body{opacity:1;transition:none}
+  .rv,.js .hero .kicker,.js .hero h1,.js .hero .sub,.js .hero .share{opacity:1;transform:none;transition:none}
+  .tickerIn{animation:none}
+  .bar{transition:none}
+}
