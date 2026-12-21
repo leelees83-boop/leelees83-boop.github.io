@@ -5,7 +5,7 @@
   var CARDS = S.cards || [];
   var N = 11;
   var LOCK_KEY = "motd.tarot.v1";
-  var IMG = "/modu-tarot/assets/c/";
+  var IMG = "/modu-tarot/assets/card/";
 
   var stage = document.getElementById("stage");
   var inner = document.getElementById("stageInner");

@@ -3,7 +3,7 @@
   "use strict";
   var S = window.SITE || {};
   var CARDS = S.cards || [];
-  var IMG = "/modu-tarot/assets/c/";
+  var IMG = "/modu-tarot/assets/card/";
   var grid = document.getElementById("grid");
   var detail = document.getElementById("detail");
   var cnt = document.getElementById("cnt");
