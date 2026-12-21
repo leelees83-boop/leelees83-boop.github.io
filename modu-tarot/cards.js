@@ -38,7 +38,9 @@
     document.querySelectorAll(".menu a").forEach(function (a) {
       a.classList.toggle("on", a.getAttribute("href").indexOf("s=" + suit) > -1);
     });
-    document.title = (suit === "all" ? "카드 78장" : NAMES[suit]) + " · 모두의 타로";
+    var nm = suit === "all" ? "카드 78장" : NAMES[suit];
+    document.getElementById("ttl").textContent = q ? "‘" + q + "’ 찾은 카드" : nm;
+    document.title = nm + " · 모두의 타로";
     if (push) {
       var u = new URLSearchParams();
       if (suit !== "all") u.set("s", suit);
