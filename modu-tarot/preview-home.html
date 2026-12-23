@@ -185,9 +185,10 @@ body.lock{overflow:hidden}
 .r-guide small{display:block;font-size:13px;font-weight:500;color:rgba(255,255,255,.55);margin-top:4px}
 @keyframes breath{50%{opacity:.6}}
 .r-guide.off{opacity:0!important;transform:translateY(-10px);animation:none}
-.r-hand{position:absolute;left:50%;z-index:4;font-size:38px;pointer-events:none;filter:drop-shadow(0 0 10px rgba(243,220,154,.8));animation:swipe 2.4s ease-in-out infinite;transition:opacity .4s}
-.r-hand.off{opacity:0;animation:none}
-@keyframes swipe{0%,100%{transform:translate(-80px,0) rotate(-14deg)}50%{transform:translate(40px,-14px) rotate(10deg)}}
+.r-hand{position:absolute;left:0;bottom:-2%;width:clamp(230px,30vw,380px);z-index:6;pointer-events:none;opacity:0;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(243,220,154,.25));will-change:transform}
+.r-hand.go{animation:sweep 1.9s cubic-bezier(.45,.05,.35,1) .25s forwards}
+.r-hand svg{display:block;width:100%;height:auto}
+@keyframes sweep{0%{opacity:0;transform:translate(-110%,6%) rotate(-8deg)}12%{opacity:1}50%{transform:translate(calc(50vw - 50%),-6%) rotate(-2deg)}88%{opacity:1}100%{opacity:0;transform:translate(calc(100vw + 10%),4%) rotate(6deg)}}
 .ring-wrap{position:absolute;left:0;top:0;width:0;height:0;z-index:3;transform-style:preserve-3d}
 .ring3{position:absolute;left:0;top:0;width:0;height:0}
 .rc{position:absolute;border-radius:7px;background-size:cover;background-position:center;box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 0 1px rgba(243,220,154,.35);transition:box-shadow .25s,filter .25s;will-change:transform;cursor:pointer}
@@ -196,6 +197,7 @@ body.lock{overflow:hidden}
 .r-pick[hidden]{display:none}
 .r-pick span{font-size:12px;color:rgba(255,255,255,.6)}
 @media(max-width:719px){.r-pick{bottom:auto;top:20%}}
+@media(min-width:720px){.r-guide{top:calc(55.5% - 56px)}.r-pick{bottom:auto;top:calc(55.5% - 34px)}}
 .flash{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#fff 0,rgba(255,246,216,.9) 12%,rgba(243,220,154,.3) 35%,transparent 60%);opacity:0}
 .flash.go{animation:flash .9s ease-out}
 @keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
@@ -300,7 +302,31 @@ body.lock{overflow:hidden}
   <i class="orb" aria-hidden="true"></i><i class="orb" aria-hidden="true"></i><i class="orb" aria-hidden="true"></i>
   <div class="r-top"><span id="rTopic">오늘의 카드</span><button class="r-x" id="rX" type="button" aria-label="닫기">✕</button></div>
   <p class="r-guide" id="rGuide">카드를 빙글 돌려서<br><b>마음 가는 한 장</b>을 눌러 봐<small>손가락이나 마우스로 원을 돌릴 수 있어</small></p>
-  <div class="r-hand" id="rHand" aria-hidden="true">👆</div>
+  <div class="r-hand" id="rHand" aria-hidden="true"><svg viewBox="0 0 320 210" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#f6d3b5"/><stop offset=".55" stop-color="#e8b48f"/><stop offset="1" stop-color="#c98a64"/></linearGradient>
+<linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2766"/><stop offset="1" stop-color="#140e26"/></linearGradient>
+<radialGradient id="hl" cx=".45" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs>
+<g fill="url(#sk)">
+<rect x="166" y="60" width="112" height="25" rx="12.5" transform="rotate(-7 166 72)"/>
+<rect x="170" y="86" width="124" height="26" rx="13" transform="rotate(-1 170 99)"/>
+<rect x="166" y="112" width="112" height="25" rx="12.5" transform="rotate(5 166 124)"/>
+<rect x="156" y="136" width="88" height="21" rx="10.5" transform="rotate(12 156 146)"/>
+<path d="M118 66c14-10 30-24 46-36 10-7 22-6 26 2 4 8-1 16-10 22l-36 28z"/>
+<path d="M70 70c30-16 70-20 104-14 14 3 20 18 20 46 0 30-8 48-24 56-34 12-72 10-100-2z"/>
+</g>
+<g fill="none" stroke="#b77955" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round">
+<path d="M196 66q4 6 0 12"/><path d="M202 92q4 6 0 13"/><path d="M196 118q4 6 0 12"/><path d="M184 140q3 5 0 10"/>
+<path d="M236 63q3 5 0 10"/><path d="M248 90q3 5 0 11"/><path d="M236 118q3 5 0 10"/>
+<path d="M120 150q30 6 54-4" stroke-opacity=".35"/>
+</g>
+<g fill="#f9e2d0" opacity=".85"><rect x="262" y="58" width="13" height="14" rx="6" transform="rotate(-7 268 65)"/><rect x="280" y="88" width="13" height="15" rx="6"/><rect x="262" y="120" width="13" height="14" rx="6" transform="rotate(5 268 127)"/><rect x="228" y="148" width="11" height="12" rx="5" transform="rotate(12 233 154)"/><rect x="176" y="27" width="11" height="12" rx="5" transform="rotate(-38 181 33)"/></g>
+<ellipse cx="140" cy="92" rx="70" ry="38" fill="url(#hl)"/>
+<path d="M-10 60h72c10 0 16 8 16 18v70c0 10-6 18-16 18h-72z" fill="url(#sl)"/>
+<path d="M62 60c10 0 16 8 16 18v70c0 10-6 18-16 18" fill="none" stroke="#d9b65c" stroke-width="5"/>
+<path d="M50 60c8 0 13 8 13 18v70c0 10-5 18-13 18" fill="none" stroke="#f3dc9a" stroke-opacity=".5" stroke-width="1.5"/>
+</svg></div>
   <div class="ring-wrap" id="ringWrap"><div class="ring3" id="ring3"></div></div>
   <div class="r-pick" id="rPick" hidden><button class="pill gold" id="rGo" type="button">이 카드로 할게 ✦</button><span>다른 카드를 누르면 바뀌어 · 올라온 카드를 한 번 더 눌러도 돼</span></div>
   <div class="burst" id="burst" aria-hidden="true"></div>
@@ -404,11 +430,11 @@ var els=[],deck=[],G={},rot=0,sel=-1,phase="idle",vel=0,topic="today",ritSky=Sky
 for(var i=0;i<N;i++){var e=document.createElement("div");e.className="rc";e.dataset.i=i;e.setAttribute("role","button");e.tabIndex=-1;e.setAttribute("aria-label",(i+1)+"번째 카드");e.style.backgroundImage=backURL;ring.appendChild(e);els.push(e)}
 function geo(){var W=innerWidth,H=innerHeight,m=W<720;
  G.m=m;G.cx=W/2;
- if(m){G.R=Math.min(W*.92,H*.5);G.cy=H-30+G.R*.42;G.cw=Math.max(52,Math.min(66,W*.16))}
- else{G.R=Math.min(W*.3,H*.28);G.cy=H*.555;G.cw=Math.max(50,Math.min(78,G.R*.21))}
+ if(m){G.R=Math.min(W*1.05,H*.58);G.cw=Math.max(76,Math.min(118,W*.23));G.ch=G.cw*412/240;G.cy=H-G.ch*.15+G.R*.3}
+ else{G.R=Math.min(W*.3,H*.36);G.cw=Math.max(80,Math.min(112,G.R*.3));G.ch=G.cw*412/240;G.cy=H*.555}
  G.ch=G.cw*412/240;
  wrap.style.left=G.cx+"px";wrap.style.top=G.cy+"px";
- hand.style.top=(m?G.cy-G.R-G.ch*1.2:G.cy-G.ch*.4)+"px";
+
  for(var i=0;i<N;i++){els[i].style.width=G.cw+"px";els[i].style.height=G.ch+"px";els[i].style.left=(-G.cw/2)+"px";els[i].style.top=(-G.ch/2)+"px"}}
 function place(p){/* p: 0~1 펼침 */
  for(var i=0;i<N;i++){var q=Math.min(1,Math.max(0,(p*1.35)-(i/N)*.35)),k=1-Math.pow(1-q,3);
@@ -416,7 +442,7 @@ function place(p){/* p: 0~1 펼침 */
   els[i].style.transform="rotate("+a+"deg) translateY("+(-r)+"px)"}}
 function spin(){ring.style.transform="rotate("+rot+"deg)"}
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
-function intro(){phase="intro";sel=-1;pick.hidden=true;guide.classList.remove("off");hand.classList.remove("off");rev.hidden=true;
+function intro(){phase="intro";sel=-1;pick.hidden=true;guide.classList.remove("off");rev.hidden=true;hand.classList.remove("go");void hand.offsetWidth;if(!still)hand.classList.add("go");
  var t0=performance.now(),D=still?1:1800,start=G.m?-200:-360,end=G.m?-90*0:0;
  (function f(now){var t=Math.min(1,(now-t0)/D),e=ease(t);
   rot=start+(end-start)*e;spin();place(e);
@@ -431,7 +457,7 @@ document.addEventListener("click",function(e){var o=e.target.closest("[data-open
 R$("rX").onclick=close;addEventListener("keydown",function(e){if(e.key==="Escape"&&!rit.hidden)close()});
 addEventListener("resize",function(){if(rit.hidden)return;geo();if(phase!=="intro")place(1)});
 function choose(i){if(sel===i){confirmPick();return}
- if(sel>=0)els[sel].classList.remove("lift");sel=i;els[i].classList.add("lift");place(1);pick.hidden=false;guide.classList.add("off");hand.classList.add("off")}
+ if(sel>=0)els[sel].classList.remove("lift");sel=i;els[i].classList.add("lift");place(1);pick.hidden=false;guide.classList.add("off")}
 /* 돌리기·누르기 */
 var drag=null;
 function ang(x,y){return Math.atan2(y-G.cy,x-G.cx)*180/Math.PI}
@@ -440,7 +466,7 @@ rit.addEventListener("pointerdown",function(e){if(phase!=="choose"||e.target.clo
  if(c&&sel!==+c.dataset.i){c.classList.add("lift")}
  try{rit.setPointerCapture(e.pointerId)}catch(_){}});
 rit.addEventListener("pointermove",function(e){if(!drag)return;
- if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;if(drag.c&&sel!==+drag.c.dataset.i)drag.c.classList.remove("lift");guide.classList.add("off");hand.classList.add("off")}
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.moved=true;if(drag.c&&sel!==+drag.c.dataset.i)drag.c.classList.remove("lift");guide.classList.add("off")}
  if(drag.moved){var a=ang(e.clientX,e.clientY),d=a-drag.last;if(d>180)d-=360;if(d<-180)d+=360;
   if(G.m&&Math.abs(e.clientX-drag.x)>Math.abs(e.clientY-drag.y)){d=(e.clientX-(drag.px||drag.x))*0.25}
   drag.px=e.clientX;rot+=d;vel=d;drag.last=a;spin()}});
