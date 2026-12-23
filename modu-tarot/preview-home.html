@@ -231,6 +231,48 @@ body.lock{overflow:hidden}
 .ritual .nebula{z-index:1;opacity:.6}.ritual canvas{z-index:1}
 .credit{position:absolute;right:12px;bottom:10px;z-index:4;font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.02em;pointer-events:none}
 .ritual .credit{z-index:9}
+
+/* 아이템: 첫 화면과 같은 흰 바탕 쇼핑 구성 (자체 코드) */
+.shop{background:#fff;padding-top:clamp(40px,6vw,72px)}
+.shop .wrap{max-width:1440px}
+.shop-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.shop-top h2{font-size:clamp(34px,6vw,80px)!important;font-weight:900!important;letter-spacing:-.045em!important;line-height:.92!important;text-transform:uppercase;margin:0!important}
+.shop-top p{margin:10px 0 0;font-size:16px;color:var(--grey)}
+.shop .note{margin:0 0 18px;font-size:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:719px){.duo{grid-template-columns:1fr}}
+.tile{position:relative;display:block;color:#fff;overflow:hidden;aspect-ratio:4/3.2;background:#111}
+.tile .art{position:absolute;inset:0;display:grid;place-items:center;transition:transform .6s ease}
+.tile:hover .art{transform:scale(1.03)}
+.tile .cap{position:absolute;left:0;right:0;bottom:0;padding:clamp(20px,3vw,44px);background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.tile .cap p{margin:0 0 4px;font-weight:600;font-size:15px}
+.tile .cap h3{margin:0 0 16px;font-size:clamp(26px,3vw,40px);font-weight:900;letter-spacing:-.03em;line-height:1.02;text-transform:uppercase}
+.pl{display:inline-flex;align-items:center;min-height:42px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;background:#fff;color:#111}
+.group{margin-top:clamp(44px,6vw,72px)}
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 18px}
+.sec-h h3{margin:0;font-size:24px;font-weight:600;letter-spacing:-.01em}
+.arrows{display:flex;gap:10px;align-items:center}
+.arrows a{font-weight:600;font-size:15px;margin-right:6px}
+.arrow{width:48px;height:48px;border-radius:50%;border:0;background:var(--soft);display:grid;place-items:center}
+.arrow:hover{background:var(--line)}
+.arrow svg{width:20px;height:20px}
+@media(max-width:719px){.arrow{display:none}}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/4);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.rail::-webkit-scrollbar{display:none}
+.rail>*{scroll-snap-align:start}
+@media(max-width:1023px){.rail{grid-auto-columns:calc((100% - 12px)/2.4)}}
+@media(max-width:719px){.rail{grid-auto-columns:72%}}
+.it{background:none;border-radius:0;transition:none}
+.it:hover{transform:none;box-shadow:none}
+.it .ph{aspect-ratio:1/1.08;background:var(--soft)!important;border-radius:0}
+.it .badge{top:14px;left:14px;border-radius:0;background:#fff;font-size:12px;padding:4px 8px}
+.it .t{padding:12px 0 6px}
+.it .k{color:#9e3500;font-size:14px;font-weight:600}
+.it .n{font-size:16px;font-weight:600}
+.it .d{font-size:15px}
+.it .p{margin-top:6px;font-size:16px;font-weight:600}
+.it .p small{background:none;color:var(--grey);padding:0;font-weight:500}
+.bundle{border-radius:0;background:#111}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
@@ -296,11 +338,12 @@ body.lock{overflow:hidden}
 <!-- 3. 아이템 -->
 <section class="sec shop" id="shop" aria-labelledby="h-shop">
   <div class="wrap">
-    <div class="shop-h">
-      <div><p class="kick">ITEMS</p><h2 id="h-shop">아이템</h2></div>
-      <div class="tabs" id="tabs"><button class="on" data-f="all">전체</button><button data-f="pack">카드팩</button><button data-f="frame">테두리</button><button data-f="back">카드 뒷면</button></div>
-    </div>
+    <div class="shop-top"><div><p class="kick">ITEMS · 예시</p><h2 id="h-shop">나만의 덱을<br>꾸며 봐</h2><p>카드팩, 테두리, 카드 뒷면. 뽑을 때마다 내 스타일로.</p></div></div>
     <p class="note">※ 시안용 가상 아이템이야. 이름·가격은 모두 예시고, 결제 기능은 없어.</p>
+    <div class="duo">
+      <a class="tile" href="#g-pack"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#5b3fb0,#140e26)" id="tilePack"></span><span class="cap"><p>새로 나온 카드팩</p><h3>황금 태양 팩</h3><span class="pl">구경하기</span></span></a>
+      <a class="tile" href="#g-frame"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#3a2d1a,#0d0a06)" id="tileFrame"></span><span class="cap"><p>겨울 한정 테두리</p><h3>눈꽃 · 실버 문</h3><span class="pl">구경하기</span></span></a>
+    </div>
     <div id="groups"></div>
     <div class="bundle">
       <div><h3>시작 세트 · 팩 1 + 테두리 1 + 뒷면 1</h3><p>처음 오는 사람을 위한 묶음 (예시)</p></div>
@@ -438,8 +481,11 @@ var H={
 };
 var T={pack:["카드팩","새 카드 묶음"],frame:["테두리","카드 바깥 틀"],back:["카드 뒷면","섞을 때 보이는 면"]};
 var G=document.getElementById("groups");
-G.innerHTML=["pack","frame","back"].map(function(k){return '<div class="group" data-g="'+k+'"><h3>'+T[k][0]+' <small>'+T[k][1]+' · 8개</small></h3><div class="grid">'+H[k]+'</div></div>'}).join("");
-document.getElementById("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});var f=b.dataset.f;[].forEach.call(G.children,function(g){g.hidden=!(f==="all"||g.dataset.g===f)})});
+var AR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg>',AR2='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg>';
+G.innerHTML=["pack","frame","back"].map(function(k){return '<div class="group" id="g-'+k+'"><div class="sec-h"><h3>'+T[k][0]+'</h3><div class="arrows"><a href="#g-'+k+'">전체 보기</a><button class="arrow" type="button" data-r="r-'+k+'" data-d="-1" aria-label="이전">'+AR+'</button><button class="arrow" type="button" data-r="r-'+k+'" data-d="1" aria-label="다음">'+AR2+'</button></div></div><div class="rail" id="r-'+k+'">'+H[k]+'</div></div>'}).join("");
+G.addEventListener("click",function(e){var b=e.target.closest(".arrow");if(!b)return;var r=document.getElementById(b.dataset.r);r.scrollBy({left:r.clientWidth*.9*b.dataset.d,behavior:"smooth"})});
+document.getElementById("tilePack").innerHTML='<span class="pack" style="width:34%;background:'+packs[2].g+'">'+packSVG("sun")+'<span class="cnt">7장</span><span class="lbl"><small>CARD PACK</small>황금 태양</span></span>';
+document.getElementById("tileFrame").innerHTML='<span style="display:flex;gap:6%;width:70%;justify-content:center"><span class="frame" style="width:40%;'+frames[7].css+'"><img src="'+C+'21.webp" alt=""></span><span class="frame" style="width:40%;transform:translateY(8%);'+frames[2].css+'"><img src="'+C+'18.webp" alt=""></span></span>';
 /* ===== 뽑기 화면 ===== */
 var R$=function(id){return document.getElementById(id)};
 var rit=R$("ritual"),wrap=R$("ringWrap"),ring=R$("ring3"),guide=R$("rGuide"),hand=R$("rHand"),pick=R$("rPick"),flash=R$("flash"),burst=R$("burst"),rev=R$("reveal");
