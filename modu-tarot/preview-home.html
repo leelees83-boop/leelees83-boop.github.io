@@ -672,9 +672,9 @@ function place(p){/* p: 0~1 펼침 */
   var a=i*360/N*k,r=G.R*k+off[i];
   els[i].style.transform="rotate("+a+"deg) translateY("+(-r)+"px)"}}
 function spin(){ring.style.transform="rotate("+rot+"deg)"}
-var drift=0;(function idle(){requestAnimationFrame(idle);if(rit.hidden||phase!=="choose"||drag||still)return;if(Math.abs(vel)<.06&&held<0){rot+=.018;spin()}})();
+var touched=false;(function idle(){requestAnimationFrame(idle);if(rit.hidden||phase!=="choose"||drag||still||touched)return;if(Math.abs(vel)<.06&&held<0){rot+=.018;spin()}})();
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
-function intro(){phase="intro";R$("rShade").style.opacity=0;sel=-1;pick.hidden=true;guide.classList.remove("off");rev.hidden=true;hand.classList.remove("go");void hand.offsetWidth;if(!still)hand.classList.add("go");
+function intro(){touched=false;phase="intro";R$("rShade").style.opacity=0;sel=-1;pick.hidden=true;guide.classList.remove("off");rev.hidden=true;hand.classList.remove("go");void hand.offsetWidth;if(!still)hand.classList.add("go");
  var t0=performance.now(),D=still?1:1800,start=G.m?-200:-360,end=G.m?-90*0:0;
  (function f(now){var t=Math.min(1,(now-t0)/D),e=ease(t);
   rot=start+(end-start)*e;spin();place(e);
@@ -707,7 +707,7 @@ function choose(i){if(sel===i){launch(i,1500);return}setSel(i)}
 var drag=null;
 function ang(x,y){return Math.atan2(y-G.cy,x-G.cx)*180/Math.PI}
 function rubber(x){var h=HALF();if(x<0)return x*.25;if(x>h)return h+(x-h)*.5;return x}
-rit.addEventListener("pointerdown",function(e){if(phase!=="choose"||e.target.closest("button")||e.target.closest(".post"))return;
+rit.addEventListener("pointerdown",function(e){touched=true;if(phase!=="choose"||e.target.closest("button")||e.target.closest(".post"))return;
  var c=e.target.closest(".rc");drag={x:e.clientX,y:e.clientY,a:ang(e.clientX,e.clientY),mode:null,c:c,i:c?+c.dataset.i:-1,last:ang(e.clientX,e.clientY),s:[]};vel=0;
  try{rit.setPointerCapture(e.pointerId)}catch(_){}});
 rit.addEventListener("pointermove",function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
