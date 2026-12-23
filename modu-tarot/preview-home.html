@@ -615,11 +615,11 @@ addEventListener("resize",function(){if(rit.hidden)return;geo();if(phase!=="intr
 function HALF(){return G.ch*(G.m?.5:.42)}
 function setT(i){els[i].style.transform="rotate("+(i*360/N)+"deg) translateY("+(-(G.R+off[i]))+"px)"}
 var physOn=false,physLast=0,held=-1;
-function phys(now){var dt=Math.min(.034,(now-physLast)/1000)||.016;physLast=now;var busy=false;
+function phys(now){var dt=(now-physLast)/1000;if(!(dt>0))dt=.016;if(dt>.034)dt=.034;physLast=now;var busy=false;
  for(var i=0;i<N;i++){if(i===held)continue;var d=otg[i]-off[i];if(Math.abs(d)<.3&&Math.abs(ov[i])<4){if(off[i]!==otg[i]){off[i]=otg[i];ov[i]=0;setT(i)}continue}
   busy=true;var k=G.m?260:300,c=2*Math.sqrt(k)*.42;ov[i]+=(k*d-c*ov[i])*dt;off[i]+=ov[i]*dt;setT(i)}
  if(busy&&phase==="choose")requestAnimationFrame(phys);else physOn=false}
-function kick(){if(!physOn){physOn=true;physLast=performance.now();requestAnimationFrame(phys)}}
+function kick(){if(!physOn){physOn=true;physLast=0;requestAnimationFrame(function(t){physLast=t-16;phys(t)})}}
 function setSel(i){if(sel>=0&&sel!==i){otg[sel]=0;els[sel].classList.remove("lift")}
  sel=i;if(i>=0){otg[i]=HALF();els[i].classList.add("lift");pick.hidden=false;guide.classList.add("off")}else pick.hidden=true;kick()}
 function choose(i){if(sel===i){launch(i,1500);return}setSel(i)}
@@ -654,7 +654,7 @@ R$("rGo").onclick=function(){if(sel>=0)launch(sel,1500)};
 function launch(i,v0){if(phase!=="choose")return;phase="pull";sel=i;pick.hidden=true;guide.classList.add("off");held=-1;els[i].classList.add("lift");
  var v=v0,o=off[i],goal=G.R+G.ch*1.05+(G.m?40:0),t0=performance.now(),last=t0,tilt=(Math.random()<.5?-1:1)*6;
  if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
- (function f(now){var dt=Math.min(.034,(now-last)/1000)||.016;last=now;v+=5200*dt;o+=v*dt;off[i]=o;
+ (function f(now){var dt=(now-last)/1000;if(!(dt>0))dt=.016;if(dt>.034)dt=.034;last=now;v+=5200*dt;o+=v*dt;off[i]=o;
   var q=Math.min(1,(o-G.R*.2)/(goal-G.R*.2));els[i].style.transform="rotate("+(i*360/N)+"deg) translateY("+(-(G.R+o))+"px) rotate("+(tilt*q)+"deg) scale("+(1+.12*q)+")";
   if(o<goal&&now-t0<700&&!still)requestAnimationFrame(f);else confirmPick(i)})(t0)}
 /* 완전히 뽑힘 → 가운데로 → 쫙 뒤집힘 → 펑 → 상징 → 공유 → 홈 */
@@ -746,7 +746,7 @@ function dive(tp,fr){if(diving)return;if(!rit.hidden)return;
  document.body.classList.add("lock");dv.hidden=false;loadPhoto(dPh);gateSky.stop();dSize();
  dPaths.forEach(function(p){p.style.strokeDashoffset=1000});dL.style.transform="";dL.style.opacity=1;dFl.style.opacity=0;dCap.className="d-cap";dCapI=-1;for(var i=0;i<dSt.length;i++)dSt[i].className="";
  dv._c=caps(fr);void dv.offsetWidth;dv.classList.add("on");dT0=performance.now();dLast=dT0;requestAnimationFrame(dFrame)}
-function dFrame(now){if(!diving)return;var t=cl((now-dT0)/dDur),dt=Math.min(50,now-dLast)/1000;dLast=now;
+function dFrame(now){if(!diving)return;var t=cl((now-dT0)/dDur),dt=Math.max(0,Math.min(50,now-dLast))/1000;dLast=now;
  /* 1) 선 세 줄이 차례로 그려짐 */
  for(var i=0;i<3;i++)dPaths[i].style.strokeDashoffset=1000*(1-ez((t-.03-i*.07)/.3));
  /* 2) 아래로 내려가기: 선은 위로 지나가고, 사진은 가까워지고, 별은 위로 흐름 */
@@ -755,7 +755,7 @@ function dFrame(now){if(!diving)return;var t=cl((now-dT0)/dDur),dt=Math.min(50,n
  dPh.style.transform="scale("+(1.04+e*1.5)+") translateY("+(-e*14)+"%)";
  var sp=.06+ .9*e+ .25*ez((t-.12)/.3);
  var vx=dW/2,vy=dH*.64,k=Math.min(dW,dH)*.55;
- dcx.fillStyle="rgba(7,5,13,"+(.55-.35*e)+")";dcx.fillRect(0,0,dW,dH);
+ dcx.clearRect(0,0,dW,dH);
  for(var j=0;j<dStars.length;j++){var s=dStars[j];s.z-=sp*dt*(.6+.4*s.z);if(s.z<=.03){dStars[j]=nStar(1);continue}
   var sx=vx+s.x/s.z*k,sy=vy+s.y/s.z*k-(1-s.z)*dH*.35*e;
   if(sx<-60||sx>dW+60||sy<-60||sy>dH+60){dStars[j]=nStar(1);continue}
