@@ -248,7 +248,7 @@ body.lock{overflow:hidden}
 .r-pick[hidden]{display:none}
 .r-pick span{font-size:12px;color:rgba(255,255,255,.6)}
 @media(max-width:719px){.r-pick{bottom:auto;top:21%}}
-@media(min-width:720px){.r-guide{top:calc(55% - 56px);font-size:20px;text-shadow:0 2px 12px #000}.r-pick{bottom:auto;top:calc(55% - 30px)}}
+@media(min-width:720px){.r-guide{top:calc(60% - 56px);font-size:20px;text-shadow:0 2px 12px #000}.r-pick{bottom:auto;top:calc(60% - 30px)}}
 .flash{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#fff 0,rgba(255,246,216,.9) 12%,rgba(243,220,154,.3) 35%,transparent 60%);opacity:0}
 .flash.go{animation:flash .9s ease-out}
 @keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
@@ -587,7 +587,7 @@ for(var i=0;i<N;i++){var e=document.createElement("div");e.className="rc";e.data
 function geo(){var W=innerWidth,H=innerHeight,m=W<720;
  G.m=m;G.cx=W/2;
  if(m){G.ch=Math.min(H*.27,W*.62);G.cw=G.ch*240/412;G.R=G.ch*.64;G.out=G.R+G.ch/2;G.cy=H-G.out*.72;G.lift=G.ch*.32}
- else{G.ch=Math.min(H/3,W*.22);G.cw=G.ch*240/412;G.out=H*.47;G.R=G.out-G.ch/2;G.cy=H*.55;G.lift=Math.max(24,Math.min(G.ch*.3,G.cy-G.out-6))}
+ else{G.ch=Math.min(H/3,W*.22);G.cw=G.ch*240/412;G.out=H*.47;G.R=G.out-G.ch/2;G.cy=H*.6;G.lift=Math.max(24,Math.min(G.ch*.3,G.cy-G.out-6))}
 
  wrap.style.left=G.cx+"px";wrap.style.top=G.cy+"px";
 
@@ -613,7 +613,7 @@ document.addEventListener("click",function(e){var o=e.target.closest("[data-open
 R$("rX").onclick=close;addEventListener("keydown",function(e){if(e.key==="Escape"&&!rit.hidden)close()});
 addEventListener("resize",function(){if(rit.hidden)return;geo();if(phase!=="intro")place(1)});
 /* ===== 카드 끌어올리기 (스프링·관성, 자체 물리 코드) ===== */
-function HALF(){return G.ch*(G.m?.5:.42)}
+function HALF(){return G.ch*(G.m?.5:.36)}
 function setT(i){els[i].style.transform="rotate("+(i*360/N)+"deg) translateY("+(-(G.R+off[i]))+"px)"}
 var physOn=false,physLast=0,held=-1;
 function phys(now){var dt=(now-physLast)/1000;if(!(dt>0))dt=.016;if(dt>.034)dt=.034;physLast=now;var busy=false;
@@ -773,9 +773,9 @@ R$("dSkip").onclick=function(){dT0=performance.now()-dDur*.9};
 /* 대문에서 아래로 내리면 자동으로 들어가기 */
 var armed=scrollY<40,gateEl=document.querySelector(".gate"),lastY=scrollY;
 addEventListener("scroll",function(){var y=scrollY,h=gateEl.offsetHeight;if(y<h*.08)armed=true;
- if(armed&&!diving&&rit.hidden&&R$("gift").hidden&&y>lastY&&y>h*.16&&y<h){armed=false;var f=R$("gFr");dive("today",f.hidden?"":cleanName(R$("gName").value))}
+ var f=R$("gFr"),fn=cleanName(R$("gName").value);if(armed&&!diving&&rit.hidden&&R$("gift").hidden&&y>lastY&&y>h*.16&&y<h&&(f.hidden||fn)){armed=false;dive("today",f.hidden?"":fn)}
  lastY=y},{passive:true});
-R$("gFrBtn").onclick=function(){var f=R$("gFr");f.hidden=false;R$("gName").focus()};
+R$("gFrBtn").onclick=function(){var f=R$("gFr");f.hidden=false;document.querySelector(".gate .scroll-cue").style.opacity=0;R$("gName").focus({preventScroll:true})};
 R$("gFr").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("gName").value);if(!n){R$("gName").focus();R$("gName").placeholder="친구 이름을 넣어 줘";return}armed=false;dive("today",n)});
 addEventListener("resize",function(){if(diving)dSize()});
 /* 예시 이미지 */
@@ -787,7 +787,7 @@ drawShare(R$("frMock"),"지민",17,false).catch(function(){});
  function flip(){var g=R$("gc");if(g.classList.contains("flip"))return;g.classList.add("flip");R$("gTap").hidden=true;setTimeout(function(){R$("gRes").hidden=false;R$("gBtns").hidden=false},700)}
  R$("gc").onclick=flip;R$("gc").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
  function shut(){gift.hidden=true;document.body.classList.remove("lock");history.replaceState(null,"",location.pathname)}
- R$("gBack").onclick=function(e){e.preventDefault();shut();scrollTo(0,0);R$("gFr").hidden=false;setTimeout(function(){R$("gName").focus({preventScroll:true})},300)};
+ R$("gBack").onclick=function(e){e.preventDefault();shut();scrollTo(0,0);R$("gFr").hidden=false;document.querySelector(".gate .scroll-cue").style.opacity=0;setTimeout(function(){R$("gName").focus({preventScroll:true})},300)};
  R$("gMine").onclick=function(){shut();dive("today","")};})();
 
 });
