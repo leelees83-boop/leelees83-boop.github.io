@@ -252,7 +252,7 @@ body.lock{overflow:hidden}
 .r-aura{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
 .r-aura::before{content:"";position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(circle,rgba(120,80,220,.0) 52%,rgba(160,120,255,.22) 62%,rgba(243,220,154,.16) 66%,rgba(0,0,0,0) 74%)}
 .r-aura::after{content:"";position:absolute;inset:4%;border-radius:50%;border:1px dashed rgba(243,220,154,.28);animation:spin 80s linear infinite}
-.r-shade{position:absolute;left:0;top:0;pointer-events:none;transform:translate(-50%,0);background:linear-gradient(180deg,rgba(7,5,13,0),rgba(7,5,13,.55) 70%);z-index:1}
+.r-shade{position:absolute;left:0;top:0;pointer-events:none;transform:translate(-50%,0);background:radial-gradient(60% 70% at 50% 85%,rgba(7,5,13,.6),rgba(7,5,13,0) 70%);z-index:1;opacity:0;transition:opacity .9s}
 .rc.lift{box-shadow:0 0 0 1.5px #fff1c4,0 0 18px 4px rgba(243,220,154,.75),0 0 50px 14px rgba(155,107,255,.5),0 18px 30px rgba(0,0,0,.5);z-index:3}
 .rc::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,246,216,.28),rgba(255,246,216,0) 60%);opacity:0;transition:opacity .25s;pointer-events:none}
 .rc.lift::after{opacity:var(--g,1)}
@@ -574,9 +574,9 @@ function backHD(){var W=240,H=412,cx=120,cy=206,P=function(n){return n.toFixed(2
   o.push('<path d="M'+(x+sx*13)+' '+(y+sy*6)+'l2.2 4.8 4.8 2.2-4.8 2.2-2.2 4.8-2.2-4.8-4.8-2.2 4.8-2.2z" fill="url(#hgd)"/>');});
  // 위·아래 달의 위상
  function moons(y){var xs=[84,120,156];o.push('<g fill="url(#hgd)">');
-  o.push('<path d="M'+(xs[0]+5)+' '+(y-7)+'a7 7 0 1 0 0 14 5.5 5.5 0 1 1 0-14z"/>');
+  o.push('<path d="M'+xs[0]+' '+(y-7)+'A7 7 0 0 0 '+xs[0]+' '+(y+7)+'A3.6 7 0 0 1 '+xs[0]+' '+(y-7)+'Z"/>');
   o.push('<circle cx="'+xs[1]+'" cy="'+y+'" r="7"/><circle cx="'+xs[1]+'" cy="'+y+'" r="10" fill="none" stroke="url(#hgd)" stroke-width=".6"/>');
-  o.push('<path d="M'+(xs[2]-5)+' '+(y-7)+'a7 7 0 1 1 0 14 5.5 5.5 0 1 0 0-14z"/></g>');
+  o.push('<path d="M'+xs[2]+' '+(y-7)+'A7 7 0 0 1 '+xs[2]+' '+(y+7)+'A3.6 7 0 0 0 '+xs[2]+' '+(y-7)+'Z"/></g>');
   o.push('<path d="M40 '+y+'H70M170 '+y+'H200" stroke="url(#hgd)" stroke-width=".7"/>')}
  moons(48);moons(364);
  // 가운데 메달
@@ -590,8 +590,8 @@ function backHD(){var W=240,H=412,cx=120,cy=206,P=function(n){return n.toFixed(2
  var ray='';for(var i=0;i<24;i++){var t=i/24*6.2832,L=i%2?52:60,w=i%2?.06:.09;ray+='M'+P(cx+Math.cos(t-w)*34)+' '+P(cy+Math.sin(t-w)*34)+'L'+P(cx+Math.cos(t)*L)+' '+P(cy+Math.sin(t)*L)+'L'+P(cx+Math.cos(t+w)*34)+' '+P(cy+Math.sin(t+w)*34)+'Z'}
  o.push('<path d="'+ray+'" fill="url(#hgd)"/>');
  o.push('<circle cx="'+cx+'" cy="'+cy+'" r="31" fill="#120c2a" stroke="url(#hgd)" stroke-width="1.6"/>');
- o.push('<path d="M'+(cx+9)+' '+(cy-21)+'a21 21 0 1 0 0 42 16.5 16.5 0 1 1 0-42z" fill="url(#hgd)"/>');
- o.push('<path d="M'+(cx+6)+' '+(cy-8)+'l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff4d6"/>');
+ o.push('<path d="M'+(cx+4)+' '+(cy-22)+'A22 22 0 0 0 '+(cx+4)+' '+(cy+22)+'A12 22 0 0 1 '+(cx+4)+' '+(cy-22)+'Z" fill="url(#hgd)"/>');
+ o.push('<path d="M'+(cx+9)+' '+(cy-9)+'l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff4d6"/>');
  o.push('</svg>');return o.join("")}
 
 
@@ -674,12 +674,12 @@ function place(p){/* p: 0~1 펼침 */
 function spin(){ring.style.transform="rotate("+rot+"deg)"}
 var drift=0;(function idle(){requestAnimationFrame(idle);if(rit.hidden||phase!=="choose"||drag||still)return;if(Math.abs(vel)<.06&&held<0){rot+=.018;spin()}})();
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
-function intro(){phase="intro";sel=-1;pick.hidden=true;guide.classList.remove("off");rev.hidden=true;hand.classList.remove("go");void hand.offsetWidth;if(!still)hand.classList.add("go");
+function intro(){phase="intro";R$("rShade").style.opacity=0;sel=-1;pick.hidden=true;guide.classList.remove("off");rev.hidden=true;hand.classList.remove("go");void hand.offsetWidth;if(!still)hand.classList.add("go");
  var t0=performance.now(),D=still?1:1800,start=G.m?-200:-360,end=G.m?-90*0:0;
  (function f(now){var t=Math.min(1,(now-t0)/D),e=ease(t);
   rot=start+(end-start)*e;spin();place(e);
   wrap.style.transform="perspective(900px) rotateX("+(62*(1-e))+"deg) scale("+(.55+.45*e)+")";
-  if(t<1)requestAnimationFrame(f);else{phase="choose";wrap.style.transform="";}})(t0)}
+  if(t<1)requestAnimationFrame(f);else{phase="choose";wrap.style.transform="";R$("rShade").style.opacity=1}})(t0)}
 function open(tp,fr){topic=tp||"today";friend=fr||"";R$("rTopic").textContent=friend?friend+"님 대신 뽑는 중":((TOP[topic]&&TOP[topic].name)||"오늘의 카드");
  deck=Array.from({length:N},function(_,i){return i});for(var i=N-1;i>0;i--){var j=Math.random()*(i+1)|0,t=deck[i];deck[i]=deck[j];deck[j]=t}
  off.fill(0);ov.fill(0);otg.fill(0);tilt.fill(0);els.forEach(function(x){x.style.visibility="";x.style.transition="";x.classList.remove("lift","held")});R$("rGuide").innerHTML=friend?esc(friend)+"님을 떠올리면서<br>마음 가는 카드를 <b>위로 쭉 밀어 올려</b> 봐<small>옆으로 밀면 원이 돌아가</small>":"마음 가는 카드를<br><b>위로 쭉 밀어 올려</b> 봐<small>옆으로 밀면 원이 돌아가</small>";rit.hidden=false;loadPhoto(rit.querySelector(".photo"));document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();intro()}
