@@ -195,6 +195,7 @@ body.lock{overflow:hidden}
 .r-pick{position:absolute;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:6;animation:up .35s forwards}
 .r-pick[hidden]{display:none}
 .r-pick span{font-size:12px;color:rgba(255,255,255,.6)}
+@media(max-width:719px){.r-pick{bottom:auto;top:20%}}
 .flash{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#fff 0,rgba(255,246,216,.9) 12%,rgba(243,220,154,.3) 35%,transparent 60%);opacity:0}
 .flash.go{animation:flash .9s ease-out}
 @keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
@@ -403,7 +404,7 @@ var els=[],deck=[],G={},rot=0,sel=-1,phase="idle",vel=0,topic="today",ritSky=Sky
 for(var i=0;i<N;i++){var e=document.createElement("div");e.className="rc";e.dataset.i=i;e.setAttribute("role","button");e.tabIndex=-1;e.setAttribute("aria-label",(i+1)+"번째 카드");e.style.backgroundImage=backURL;ring.appendChild(e);els.push(e)}
 function geo(){var W=innerWidth,H=innerHeight,m=W<720;
  G.m=m;G.cx=W/2;
- if(m){G.R=Math.min(W*.92,H*.5);G.cy=H-Math.max(70,H*.1)+G.R*.18;G.cw=Math.max(52,Math.min(66,W*.16))}
+ if(m){G.R=Math.min(W*.92,H*.5);G.cy=H-30+G.R*.42;G.cw=Math.max(52,Math.min(66,W*.16))}
  else{G.R=Math.min(W*.3,H*.28);G.cy=H*.555;G.cw=Math.max(50,Math.min(78,G.R*.21))}
  G.ch=G.cw*412/240;
  wrap.style.left=G.cx+"px";wrap.style.top=G.cy+"px";
