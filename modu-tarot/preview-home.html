@@ -398,13 +398,13 @@ document.getElementById("tabs").addEventListener("click",function(e){var b=e.tar
 var R$=function(id){return document.getElementById(id)};
 var rit=R$("ritual"),wrap=R$("ringWrap"),ring=R$("ring3"),guide=R$("rGuide"),hand=R$("rHand"),pick=R$("rPick"),flash=R$("flash"),burst=R$("burst"),rev=R$("reveal");
 var CARDS=(window.SITE&&SITE.cards)||[],TOP=(window.SITE&&SITE.topics)||{};
-var N=78,backURL="url('data:image/svg+xml,"+encodeURIComponent(backSVG(DEF)).replace(/'/g,"%27")+"')";
+var N=78,backURL="url('data:image/svg+xml,"+encodeURIComponent(backSVG(DEF).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ')).replace(/'/g,"%27")+"')";
 var els=[],deck=[],G={},rot=0,sel=-1,phase="idle",vel=0,topic="today",ritSky=Sky(R$("rsky"),2600);
-for(var i=0;i<N;i++){var e=document.createElement("div");e.className="rc";e.dataset.i=i;e.style.backgroundImage=backURL;ring.appendChild(e);els.push(e)}
+for(var i=0;i<N;i++){var e=document.createElement("div");e.className="rc";e.dataset.i=i;e.setAttribute("role","button");e.tabIndex=-1;e.setAttribute("aria-label",(i+1)+"번째 카드");e.style.backgroundImage=backURL;ring.appendChild(e);els.push(e)}
 function geo(){var W=innerWidth,H=innerHeight,m=W<720;
  G.m=m;G.cx=W/2;
  if(m){G.R=Math.min(W*.92,H*.5);G.cy=H-Math.max(70,H*.1)+G.R*.18;G.cw=Math.max(52,Math.min(66,W*.16))}
- else{G.R=Math.min(W*.3,H*.34);G.cy=H*.58;G.cw=Math.max(48,Math.min(78,G.R*.2))}
+ else{G.R=Math.min(W*.3,H*.28);G.cy=H*.6;G.cw=Math.max(50,Math.min(78,G.R*.21))}
  G.ch=G.cw*412/240;
  wrap.style.left=G.cx+"px";wrap.style.top=G.cy+"px";
  hand.style.top=(m?G.cy-G.R-G.ch*1.2:G.cy-G.ch*.4)+"px";
@@ -447,6 +447,7 @@ function endDrag(e){if(!drag)return;var d=drag;drag=null;
  if(!d.moved&&d.c){choose(+d.c.dataset.i);return}
  if(d.moved&&!still){(function f(){if(drag||phase!=="choose")return;vel*=.94;if(Math.abs(vel)<.05)return;rot+=vel;spin();requestAnimationFrame(f)})()}}
 rit.addEventListener("pointerup",endDrag);rit.addEventListener("pointercancel",function(){if(drag&&drag.c&&sel!==+drag.c.dataset.i)drag.c.classList.remove("lift");drag=null});
+ring.addEventListener("keydown",function(e){var c=e.target.closest(".rc");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();if(phase==="choose")choose(+c.dataset.i)}});
 R$("rGo").onclick=function(){if(sel>=0)confirmPick()};
 /* 확정: 바깥으로 쭉 → 탕 빛 → 가운데로 크게 */
 function confirmPick(){if(phase!=="choose")return;phase="reveal";pick.hidden=true;
