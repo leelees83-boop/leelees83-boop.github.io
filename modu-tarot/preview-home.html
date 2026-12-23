@@ -172,6 +172,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* 뽑은 뒤: 상징 → 공유 → 홈으로 (스크롤) */
 .post{position:absolute;inset:0;z-index:9;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none}
 .post::-webkit-scrollbar{display:none}
+.post{-webkit-mask:linear-gradient(transparent 0,#000 76px);mask:linear-gradient(transparent 0,#000 76px)}
 .post>section{position:relative;max-width:620px;margin:0 auto;padding:28px var(--pad);text-align:center;opacity:0;transform:translateY(30px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1)}
 .post>section.in{opacity:1;transform:none}
 .post .k{font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--gold2);margin:0}
@@ -694,7 +695,7 @@ function showPost(b,ty,bh,idx,isRev,c){var tp=TOP[topic],line=topic!=="today"&&t
   R$("rAgain").onclick=function(){close();dive(topic,"")}}
  /* 첫 화면: 아래에 뭐가 더 있다는 걸 살짝 보여줌 */
  if(!still)setTimeout(function(){if(po.scrollTop<4)po.scrollTo({top:Math.min(120,innerHeight*.14),behavior:"smooth"})},700)}
-function goHome(){phase="home";rit.classList.add("leave");setTimeout(function(){close();burst.style.opacity="";var sh=R$("shop");scrollTo(0,sh.offsetTop-56)},560)}
+function goHome(){phase="home";var sh=R$("shop");scrollTo(0,sh.offsetTop-56);rit.classList.add("leave");setTimeout(function(){close();burst.style.opacity=""},580)}
 
 /* ===== 친구 점: 공유 이미지·링크·받은 화면 ===== */
 var S1=(window.SITE&&SITE.oneline)||{up:"",rev:""};
