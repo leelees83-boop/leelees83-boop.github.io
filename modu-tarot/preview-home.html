@@ -273,6 +273,48 @@ body.lock{overflow:hidden}
 .it .p{margin-top:6px;font-size:16px;font-weight:600}
 .it .p small{background:none;color:var(--grey);padding:0;font-weight:500}
 .bundle{border-radius:0;background:#111}
+
+/* 메인 흐름: 친구에게 오늘의 점 쳐주기 */
+.friend{background:linear-gradient(180deg,#0f0b1a 0%,#1c1430 100%);color:#fff;padding:clamp(56px,8vw,104px) 0}
+.friend .kick{color:var(--gold2)}
+.fr-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,64px);align-items:center;margin-top:8px}
+@media(max-width:899px){.fr-grid{grid-template-columns:1fr}}
+.friend h2{color:#fff}
+.friend .lead{color:rgba(255,255,255,.7)!important}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0}
+.steps3 div{border:1px solid rgba(243,220,154,.25);border-radius:16px;padding:14px;background:rgba(255,255,255,.04)}
+.steps3 b{display:block;color:var(--gold2);font-size:12px;letter-spacing:.14em}
+.steps3 span{font-size:14px;font-weight:600}
+.fr-form{display:flex;gap:10px;flex-wrap:wrap}
+.fr-form input{flex:1 1 200px;height:56px;border-radius:999px;border:1px solid rgba(243,220,154,.45);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:17px;padding:0 22px;outline:0}
+.fr-form input::placeholder{color:rgba(255,255,255,.45)}
+.fr-form input:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(243,220,154,.2)}
+.fr-form .pill{height:56px}
+.fr-note{margin:12px 0 0;font-size:12px;color:rgba(255,255,255,.5)}
+.fr-mock{position:relative;justify-self:center;width:min(78vw,330px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(243,220,154,.3);transform:rotate(3deg)}
+.fr-mock canvas{width:100%;height:100%;display:block}
+.fr-mock .tag{position:absolute;top:12px;left:12px;background:#fff;color:#111;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px}
+.share-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.share-row .pill{height:44px;font-size:14px;padding:0 18px}
+.share-prev{display:block;margin:10px auto 0;width:min(34vw,150px);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+/* 받은 점 화면 */
+.gift{position:fixed;inset:0;z-index:85;background:radial-gradient(120% 90% at 50% 40%,#2b1d52,#0a0714 75%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:auto}
+.gift[hidden]{display:none}
+.gift .from{font-size:14px;color:var(--gold2);letter-spacing:.06em;font-weight:700}
+.gift h2{margin:6px 0 18px;font-size:clamp(24px,4vw,36px);letter-spacing:-.03em;line-height:1.2}
+.gift .gc{width:min(56vw,260px);aspect-ratio:240/412;perspective:1200px;cursor:pointer}
+.gift .gc .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.7,.2,1)}
+.gift .gc.flip .in{transform:rotateY(180deg)}
+.gift .gc .bk,.gift .gc .fc{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 2px rgba(243,220,154,.7),0 0 50px 10px rgba(243,220,154,.35)}
+.gift .gc .bk svg{width:100%;height:100%;display:block}
+.gift .gc .fc{transform:rotateY(180deg);background:#fff}
+.gift .gc .fc img{width:100%;height:100%;object-fit:cover}
+.gift .gc .fc img.rev{transform:rotate(180deg)}
+.gift .tap{margin-top:14px;font-size:13px;color:rgba(255,255,255,.6);animation:breath 2.4s infinite}
+.gift .res{margin-top:16px;max-width:520px}
+.gift .res h3{margin:0;font-size:28px}
+.gift .res p{margin:6px 0 0;color:rgba(255,255,255,.8)}
+.gift .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
@@ -295,21 +337,35 @@ body.lock{overflow:hidden}
   <div class="gate-in">
     <span class="eyebrow">MODU TAROT</span>
     <h1><span>오늘의 운명,</span><br><span class="g">한 장에 담다</span></h1>
-    <p class="sub">별이 고른 카드 한 장. 하루 두 번 무료로 뽑아 봐.</p>
+    <p class="sub">친구 대신 카드 한 장 뽑아서 보내 줘. 내 카드도 하루 두 번 무료.</p>
     <div class="trio" id="trio" aria-hidden="true"></div>
-    <div class="ctas"><button class="pill gold" type="button" data-open="today">게임 시작하기 ✦</button><a class="pill ghost" href="#shop">아이템 구경</a></div>
+    <div class="ctas"><a class="pill gold" href="#friend" data-focus="frName">친구 점 쳐 주기 ✦</a><button class="pill ghost" type="button" data-open="today">내 카드 뽑기</button></div>
   </div>
   <div class="scroll-cue" aria-hidden="true">SCROLL<i></i></div>
 </section>
 
 <div class="ticker" aria-hidden="true"><span id="tick"></span></div>
 
+<section class="friend" id="friend" aria-labelledby="h-fr">
+  <div class="wrap fr-grid">
+    <div>
+      <p class="kick">FOR YOUR FRIEND</p>
+      <h2 id="h-fr" style="margin:6px 0 0;font-size:clamp(30px,4.6vw,58px);line-height:1.06;font-weight:900;letter-spacing:-.035em">친구에게<br>오늘의 점을 쳐 줘</h2>
+      <p class="lead" style="margin:12px 0 0">이름만 넣으면 내가 대신 카드를 뽑아 줄 수 있어. 결과는 예쁜 카드 이미지로 만들어서 바로 보내.</p>
+      <div class="steps3"><div><b>01</b><span>친구 이름 넣기</span></div><div><b>02</b><span>대신 한 장 뽑기</span></div><div><b>03</b><span>카드 이미지 보내기</span></div></div>
+      <form class="fr-form" id="frForm" autocomplete="off"><input id="frName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">대신 뽑아 주기 ✦</button></form>
+      <p class="fr-note">이름은 이 기기와 보내는 링크에만 들어가. 시안이라 저장은 안 해.</p>
+    </div>
+    <div class="fr-mock" aria-hidden="true"><span class="tag">보내는 이미지 예시</span><canvas id="frMock" width="540" height="960"></canvas></div>
+  </div>
+</section>
+
 <!-- 2. 게임하기 → 뽑기 -->
 <section class="sec play" id="play" aria-labelledby="h-play">
   <div class="wrap">
     <p class="kick">PLAY</p>
-    <h2 id="h-play">게임하기</h2>
-    <p class="lead">카드를 섞고, 마음 가는 한 장을 골라.</p>
+    <h2 id="h-play">내 카드 뽑기</h2>
+    <p class="lead">친구 점을 쳐 줬다면, 이제 내 차례. 카드를 섞고 마음 가는 한 장을 골라.</p>
     <div class="play-grid">
       <div class="draw">
         <div>
@@ -338,7 +394,7 @@ body.lock{overflow:hidden}
 <!-- 3. 아이템 -->
 <section class="sec shop" id="shop" aria-labelledby="h-shop">
   <div class="wrap">
-    <div class="shop-top"><div><p class="kick">ITEMS · 예시</p><h2 id="h-shop">나만의 덱을<br>꾸며 봐</h2><p>카드팩, 테두리, 카드 뒷면. 뽑을 때마다 내 스타일로.</p></div></div>
+    <div class="shop-top"><div><p class="kick">ITEMS · 예시</p><h2 id="h-shop">나만의 덱을<br>꾸며 봐</h2><p>카드팩, 테두리, 카드 뒷면. 뽑을 때마다 내 스타일로. 카드 그림은 심사를 거친 작가 덱만 들어와.</p></div></div>
     <p class="note">※ 시안용 가상 아이템이야. 이름·가격은 모두 예시고, 결제 기능은 없어.</p>
     <div class="duo">
       <a class="tile" href="#g-pack"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#5b3fb0,#140e26)" id="tilePack"></span><span class="cap"><p>새로 나온 카드팩</p><h3>황금 태양 팩</h3><span class="pl">구경하기</span></span></a>
@@ -392,6 +448,7 @@ body.lock{overflow:hidden}
   <div class="reveal" id="reveal" hidden aria-live="polite"></div>
   <span class="credit">배경: NASA/JPL-Caltech</span>
 </div>
+<div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 점"></div>
 <footer class="foot">© 2026 모두의 타로 · 첫 화면 시안 페이지 (검색 제외)<br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579·PIA14728). NASA가 이 사이트를 보증하거나 후원하지 않아.</footer>
 
 <script src="/modu-tarot/content.js" defer></script>
@@ -491,7 +548,7 @@ var R$=function(id){return document.getElementById(id)};
 var rit=R$("ritual"),wrap=R$("ringWrap"),ring=R$("ring3"),guide=R$("rGuide"),hand=R$("rHand"),pick=R$("rPick"),flash=R$("flash"),burst=R$("burst"),rev=R$("reveal");
 var CARDS=(window.SITE&&SITE.cards)||[],TOP=(window.SITE&&SITE.topics)||{};
 var N=78,backURL="url('data:image/svg+xml,"+encodeURIComponent(backSVG(DEF).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ')).replace(/'/g,"%27")+"')";
-var els=[],deck=[],G={},rot=0,sel=-1,phase="idle",vel=0,topic="today",ritSky=Sky(R$("rsky"),6000);
+var friend="",els=[],deck=[],G={},rot=0,sel=-1,phase="idle",vel=0,topic="today",ritSky=Sky(R$("rsky"),6000);
 for(var i=0;i<N;i++){var e=document.createElement("div");e.className="rc";e.dataset.i=i;e.setAttribute("role","button");e.tabIndex=-1;e.setAttribute("aria-label",(i+1)+"번째 카드");e.style.backgroundImage=backURL;ring.appendChild(e);els.push(e)}
 function geo(){var W=innerWidth,H=innerHeight,m=W<720;
  G.m=m;G.cx=W/2;
@@ -513,12 +570,12 @@ function intro(){phase="intro";sel=-1;pick.hidden=true;guide.classList.remove("o
   rot=start+(end-start)*e;spin();place(e);
   wrap.style.transform="perspective(900px) rotateX("+(62*(1-e))+"deg) scale("+(.55+.45*e)+")";
   if(t<1)requestAnimationFrame(f);else{phase="choose";wrap.style.transform="";}})(t0)}
-function open(tp){topic=tp||"today";R$("rTopic").textContent=(TOP[topic]&&TOP[topic].name)||"오늘의 카드";
+function open(tp,fr){topic=tp||"today";friend=fr||"";R$("rTopic").textContent=friend?friend+"님 대신 뽑는 중":((TOP[topic]&&TOP[topic].name)||"오늘의 카드");
  deck=Array.from({length:N},function(_,i){return i});for(var i=N-1;i>0;i--){var j=Math.random()*(i+1)|0,t=deck[i];deck[i]=deck[j];deck[j]=t}
- els.forEach(function(x){x.style.visibility="";x.style.transition="";x.classList.remove("lift")});rit.hidden=false;loadPhoto(rit.querySelector(".photo"));document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();intro()}
+ els.forEach(function(x){x.style.visibility="";x.style.transition="";x.classList.remove("lift")});R$("rGuide").innerHTML=friend?esc(friend)+"님을 떠올리면서<br><b>마음 가는 한 장</b>을 눌러 봐<small>손가락이나 마우스로 원을 돌릴 수 있어</small>":"카드를 빙글 돌려서<br><b>마음 가는 한 장</b>을 눌러 봐<small>손가락이나 마우스로 원을 돌릴 수 있어</small>";rit.hidden=false;loadPhoto(rit.querySelector(".photo"));document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();intro()}
 function close(){rit.hidden=true;document.body.classList.remove("lock");ritSky.stop();gateSky.start();clearBig();phase="idle"}
 function clearBig(){var b=document.querySelector(".big");if(b)b.remove();burst.classList.remove("on");rev.hidden=true;wrap.style.opacity="";wrap.style.transition=""}
-document.addEventListener("click",function(e){var o=e.target.closest("[data-open]");if(o){e.preventDefault();open(o.dataset.open)}});
+document.addEventListener("click",function(e){var o=e.target.closest("[data-open]");if(o){e.preventDefault();open(o.dataset.open)}var f=e.target.closest("[data-focus]");if(f){setTimeout(function(){var i=document.getElementById(f.dataset.focus);i&&i.focus({preventScroll:true})},500)}});
 R$("rX").onclick=close;addEventListener("keydown",function(e){if(e.key==="Escape"&&!rit.hidden)close()});
 addEventListener("resize",function(){if(rit.hidden)return;geo();if(phase!=="intro")place(1)});
 function choose(i){if(sel===i){confirmPick();return}
@@ -563,9 +620,58 @@ function confirmPick(){if(phase!=="choose")return;phase="reveal";pick.hidden=tru
   setTimeout(function(){burst.classList.add("on");b.classList.add("flip");flash.classList.remove("go");void flash.offsetWidth;flash.style.setProperty("--fx","50%");flash.style.setProperty("--fy",(ty+bh/2)+"px");flash.classList.add("go")},still?1:820);
   setTimeout(function(){
    var tp=TOP[topic],line=topic!=="today"&&tp&&tp.up?(isRev?tp.rev:tp.up):"";
+   if(friend){var oneF=(isRev?S1.rev:S1.up);rev.innerHTML='<p class="k">'+esc(friend)+'님의 오늘 카드 · '+(isRev?"역방향":"정방향")+'</p><h3>'+c.n+'</h3><p class="kw">'+(isRev?c.r:c.a)+'</p><div class="share-row"><button class="pill gold" type="button" id="shGo">친구에게 보내기</button><button class="pill ghost" type="button" id="shSave">이미지 저장</button><button class="pill ghost" type="button" id="shCopy">링크 복사</button></div><p class="nt" id="shMsg">카카오톡·인스타 등 휴대폰 공유창으로 보내져. 시안이라 기록은 안 남아</p>';rev.hidden=false;wireShare(friend,idx,isRev);R$("rX").focus();return}
    rev.innerHTML='<p class="k">'+((tp&&tp.name)||"오늘의 카드")+' · '+(isRev?"역방향":"정방향")+'</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><p class="kw">'+(line||(isRev?c.r:c.a)||"")+'</p><div class="btns"><button class="pill gold" type="button" id="rAgain">다시 뽑기</button><a class="pill ghost" href="/modu-tarot/cards.html#'+idx+'">풀이 자세히</a></div><p class="nt">시안이라 기록·횟수는 안 남아</p>';
    rev.hidden=false;R$("rAgain").onclick=function(){el.style.visibility="";clearBig();els.forEach(function(x){x.classList.remove("lift")});open(topic)}},still?1:1700)
  },still?1:380)}
+
+/* ===== 친구 점: 공유 이미지·링크·받은 화면 ===== */
+var S1=(window.SITE&&SITE.oneline)||{up:"",rev:""};
+function esc(t){return String(t).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+function cleanName(t){return String(t||"").replace(/[<>\\/"'`{}]/g,"").trim().slice(0,10)}
+var imgCache={};function loadImg(src){return imgCache[src]||(imgCache[src]=new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=src}))}
+function wrapText(cx,t,x,y,max,lh){var w=t.split(" "),line="",yy=y;for(var i=0;i<w.length;i++){var test=line?line+" "+w[i]:w[i];if(cx.measureText(test).width>max&&line){cx.fillText(line,x,yy);line=w[i];yy+=lh}else line=test}cx.fillText(line,x,yy);return yy}
+function rr(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function drawShare(cv,name,idx,isRev){var W=cv.width,H=cv.height,k=W/1080,cx=cv.getContext("2d"),c=CARDS[idx]||{n:"",a:"",r:""};
+ return loadImg(C+idx+".webp").then(function(im){
+  var g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#2a1d4a");g.addColorStop(.55,"#160f2b");g.addColorStop(1,"#07050d");cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  var rg=cx.createRadialGradient(W/2,H*.42,10,W/2,H*.42,W*.75);rg.addColorStop(0,"rgba(243,220,154,.35)");rg.addColorStop(1,"rgba(243,220,154,0)");cx.fillStyle=rg;cx.fillRect(0,0,W,H);
+  var seed=idx*97+7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+  for(var i=0;i<260;i++){cx.globalAlpha=.3+rnd()*.7;cx.fillStyle=i%7?"#fff":"#f3dc9a";cx.beginPath();cx.arc(rnd()*W,rnd()*H,(rnd()*2.2+.4)*k,0,6.283);cx.fill()}cx.globalAlpha=1;
+  cx.save();cx.translate(W/2,H*.44);cx.strokeStyle="rgba(243,220,154,.35)";cx.lineWidth=2*k;cx.beginPath();cx.arc(0,0,440*k,0,6.283);cx.stroke();cx.setLineDash([6*k,12*k]);cx.beginPath();cx.arc(0,0,380*k,0,6.283);cx.stroke();cx.restore();
+  cx.textAlign="center";cx.fillStyle="#f3dc9a";cx.font="800 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText("✦ 모두의 타로",W/2,140*k);
+  cx.fillStyle="#fff";cx.font="800 "+(64*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText((name||"친구")+"님을 위한",W/2,250*k);cx.fillText("오늘의 카드",W/2,330*k);
+  var cw=520*k,ch=cw*412/240,x=W/2-cw/2,y=H*.44-ch/2+20*k;
+  cx.save();cx.shadowColor="rgba(243,220,154,.7)";cx.shadowBlur=60*k;rr(cx,x-12*k,y-12*k,cw+24*k,ch+24*k,30*k);cx.fillStyle="#f3dc9a";cx.fill();cx.restore();
+  cx.save();rr(cx,x,y,cw,ch,20*k);cx.clip();if(isRev){cx.translate(W/2,y+ch/2);cx.rotate(Math.PI);cx.drawImage(im,-cw/2,-ch/2,cw,ch)}else cx.drawImage(im,x,y,cw,ch);cx.restore();
+  var ty=y+ch+110*k;cx.fillStyle="#fff";cx.font="900 "+(76*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText(c.n,W/2,ty);
+  cx.fillStyle="#f3dc9a";cx.font="700 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText((isRev?"역방향":"정방향")+" · "+(isRev?c.r:c.a),W/2,ty+66*k);
+  cx.fillStyle="rgba(255,255,255,.85)";cx.font="500 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";wrapText(cx,isRev?S1.rev:S1.up,W/2,ty+140*k,860*k,50*k);
+  cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 "+(28*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText("너도 친구 점 쳐 줘 → 모두의 타로",W/2,H-80*k);
+ })}
+function shareURL(name,idx,isRev){return location.origin+location.pathname+"?to="+encodeURIComponent(name)+"&c="+idx+"&r="+(isRev?1:0)}
+function wireShare(name,idx,isRev){var cv=document.createElement("canvas");cv.width=1080;cv.height=1920;var url=shareURL(name,idx,isRev),msg=R$("shMsg"),ready=drawShare(cv,name,idx,isRev),blobP=ready.then(function(){return new Promise(function(r){cv.toBlob(r,"image/png")})});
+ var text=name+"님, 오늘의 카드를 뽑아 왔어 ✦";
+ R$("shGo").onclick=function(){blobP.then(function(b){var f=new File([b],"modu-tarot-"+idx+".png",{type:"image/png"});
+   if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:text+" "+url});
+   if(navigator.share)return navigator.share({title:"모두의 타로",text:text,url:url});
+   return copy(url).then(function(){msg.textContent="이 기기엔 공유창이 없어서 링크를 복사했어. 메신저에 붙여 넣어 줘."})}).catch(function(){})};
+ R$("shSave").onclick=function(){blobP.then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="modu-tarot-"+idx+".png";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);msg.textContent="이미지를 저장했어."})};
+ R$("shCopy").onclick=function(){copy(url).then(function(){msg.textContent="링크를 복사했어."})};
+ ready.then(function(){var im=new Image();im.className="share-prev";im.alt="보낼 이미지 미리보기";im.src=cv.toDataURL("image/jpeg",.7);rev.insertBefore(im,rev.querySelector(".share-row"))});}
+function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);return new Promise(function(ok){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove();ok()})}
+R$("frForm").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("frName").value);if(!n){R$("frName").focus();R$("frName").placeholder="친구 이름을 넣어 줘";return}open("today",n)});
+/* 예시 이미지 */
+drawShare(R$("frMock"),"지민",17,false).catch(function(){});
+/* 받은 링크로 들어온 경우 */
+(function(){var q=new URLSearchParams(location.search),ci=parseInt(q.get("c"),10);if(isNaN(ci)||ci<0||ci>=CARDS.length)return;var n=cleanName(q.get("to")),isR=q.get("r")==="1",c=CARDS[ci],gift=R$("gift");
+ gift.innerHTML='<p class="from">누군가 너를 위해 뽑은 카드</p><h2>'+(n?esc(n)+'님의':'너의')+' 오늘의 카드</h2><div class="gc" id="gc" role="button" tabindex="0" aria-label="카드 뒤집기"><div class="in"><div class="bk">'+backSVG(DEF).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ')+'</div><div class="fc"><img src="'+C+ci+'.webp" alt="'+c.n+'"'+(isR?' class="rev"':'')+'></div></div></div><p class="tap" id="gTap">카드를 눌러서 뒤집어 봐</p><div class="res" id="gRes" hidden><h3>'+c.n+'</h3><p>'+(isR?"역방향":"정방향")+' · '+(isR?c.r:c.a)+'</p><p>'+esc(isR?S1.rev:S1.up)+'</p></div><div class="btns" id="gBtns" hidden><a class="pill gold" href="#friend" id="gBack">나도 친구 점 쳐 주기 ✦</a><button class="pill ghost" type="button" id="gMine">내 카드 뽑기</button></div>';
+ gift.hidden=false;document.body.classList.add("lock");
+ function flip(){var g=R$("gc");if(g.classList.contains("flip"))return;g.classList.add("flip");R$("gTap").hidden=true;setTimeout(function(){R$("gRes").hidden=false;R$("gBtns").hidden=false},700)}
+ R$("gc").onclick=flip;R$("gc").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
+ function shut(){gift.hidden=true;document.body.classList.remove("lock");history.replaceState(null,"",location.pathname)}
+ R$("gBack").onclick=function(){shut();setTimeout(function(){R$("frName").focus({preventScroll:true})},500)};
+ R$("gMine").onclick=function(){shut();open("today")};})();
 
 });
 </script>
