@@ -463,11 +463,11 @@ function confirmPick(){if(phase!=="choose")return;phase="reveal";pick.hidden=tru
   if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
   /* 3) 가운데로 크게 */
   var W=innerWidth,H=innerHeight,bw=Math.min(W*.5,(H*.52)*240/412,280),bh=bw*412/240;
-  var b=document.createElement("div");b.className="big";b.style.width=G.cw+"px";b.style.height=G.ch+"px";
+  var b=document.createElement("div");b.className="big";b.style.width=bw+"px";b.style.height=bh+"px";
   b.innerHTML='<div class="in"><div class="bk" style="background-image:'+backURL.replace(/"/g,"&quot;")+'"></div><div class="fc"><img src="'+C+idx+'.webp" alt="'+c.n+'"'+(isRev?' class="rev"':'')+'></div></div>';
-  b.style.setProperty("--s",(bw/G.cw).toFixed(3));rit.appendChild(b);el.style.visibility="hidden";
-  var sx=r2.left+r2.width/2-G.cw/2,sy=r2.top+r2.height/2-G.ch/2,tx=W/2-bw/2,ty=Math.max(64,H*.42-bh/2);
-  b.animate([{transform:"translate("+sx+"px,"+sy+"px) rotate("+a+"deg) scale(1)"},{offset:.45,transform:"translate("+((sx+tx)/2)+"px,"+(Math.min(sy,ty)-30)+"px) rotate("+(a/2)+"deg) scale("+(bw/G.cw*.7)+")"},{transform:"translate("+(tx+(bw-G.cw)/2)+"px,"+(ty+(bh-G.ch)/2)+"px) rotate(0deg) scale("+(bw/G.cw)+")"}],{duration:still?1:800,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
+  rit.appendChild(b);el.style.visibility="hidden";
+  var k=G.cw/bw,cxs=r2.left+r2.width/2,cys=r2.top+r2.height/2,tx=W/2-bw/2,ty=Math.max(64,H*.42-bh/2);
+  b.animate([{transform:"translate("+(cxs-bw/2)+"px,"+(cys-bh/2)+"px) rotate("+a+"deg) scale("+k+")"},{offset:.45,transform:"translate("+((cxs-bw/2+tx)/2)+"px,"+(Math.min(cys-bh/2,ty)-30)+"px) rotate("+(a/2)+"deg) scale("+((k+1)/2*.9)+")"},{transform:"translate("+tx+"px,"+ty+"px) rotate(0deg) scale(1)"}],{duration:still?1:800,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
   wrap.style.transition="opacity .6s";wrap.style.opacity=".15";
   setTimeout(function(){burst.classList.add("on");b.classList.add("flip");flash.classList.remove("go");void flash.offsetWidth;flash.style.setProperty("--fx","50%");flash.style.setProperty("--fy",(ty+bh/2)+"px");flash.classList.add("go")},still?1:820);
   setTimeout(function(){
