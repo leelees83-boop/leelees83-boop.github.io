@@ -689,7 +689,7 @@ document.addEventListener("click",function(e){var o=e.target.closest("[data-open
 R$("rX").onclick=close;addEventListener("keydown",function(e){if(e.key==="Escape"&&!rit.hidden)close()});
 addEventListener("resize",function(){if(rit.hidden)return;geo();if(phase!=="intro")place(1)});
 /* ===== 카드 끌어올리기 (스프링·관성, 자체 물리 코드) ===== */
-function HALF(){return G.ch*(G.m?.5:.36)}
+function HALF(){return G.ch*(G.m?.5:.3)}
 var tilt=new Float32Array(78);
 function setT(i){els[i].style.transform="rotate("+(i*360/N)+"deg) translateY("+(-(G.R+off[i]))+"px) rotate("+tilt[i]+"deg)"}
 var physOn=false,physLast=0,held=-1;
