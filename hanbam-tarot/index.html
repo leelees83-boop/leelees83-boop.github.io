@@ -373,6 +373,16 @@ body.lock{overflow:hidden}
 .ring3 .rc.lift,.ring3 .rc.pk,.ring3.lay .rc{will-change:transform}.ring3.anim .rc{will-change:transform,opacity}
 .ring3.anim .rc{box-shadow:-2px 3px 0 rgba(0,0,0,.32),0 0 0 1px rgba(226,189,98,.55);transition:none}
 .r-hub{position:absolute;border-radius:50%;pointer-events:auto;cursor:grab;touch-action:none;opacity:0;transition:opacity .8s,box-shadow .3s;box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 26px rgba(243,220,154,.28)}
+
+.r-hub .mv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;border-radius:50%}
+.r-hub .mv .spin{transform-box:fill-box;transform-origin:center;transform:rotate(calc(var(--rot,0deg) * var(--k)))}
+.r-hub .mv .bal{transform-box:fill-box;transform-origin:center;animation:mvBal 1.6s ease-in-out infinite alternate}
+@keyframes mvBal{from{transform:rotate(-55deg)}to{transform:rotate(55deg)}}
+.r-hub .mv .rotor{transform-box:fill-box;transform-origin:center;animation:mvRot 40s linear infinite}
+@keyframes mvRot{to{transform:rotate(-360deg)}}
+.r-hub .mv .jg{animation:mvJg 2.8s ease-in-out infinite}
+@keyframes mvJg{50%{opacity:.75}}
+@media(prefers-reduced-motion:reduce){.r-hub .mv .bal,.r-hub .mv .rotor,.r-hub .mv .jg{animation:none}}
 .r-hub img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .r-hub::after{content:"";position:absolute;inset:-3%;border-radius:50%;border:2px solid rgba(243,220,154,.5);animation:gearHint 1.8s ease-out infinite;pointer-events:none}
 .r-hub.used::after{display:none}.r-hub.grab{cursor:grabbing;box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 44px rgba(243,220,154,.6)}
@@ -551,7 +561,7 @@ body.lock{overflow:hidden}
   <i class="orb" aria-hidden="true"></i><i class="orb" aria-hidden="true"></i><i class="orb" aria-hidden="true"></i>
   <div class="r-top"><span id="rTopic">오늘의 카드</span><div class="r-pk" role="group" aria-label="카드팩 모양"><button type="button" data-pk="classic">1 클래식</button><button type="button" data-pk="fancy">2 화려</button></div><button class="r-x" id="rX" type="button" aria-label="닫기">✕</button></div>
   <div class="r-pk r-dk" role="group" aria-label="덱 고르기"><button type="button" data-dk="basic">기본 덱</button><button type="button" data-dk="dalbit">달빛하루</button></div>
-  <p class="r-guide off" id="rGuide">위 톱니바퀴를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small></p>
+  <p class="r-guide off" id="rGuide">위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small></p>
   <div class="ring-wrap" id="ringWrap"><div class="ring3" id="ring3"></div></div>
   <div class="burst" id="burst" aria-hidden="true"></div>
   <div class="flash" id="flash" aria-hidden="true"></div>
@@ -709,7 +719,44 @@ function setBg(url,cls){var L=rit.querySelectorAll(".rbg"),nx=L[bgL^1],cur=L[bgL
 var PACK=(location.search.match(/[?&]pack=(classic|fancy)/)||[])[1]||(function(){try{return localStorage.getItem("mtPack")}catch(_){return null}})()||"fancy"; /* 카드팩: 1 클래식 / 2 화려(기본) */ /* 역방향 옵션: 기본 꺼짐 (정방향만). ?rev=1 로만 켬 */
 var friend="",els=[],deck=[],G={},sel=-1,hov=-1,phase="idle",topic="today",ritSky=Sky(R$("rsky"),6000),runId=0,drag=false,liftOn=false;
 var X=new Float32Array(N),Y=new Float32Array(N),A=new Float32Array(N),S=new Float32Array(N).fill(1),O=new Float32Array(N).fill(1),lift=new Float32Array(N),ltg=new Float32Array(N);
-var glow=document.createElement("div");glow.className="r-glow";ring.appendChild(glow);var hub=document.createElement("div");hub.className="r-hub";var grip=document.createElement("div");grip.className="r-grip";grip.setAttribute("role","slider");grip.tabIndex=0;grip.setAttribute("aria-label","톱니바퀴 돌리기 (좌우 화살표)");grip.setAttribute("aria-valuemin","0");grip.setAttribute("aria-valuemax","360");grip.innerHTML="<i>‹</i><span>톱니를 잡고 돌려</span><i>›</i>";rit.appendChild(grip);hub.innerHTML='<img src="/hanbam-tarot/assets/gear.webp" alt="">';ring.appendChild(hub);
+/* 달 시계 무브먼트: 코드로 그린 그림 (사진·상표 없음). 톱니는 바퀴 회전(--rot)에 맞춰 돌고, 밸런스는 혼자 흔들려 */
+function moonMovement(){
+ function f(n){return n.toFixed(2)}
+ function gp(r,n,d){var p="",s=Math.PI*2/n;for(var i=0;i<n;i++){var a=i*s;[[a,r-d],[a+s*.18,r],[a+s*.48,r],[a+s*.66,r-d]].forEach(function(q,j){p+=(i+j?"L":"M")+f(Math.cos(q[0])*q[1])+" "+f(Math.sin(q[0])*q[1])})}return p+"Z"}
+ function gear(x,y,r,n,k,fill){var sp="";for(var i=0;i<5;i++){var a=i*Math.PI*2/5,b=a+.5;sp+='<path d="M'+f(Math.cos(a)*r*.22)+' '+f(Math.sin(a)*r*.22)+'Q'+f(Math.cos(b)*r*.55)+' '+f(Math.sin(b)*r*.55)+' '+f(Math.cos(a+.9)*r*.76)+' '+f(Math.sin(a+.9)*r*.76)+'" stroke="'+fill+'" stroke-width="'+f(r*.12)+'" fill="none" stroke-linecap="round"/>'}
+  return '<g transform="translate('+x+' '+y+')"><g class="spin" style="--k:'+k+'"><path d="'+gp(r,n,r*.09+1)+'" fill="'+fill+'" stroke="#3a2a12" stroke-width=".35"/><circle r="'+f(r*.78)+'" fill="#120c26"/><circle r="'+f(r*.78)+'" fill="none" stroke="#e8e2ff" stroke-opacity=".18" stroke-width=".4"/>'+sp+'<circle r="'+f(r*.26)+'" fill="'+fill+'"/><circle r="'+f(r*.12)+'" fill="url(#mvJw)"/></g></g>'}
+ function jewel(x,y,r){return '<g transform="translate('+x+' '+y+')"><circle class="jg" r="'+f(r*2.4)+'" fill="#b46bff" opacity=".35" filter="url(#mvBl)"/><circle r="'+r+'" fill="url(#mvJw)"/><circle cx="'+f(-r*.35)+'" cy="'+f(-r*.35)+'" r="'+f(r*.3)+'" fill="#fff" opacity=".8"/></g>'}
+ function screw(x,y,a){return '<g transform="translate('+x+' '+y+') rotate('+a+')"><circle r="3.2" fill="url(#mvSil)" stroke="#5d5878" stroke-width=".4"/><path d="M-2.4 0H2.4" stroke="#4a4566" stroke-width=".9"/></g>'}
+ var ros="",con="",tk="",st="",hs="";
+ for(var i=0;i<40;i++){var a=i*Math.PI/20;ros+='<circle cx="'+f(Math.cos(a)*30)+'" cy="'+f(Math.sin(a)*30)+'" r="30"/>'}
+ for(var r=64;r<=90;r+=2.2)con+='<circle r="'+f(r)+'"/>';
+ for(i=0;i<60;i++){var a2=i*Math.PI/30,r1=i%5?89:85.5;tk+='<path d="M'+f(Math.cos(a2)*r1)+' '+f(Math.sin(a2)*r1)+'L'+f(Math.cos(a2)*92.5)+' '+f(Math.sin(a2)*92.5)+'"/>'}
+ [[-70,-52,1.4],[66,-58,1],[78,30,1.3],[-80,24,1],[-20,-82,1.1],[24,80,1.2],[-56,70,.9],[8,-30,.8]].forEach(function(s){st+='<path transform="translate('+s[0]+' '+s[1]+') scale('+s[2]+')" d="M0-3.2L.7-.7 3.2 0 .7.7 0 3.2-.7.7-3.2 0-.7-.7Z" fill="#f3e6b6"/>'});
+ for(var t=0,pts=[];t<=6*Math.PI;t+=.25){var rr=2.4+t*.5;pts.push(f(Math.cos(t)*rr)+" "+f(Math.sin(t)*rr))}hs='<path d="M'+pts.join("L")+'" fill="none" stroke="#e9e4fb" stroke-width=".45" opacity=".85"/>';
+ var ph=[[0,-76,1],[76,0,.5],[0,76,0],[-76,0,.22]].map(function(p){var d=2*6*p[2];return '<g transform="translate('+p[0]+' '+p[1]+')"><circle r="6" fill="#2a2440" stroke="#cfc8ee" stroke-opacity=".5" stroke-width=".4"/>'+(p[2]>0?'<circle r="6" fill="url(#mvSil)" mask="url(#mvM'+p[2]+')"/>':'')+'</g>'+(p[2]>0&&p[2]<1?'':'')}).join("");
+ var masks=[.5,.22].map(function(v){return '<mask id="mvM'+v+'"><rect x="-7" y="-7" width="14" height="14" fill="#fff"/><circle cx="'+f(-12*v)+'" r="6" fill="#000"/></mask>'}).join("")+'<mask id="mvM1"><rect x="-7" y="-7" width="14" height="14" fill="#fff"/></mask>';
+ return '<svg class="mv" viewBox="-100 -100 200 200" aria-hidden="true"><defs>'+
+  '<radialGradient id="mvBase" cx="0" cy="0" r="100" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2b2154"/><stop offset=".72" stop-color="#140e2a"/><stop offset="1" stop-color="#06040e"/></radialGradient>'+
+  '<linearGradient id="mvSil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f5ff"/><stop offset=".5" stop-color="#a8a2c6"/><stop offset="1" stop-color="#ebe7f8"/></linearGradient>'+
+  '<linearGradient id="mvGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7a8"/><stop offset=".5" stop-color="#c39437"/><stop offset="1" stop-color="#f3d27a"/></linearGradient>'+
+  '<radialGradient id="mvJw"><stop offset="0" stop-color="#f6e3ff"/><stop offset=".45" stop-color="#b46bff"/><stop offset="1" stop-color="#3f1677"/></radialGradient>'+
+  '<filter id="mvBl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2"/></filter>'+masks+'</defs>'+
+  '<circle r="99" fill="url(#mvBase)"/>'+
+  '<g fill="none" stroke="#d9d2f6" stroke-opacity=".12" stroke-width=".35">'+ros+'</g>'+
+  '<g fill="none" stroke="#d9d2f6" stroke-opacity=".14" stroke-width=".3">'+con+'</g>'+
+  '<circle r="96.5" fill="none" stroke="url(#mvSil)" stroke-width="3"/><circle r="93.6" fill="none" stroke="#f3d27a" stroke-opacity=".55" stroke-width=".6"/>'+
+  '<g stroke="#ece8fa" stroke-width=".6" opacity=".7">'+tk+'</g>'+ph+st+
+  gear(-50,24,24,30,-2.2,"url(#mvGold)")+gear(34,40,16,22,3.3,"url(#mvSil)")+gear(50,-24,12,16,-4.4,"url(#mvGold)")+gear(-8,56,9,12,5.9,"url(#mvSil)")+
+  '<path d="M-74 -8C-60 -48 -20 -66 22 -62C10 -52 -2 -46 -14 -34C-30 -30 -48 -22 -60 -2Z" fill="url(#mvSil)" opacity=".92" stroke="#f3d27a" stroke-opacity=".6" stroke-width=".5"/>'+
+  '<path d="M18 62C40 60 62 44 70 18C60 26 50 30 40 30C34 44 28 54 18 62Z" fill="url(#mvSil)" opacity=".9" stroke="#f3d27a" stroke-opacity=".6" stroke-width=".5"/>'+
+  screw(-62,-20,20)+screw(8,-58,70)+screw(58,30,-30)+screw(24,58,45)+
+  '<g transform="translate(-34 -40)"><g class="bal"><circle r="16" fill="none" stroke="url(#mvGold)" stroke-width="2.4"/><circle r="16" fill="none" stroke="#3a2a12" stroke-width=".3"/>'+[0,1,2,3].map(function(i){var a=i*Math.PI/2+.4;return '<path d="M0 0L'+f(Math.cos(a)*15)+' '+f(Math.sin(a)*15)+'" stroke="url(#mvGold)" stroke-width="1.4"/>'}).join("")+hs+'<circle r="2.6" fill="url(#mvJw)"/></g></g>'+
+  '<g class="rotor"><circle r="36" fill="none"/><path d="M0 -34A34 34 0 1 0 0 34A42 42 0 0 1 0 -34Z" fill="url(#mvSil)" stroke="#f3d27a" stroke-width=".7" opacity=".95"/><path d="M-6 -26A27 27 0 0 0 -6 26" fill="none" stroke="#7d76a0" stroke-width=".4" stroke-dasharray="1.2 1.6"/></g>'+
+  '<circle r="17" fill="url(#mvSil)"/><circle cx="-5" cy="-4" r="3.6" fill="#8e87ad" opacity=".45"/><circle cx="6" cy="5" r="2.4" fill="#8e87ad" opacity=".4"/><circle cx="4" cy="-8" r="1.6" fill="#8e87ad" opacity=".4"/><circle r="17" fill="none" stroke="#f3d27a" stroke-opacity=".7" stroke-width=".7"/>'+
+  jewel(0,0,3.2)+jewel(14,-64,2.2)+jewel(-66,-4,2.2)+jewel(62,8,2.2)+jewel(-16,66,2)+jewel(34,40,2)+jewel(50,-24,1.8)+
+  '</svg>';
+}
+var glow=document.createElement("div");glow.className="r-glow";ring.appendChild(glow);var hub=document.createElement("div");hub.className="r-hub";var grip=document.createElement("div");grip.className="r-grip";grip.setAttribute("role","slider");grip.tabIndex=0;grip.setAttribute("aria-label","달 시계 돌리기 (좌우 화살표)");grip.setAttribute("aria-valuemin","0");grip.setAttribute("aria-valuemax","360");grip.innerHTML="<i>‹</i><span>달 시계를 잡고 돌려</span><i>›</i>";rit.appendChild(grip);hub.innerHTML=moonMovement();ring.appendChild(hub);
 for(var i=0;i<N;i++){var e=document.createElement("div");e.className="rc";e.dataset.i=i;e.setAttribute("aria-hidden","true");ring.appendChild(e);els.push(e)}
 var seal=document.createElement("div");seal.className="r-seal";seal.innerHTML="<b>TAROT</b><i>78</i>";ring.appendChild(seal);
 function cl1(x){return x<0?0:x>1?1:x}
@@ -757,7 +804,7 @@ function rise(){var cx=G.cx,cy=G.cy;
 function wheelMode(){for(var i=0;i<N;i++){var p=wpos(i,0,0,G.R+zz(i),1,180);X[i]=p.x;Y[i]=p.y;A[i]=p.a;S[i]=1;O[i]=1;put(i)}spin()}
 var DBG=/dbg/.test(location.search)?document.body.appendChild(Object.assign(document.createElement("div"),{style:"position:fixed;left:8px;top:70px;z-index:99;color:#0f0;font:12px monospace;background:#000a;padding:4px;pointer-events:none"})):null;
 function dbg(){if(!DBG)return;var t="rot="+rot.toFixed(1)+" hov="+hov;if(hov>=0){var b=els[hov].getBoundingClientRect();t+=" at "+(b.left+b.width/2|0)+","+(b.top+b.height/2|0);els.forEach(function(e){e.style.outline=""});els[hov].style.outline="4px solid red"}DBG.textContent=t}
-var spinQ=false;function spin(){if(spinQ)return;spinQ=true;requestAnimationFrame(spinNow)}function spinNow(){spinQ=false;if(phase==="intro")return;dbg();ring.style.transform="translate3d("+G.wx.toFixed(1)+"px,"+G.wy.toFixed(1)+"px,0) rotate("+rot.toFixed(3)+"deg)";grip.setAttribute("aria-valuenow",String(Math.round(((rot%360)+360)%360)))}
+var spinQ=false;function spin(){if(spinQ)return;spinQ=true;requestAnimationFrame(spinNow)}function spinNow(){spinQ=false;if(phase==="intro")return;dbg();ring.style.transform="translate3d("+G.wx.toFixed(1)+"px,"+G.wy.toFixed(1)+"px,0) rotate("+rot.toFixed(3)+"deg)";hub.style.setProperty("--rot",rot.toFixed(2)+"deg");grip.setAttribute("aria-valuenow",String(Math.round(((rot%360)+360)%360)))}
 function placeFan(){wheelMode()}
 function idleSpin(){var id=runId;(function f(){if(id!==runId||phase!=="choose")return;if(!touched&&!still&&!spinOn&&grab<0){rot+=.03;spin()}requestAnimationFrame(f)})()}
 /* 룰렛 손맛: 카드 한 장 지날 때마다 따락 (소리 + 안드로이드 진동) */
@@ -774,7 +821,7 @@ function coast(){if(spinOn)return;spinOn=true;var id=runId,last=performance.now(
 function open(tp,fr){runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textContent=friend?friend+"님 대신 뽑는 중":((TOP[topic]&&TOP[topic].name)||"오늘의 카드");
  deck=Array.from({length:N},function(_,i){return i});for(var i=N-1;i>0;i--){var j=Math.random()*(i+1)|0,t=deck[i];deck[i]=deck[j];deck[j]=t}
  els.forEach(function(x){x.style.visibility="";x.classList.remove("lift","pk")});
- R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"위 톱니바퀴를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small>";
+ R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small>";
  dkUI();rit.hidden=false;if(!preS){bgA=pickSky(-1);bgB=pickSky(bgA)}preS=false;setBg(SKY[bgA],0);document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();intro()}
 function close(){clearPlanet();runId++;rit.hidden=true;ring.classList.remove("lay","anim");ritSky.hold(false);document.body.classList.remove("lock");ritSky.stop();gateSky.start();clearBig();phase="idle"}
 function clearBig(){var b=document.querySelector(".big");if(b)b.remove();burst.style.opacity="";var po=R$("rPost");if(po)po.remove();var pc=rit.querySelector(".p-cue");if(pc)pc.remove();rit.classList.remove("leave");burst.classList.remove("on","major");rit.classList.remove("shake");rit.querySelectorAll(".mj-banner").forEach(function(e){e.remove()});rev.hidden=true;wrap.style.opacity="";wrap.style.transition="";wrap.style.transform="";ring.classList.remove("dim","pull")}
