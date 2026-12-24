@@ -1,0 +1,41 @@
+// firestore.rules — 모두의 타로 (초안, 아직 게시 안 함)
+// 새 Firebase 프로젝트를 만든 뒤 콘솔 > Firestore > 규칙 에 붙여 넣고 게시.
+// 원칙: 내 것만 읽고 쓰기. 이용권·주문은 서버(Cloud Functions, 관리자 권한)만 씀 → 화면에서 조작 불가.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // 프로필: 본인만. 이름·설정 정도만 바꿀 수 있게 칸 제한
+    match /users/{uid} {
+      allow read: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['name', 'createdAt', 'settings']);
+      allow delete: if false;
+
+      // 뽑은 기록: 본인만 읽기·추가·삭제. 고치기는 안 됨
+      match /readings/{rid} {
+        allow read, delete: if me(uid);
+        allow create: if me(uid)
+          && request.resource.data.keys().hasOnly(['date', 'topic', 'card', 'rev', 'ts', 'from'])
+          && request.resource.data.card is int && request.resource.data.card >= 0 && request.resource.data.card <= 77;
+        allow update: if me(uid) && resource.data.from == 'device'
+          && request.resource.data.diff(resource.data).affectedKeys().size() == 0; // 이전 재실행(같은 값 덮어쓰기)만 허용
+      }
+    }
+
+    // 이용권(추가 뽑기 횟수, 소장 덱·테두리·뒷면): 본인 읽기만. 쓰기는 서버만
+    match /entitlements/{uid} {
+      allow read: if me(uid);
+      allow write: if false;
+    }
+
+    // 주문·결제 기록: 본인 것 읽기만. 쓰기는 서버만
+    match /orders/{orderId} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -1,0 +1,32 @@
+/* config.js — 모두의 타로 앱(시험판) 설정. 여기 값만 바꾸면 로그인·결제가 실제로 붙어.
+   ⚠ 이 파일은 공개돼. 비밀 키(시크릿 키)는 절대 여기에 넣지 마. 비밀 키는 서버(server/functions)에만. */
+window.MT_CONFIG = {
+  /* 1) Firebase — 새 프로젝트 만든 뒤 콘솔 '웹 앱 추가'에서 나온 값 붙여 넣기.
+        비어 있으면 '시험 로그인'(이 기기에만 저장)으로 돌아가. */
+  firebase: {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    appId: ""
+  },
+
+  /* 2) 로그인 방법. google은 Firebase만 있으면 바로 됨.
+        kakao·naver는 자리만 — 붙이려면 서버(맞춤 토큰) 또는 Identity Platform OIDC 설정이 필요해. */
+  providers: { google: true, kakao: false, naver: false },
+
+  /* 3) 토스페이먼츠 결제위젯.
+        mode "test" = 실제 돈 안 나감. clientKey는 토스 문서 화면에 공개된 문서용 테스트 키.
+        PG 계약 뒤: 개발자센터 > API 키의 live_gck_ 키로 바꾸고 mode "live". */
+  toss: {
+    mode: "test",
+    clientKey: "test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm"
+  },
+
+  /* 4) 결제 승인 서버 주소(Cloud Functions). 비어 있으면 승인 단계는 '시험용 흉내'로만 처리하고
+        이용권도 이 기기에만 '시험'으로 붙어. 실제 판매는 이 값이 있어야 해. */
+  confirmUrl: "",
+
+  /* 로그인 전 맛보기 뽑기 횟수 / 하루 무료 뽑기 횟수 (결정사항: 1 / 2) */
+  guestTrial: 1,
+  freePerDay: 2
+};
