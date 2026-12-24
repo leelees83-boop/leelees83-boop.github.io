@@ -5,7 +5,7 @@
   var CARDS = S.cards || [];
   var TOP = S.topics || {};
   var ST = window.TarotStore;
-  var IMG = "/modu-tarot/assets/card/";
+  var IMG = "/hanbam-tarot/assets/card/";
   var SUITS = [["major", "메이저"], ["wands", "완드"], ["cups", "컵"], ["swords", "소드"], ["pentacles", "펜타클"]];
   function suit(i) {
     if (i < 22) return "major";

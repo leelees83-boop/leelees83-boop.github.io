@@ -52,7 +52,7 @@
       promo.style.opacity = "0";
       setTimeout(function () {
         var m = msgs[k];
-        promo.innerHTML = m[0] + '<small><a href="/modu-tarot/' + m[2].replace("./", "") + '">' + m[1] + '</a></small>';
+        promo.innerHTML = m[0] + '<small><a href="/hanbam-tarot/' + m[2].replace("./", "") + '">' + m[1] + '</a></small>';
         promo.style.opacity = "1";
       }, 350);
     }, 4500);

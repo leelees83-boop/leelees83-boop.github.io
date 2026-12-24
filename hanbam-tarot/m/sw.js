@@ -1,9 +1,9 @@
-/* sw.js — 홈 화면 앱용 기본 캐시. 등록 범위는 /modu-tarot/m/ 뿐이라
+/* sw.js — 홈 화면 앱용 기본 캐시. 등록 범위는 /hanbam-tarot/m/ 뿐이라
    bid-terminal 등 같은 주소의 다른 사이트에는 손대지 않아.
    - 화면(HTML)은 늘 인터넷 먼저 → 새로 올린 게 바로 보임. 끊겼을 때만 저장본.
    - 같은 폴더의 js·css·아이콘만 저장. 결제(토스)·로그인(Firebase) 같은 바깥 주소는 절대 저장 안 함.
    고친 걸 올릴 때 VER 숫자만 올리면 옛 저장본이 지워져. */
-var VER = "mt-m-v4";
+var VER = "mt-m-v5";
 var CORE = ["./", "index.html", "m.css?v=4", "config.js?v=4", "catalog.js?v=4", "auth.js?v=4", "pay.js?v=4", "shell.js?v=4", "icon-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
@@ -15,7 +15,7 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   var u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.indexOf("/modu-tarot/m/") !== 0) return;
+  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.indexOf("/hanbam-tarot/m/") !== 0) return;
   if (/success\.html|fail\.html|checkout\.html/.test(u.pathname)) return; /* 결제 화면은 저장 안 함 */
   if (e.request.mode === "navigate") {
     e.respondWith(fetch(e.request, { cache: "no-cache" }).catch(function () { return caches.match("index.html"); }));

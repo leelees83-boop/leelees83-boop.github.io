@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>한밤타로 · 달빛하루 덱 78장 (확인용)</title>
+<style>
+body{margin:0;background:#0b0918;color:#fff;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+h1{font-size:20px;margin:0;padding:20px 16px 4px}p.s{margin:0;padding:0 16px 10px;color:rgba(255,255,255,.6);font-size:13px}
+.bar{display:flex;gap:8px;padding:0 16px 16px;flex-wrap:wrap}.bar a{color:#1a1236;background:#f3dc9a;border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;text-decoration:none}.bar a.g{background:transparent;color:#f3dc9a;box-shadow:0 0 0 1px rgba(243,220,154,.6)}
+h2{font-size:15px;color:#f3dc9a;margin:8px 16px 10px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;padding:0 16px 26px}
+figure{margin:0}.f{aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#151030;box-shadow:0 0 0 1px rgba(243,220,154,.5),0 6px 14px rgba(0,0,0,.5)}
+.f img{width:100%;height:100%;object-fit:cover;display:block}.f.miss{display:grid;place-items:center;color:rgba(255,255,255,.4);font-size:12px}
+figcaption{font-size:12px;text-align:center;margin-top:6px;color:#f3dc9a}figcaption i{display:block;font-style:normal;font-size:10px;color:rgba(243,220,154,.6)}
+</style></head><body>
+<h1>달빛하루 덱</h1><p class="s">뒷면 1장 + 앞면 78장. 확인용 페이지라 검색엔 안 나와.</p>
+<div class="bar"><a href="/hanbam-tarot/?deck=dalbit">이 덱으로 뽑아 보기</a><a class="g" href="/hanbam-tarot/#shop">상점으로</a></div>
+<div id="out"></div>
+<script src="/hanbam-tarot/content.js"></script>
+<script>
+var D="/hanbam-tarot/assets/packs/dalbit/",C=(window.SITE&&SITE.cards)||[],H=[];
+function card(src,n,e){return '<figure><div class="f"><img src="'+src+'" alt="'+n+'" loading="lazy" onerror="this.parentNode.className=\'f miss\';this.parentNode.textContent=\'아직 없음\'"></div><figcaption>'+n+'<i>'+e+'</i></figcaption></figure>'}
+function suit(s){var a=[];for(var r=0;r<10;r++)a.push(22+s*10+r);for(var k=0;k<4;k++)a.push(62+s*4+k);return a}
+var maj=[];for(var i=0;i<22;i++)maj.push(i);
+var G=[["뒷면",null],["메이저 22장",maj],["완드 14장",suit(0)],["컵 14장",suit(1)],["소드 14장",suit(2)],["펜타클 14장",suit(3)]];
+G.forEach(function(g){H.push('<h2>'+g[0]+'</h2><div class="g">');if(!g[1])H.push(card(D+"back.webp","공통 뒷면","BACK"));else g[1].forEach(function(i){var c=C[i]||{n:"카드 "+i,e:""};H.push(card(D+i+".webp",c.n,(c.e||"").toUpperCase()))});H.push('</div>')});
+document.getElementById("out").innerHTML=H.join("");
+</script>
+</body></html>

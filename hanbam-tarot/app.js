@@ -6,7 +6,7 @@
   var TOP = S.topics || {};
   var ST = window.TarotStore;
   var N = 11;
-  var IMG = "/modu-tarot/assets/card/";
+  var IMG = "/hanbam-tarot/assets/card/";
 
   var stage = document.getElementById("stage");
   var inner = document.getElementById("stageInner");

@@ -12,7 +12,7 @@
   var ownMap = { deck: "decks", frame: "frames", back: "backs" };
   var ent = { credits: 0, decks: [], frames: [], backs: [] };
   var shopKind = "all", cloud = null;
-  var HERO = '<picture class="hero"><source media="(min-width:720px)" srcset="/modu-tarot/assets/brand/hero-pc-1280.webp"><img src="/modu-tarot/assets/brand/hero-m-720.webp" srcset="/modu-tarot/assets/brand/hero-m-720.webp 720w, /modu-tarot/assets/brand/hero-m-1200.webp 1200w" sizes="100vw" alt="한밤타로" width="1200" height="800"></picture>';
+  var HERO = '<picture class="hero"><source media="(min-width:720px)" srcset="/hanbam-tarot/assets/brand/hero-pc-1280.webp"><img src="/hanbam-tarot/assets/brand/hero-m-720.webp" srcset="/hanbam-tarot/assets/brand/hero-m-720.webp 720w, /hanbam-tarot/assets/brand/hero-m-1200.webp 1200w" sizes="100vw" alt="한밤타로" width="1200" height="800"></picture>';
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
@@ -55,7 +55,7 @@
         '<div class="stats"><div class="stat"><b>' + (ent.credits || 0) + '</b><span>추가 뽑기</span></div><div class="stat"><b>' + TarotStore.freeLeft() + '</b><span>오늘 무료 남음</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>' +
         '<h2>소장 아이템</h2><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 없어. <a href="#shop">상점 가기</a></p>') + '</div>' +
         '<h2>결제 내역</h2><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : o.itemId) + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험(이 기기)" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>' +
-        '<a class="btn line" href="/modu-tarot/calendar.html" style="margin-top:14px">날짜별 기록 보기</a>';
+        '<a class="btn line" href="/hanbam-tarot/calendar.html" style="margin-top:14px">날짜별 기록 보기</a>';
     },
     tutorial: function () {
       return head("HOW TO", "튜토리얼", "처음이면 이 순서대로 해 봐.") +
@@ -63,7 +63,7 @@
         '<li><div><b>카드 펼치기</b><br><small>바퀴처럼 돌려 보다가 끌리는 카드에서 멈춰.</small></div></li>' +
         '<li><div><b>끝까지 당겨서 뽑기</b><br><small>아래로 끝까지 당겨야 뽑혀.</small></div></li>' +
         '<li><div><b>해석 읽고 친구에게 보내기</b><br><small>친구 점을 쳐서 SNS로 보낼 수 있어.</small></div></li></ol>' +
-        '<a class="btn" href="/modu-tarot/preview-home.html" style="margin-top:16px">지금 뽑아 보기</a>';
+        '<a class="btn" href="/hanbam-tarot/" style="margin-top:16px">지금 뽑아 보기</a>';
     },
     notice: function () {
       return head("NOTICE", "공지사항") +
@@ -93,7 +93,7 @@
     },
     terms: function () {
       return head("POLICY", "약관") +
-        '<div class="list"><a href="/modu-tarot/terms.html">이용약관</a><a href="/modu-tarot/privacy.html">개인정보처리방침</a></div>' +
+        '<div class="list"><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></div>' +
         '<div class="card soft" style="margin-top:12px"><b>결제·환불 정책 / 사업자 정보</b><p class="sub" style="margin:4px 0 0">통신판매업 신고 뒤 상호·대표자·사업자번호·통신판매업 번호와 환불 기준을 여기 적어야 해. 지금은 비어 있어.</p></div>';
     },
     menu: function () {
@@ -151,6 +151,6 @@
   MTAuth.ready.then(refresh, function () { toast("로그인 모듈을 못 불러왔어"); render(); });
   if (/[?&]login=1/.test(location.search)) MTAuth.ready.then(function () { if (!MTAuth.user()) openLogin(); });
 
-  /* 앱처럼: 홈 화면 추가 + 오프라인 기본 캐시 (이 폴더 /modu-tarot/m/ 안에서만 동작) */
+  /* 앱처럼: 홈 화면 추가 + 오프라인 기본 캐시 (이 폴더 /hanbam-tarot/m/ 안에서만 동작) */
   if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {}); });
 })();
