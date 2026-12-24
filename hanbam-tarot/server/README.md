@@ -26,7 +26,7 @@
    npm install -g firebase-tools
    firebase login
    cd hanbam-tarot/server/functions && npm install && cd ..
-   firebase functions:secrets:set TOSS_SECRET_KEY      ← 토스 개발자센터의 시크릿 키(test_sk_… 또는 live_sk_…) 붙여 넣기
+   firebase functions:secrets:set TOSS_SECRET_KEY      ← 토스 개발자센터의 결제위젯 시크릿 키(test_gsk_… 또는 live_gsk_…) 붙여 넣기
    firebase deploy --only functions
    ```
    끝나면 주소가 3개 나와 (confirmPayment, dalApi, tossWebhook).
