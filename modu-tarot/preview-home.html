@@ -711,7 +711,7 @@ function tick(){var now=performance.now();if(now-lastTk<22)return;lastTk=now;if(
 function tickCheck(){var k=Math.floor((rot+G.step/2)/G.step);if(tickK===null)tickK=k;if(k!==tickK){tickK=k;tick()}}
 /* 스피너 물리: 놓은 순간 속도로 쭉 돌다가, 공기저항+마찰로 서서히 줄고, 마지막엔 카드 한 칸에 딸깍 걸려 멈춤 */
 var FR=.018,DRAG=.011,VMAX=28;
-function coast(){if(spinOn)return;spinOn=true;var id=runId,last=performance.now(),settle=false;(function f(now){if(id!==runId||phase!=="choose"||drag||grab>=0){spinOn=false;return}var dt=Math.min(3,(now-last)/16.67);last=now;
+function coast(){if(spinOn)return;spinOn=true;var id=runId,last=performance.now(),settle=false;(function f(now){if(id!==runId||phase!=="choose"||drag||grab>=0){spinOn=false;return}var dt=Math.max(0,Math.min(3,(now-last)/16.67));last=Math.max(last,now);
  if(!settle){var a=(FR+DRAG*Math.abs(vel))*dt;if(Math.abs(vel)<=a+.35){settle=true}else vel-=Math.sign(vel)*a}
  if(settle){var tg=Math.round(rot/G.step)*G.step,df=tg-rot;vel+=df*.06*dt;vel*=Math.pow(.8,dt);if(Math.abs(df)<.03&&Math.abs(vel)<.02){rot=tg;spin();spinOn=false;return}}
  rot+=vel*dt;spin();tickCheck();requestAnimationFrame(f)})(last)}
