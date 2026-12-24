@@ -697,8 +697,8 @@ var rot=0,vel=0,touched=false,spinOn=false,tickK=null,vs=[];
 function moveDeck(){var cx=G.cx,cy=G.cy;
  tween(1500,function(t){var e=eio(t);for(var i=0;i<N;i++){var p=wpos(i,cx,cy,G.R0*e,e,0);X[i]=p.x;Y[i]=p.y;A[i]=p.a;S[i]=1;put(i)}},rise)}
 function rise(){var cx=G.cx,cy=G.cy;
- tween(1100,function(t){var e=eio(t),x=cx+(G.wx-cx)*e,y=cy+(G.wy-cy)*e,r=G.R0+(G.R-G.R0)*e;for(var i=0;i<N;i++){var p=wpos(i,x,y,r,1,0);X[i]=p.x;Y[i]=p.y;A[i]=p.a;put(i)}},function(){rot=0;vel=0;touched=false;tickK=null;wheelMode();phase="choose";guide.classList.remove("off");hub.classList.add("on");idleSpin()})}
-function wheelMode(){for(var i=0;i<N;i++){var p=wpos(i,0,0,G.R,1,0);X[i]=p.x;Y[i]=p.y;A[i]=p.a;S[i]=1;O[i]=1;put(i)}spin()}
+ tween(1100,function(t){var e=eio(t),x=cx+(G.wx-cx)*e,y=cy+(G.wy-cy)*e,r=G.R0+(G.R-G.R0)*e;for(var i=0;i<N;i++){var p=wpos(i,x,y,r,1,180);X[i]=p.x;Y[i]=p.y;A[i]=p.a;put(i)}},function(){rot=0;vel=0;touched=false;tickK=null;wheelMode();phase="choose";guide.classList.remove("off");hub.classList.add("on");idleSpin()})}
+function wheelMode(){for(var i=0;i<N;i++){var p=wpos(i,0,0,G.R,1,180);X[i]=p.x;Y[i]=p.y;A[i]=p.a;S[i]=1;O[i]=1;put(i)}spin()}
 var DBG=/dbg/.test(location.search)?document.body.appendChild(Object.assign(document.createElement("div"),{style:"position:fixed;left:8px;top:70px;z-index:99;color:#0f0;font:12px monospace;background:#000a;padding:4px;pointer-events:none"})):null;
 function dbg(){if(!DBG)return;var t="rot="+rot.toFixed(1)+" hov="+hov;if(hov>=0){var b=els[hov].getBoundingClientRect();t+=" at "+(b.left+b.width/2|0)+","+(b.top+b.height/2|0);els.forEach(function(e){e.style.outline=""});els[hov].style.outline="4px solid red"}DBG.textContent=t}
 function spin(){dbg();ring.style.transform="translate3d("+G.wx.toFixed(1)+"px,"+G.wy.toFixed(1)+"px,0) rotate("+rot.toFixed(3)+"deg)"}
@@ -733,7 +733,7 @@ function pre(i){var im=new Image();im.src=C+deck[i]+".webp";return im.decode?im.
 function tapSnd(){if(!AC||AC.state!=="running")return;var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.setValueAtTime(1150,t);o.frequency.exponentialRampToValueAtTime(520,t+.07);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.1)}
 function tapFx(i){var el=els[i];el.classList.remove("tapf");void el.offsetWidth;el.classList.add("tapf");tapSnd();buzz(14)}
 function buzz(p){if(navigator.vibrate)try{navigator.vibrate(p)}catch(_){}}
-function hit(x,y,any){var dx=x-G.wx,dy=y-G.wy,d=Math.hypot(dx,dy);if(!any&&(d<G.R-G.ch*.62||d>G.R+G.ch*.8))return -1;var th=Math.atan2(dx,dy)*180/Math.PI,i=Math.round(nang(th+rot)/G.step);return ((i%N)+N)%N}
+function hit(x,y,any){var dx=x-G.wx,dy=y-G.wy,d=Math.hypot(dx,dy);if(!any&&(d<G.R-G.ch*.62||d>G.R+G.ch*.8))return -1;var th=Math.atan2(dx,dy)*180/Math.PI,i=Math.round(nang(th+rot-180)/G.step);return ((i%N)+N)%N}
 function setHov(i){if(i===hov)return;if(hov>=0)els[hov].classList.remove("lift");hov=i;ltg.fill(0);
  if(i>=0){els[i].classList.add("lift");for(var d=-3;d<=3;d++){var j=((i+d)%N+N)%N;ltg[j]=-G.ch*(d===0?.2:d*d===1?.07:d*d===4?.03:.012)}lv[i]-=G.ch*2.2;buzz(4)}
  liftLoop();dbg()}
@@ -744,7 +744,7 @@ function liftLoop(){if(still){for(var i=0;i<N;i++){if(i===grab)continue;lift[i]=
   if(busy&&(phase==="choose"))requestAnimationFrame(f);else liftOn=false})}
 function cam(s,fx,fy,tr){wrap.style.transition=tr?"transform .5s cubic-bezier(.2,.9,.25,1.15)":"";wrap.style.transform=s===1?"":"translate("+(fx*(1-s)).toFixed(1)+"px,"+(fy*(1-s)).toFixed(1)+"px) scale("+s.toFixed(3)+")"}
 function hint(t){var g=R$("rGuide");g.innerHTML=t;g.classList.remove("off");g.classList.remove("nudge");void g.offsetWidth;g.classList.add("nudge")}
-function startGrab(i,x,y){grab=i;pre(i);var f=wpos(i,G.wx,G.wy,G.R,1,-rot);gp={x:x,y:y,T:Math.max(G.ch*1.15,G.H*.86-y),p:0,n:0,fx:f.x,fy:f.y,l0:lift[i],t:performance.now(),v:0,py:y,pt:performance.now()};
+function startGrab(i,x,y){grab=i;pre(i);var f=wpos(i,G.wx,G.wy,G.R,1,180-rot);gp={x:x,y:y,T:Math.max(G.ch*1.15,G.H*.86-y),p:0,n:0,fx:f.x,fy:f.y,l0:lift[i],t:performance.now(),v:0,py:y,pt:performance.now()};
  els[i].classList.add("lift","pk");ring.classList.add("pull");guide.classList.add("off");buzz(8)}
 function pullMove(x,y){var i=grab,g=gp,d=Math.max(0,y-g.y),p=Math.min(1,d/g.T),vis=d*(1-.32*p),now=performance.now();
  g.v=(y-g.py)/Math.max(.008,(now-g.pt)/1000)*.4+g.v*.6;g.py=y;g.pt=now;g.p=p;
