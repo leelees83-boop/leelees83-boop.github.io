@@ -982,5 +982,25 @@ drawShare(R$("frMock"),"지민",17,false).catch(function(){});
 
 });
 </script>
+<style>
+.bgm{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:200;width:42px;height:42px;border-radius:50%;border:1px solid rgba(243,220,154,.55);background:rgba(13,9,32,.72);color:#f3dc9a;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.bgm svg{width:20px;height:20px}.bgm .off{display:none}.bgm.mute .on{display:none}.bgm.mute .off{display:block}
+.bgm.play .on{animation:bgmPulse 2.4s ease-in-out infinite}@keyframes bgmPulse{50%{opacity:.55}}
+</style>
+<button class="bgm" id="bgmBtn" type="button" aria-label="배경 음악 끄기" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
+<script>
+/* 배경 음악: 들어올 때 5곡 중 하나 무작위. 브라우저 규칙상 첫 터치/클릭 때 시작. 끝나면 다른 곡. 끄기 상태는 기기에 기억 */
+(function(){var L=["forest-mist-whispers","lullaby-night","meditation","piano-reflections","serene-view"].map(function(n){return "/modu-tarot/assets/bgm/"+n+".mp3"}),b=document.getElementById("bgmBtn"),a=null,cur=-1,started=false,
+ mute=(function(){try{return localStorage.getItem("mtBgm")==="off"}catch(_){return false}})();
+ function pick(){var i;do{i=Math.random()*L.length|0}while(L.length>1&&i===cur);cur=i;return L[i]}
+ function ui(){b.classList.toggle("mute",mute);b.classList.toggle("play",!mute&&!!a&&!a.paused);b.setAttribute("aria-pressed",mute?"true":"false");b.setAttribute("aria-label",mute?"배경 음악 켜기":"배경 음악 끄기")}
+ function fade(to,ms){if(!a)return;var f=a.volume,t0=performance.now();(function s(now){var k=Math.min(1,(now-t0)/ms);a.volume=f+(to-f)*k;if(k<1)requestAnimationFrame(s);else if(to===0)a.pause()})(t0)}
+ function play(){if(mute)return;if(!a){a=new Audio();a.preload="none";a.addEventListener("ended",function(){a.src=pick();a.play().catch(function(){})});a.addEventListener("play",ui);a.addEventListener("pause",ui);a.src=pick()}a.volume=0;var p=a.play();if(p)p.then(function(){fade(.45,1500)}).catch(function(){started=false});ui()}
+ function first(e){if(started||e.target.closest&&e.target.closest("#bgmBtn"))return;started=true;play()}
+ ["pointerdown","keydown","touchend"].forEach(function(k){addEventListener(k,first,{capture:true,passive:true})});
+ b.addEventListener("click",function(){mute=!mute;try{localStorage.setItem("mtBgm",mute?"off":"on")}catch(_){}started=true;if(mute)fade(0,400);else play();ui()});
+ document.addEventListener("visibilitychange",function(){if(!a||mute)return;if(document.hidden)a.pause();else if(started)a.play().catch(function(){})});
+ ui()})();
+</script>
 </body>
 </html>
