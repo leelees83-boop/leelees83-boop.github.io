@@ -335,7 +335,7 @@ body.lock{overflow:hidden}
 .ritual .rbg.warp{transition:opacity .25s;animation:warp 1.4s cubic-bezier(.15,.7,.2,1) both}
 @keyframes warp{0%{transform:scale(1.14)}100%{transform:scale(1.02)}}
 .ritual .rbg{will-change:opacity;backface-visibility:hidden}
-.warpfx{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;mix-blend-mode:screen}
+.ritual canvas.warpfx,.warpfx{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;mix-blend-mode:screen}
 /* 워프 뒤 도착: 다른 행성 하늘 (색감 바꾼 사진 + 코드로 그린 행성) */
 .rbg.arrive{transition:opacity .35s;filter:hue-rotate(-62deg) saturate(1.55) brightness(1.08) contrast(1.06);animation:arrive 1.6s cubic-bezier(.15,.8,.2,1) both}
 @keyframes arrive{0%{transform:scale(1.28) translateY(-4%)}100%{transform:scale(1.02) translateY(0)}}
