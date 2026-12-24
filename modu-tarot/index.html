@@ -748,8 +748,8 @@ function fire(i){if(phase!=="choose")return;grab=-1;drag=false;guide.classList.a
 function sparks(x,y){if(still)return;for(var j=0;j<28;j++){var sp=document.createElement("i");sp.className="spark";rit.appendChild(sp);var A=Math.random()*6.283,D=90+Math.random()*Math.min(innerWidth,innerHeight)*.45,sz=.5+Math.random();
   sp.animate([{transform:"translate("+x+"px,"+y+"px) scale("+sz+")",opacity:1},{transform:"translate("+(x+Math.cos(A)*D)+"px,"+(y+Math.sin(A)*D)+"px) scale(0)",opacity:0}],{duration:700+Math.random()*500,easing:"cubic-bezier(.1,.7,.2,1)",fill:"forwards"}).onfinish=function(){this.effect.target.remove()}}}
 function drop(i){phase="reveal";
- if(!friend&&window.TarotStore)try{TarotStore.add(topic,idx,isRev)}catch(_){}
  var el=els[i],r2=el.getBoundingClientRect(),idx=deck[i],isRev=REV&&Math.random()<.3,c=CARDS[idx]||{n:"카드 "+idx,e:"",a:"",r:"",d:"",dr:""};
+ if(!friend&&window.TarotStore)try{TarotStore.add(topic,idx,isRev)}catch(_){}
  var W=innerWidth,H=innerHeight,bw=Math.min(W*.56,(H*.56)*240/412,300),bh=bw*412/240;
  var b=document.createElement("div");b.className="big";b.style.width=bw+"px";b.style.height=bh+"px";b.style.setProperty("--s",1);
  b.style.setProperty("--bw",bw+"px");b.innerHTML='<div class="fl"><div class="tl"><div class="in"><div class="bk" style="background-image:'+backURL.replace(/"/g,"&quot;")+';background-size:100% 100%"></div><div class="fc"><div class="frm"></div><div class="art"><img src="'+C+idx+'.webp" alt="'+c.n+'"'+(isRev?' class="rev"':'')+' decoding="async"></div><div class="plate"><b>'+c.n+'</b><i>'+(c.e||"").toUpperCase()+(isRev?" · 역방향":"")+'</i></div><div class="gl"></div></div></div></div></div>';
