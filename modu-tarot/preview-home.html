@@ -241,7 +241,7 @@ body.lock{overflow:hidden}
 .r-guide.off{opacity:0!important;transform:translateY(-10px);animation:none}
 .ring-wrap{position:absolute;left:0;top:0;width:0;height:0;z-index:3;transform-style:preserve-3d}
 .ring3{position:absolute;left:0;top:0;width:0;height:0}
-.rc{position:absolute;border-radius:var(--rr,8px);background-size:100% 100%;background-color:#120c2a;box-shadow:0 10px 22px rgba(0,0,0,.55),0 2px 0 rgba(0,0,0,.35),0 0 0 1px rgba(226,189,98,.55);transition:box-shadow .25s;will-change:transform;cursor:pointer}
+.rc{position:absolute;border-radius:var(--rr,8px);background-size:100% 100%;background-color:#120c2a;box-shadow:0 10px 22px rgba(0,0,0,.55),0 2px 0 rgba(0,0,0,.35),0 0 0 1px rgba(226,189,98,.55);transition:box-shadow .25s;cursor:pointer}
 .rc::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 30%,rgba(255,244,214,.45) 46%,rgba(255,244,214,.1) 52%,transparent 62%);background-size:260% 100%;background-position:120% 0;opacity:0;pointer-events:none}
 .rc.lift::before{opacity:1;animation:foil 2.4s ease-in-out infinite}
 @keyframes foil{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
@@ -327,7 +327,7 @@ body.lock{overflow:hidden}
 .photo::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 70% at 50% 55%,rgba(15,11,26,.15),rgba(15,11,26,.75) 75%,#0f0b1a)}
 @keyframes drift{0%{transform:scale(1.04) translate3d(-1.5%,1%,0)}100%{transform:scale(1.16) translate3d(2%,-2%,0)}}
 .gate .photo{z-index:-3}.gate canvas{z-index:-2}
-.ritual .photo{z-index:0;inset:-10%;animation-duration:60s}
+.ritual .photo{z-index:0;inset:-10%;animation:none;will-change:auto}
 .ritual .photo::after{background:radial-gradient(75% 65% at 50% 50%,rgba(7,5,13,0),rgba(7,5,13,.55) 85%,rgba(7,5,13,.85))}
 .ritual .rbg{transition:opacity .6s;animation:none;inset:-4%}
 .ritual .rbg.warp{transition:opacity .25s;animation:warp 1.4s cubic-bezier(.15,.7,.2,1) both}
@@ -361,11 +361,11 @@ body.lock{overflow:hidden}
 @keyframes moonIn{0%{opacity:0;transform:translateY(-30px) scale(.7)}100%{opacity:.9;transform:none}}
 
 .ring3{will-change:transform}
-.ring3 .rc{backface-visibility:hidden}
-.r-hub{position:absolute;border-radius:50%;pointer-events:auto;cursor:grab;touch-action:none;opacity:0;transition:opacity .8s,filter .3s;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(243,220,154,.3))}
+.ring3 .rc.lift,.ring3 .rc.pk{will-change:transform}
+.r-hub{position:absolute;border-radius:50%;pointer-events:auto;cursor:grab;touch-action:none;opacity:0;transition:opacity .8s,box-shadow .3s;box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 26px rgba(243,220,154,.28)}
 .r-hub img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .r-hub::after{content:"";position:absolute;inset:-3%;border-radius:50%;border:2px solid rgba(243,220,154,.5);animation:gearHint 1.8s ease-out infinite;pointer-events:none}
-.r-hub.used::after{display:none}.r-hub.grab{cursor:grabbing;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6)) drop-shadow(0 0 32px rgba(243,220,154,.7))}
+.r-hub.used::after{display:none}.r-hub.grab{cursor:grabbing;box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 44px rgba(243,220,154,.6)}
 @keyframes gearHint{0%{transform:scale(.97);opacity:.9}100%{transform:scale(1.08);opacity:0}}
 .r-hub.on{opacity:1}
 .ritual .nebula{z-index:1;opacity:.6}.ritual canvas{z-index:1}
@@ -560,11 +560,11 @@ function FRONT(i){return DECK==="dalbit"?DK+i+".webp":C+i+".webp"}function DAR()
 function won(n){return n.toLocaleString("ko-KR")+"원"}
 /* 별 하늘 (대문·뽑기 화면 같이 씀) */
 var still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-function Sky(cv,dense){var cx=cv.getContext("2d"),st=[],W,H,dpr=Math.min(2,window.devicePixelRatio||1),shoot=null,on=false;
+function Sky(cv,dense){var cx=cv.getContext("2d"),st=[],W,H,dpr=Math.min(1.5,window.devicePixelRatio||1),shoot=null,on=false,odd=false;
  function size(){W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);st=[];var n=Math.round(W*H/(dense||5200));for(var i=0;i<n;i++)st.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,p:Math.random()*6.28,s:Math.random()*.02+.005,v:Math.random()*.15+.03})}
- function frame(){if(!on)return;cx.clearRect(0,0,W,H);for(var i=0;i<st.length;i++){var s=st[i];s.p+=s.s;s.y-=s.v;if(s.y<0)s.y=H;cx.globalAlpha=.35+.65*Math.abs(Math.sin(s.p));cx.fillStyle=i%9?"#fff":"#f3dc9a";cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.28);cx.fill()}
+ function frame(){if(!on)return;odd=!odd;if(odd){if(!still)requestAnimationFrame(frame);return}cx.clearRect(0,0,W,H);for(var i=0;i<st.length;i++){var s=st[i];s.p+=s.s*2;s.y-=s.v*2;if(s.y<0)s.y=H;cx.globalAlpha=.35+.65*Math.abs(Math.sin(s.p));cx.fillStyle=i%9?"#fff":"#f3dc9a";cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.28);cx.fill()}
   if(!shoot&&Math.random()<(dense?.02:.006))shoot={x:Math.random()*W*.7+W*.3,y:Math.random()*H*.4,l:0};
-  if(shoot){shoot.l+=14;var a=1-shoot.l/400;cx.globalAlpha=Math.max(a,0);var g=cx.createLinearGradient(shoot.x,shoot.y,shoot.x+80,shoot.y-40);g.addColorStop(0,"#fff");g.addColorStop(1,"rgba(255,255,255,0)");cx.strokeStyle=g;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(shoot.x-shoot.l*.9,shoot.y+shoot.l*.45);cx.lineTo(shoot.x-shoot.l*.9+80,shoot.y+shoot.l*.45-40);cx.stroke();if(a<=0)shoot=null}
+  if(shoot){shoot.l+=28;var a=1-shoot.l/400;cx.globalAlpha=Math.max(a,0);var g=cx.createLinearGradient(shoot.x,shoot.y,shoot.x+80,shoot.y-40);g.addColorStop(0,"#fff");g.addColorStop(1,"rgba(255,255,255,0)");cx.strokeStyle=g;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(shoot.x-shoot.l*.9,shoot.y+shoot.l*.45);cx.lineTo(shoot.x-shoot.l*.9+80,shoot.y+shoot.l*.45-40);cx.stroke();if(a<=0)shoot=null}
   cx.globalAlpha=1;if(!still)requestAnimationFrame(frame)}
  addEventListener("resize",size);
  return{start:function(){size();if(!on){on=true;frame()}},stop:function(){on=false}}}
