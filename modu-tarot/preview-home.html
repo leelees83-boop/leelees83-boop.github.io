@@ -1018,7 +1018,7 @@ drawShare(R$("frMock"),"지민",17,false).catch(function(){});
 /* 시안 점검용 프레임 측정기: 주소 끝에 ?fps=1 일 때만 */
 if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("div");d.style.cssText="position:fixed;right:8px;top:64px;z-index:999;font:12px/1.35 monospace;color:#0f0;background:rgba(0,0,0,.7);padding:4px 7px;border-radius:6px;pointer-events:none;white-space:pre";document.body.appendChild(d);var T=[],last=performance.now(),worst=0,long=0,tot=0,slow=0;
  (function f(now){var dt=now-last;last=now;T.push([now,dt]);while(T.length&&now-T[0][0]>1000)T.shift();tot++;if(dt>50)slow++;requestAnimationFrame(f)})(last);
- setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot},500)})()}
+ setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
 </body>
 </html>
