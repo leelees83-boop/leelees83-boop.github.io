@@ -29,6 +29,9 @@ window.MT_CONFIG = {
   /* 4) 결제 승인 서버 주소(Cloud Functions). 비어 있으면 승인 단계는 '시험용 흉내'로만 처리하고
         이용권도 이 기기에만 '시험'으로 붙어. 실제 판매는 이 값이 있어야 해. */
   confirmUrl: "",
+  /* 달파편 서버 주소 (server/functions 의 dalApi). 비어 있으면 달파편은 이 기기에만 저장돼 (시험용).
+     배포 뒤 나온 주소를 넣어: 예) https://asia-northeast3-modu-tarot.cloudfunctions.net/dalApi */
+  dalApi: "",
 
   /* 로그인 전 맛보기 뽑기 횟수 / 오늘의 한 장 하루 무료 횟수 (2026-12-25 v2: 1 / 1) */
   guestTrial: 1,

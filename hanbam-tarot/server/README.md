@@ -1,36 +1,45 @@
-# 한밤타로 — 로그인·결제 뼈대 (2026-12-24)
+# 한밤타로 서버 — Firestore + Cloud Functions (2026-12-25, 아직 배포 안 함)
 
-한 사이트: 메인 `/hanbam-tarot/` + 상점·마이페이지 등 메뉴 `/hanbam-tarot/menu.html` (옛 m/ 는 메인으로 이동)
+지금 사이트는 서버 없이도 돌아감: 달파편은 각자 기기에만 저장(시험용).
+아래를 끝내고 `config.js` 에 주소 두 개를 넣으면 달파편 잔액·달 칸·별·초대 보상이 서버(Firestore)로 옮겨 가고, 화면에서 숫자를 고쳐도 안 바뀜.
 
-## 지금 되는 것 (설정 없이)
-- 메뉴 8개: 상점 · 이벤트 · 마이페이지 · 튜토리얼 · 공지사항 · 고객센터 | 설정 · 약관
-- 아래 탭(뽑기·상점·이벤트·마이페이지·더보기), 홈 화면에 추가하면 주소창 없이 앱처럼 열림 (manifest + sw.js, 범위 /hanbam-tarot/ 만)
-- 시험 로그인(이 기기에만) → 기기 기록 이전 표시
-- 상점 → 결제(토스 테스트 위젯) → 성공/실패 화면 → 시험 이용권이 이 기기에만 붙음. 실제 돈 안 나감
+## 들어 있는 것
+| 파일 | 하는 일 |
+|---|---|
+| `firestore.rules` | 내 것만 읽기. 잔액·칸·보상·주문은 서버만 씀 |
+| `functions/index.js` | `confirmPayment` 결제 승인 → 달파편 충전 / `dalApi` 차감·칸·별·친구 뽑기 5회·초대 보상 / `tossWebhook` 결제 취소 → 차감 |
+| `../dalcore.js` | 계산 규칙 한 벌 (화면과 서버가 같이 씀. 배포 때 자동 복사) |
+| `firebase.json`, `.firebaserc` | 배포 설정 (프로젝트 `modu-tarot`, 서울 asia-northeast3) |
 
-## 실제로 켜는 순서 (승인 필요한 것)
-1. Firebase 프로젝트: 님이 만든 `modu-tarot` 사용 (웹 앱 값은 `config.js` 에 이미 넣음, 2026-12-24).
-   콘솔에서 할 것:
-   - 프로젝트 설정 > 일반 > 프로젝트 이름 → 한밤타로 (ID `modu-tarot` 은 못 바꿈, 그대로 둬도 됨)
-   - Authentication > 시작하기 > 로그인 방법 > Google 사용 설정 (지원 이메일 고르기, 공개용 이름 한밤타로)
-   - Authentication > 설정 > 승인된 도메인 > `leelees83-boop.github.io` 추가
-   - Firestore Database > 데이터베이스 만들기 > 위치 asia-northeast3(서울) > 프로덕션 모드
-2. `server/firestore.rules` 내용을 Firestore > 규칙 에 붙여 넣고 게시.
-3. 토스페이먼츠 가맹 계약(사업자등록증·통신판매업 신고증) → 개발자센터에서 결제위젯 키 받기.
-4. 승인 서버 배포 (Blaze 요금제 필요):
+초대 보상 막는 것: 같은 친구 한 번(invites/{친구uid} 하나), 내 링크로 내가 받기, 초대한 사람과 같은 기기에서 만든 계정, 한 기기에서 두 번, 가입 30분 지난 계정.
+기기 확인은 브라우저 저장값이라 지우면 우회될 수 있어. 휴대폰 번호 확인은 구글 로그인에는 없음(나중에 본인인증 붙이면 더 단단해짐).
+
+## 님이 콘솔에서 할 일 (순서대로)
+1. **Firestore 만들기**: Firebase 콘솔 > 한밤타로 > 빌드 > Firestore Database > 데이터베이스 만들기 → 위치 `asia-northeast3 (서울)` → **프로덕션 모드** → 만들기.
+   위치는 나중에 못 바꿔.
+2. **규칙 게시**: Firestore Database > 규칙 탭 → 안에 있는 글 전부 지우고 `server/firestore.rules` 내용 붙여 넣기 → 게시.
+3. **Blaze 요금제**: 콘솔 왼쪽 아래 요금제 > 업그레이드 > Blaze(사용한 만큼) → 결제 카드 등록.
+   이유: 서버 함수(Cloud Functions)는 Blaze 요금제여야 배포돼. 무료 사용량 안에서는 청구 0원이고, 넘으면 쓴 만큼만.
+   예산 알림: Google Cloud 콘솔 > 결제 > 예산 및 알림 에서 월 1,000원 같은 알림을 걸어 두면 안심.
+4. **토스 비밀 키·배포** (컴퓨터에서 한 번, 내가 옆에서 도와줄 수 있어):
    ```
-   cd server/functions && cp ../../catalog.js ./catalog.js && npm install
-   firebase functions:secrets:set TOSS_SECRET_KEY   # test_gsk_ 또는 live_gsk_
+   npm install -g firebase-tools
+   firebase login
+   cd hanbam-tarot/server/functions && npm install && cd ..
+   firebase functions:secrets:set TOSS_SECRET_KEY      ← 토스 개발자센터의 시크릿 키(test_sk_… 또는 live_sk_…) 붙여 넣기
    firebase deploy --only functions
    ```
-   나온 confirmPayment 주소를 `config.js` 의 confirmUrl 에.
-5. 라이브 키로 바꿀 때: config.js 의 toss.clientKey → live_gck_…, mode → "live".
-6. 약관 화면에 사업자 정보·환불 기준 채우기.
+   끝나면 주소가 3개 나와 (confirmPayment, dalApi, tossWebhook).
+5. **주소 넣기**: 나온 confirmPayment·dalApi 주소를 나한테 주면 `config.js` 의 `confirmUrl`, `dalApi` 에 넣어서 올릴게.
+6. **(정식 판매 때) 토스 웹훅**: 토스 개발자센터 > 웹훅 > 등록 → tossWebhook 주소, 이벤트 `PAYMENT_STATUS_CHANGED`. 결제 취소·환불 때 잔액과 달 칸을 자동으로 빼.
 
-## 카카오·네이버 로그인
-버튼 자리만 있음. Firebase 기본 제공자가 아니라서 서버에서 맞춤 토큰을 만들어야 함(또는 Identity Platform OIDC). Google 다음 단계.
+비밀 키는 채팅·코드·config.js 에 절대 넣지 마. 4번 명령에서 님이 직접 붙여 넣기.
 
-## 아직 라이브 홈에 안 붙인 것
-- 로그인 전 맛보기 1장 제한 (`MTAuth.guestTrialLeft()` 준비됨)
-- 무료 2번 뒤 추가 뽑기 차감 (서버 `useCredit` 준비됨)
-- 산 덱/테두리/뒷면만 고를 수 있게 막기
+## 서버 API (dalApi, POST + 로그인 토큰)
+- `state` 지갑 받기(첫 호출 때 초대 코드 만듦) · `spend {type}` 차감(무료 먼저, 쓴 만큼 칸) · `record {card,type,extra}` 별 켜기 + 초대받은 친구 첫 카드면 초대한 사람 +5
+- `friend` 친구 뽑아 주기 1회(하루 5) · `invite_join {code}` 초대 링크로 새로 가입 +10
+
+## 아직 남은 것
+- 부분환불 수수료 % (약관 자리만 있음)
+- 토스 가맹 계약(사업자 서류) 뒤 라이브 키: `config.js` toss.clientKey → live_gck_…, mode → "live"
+- 카카오·네이버 로그인: 버튼 자리만

@@ -218,10 +218,13 @@
     }
     if (t.dataset.read) {
       if (!DS) return;
-      var r = DS.spend(t.dataset.read);
-      if (!r.ok) { toast("달빛이 모자라요"); location.hash = "#dal"; return; }
-      try { sessionStorage.setItem("mt.reading", JSON.stringify(r)); } catch (_) {}
-      location.href = "/hanbam-tarot/?reading=" + encodeURIComponent(r.type);
+      if (t.disabled) return; t.disabled = true;
+      DS.spendAsync(t.dataset.read).then(function (r) {
+        t.disabled = false;
+        if (!r || !r.ok) { toast(r && r.error && !r.need ? "지금은 펼칠 수 없어. 잠시 뒤에 다시 해 줘" : "달빛이 모자라요"); if (r && r.need) location.hash = "#dal"; render(); return; }
+        try { sessionStorage.setItem("mt.reading", JSON.stringify(r)); } catch (_) {}
+        location.href = "/hanbam-tarot/?reading=" + encodeURIComponent(r.type);
+      });
       return;
     }
     if (t.dataset.act === "logout") { MTAuth.signOut().then(function () { ent = { credits: 0, decks: [], frames: [], backs: [] }; toast("로그아웃했어"); render(); }); return; }
@@ -234,6 +237,7 @@
   if (!MTPay.isTest()) $("#testBar").hidden = true;
   addEventListener("hashchange", render);
   MTAuth.onChange(function () { refresh(); });
+  addEventListener("mt:dal-sync", function () { render(); });
   addEventListener("mt:invite-bonus", function (e) { dalToast("초대 선물로 유료 달파편 " + ((e.detail && e.detail.got) || 10) + "개가 들어왔어", 1); render(); });
   MTAuth.ready.then(refresh, function () { toast("로그인 모듈을 못 불러왔어"); render(); });
   if (/[?&]login=1/.test(location.search)) MTAuth.ready.then(function () { if (!MTAuth.user()) openLogin(); });

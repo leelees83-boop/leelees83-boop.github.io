@@ -1,38 +1,58 @@
-// firestore.rules — 한밤타로 (초안, 아직 게시 안 함)
-// 새 Firebase 프로젝트를 만든 뒤 콘솔 > Firestore > 규칙 에 붙여 넣고 게시.
-// 원칙: 내 것만 읽고 쓰기. 이용권·주문은 서버(Cloud Functions, 관리자 권한)만 씀 → 화면에서 조작 불가.
+// firestore.rules — 한밤타로 (2026-12-25, 게시 전)
+// 콘솔 > Firestore Database > 규칙 에 통째로 붙여 넣고 [게시].
+// 원칙: 내 것만 읽기. 달파편 잔액·달 칸·별·초대 보상·주문·이용권은 서버(Cloud Functions, 관리자 권한)만 씀
+//       → 화면에서 숫자를 고쳐도 서버 값은 안 바뀜. 서버(관리자 권한)는 이 규칙을 거치지 않음.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+    function signedIn() { return request.auth != null; }
+    function me(uid) { return signedIn() && request.auth.uid == uid; }
 
-    // 프로필: 본인만. 이름·설정 정도만 바꿀 수 있게 칸 제한
+    // 프로필: 본인만. 이름·설정 정도만
     match /users/{uid} {
       allow read: if me(uid);
       allow create, update: if me(uid)
         && request.resource.data.keys().hasOnly(['name', 'createdAt', 'settings']);
       allow delete: if false;
 
-      // 뽑은 기록: 본인만 읽기·추가·삭제. 고치기는 안 됨
+      // 뽑은 기록(무료 한 장 포함): 본인만 읽기·추가·삭제. 고치기는 같은 값 다시 쓰기만
       match /readings/{rid} {
         allow read, delete: if me(uid);
         allow create: if me(uid)
           && request.resource.data.keys().hasOnly(['date', 'topic', 'card', 'rev', 'ts', 'from'])
           && request.resource.data.card is int && request.resource.data.card >= 0 && request.resource.data.card <= 77;
         allow update: if me(uid) && resource.data.from == 'device'
-          && request.resource.data.diff(resource.data).affectedKeys().size() == 0; // 이전 재실행(같은 값 덮어쓰기)만 허용
+          && request.resource.data.diff(resource.data).affectedKeys().size() == 0;
       }
     }
 
-    // 이용권(추가 뽑기 횟수, 소장 덱·테두리·뒷면): 본인 읽기만. 쓰기는 서버만
+    // 달파편 지갑(유료·무료 잔액, 달 칸, 회차, 밤하늘 별, 친구 뽑기 횟수, 초대 코드): 본인 읽기만
+    match /wallets/{uid} {
+      allow read: if me(uid);
+      allow write: if false;
+      match /log/{id} {                 // 차감·충전·보상·환불 기록
+        allow read: if me(uid);
+        allow write: if false;
+      }
+    }
+
+    // 초대: 초대받은 사람·초대한 사람만 읽기. 쓰기는 서버만 (같은 친구 한 번, 본인·같은 기기 막기)
+    match /invites/{inviteeUid} {
+      allow read: if me(inviteeUid) || (signedIn() && resource.data.inviterUid == request.auth.uid);
+      allow write: if false;
+    }
+    match /inviteCodes/{code} { allow read, write: if false; }
+    match /devices/{deviceId} { allow read, write: if false; }
+
+    // 소장 덱·테두리·뒷면: 본인 읽기만
     match /entitlements/{uid} {
       allow read: if me(uid);
       allow write: if false;
     }
 
-    // 주문·결제 기록: 본인 것 읽기만. 쓰기는 서버만
+    // 주문·결제 기록: 본인 것 읽기만
     match /orders/{orderId} {
-      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow write: if false;
     }
 
