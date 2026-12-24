@@ -12,6 +12,7 @@
   var ownMap = { deck: "decks", frame: "frames", back: "backs" };
   var ent = { credits: 0, decks: [], frames: [], backs: [] };
   var shopKind = "all", cloud = null;
+  var HERO = '<picture class="hero"><source media="(min-width:720px)" srcset="/modu-tarot/assets/brand/hero-pc-1280.webp"><img src="/modu-tarot/assets/brand/hero-m-720.webp" srcset="/modu-tarot/assets/brand/hero-m-720.webp 720w, /modu-tarot/assets/brand/hero-m-1200.webp 1200w" sizes="100vw" alt="한밤타로" width="1200" height="800"></picture>';
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
@@ -24,7 +25,7 @@
     shop: function () {
       var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
       var items = MT_CATALOG.items.filter(function (x) { return shopKind === "all" || x.kind === shopKind; });
-      return '<picture class="hero"><source media="(min-width:720px)" srcset="/modu-tarot/assets/brand/hero-pc-1280.webp"><img src="/modu-tarot/assets/brand/hero-m-720.webp" srcset="/modu-tarot/assets/brand/hero-m-720.webp 720w, /modu-tarot/assets/brand/hero-m-1200.webp 1200w" sizes="100vw" alt="한밤타로" width="1200" height="800"></picture>' + head("SHOP", "상점", "추가 뽑기, 덱, 테두리, 카드 뒷면. 덱·테두리·뒷면은 한 번 사면 계속 소장이야.") +
+      return HERO + head("SHOP", "상점", "추가 뽑기, 덱, 테두리, 카드 뒷면. 덱·테두리·뒷면은 한 번 사면 계속 소장이야.") +
         '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>' +
         '<div class="grid">' + items.map(function (x) {
           var own = owned(x);
@@ -34,7 +35,7 @@
         '<p class="note" style="margin-top:14px">카드 그림은 심사를 거친 작가 덱만 들어와. 확률로 나오는 상품(랜덤 팩)은 팔지 않아.</p>';
     },
     event: function () {
-      return head("EVENT", "이벤트", "지금 받을 수 있는 혜택이야.") +
+      return HERO + head("EVENT", "이벤트", "지금 받을 수 있는 혜택이야.") +
         '<div class="card"><b>가입 전 맛보기 ' + (CFG.guestTrial || 1) + '장</b><p class="sub" style="margin:4px 0 0">로그인 없이 한 장 뽑아 보고, 가입하면 그 기록이 계정으로 옮겨져.</p></div>' +
         '<div class="card"><b>매일 무료 ' + (CFG.freePerDay || 2) + '번</b><p class="sub" style="margin:4px 0 0">한국 시간 자정마다 다시 채워져. 친구 점은 횟수에 안 세.</p></div>' +
         '<div class="card soft"><b>준비 중</b><p class="sub" style="margin:4px 0 0">출석·친구 초대 이벤트는 정해지면 여기 올라와.</p></div>';
@@ -50,7 +51,7 @@
       MT_CATALOG.items.forEach(function (x) { if (owned(x)) owns.push(x.name); });
       var orders = MTPay.orders().slice(0, 10);
       var st = { ready: "결제 안 함", done: "완료", fail: "실패", amount_mismatch: "금액 불일치" };
-      return head("MY", "마이페이지") + top +
+      return HERO + head("MY", "마이페이지") + top +
         '<div class="stats"><div class="stat"><b>' + (ent.credits || 0) + '</b><span>추가 뽑기</span></div><div class="stat"><b>' + TarotStore.freeLeft() + '</b><span>오늘 무료 남음</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>' +
         '<h2>소장 아이템</h2><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 없어. <a href="#shop">상점 가기</a></p>') + '</div>' +
         '<h2>결제 내역</h2><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : o.itemId) + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험(이 기기)" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>' +
@@ -96,7 +97,7 @@
         '<div class="card soft" style="margin-top:12px"><b>결제·환불 정책 / 사업자 정보</b><p class="sub" style="margin:4px 0 0">통신판매업 신고 뒤 상호·대표자·사업자번호·통신판매업 번호와 환불 기준을 여기 적어야 해. 지금은 비어 있어.</p></div>';
     },
     menu: function () {
-      return head("MORE", "더보기") + '<div class="list">' + MENU.map(function (m) { return m ? '<a href="#' + m[0] + '">' + m[1] + '</a>' : '<div class="div"></div>'; }).join("") + '</div>';
+      return HERO + head("MORE", "더보기") + '<div class="list">' + MENU.map(function (m) { return m ? '<a href="#' + m[0] + '">' + m[1] + '</a>' : '<div class="div"></div>'; }).join("") + '</div>';
     }
   };
 
