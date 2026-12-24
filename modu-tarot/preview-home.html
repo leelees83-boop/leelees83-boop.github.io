@@ -368,6 +368,10 @@ body.lock{overflow:hidden}
 .r-hub.used::after{display:none}.r-hub.grab{cursor:grabbing;box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 44px rgba(243,220,154,.6)}
 @keyframes gearHint{0%{transform:scale(.97);opacity:.9}100%{transform:scale(1.08);opacity:0}}
 .r-hub.on{opacity:1}
+.r-grip{position:absolute;left:0;top:0;z-index:5;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:rgba(13,9,32,.72);border:1px solid rgba(243,220,154,.6);color:#f3dc9a;font-size:13px;font-weight:700;letter-spacing:.04em;white-space:nowrap;cursor:grab;touch-action:none;opacity:0;transition:opacity .5s;outline:none}
+.r-grip.on{opacity:1}.r-grip.used{opacity:0}.r-grip:focus-visible{opacity:1;box-shadow:0 0 0 3px rgba(243,220,154,.7)}
+.r-grip i{font-style:normal;display:inline-block;animation:gripL 1.4s ease-in-out infinite}.r-grip i+span+i{animation-name:gripR}
+@keyframes gripL{50%{transform:translateX(-4px)}}@keyframes gripR{50%{transform:translateX(4px)}}
 .ritual .nebula{z-index:1;opacity:.6}.ritual canvas{z-index:1}
 .credit{position:absolute;right:12px;bottom:10px;z-index:4;font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.02em;pointer-events:none}
 .ritual .credit{z-index:9}
@@ -698,7 +702,7 @@ function setBg(url,cls){var L=rit.querySelectorAll(".rbg"),nx=L[bgL^1],cur=L[bgL
 var PACK=(location.search.match(/[?&]pack=(classic|fancy)/)||[])[1]||(function(){try{return localStorage.getItem("mtPack")}catch(_){return null}})()||"fancy"; /* 카드팩: 1 클래식 / 2 화려(기본) */ /* 역방향 옵션: 기본 꺼짐 (정방향만). ?rev=1 로만 켬 */
 var friend="",els=[],deck=[],G={},sel=-1,hov=-1,phase="idle",topic="today",ritSky=Sky(R$("rsky"),6000),runId=0,drag=false,liftOn=false;
 var X=new Float32Array(N),Y=new Float32Array(N),A=new Float32Array(N),S=new Float32Array(N).fill(1),O=new Float32Array(N).fill(1),lift=new Float32Array(N),ltg=new Float32Array(N);
-var glow=document.createElement("div");glow.className="r-glow";ring.appendChild(glow);var hub=document.createElement("div");hub.className="r-hub";hub.innerHTML='<img src="/modu-tarot/assets/gear.svg" alt="">';ring.appendChild(hub);
+var glow=document.createElement("div");glow.className="r-glow";ring.appendChild(glow);var hub=document.createElement("div");hub.className="r-hub";var grip=document.createElement("div");grip.className="r-grip";grip.setAttribute("role","slider");grip.tabIndex=0;grip.setAttribute("aria-label","톱니바퀴 돌리기 (좌우 화살표)");grip.setAttribute("aria-valuemin","0");grip.setAttribute("aria-valuemax","360");grip.innerHTML="<i>‹</i><span>톱니를 잡고 돌려</span><i>›</i>";rit.appendChild(grip);hub.innerHTML='<img src="/modu-tarot/assets/gear.svg" alt="">';ring.appendChild(hub);
 for(var i=0;i<N;i++){var e=document.createElement("div");e.className="rc";e.dataset.i=i;e.setAttribute("aria-hidden","true");ring.appendChild(e);els.push(e)}
 var seal=document.createElement("div");seal.className="r-seal";seal.innerHTML="<b>TAROT</b><i>78</i>";ring.appendChild(seal);
 function cl1(x){return x<0?0:x>1?1:x}
@@ -710,7 +714,7 @@ function geo(){var W=innerWidth,H=innerHeight,m=W<720;G.m=m;G.W=W;G.H=H;
  G.R=m?Math.max(W*.86,N*30/(2*Math.PI)):Math.min(Math.max(W*.36,H*.5),H*.62);G.wx=W/2;G.wy=Math.min(H*.12,H*.5-G.R*.25);G.wy=H*(m?.47:.56)-G.R;G.R0=Math.min(W,H)*(m?.32:.26);G.zz=G.ch*.075;
  for(var i=0;i<N;i++){var s=els[i].style;s.backgroundImage=DECK==="dalbit"?"url('"+DK+"back.webp')":backURL;s.backgroundSize=DECK==="dalbit"?"cover":"";s.width=G.cw+"px";s.height=G.ch+"px";s.left="0";s.top="0";s.setProperty("--rr",(G.cw*.065).toFixed(1)+"px")}
  var g=G.ch*2.6;glow.style.width=g+"px";glow.style.height=g+"px";
- var hr=(G.R-G.ch*.6)*2*.96;hub.style.width=hr+"px";hub.style.height=hr+"px";hub.style.left=(-hr/2)+"px";hub.style.top=(-hr/2)+"px";
+ var hr=(G.R-G.ch*.6)*2*.96;hub.style.width=hr+"px";hub.style.height=hr+"px";hub.style.left=(-hr/2)+"px";hub.style.top=(-hr/2)+"px";var gy=Math.max(70,Math.min(G.wy+hr/2*.78,G.H*.32));grip.style.left=G.wx+"px";grip.style.top=gy+"px";
  seal.style.width=(G.cw*1.12)+"px";seal.style.height=(G.ch*.2)+"px";seal.style.fontSize=(G.ch*.07)+"px"}
 function wpos(i,cx,cy,r,sp,ro){var th=(i*G.step*sp+(ro||0))*Math.PI/180;return{x:cx+r*Math.sin(th),y:cy+r*Math.cos(th),a:-(i*G.step*sp+(ro||0))}}
 /* 지그재그: 한 장씩 바깥·안쪽으로 살짝 엇갈려 회전이 눈에 잘 보이게 */
@@ -722,7 +726,7 @@ function later(fn,ms){var id=runId;setTimeout(function(){if(id===runId)fn()},sti
 function flashAt(x,y){flash.style.setProperty("--fx",x+"px");flash.style.setProperty("--fy",y+"px");flash.classList.remove("go");void flash.offsetWidth;flash.classList.add("go")}
 function shock(x,y,n){if(still)return;for(var k=0;k<(n||1);k++)(function(dl){var sk=document.createElement("i");sk.className="shock";rit.appendChild(sk);sk.animate([{transform:"translate("+x+"px,"+y+"px) scale(.4)",opacity:1},{transform:"translate("+x+"px,"+y+"px) scale("+(Math.max(innerWidth,innerHeight)/40)+")",opacity:0}],{duration:900,delay:dl,easing:"cubic-bezier(.1,.6,.2,1)",fill:"forwards"}).onfinish=function(){sk.remove()}})(k*140)}
 /* 1) 우주에 흩어진 78장이 한 점으로 모임 */
-function intro(){clearPlanet();phase="intro";ring.style.transform="";hub.classList.remove("on","used","grab");rot=0;guide.classList.add("off");hov=-1;sel=-1;drag=false;grab=-1;lift.fill(0);ltg.fill(0);lv.fill(0);R2.fill(0);els.forEach(function(x){x.style.removeProperty("--g")});
+function intro(){clearPlanet();phase="intro";ring.style.transform="";hub.classList.remove("on","used","grab");grip.classList.remove("on","used");rot=0;guide.classList.add("off");hov=-1;sel=-1;drag=false;grab=-1;lift.fill(0);ltg.fill(0);lv.fill(0);R2.fill(0);els.forEach(function(x){x.style.removeProperty("--g")});
  var cx=G.cx,cy=G.cy,R0=Math.max(G.W,G.H)*.75,p=[];
  for(var i=0;i<N;i++)p.push({a:Math.random()*6.283,r:R0*(.45+Math.random()*.8),d:Math.random()*650,s:.3+Math.random()*.5,t:(Math.random()*2-1)*220});
  tween(1700,function(t){var ms=t*1700;for(var i=0;i<N;i++){var q=cl1((ms-p[i].d)/1050),e=1-Math.pow(1-q,3),an=p[i].a+e*1.7,r=p[i].r*(1-e);
@@ -741,11 +745,11 @@ var rot=0,vel=0,touched=false,spinOn=false,tickK=null,vs=[];
 function moveDeck(){var cx=G.cx,cy=G.cy;
  tween(1500,function(t){var e=eio(t);for(var i=0;i<N;i++){var p=wpos(i,cx,cy,G.R0*e,e,0);X[i]=p.x;Y[i]=p.y;A[i]=p.a;S[i]=1;put(i)}},rise)}
 function rise(){var cx=G.cx,cy=G.cy;
- tween(1100,function(t){var e=eio(t),x=cx+(G.wx-cx)*e,y=cy+(G.wy-cy)*e,r=G.R0+(G.R-G.R0)*e;for(var i=0;i<N;i++){var p=wpos(i,x,y,r+zz(i)*e,1,180);X[i]=p.x;Y[i]=p.y;A[i]=p.a;put(i)}},function(){rot=0;vel=0;touched=false;tickK=null;wheelMode();phase="choose";guide.classList.remove("off");hub.classList.add("on");idleSpin()})}
+ tween(1100,function(t){var e=eio(t),x=cx+(G.wx-cx)*e,y=cy+(G.wy-cy)*e,r=G.R0+(G.R-G.R0)*e;for(var i=0;i<N;i++){var p=wpos(i,x,y,r+zz(i)*e,1,180);X[i]=p.x;Y[i]=p.y;A[i]=p.a;put(i)}},function(){rot=0;vel=0;touched=false;tickK=null;wheelMode();phase="choose";guide.classList.remove("off");hub.classList.add("on");grip.classList.add("on");idleSpin()})}
 function wheelMode(){for(var i=0;i<N;i++){var p=wpos(i,0,0,G.R+zz(i),1,180);X[i]=p.x;Y[i]=p.y;A[i]=p.a;S[i]=1;O[i]=1;put(i)}spin()}
 var DBG=/dbg/.test(location.search)?document.body.appendChild(Object.assign(document.createElement("div"),{style:"position:fixed;left:8px;top:70px;z-index:99;color:#0f0;font:12px monospace;background:#000a;padding:4px;pointer-events:none"})):null;
 function dbg(){if(!DBG)return;var t="rot="+rot.toFixed(1)+" hov="+hov;if(hov>=0){var b=els[hov].getBoundingClientRect();t+=" at "+(b.left+b.width/2|0)+","+(b.top+b.height/2|0);els.forEach(function(e){e.style.outline=""});els[hov].style.outline="4px solid red"}DBG.textContent=t}
-function spin(){dbg();ring.style.transform="translate3d("+G.wx.toFixed(1)+"px,"+G.wy.toFixed(1)+"px,0) rotate("+rot.toFixed(3)+"deg)"}
+var spinQ=false;function spin(){if(spinQ)return;spinQ=true;requestAnimationFrame(spinNow)}function spinNow(){spinQ=false;if(phase==="intro")return;dbg();ring.style.transform="translate3d("+G.wx.toFixed(1)+"px,"+G.wy.toFixed(1)+"px,0) rotate("+rot.toFixed(3)+"deg)";grip.setAttribute("aria-valuenow",String(Math.round(((rot%360)+360)%360)))}
 function placeFan(){wheelMode()}
 function idleSpin(){var id=runId;(function f(){if(id!==runId||phase!=="choose")return;if(!touched&&!still&&!spinOn&&grab<0){rot+=.03;spin()}requestAnimationFrame(f)})()}
 /* 룰렛 손맛: 카드 한 장 지날 때마다 따락 (소리 + 안드로이드 진동) */
@@ -803,7 +807,7 @@ function letGo(){var i=grab,g=gp;grab=-1;gp=null;ring.classList.remove("pull");e
  lv[i]=0;cam(1,0,0,true);liftLoop();
  if(g&&g.p>.08)hint("조금만 더! <b>아래 끝까지</b> 쭉 당겨야 뽑혀<small>중간에 놓으면 제자리로 돌아가</small>")}
 var mode=null,down=null,gearOn=false;
-rit.addEventListener("pointerdown",function(e){audio();if(phase!=="choose"||e.target.closest("button,a,input,.post"))return;var gd=Math.hypot(e.clientX-G.wx,e.clientY-G.wy)<G.R-G.ch*.6,i=gd?-1:hit(e.clientX,e.clientY);if(!gd&&i<0)return;touched=true;drag=true;mode=gd?"spin":null;gearOn=gd;if(gd){hub.classList.add("grab","used")}vel=0;vs=[{r:rot,t:performance.now()}];down={x:e.clientX,y:e.clientY};lastP={x:e.clientX,y:e.clientY,t:performance.now(),a:Math.atan2(e.clientX-G.wx,e.clientY-G.wy)*180/Math.PI};guide.classList.add("off");if(i>=0){setHov(i);tapFx(i)}try{rit.setPointerCapture(e.pointerId)}catch(_){}});
+rit.addEventListener("pointerdown",function(e){audio();if(phase!=="choose"||e.target.closest("button,a,input,.post"))return;var gd=Math.hypot(e.clientX-G.wx,e.clientY-G.wy)<G.R-G.ch*.6,i=gd?-1:hit(e.clientX,e.clientY);if(!gd&&i<0)return;touched=true;drag=true;mode=gd?"spin":null;gearOn=gd;if(gd){hub.classList.add("grab","used");grip.classList.add("used")}vel=0;vs=[{r:rot,t:performance.now()}];down={x:e.clientX,y:e.clientY};lastP={x:e.clientX,y:e.clientY,t:performance.now(),a:Math.atan2(e.clientX-G.wx,e.clientY-G.wy)*180/Math.PI};guide.classList.add("off");if(i>=0){setHov(i);tapFx(i)}try{rit.setPointerCapture(e.pointerId)}catch(_){}});
 rit.addEventListener("pointermove",function(e){if(phase!=="choose")return;var x=e.clientX,y=e.clientY;
  if(grab>=0){pullMove(x,y);return}
  if(drag){var dx=x-down.x,dy=y-down.y;
