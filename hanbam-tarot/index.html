@@ -475,7 +475,7 @@ body.lock{overflow:hidden}
 
 <header class="nav"><div class="in">
   <a class="brand" href="/hanbam-tarot/" aria-label="한밤타로 처음으로"><picture><source media="(min-width:720px)" srcset="/hanbam-tarot/assets/brand/bar.webp?v=2"><img src="/hanbam-tarot/assets/brand/logo.webp" alt="한밤타로 HanbamTarot · 한밤에 펼쳐지는 나만의 이야기" width="570" height="180"></picture></a>
-  <nav class="menu"><a href="#" data-open="today">카드 뽑기</a><a href="#friend">친구 점</a><a href="#shop" class="keep">아이템</a><a href="/hanbam-tarot/cards.html">카드 78장</a><a href="/hanbam-tarot/calendar.html">내 기록</a><a href="/hanbam-tarot/menu.html#shop">상점</a><a href="/hanbam-tarot/menu.html#my" class="keep">마이</a></nav>
+  <nav class="menu"><a href="#" data-open="today">카드 뽑기</a><a href="#friend">친구 점</a><a href="#shop">아이템</a><a href="/hanbam-tarot/cards.html">카드 78장</a><a href="/hanbam-tarot/calendar.html">내 기록</a><a href="/hanbam-tarot/menu.html#shop" class="keep">상점</a><a href="/hanbam-tarot/menu.html#my" class="keep">마이</a></nav>
 </div></header>
 
 <main>
@@ -516,7 +516,7 @@ body.lock{overflow:hidden}
 <section class="sec shop" id="shop" aria-labelledby="h-shop">
   <div class="wrap">
     <div class="shop-top"><div><p class="kick">ITEMS · 예시</p><h2 id="h-shop">나만의 덱을<br>꾸며 봐</h2><p>카드팩, 테두리, 카드 뒷면. 뽑을 때마다 내 스타일로. 카드 그림은 심사를 거친 작가 덱만 들어와.</p></div></div>
-    <p class="note">※ 아이템은 준비 중이야. 이름·가격은 예시고, <a href="/hanbam-tarot/menu.html#shop">상점</a>에서 시험 결제를 해 볼 수 있어(테스트 모드, 실제 돈 안 나감).</p>
+    <p class="note">※ 아이템은 준비 중이야. 이름·가격은 예시고, <a href="/hanbam-tarot/menu.html#shop" class="keep">상점</a>에서 시험 결제를 해 볼 수 있어(테스트 모드, 실제 돈 안 나감).</p>
     <div class="duo">
       <a class="tile" href="#" data-deck="dalbit" data-open="today"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#2a2350,#0a0818)" id="tilePack"></span><span class="cap"><p>새로 나온 덱 · 78장</p><h3>달빛하루</h3><span class="pl">이 덱으로 뽑기</span></span></a>
       <a class="tile" href="#g-frame"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#3a2d1a,#0d0a06)" id="tileFrame"></span><span class="cap"><p>겨울 한정 테두리</p><h3>눈꽃 · 실버 문</h3><span class="pl">구경하기</span></span></a>
@@ -890,8 +890,8 @@ function showPost(b,ty,bh,idx,isRev,c){
  if(!still){rit.addEventListener("pointermove",function(e){if(phase==="reveal")tiltTo(e.clientX,e.clientY)});rit.addEventListener("pointerleave",function(){tl.style.transform=""})}var tp=TOP[topic],line=topic!=="today"&&tp&&tp.up?(isRev?tp.rev:tp.up):"",kw=String(isRev?c.r:c.a).split(/,\s*/).filter(Boolean);
  var po=document.createElement("div");po.className="post";po.id="rPost";
  var sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님의 오늘 카드':((tp&&tp.name)||"오늘의 카드"))+' · 카드의 상징</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div><p class="desc">'+esc((isRev?c.dr:c.d)||"")+'</p>'+(line?'<p class="one">'+esc(line)+'</p>':'<p class="one">'+esc(isRev?S1.rev:S1.up)+'</p>')+'</section>';
- var sns=friend?'<section class="sns"><p class="k">SHARE</p><h4>'+esc(friend)+'님에게 보내기</h4><p class="s">카드 이미지랑 링크가 같이 가. 받으면 카드를 직접 뒤집어 볼 수 있어.</p><div class="share-row"><button class="pill gold" type="button" id="shGo">친구에게 보내기</button><button class="pill ghost" type="button" id="shSave">이미지 저장</button><button class="pill ghost" type="button" id="shCopy">링크 복사</button></div><p class="nt" id="shMsg">카카오톡·인스타 등 휴대폰 공유창으로 보내져. 시안이라 기록은 안 남아</p></section>'
-  :'<section class="sns"><p class="k">SHARE</p><h4>이번엔 친구 차례</h4><p class="s">친구 이름만 넣으면 대신 한 장 뽑아서 카드 이미지로 보내 줄 수 있어.</p><form class="fr-form" id="pFr" autocomplete="off"><input id="pName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">친구 점 쳐 주기 ✦</button></form><div class="share-row"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button><a class="pill ghost" href="/hanbam-tarot/cards.html#'+idx+'">풀이 자세히</a></div><p class="nt">시안이라 기록·횟수는 안 남아</p></section>';
+ var sns=friend?'<section class="sns"><p class="k">SHARE</p><h4>'+esc(friend)+'님에게 보내기</h4><p class="s">카드 이미지랑 링크가 같이 가. 받으면 카드를 직접 뒤집어 볼 수 있어.</p><div class="share-row"><button class="pill gold" type="button" id="shGo">친구에게 보내기</button><button class="pill ghost" type="button" id="shSave">이미지 저장</button><button class="pill ghost" type="button" id="shCopy">링크 복사</button></div><p class="nt" id="shMsg">카카오톡·인스타 등 휴대폰 공유창으로 보내져.</p></section>'
+  :'<section class="sns"><p class="k">SHARE</p><h4>이번엔 친구 차례</h4><p class="s">친구 이름만 넣으면 대신 한 장 뽑아서 카드 이미지로 보내 줄 수 있어.</p><form class="fr-form" id="pFr" autocomplete="off"><input id="pName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">친구 점 쳐 주기 ✦</button></form><div class="share-row"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button><a class="pill ghost" href="/hanbam-tarot/cards.html#'+idx+'">풀이 자세히</a></div><p class="nt">내 기록에 남았어 · <a href="/hanbam-tarot/calendar.html">기록 보기</a></p></section>';
  po.innerHTML='<div class="sp" style="height:'+(ty+bh+76)+'px"></div>'+sym+sns+'<section class="home in" id="pHome"><span>더 내리면 홈으로</span><i></i></section>';
  rit.appendChild(po);
  var secs=po.querySelectorAll("section");requestAnimationFrame(function(){secs[0].classList.add("in")});
@@ -984,8 +984,9 @@ function dFrame(now){if(!diving)return;var t=cl((now-dT0)/dDur),dt=Math.max(0,Ma
 R$("dSkip").onclick=function(){dT0=performance.now()-dDur*.9};
 /* 대문에서 아래로 내리면 자동으로 들어가기 */
 var armed=scrollY<40,gateEl=document.querySelector(".gate"),lastY=scrollY;
+var jumpT=0;function jumpHold(){jumpT=Date.now()+1600}if(location.hash.length>1)jumpHold();addEventListener("hashchange",jumpHold);document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&a.getAttribute("href").length>1)jumpHold()},true);
 addEventListener("scroll",function(){var y=scrollY,h=gateEl.offsetHeight;if(y<h*.08)armed=true;
- var f=R$("gFr"),fn=cleanName(R$("gName").value);if(armed&&!diving&&rit.hidden&&R$("gift").hidden&&y>lastY&&y>h*.16&&y<h&&(f.hidden||fn)){armed=false;dive("today",f.hidden?"":fn)}
+ var f=R$("gFr"),fn=cleanName(R$("gName").value);if(armed&&Date.now()>jumpT&&!diving&&rit.hidden&&R$("gift").hidden&&y>lastY&&y>h*.16&&y<h&&(f.hidden||fn)){armed=false;dive("today",f.hidden?"":fn)}
  lastY=y},{passive:true});
 R$("gFrBtn").onclick=function(){var f=R$("gFr");f.hidden=false;document.querySelector(".gate .scroll-cue").style.opacity=0;R$("gName").focus({preventScroll:true})};
 R$("gFr").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("gName").value);if(!n){R$("gName").focus();R$("gName").placeholder="친구 이름을 넣어 줘";return}armed=false;dive("today",n)});
