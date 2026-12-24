@@ -1002,5 +1002,11 @@ drawShare(R$("frMock"),"지민",17,false).catch(function(){});
  document.addEventListener("visibilitychange",function(){if(!a||mute)return;if(document.hidden)a.pause();else if(started)a.play().catch(function(){})});
  ui()})();
 </script>
+<script>
+/* 시안 점검용 프레임 측정기: 주소 끝에 ?fps=1 일 때만 */
+if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("div");d.style.cssText="position:fixed;right:8px;top:64px;z-index:999;font:12px/1.35 monospace;color:#0f0;background:rgba(0,0,0,.7);padding:4px 7px;border-radius:6px;pointer-events:none;white-space:pre";document.body.appendChild(d);var T=[],last=performance.now(),worst=0,long=0,tot=0,slow=0;
+ (function f(now){var dt=now-last;last=now;T.push([now,dt]);while(T.length&&now-T[0][0]>1000)T.shift();tot++;if(dt>50)slow++;requestAnimationFrame(f)})(last);
+ setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot},500)})()}
+</script>
 </body>
 </html>
