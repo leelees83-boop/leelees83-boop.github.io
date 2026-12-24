@@ -741,7 +741,7 @@ var X=new Float32Array(N),Y=new Float32Array(N),A=new Float32Array(N),S=new Floa
      /hanbam-tarot/assets/clock/stage1.webp  그믐·초승 (달 아직 작을 때)
      /hanbam-tarot/assets/clock/stage2.webp  상현
      /hanbam-tarot/assets/clock/stage3.webp  차오름
-     /hanbam-tarot/assets/clock/stage4.webp  보름달 (해·달 반반)
+     /hanbam-tarot/assets/clock/stage4.webp  보름달 (해·달 반반, 12-25 01:56 새 그림으로 교체)
      바꿀 때: 정사각 640×640 webp, 원판 중심이 그림 정중앙, 바깥은 투명. 파일 이름만 맞추면 돼.
      그림을 못 불러오면 코드로 그린 톱니가 대신 나와. */
 var CLOCK_IMG=true,CLOCK_FILE=["stage1","stage1","stage2","stage3","stage4"];
@@ -772,7 +772,7 @@ function moonMovement(code){
   '<g fill="none" stroke="#d9d2f6" stroke-opacity=".14" stroke-width=".3">'+con+'</g>'+
   '<circle r="96.5" fill="none" stroke="url(#mvSil)" stroke-width="3"/><circle r="93.6" fill="none" stroke="#f3d27a" stroke-opacity=".55" stroke-width=".6"/>'+
   '<g stroke="#ece8fa" stroke-width=".6" opacity=".7">'+tk+'</g>'+(useImg?'':ph+st)+
-  (useImg?'<image class="disc" href="/hanbam-tarot/assets/clock/'+stf+'.webp" x="-91" y="-91" width="182" height="182" onerror="var h=this.closest(\'.r-hub\');if(h)h.innerHTML=moonMovement(true)"/><circle r="91" fill="none" stroke="#f3d27a" stroke-opacity=".35" stroke-width=".8"/></svg>':(
+  (useImg?'<image class="disc" href="/hanbam-tarot/assets/clock/'+stf+'.webp?v=2" x="-91" y="-91" width="182" height="182" onerror="var h=this.closest(\'.r-hub\');if(h)h.innerHTML=moonMovement(true)"/><circle r="91" fill="none" stroke="#f3d27a" stroke-opacity=".35" stroke-width=".8"/></svg>':(
   gear(-50,24,24,30,-2.2,"url(#mvGold)")+gear(34,40,16,22,3.3,"url(#mvSil)")+gear(50,-24,12,16,-4.4,"url(#mvGold)")+gear(-8,56,9,12,5.9,"url(#mvSil)")+
   '<path d="M-74 -8C-60 -48 -20 -66 22 -62C10 -52 -2 -46 -14 -34C-30 -30 -48 -22 -60 -2Z" fill="url(#mvSil)" opacity=".92" stroke="#f3d27a" stroke-opacity=".6" stroke-width=".5"/>'+
   '<path d="M18 62C40 60 62 44 70 18C60 26 50 30 40 30C34 44 28 54 18 62Z" fill="url(#mvSil)" opacity=".9" stroke="#f3d27a" stroke-opacity=".6" stroke-width=".5"/>'+
