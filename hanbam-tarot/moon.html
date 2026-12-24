@@ -49,6 +49,10 @@ a{color:inherit}
 .mnote em{font-style:normal;color:var(--gold)}
 .life{position:absolute;pointer-events:none;z-index:8}
 .life svg,.life img{width:100%;height:100%;display:block;overflow:visible}
+.life.img img{object-fit:contain;filter:drop-shadow(0 0 10px rgba(200,190,255,.35));animation:breath 5s ease-in-out infinite}
+@keyframes breath{50%{transform:scale(1.04);filter:drop-shadow(0 0 16px rgba(220,210,255,.55))}}
+.trans{position:absolute;left:-30%;top:-30%;width:160%;height:160%;object-fit:contain;z-index:14;pointer-events:none;animation:trans 3.2s ease-in-out forwards}
+@keyframes trans{0%{opacity:0;transform:scale(.6) rotate(-20deg)}30%{opacity:1;transform:scale(1.02) rotate(0)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
 .rabbit{right:calc(50% + min(40vw,230px) * .42);width:var(--w);aspect-ratio:1;top:calc(max(15%,86px) + min(40vw,230px) * .62);animation:bob 5s ease-in-out infinite}
 @keyframes bob{50%{margin-top:-10px}}
 .deer{left:4%;bottom:31.2%;width:var(--w);aspect-ratio:1}
@@ -99,16 +103,20 @@ a{color:inherit}
 <script src="/hanbam-tarot/dalcore.js?v=1"></script><script src="/hanbam-tarot/dal.js?v=3"></script>
 <script>
 /* 내 달 · 밤하늘 (2026-12-25 작업지시서 v2 4·5·6번)
-   ▣ 대표님 이미지 자리 — 달빛 생명 (달 단계별 세트):
-     /hanbam-tarot/moon-life/{단계}-{종}.png
-       단계: 그믐 · 초승 · 상현 · 차오름 · 보름달      종: 토끼 · 사슴 · 불꽃 · 고래 · 해파리
-       예: moon-life/상현-고래.png   권장: 투명 PNG, 토끼·사슴·불꽃 512×512, 고래 1024×512, 해파리 340×512
-     파일을 넣고 LIFE_IMG 를 true 로 바꾸면 아래 SVG 대신 그 단계의 그림을 씀 (못 불러오면 SVG로 돌아감).
-   ▣ 등급 변환·카드 반응 영상/이미지 자리: /hanbam-tarot/moon-life/transition/
-       예: transition/초승.webm (승급 순간 1~2초), transition/react-고래.webm (카드 반응). 지금은 코드 연출로 대신함. */
+   ▣ 대표님 달빛 생명 그림 (2026-12-25 1차 10장 받음)
+     /hanbam-tarot/moon-life/s{단계}-{종}.webp      단계 s0 그믐 · s1 초승 · s2 상현 · s3 차오름 · s4 보름달
+                                                     종 rabbit 토끼 · deer 사슴 · flame 불꽃 · whale 고래 · jelly 해파리
+     /hanbam-tarot/moon-life/blue/s{단계}-whale.webp  푸른 달(두 번째 달) 고래
+     /hanbam-tarot/moon-life/transition/s0-s1.webp    승급 연출 (그믐 → 초승)
+     새 그림 넣는 법: 투명 배경 webp(긴 쪽 512~640px)로 위 이름에 맞춰 넣고, 아래 LIFE_FILES 에 한 줄 추가.
+     목록에 없는 단계·종은 코드로 그린 그림이 대신 나와. */
 (function(){
 "use strict";
-var LIFE_IMG=false;
+var LIFE_IMG=true;
+/* 있는 그림: r = 가로/세로 비율, n = 그림 한 장에 든 마리 수 */
+var LIFE_FILES={"s0-jelly":{r:.83},"s1-jelly":{r:1.01,n:2},"s1-rabbit":{r:.91},"s1-deer":{r:.79},"s3-flame":{r:.95},"s4-flame":{r:.875},"s3-whale":{r:.99},"s4-whale":{r:.85},"blue/s0-whale":{r:1.04}};
+var TRANS_FILES={"s0-s1":1};
+var IMG_SCALE={rabbit:1.7,deer:1.15,flame:2.4,whale:1.45,jelly:1.9};
 var STAGE_KO=["그믐","초승","상현","차오름","보름달"];
 var D=window.DalStore,CARDS=(window.SITE&&SITE.cards)||[];
 var $=function(id){return document.getElementById(id)};
@@ -157,9 +165,12 @@ pos.forEach(function(pt,i){var s=lit[i],b=document.createElement("button");b.typ
 
 /* ── 달빛 생명 (SVG 대신 그림: LIFE_IMG) ── */
 var L=$("lifeLayer");
-function part(kind,svg,cls,style){var el=document.createElement("div");el.className="life "+cls;if(style)el.setAttribute("style",style);
+function lifeFile(kind){var k=(cycle===1?"blue/":"")+"s"+sidx+"-"+kind;return LIFE_IMG&&cycle<2&&LIFE_FILES[k]?{k:k,m:LIFE_FILES[k]}:null}
+function part(kind,svg,cls,style){var el=document.createElement("div");el.className="life "+cls;if(style)el.setAttribute("style",style);var lf=lifeFile(kind);
  var KO={rabbit:"토끼",deer:"사슴",flame:"불꽃",whale:"고래",jelly:"해파리"}[kind];
- if(LIFE_IMG){var im=new Image();im.alt="";im.src="/hanbam-tarot/moon-life/"+encodeURIComponent(STAGE_KO[sidx]+"-"+KO)+".png";im.onerror=function(){el.innerHTML=svg};el.appendChild(im)}else el.innerHTML=svg;
+ if(lf){var w0=parseFloat(el.style.getPropertyValue("--w"))||60;el.classList.add("img");el.style.setProperty("--w",(w0*(IMG_SCALE[kind]||1.4)).toFixed(0)+"px");el.style.aspectRatio=String(lf.m.r);
+  var im=new Image();im.alt="";im.decoding="async";im.src="/hanbam-tarot/moon-life/"+lf.k+".webp";im.onerror=function(){el.classList.remove("img");el.style.aspectRatio="";el.style.setProperty("--w",w0+"px");el.innerHTML=svg};el.appendChild(im)}
+ else el.innerHTML=svg;
  L.appendChild(el);return el}
 var S={
  rabbit:'<svg viewBox="0 0 120 120"><defs><radialGradient id="rb" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfc8ee"/></radialGradient></defs><g filter="drop-shadow(0 0 6px rgba(230,225,255,.8))"><ellipse cx="52" cy="20" rx="6" ry="20" fill="url(#rb)" transform="rotate(-12 52 38)"/><ellipse cx="68" cy="22" rx="6" ry="19" fill="url(#rb)" transform="rotate(14 68 40)"/><ellipse cx="60" cy="80" rx="27" ry="23" fill="url(#rb)"/><circle cx="60" cy="50" r="17" fill="url(#rb)"/><circle cx="86" cy="86" r="7" fill="#fff"/><circle cx="54" cy="48" r="2.2" fill="#3a3160"/><circle cx="66" cy="48" r="2.2" fill="#3a3160"/><path d="M58 55q2 2 4 0" stroke="#b69bd6" stroke-width="1.3" fill="none"/></g></svg>',
@@ -172,13 +183,13 @@ var EL={flames:[],jellies:[]},has=function(k){return MAP.life.indexOf(k)>=0},sc=
 if(has("rabbit"))EL.rabbit=part("rabbit",S.rabbit,"rabbit","--w:"+(54*sc).toFixed(0)+"px");
 if(has("deer"))EL.deer=part("deer",S.deer(p),"deer","--w:"+(110*sc).toFixed(0)+"px");
 if(has("flame")){var nf=[1,2,3,4,6][sidx]+(sg.idx<0?0:0);for(var f=0;f<nf;f++){var fx=20+R()*60,fy=40+R()*18;EL.flames.push(part("flame",S.flame,"flame","left:"+fx+"%;top:"+fy+"%;--w:"+(14+10*sc).toFixed(0)+"px;--t:"+(5+R()*4).toFixed(1)+"s;--dx:"+(R()*40-20).toFixed(0)+"px;--dy:"+(R()*30-15).toFixed(0)+"px"))}}
-if(has("jelly")){var nj=[1,2,4,6,8][sidx];for(var j=0;j<nj;j++){var jx=8+R()*84,jy=74+R()*16;EL.jellies.push(part("jelly",S.jelly,"jelly","left:"+jx+"%;top:"+jy+"%;--w:"+(20+12*sc).toFixed(0)+"px;--t:"+(6+R()*5).toFixed(1)+"s;--dy:-"+(20+R()*40).toFixed(0)+"px;animation-delay:-"+(R()*6).toFixed(1)+"s"))}}
+if(has("jelly")){var nj=[1,2,4,6,8][sidx],jf=lifeFile("jelly");if(jf&&jf.m.n)nj=Math.max(1,Math.round(nj/jf.m.n));for(var j=0;j<nj;j++){var jx=8+R()*84,jy=74+R()*16;EL.jellies.push(part("jelly",S.jelly,"jelly","left:"+jx+"%;top:"+jy+"%;--w:"+(20+12*sc).toFixed(0)+"px;--t:"+(6+R()*5).toFixed(1)+"s;--dy:-"+(20+R()*40).toFixed(0)+"px;animation-delay:-"+(R()*6).toFixed(1)+"s"))}}
 /* 달고래: 바다 ↔ 달빛 길 ↔ 달 왕복 */
 if(has("whale")){var W=EL.whale=part("whale",S.whale,"whale","--w:"+(110*sc).toFixed(0)+"px");var t0=performance.now(),lastDust=0,leapUntil=0;
  (function loop(now){var H=innerHeight,seaY=H*.80,topY=seaY-H*(.18+.32*p),per=26000,t=((now-t0)%per)/per,s=Math.sin(Math.PI*t),y=seaY-(seaY-topY)*s,dir=Math.cos(Math.PI*t);
   if(now<leapUntil){var k=1-(leapUntil-now)/2600;y-=Math.sin(Math.PI*k)*H*.12}
   var x=Math.sin(t*Math.PI*4)*innerWidth*.06,ang=-dir*38,ww=W.offsetWidth;
-  W.style.transform="translate("+(x-ww/2)+"px,"+(y-ww/4)+"px) rotate("+ang.toFixed(1)+"deg)";
+  W.style.transform="translate("+(x-ww/2)+"px,"+(y-W.offsetHeight/2)+"px) rotate("+ang.toFixed(1)+"deg)";
   if(now-lastDust>420){lastDust=now;var d=document.createElement("div");d.className="dust";d.style.left=(innerWidth/2+x-ww*.35)+"px";d.style.top=(y)+"px";$("scene").appendChild(d);setTimeout(function(){d.remove()},2700)}
   requestAnimationFrame(loop)})(t0);
  EL.leap=function(){leapUntil=performance.now()+2600}}
@@ -196,11 +207,13 @@ if(!prev){
  var last=st.last,seen=st.seen||{stage:-1,cycle:0};
  setTimeout(function(){
   if(st.cycle!==seen.cycle){MB.classList.add("turn");setTimeout(function(){MB.classList.remove("turn")},2300)}
-  else if(sg.idx>seen.stage&&sg.idx>=0){MB.classList.add("glow");$("scene").classList.add("sparkle");setTimeout(function(){MB.classList.remove("glow");$("scene").classList.remove("sparkle")},1700);toast(sg.idx===4?D.copy.full:D.copy.up(sg.name))}
+  else if(sg.idx>seen.stage&&sg.idx>=0){showTrans("s"+(sg.idx-1)+"-s"+sg.idx);MB.classList.add("glow");$("scene").classList.add("sparkle");setTimeout(function(){MB.classList.remove("glow");$("scene").classList.remove("sparkle")},1700);toast(sg.idx===4?D.copy.full:D.copy.up(sg.name))}
   D.markSeen();
   if(last&&!last.played&&Date.now()-last.ts<30*60000){setTimeout(function(){react(last.card)},sg.idx>seen.stage?2000:300);D.markPlayed()}
  },900);
 }
+function showTrans(key){if(!LIFE_IMG||!TRANS_FILES[key])return;var t=document.createElement("img");t.className="trans";t.alt="";t.src="/hanbam-tarot/moon-life/transition/"+key+".webp";document.querySelector(".moonwrap").appendChild(t);setTimeout(function(){t.remove()},3300)}
+if(q.has("trans"))setTimeout(function(){showTrans(q.get("trans"))},900);
 if(q.has("react"))setTimeout(function(){react(+q.get("react"))},1200);
 })();
 </script>
