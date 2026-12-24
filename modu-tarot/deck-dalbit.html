@@ -18,8 +18,10 @@ figcaption{font-size:12px;text-align:center;margin-top:6px;color:#f3dc9a}figcapt
 <script>
 var D="/modu-tarot/assets/packs/dalbit/",C=(window.SITE&&SITE.cards)||[],H=[];
 function card(src,n,e){return '<figure><div class="f"><img src="'+src+'" alt="'+n+'" loading="lazy" onerror="this.parentNode.className=\'f miss\';this.parentNode.textContent=\'아직 없음\'"></div><figcaption>'+n+'<i>'+e+'</i></figcaption></figure>'}
-var G=[["뒷면",-1,-1],["메이저 22장",0,21],["완드 14장",22,35],["컵 14장",36,49],["소드 14장",50,63],["펜타클 14장",64,77]];
-G.forEach(function(g){H.push('<h2>'+g[0]+'</h2><div class="g">');if(g[1]<0)H.push(card(D+"back.webp","공통 뒷면","BACK"));else for(var i=g[1];i<=g[2];i++){var c=C[i]||{n:"카드 "+i,e:""};H.push(card(D+i+".webp",c.n,(c.e||"").toUpperCase()))}H.push('</div>')});
+function suit(s){var a=[];for(var r=0;r<10;r++)a.push(22+s*10+r);for(var k=0;k<4;k++)a.push(62+s*4+k);return a}
+var maj=[];for(var i=0;i<22;i++)maj.push(i);
+var G=[["뒷면",null],["메이저 22장",maj],["완드 14장",suit(0)],["컵 14장",suit(1)],["소드 14장",suit(2)],["펜타클 14장",suit(3)]];
+G.forEach(function(g){H.push('<h2>'+g[0]+'</h2><div class="g">');if(!g[1])H.push(card(D+"back.webp","공통 뒷면","BACK"));else g[1].forEach(function(i){var c=C[i]||{n:"카드 "+i,e:""};H.push(card(D+i+".webp",c.n,(c.e||"").toUpperCase()))});H.push('</div>')});
 document.getElementById("out").innerHTML=H.join("");
 </script>
 </body></html>
