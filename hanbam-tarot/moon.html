@@ -47,6 +47,7 @@ a{color:inherit}
 .mbubble.on{opacity:1}
 .mnote{position:absolute;left:0;right:0;text-align:center;top:calc(max(15%,86px) + min(40vw,230px) + 14px);font-size:11px;color:rgba(220,215,240,.6);z-index:12;padding:0 16px}
 .mnote em{font-style:normal;color:var(--gold)}
+.framed .mnote{top:calc(max(15%,86px) + min(40vw,230px)*1.62 + 8px)}
 .life{position:absolute;pointer-events:none;z-index:8}
 .life svg,.life img{width:100%;height:100%;display:block;overflow:visible}
 .life.img img{object-fit:contain;filter:drop-shadow(0 0 10px rgba(200,190,255,.35));animation:breath 5s ease-in-out infinite}
@@ -82,7 +83,7 @@ a{color:inherit}
 .side a{font-size:12px;font-weight:700;text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 12px}
 .side a.gold{background:linear-gradient(180deg,#f3dc9a,#d9b65c);color:#1a1205;border:0}
 .prev{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;font-size:11px;color:#ffe9a8;background:rgba(0,0,0,.5);border-radius:8px;padding:4px 8px}
-@media(min-width:720px){.side,.toast,.prev{bottom:24px}.moonwrap{top:13%}.mnote{top:calc(13% + 230px + 14px)}.rabbit{top:calc(13% + 143px)}}
+@media(min-width:720px){.side,.toast,.prev{bottom:24px}.moonwrap{top:13%}.mnote{top:calc(13% + 230px + 14px)}.framed .mnote{top:calc(13% + 372px + 8px)}.rabbit{top:calc(13% + 143px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -94,7 +95,7 @@ a{color:inherit}
   <div class="sea" id="sea"><div class="road" id="road"></div></div>
   <div id="lifeLayer"></div>
   <div class="moonwrap"><div class="halo"></div><button class="moonbtn" id="moonBtn" type="button" aria-label="내 달 · 눌러서 칸 보기"></button><div class="mbubble" id="mBubble" role="status"></div></div>
-  <p class="mnote" id="mNote">달파편 소모 기준 · 영구 유지 · 보름달 이후 색이 바뀐 다음 달 시작</p>
+  <p class="mnote" id="mNote">쓴 만큼 차오르고 줄지 않아 · 보름달 다음엔 새 색의 달</p>
   <div class="tip" id="tip" role="status"></div>
 </main>
 <div class="side"><a class="gold" href="/hanbam-tarot/menu.html#reading">리딩 고르기</a><a href="/hanbam-tarot/menu.html#dal">달 채우기</a></div>
@@ -143,7 +144,7 @@ var MB=$("moonBtn");MB.innerHTML=moonSVG(D.phase(cells),MAP.moon);
    첫 번째 달은 단계마다 맞는 장을 금빛 틀 달로 보여 줌. 승급 때는 이전 단계 장부터 새 단계 장까지 차오름 */
 var FILL_STOP=[0,5,7,9,11],FILL_URL=function(i){return "/hanbam-tarot/moon-life/fill/f"+(i<10?"0":"")+i+".webp"};
 function stopOf(idx){return FILL_STOP[Math.max(0,Math.min(4,idx))]}
-var FRAME=null;if(LIFE_IMG&&cycle===0){FRAME=document.createElement("img");FRAME.className="fmoon";FRAME.alt="";FRAME.src=FILL_URL(stopOf(sg.idx));FRAME.onerror=function(){FRAME.remove();FRAME=null};document.querySelector(".moonwrap").appendChild(FRAME);
+var FRAME=null;if(LIFE_IMG&&cycle===0){FRAME=document.createElement("img");FRAME.className="fmoon";FRAME.alt="";FRAME.src=FILL_URL(stopOf(sg.idx));FRAME.onerror=function(){FRAME.remove();FRAME=null;document.body.classList.remove("framed")};document.querySelector(".moonwrap").appendChild(FRAME);document.body.classList.add("framed");
  for(var pi=0;pi<12;pi++){var pre=new Image();pre.src=FILL_URL(pi)}}
 function playFill(from,to,done){if(!FRAME){if(done)done();return}var i=from;(function step(){FRAME.src=FILL_URL(i);if(i<to){i++;setTimeout(step,170)}else if(done)setTimeout(done,500)})()}
 MB.addEventListener("click",function(){var b=$("mBubble");b.textContent=(cycle?(cycle+1)+"번째 "+MAP.name+" · ":"")+"이번 달 "+D.fmtCells(cells)+"칸"+(sg.next?" · "+sg.nextName+"까지 "+D.fmtCells(sg.next)+"칸":" · 보름달")+(D.noteUnlocked()?" · 고민 노트 열림":"");b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("on")},3200)});
