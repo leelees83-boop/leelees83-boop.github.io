@@ -268,6 +268,8 @@ body.lock{overflow:hidden}
 .ring3 .rc.pk{transition:none;will-change:transform;box-shadow:0 0 0 1.5px #fff1c4,0 0 18px 2px rgba(243,220,154,.65),0 14px 24px rgba(0,0,0,.5)}
 .ring3.pull .rc.lift::before{animation:none;opacity:.45}
 .ring3 .rc.pk::after{transition:none}
+.ring3 .rc.lift{will-change:transform}
+.rc .tfx{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 45%,rgba(255,246,216,.9),rgba(255,246,216,.25) 60%,transparent 80%);opacity:0;pointer-events:none;will-change:opacity}
 .ring3::after{content:"";position:absolute;width:var(--vd,1200px);height:var(--vd,1200px);left:calc(var(--vd,1200px) / -2);top:calc(var(--vd,1200px) / -2);border-radius:50%;background:rgba(7,5,13,.45);opacity:0;transition:opacity .35s,background-color .5s;pointer-events:none;z-index:4;will-change:opacity;transform:translateZ(0)}
 .ring3.pull::after{opacity:1}.ring3.dim::after{opacity:1;background:rgba(7,5,13,.78)}
 
@@ -602,7 +604,7 @@ body.lock{overflow:hidden}
 addEventListener("DOMContentLoaded",function(){
 var C="/hanbam-tarot/assets/card/";
 /* 덱: 기본 / 달빛하루(님 직접 만든 덱). ?deck=dalbit 또는 상점의 '이 덱으로 뽑기' */
-var DK="/hanbam-tarot/assets/packs/dalbit/",DECK=(function(){var q=(location.search.match(/[?&]deck=(\w+)/)||[])[1];if(q)return q==="dalbit"?"dalbit":"basic";try{return localStorage.getItem("mtDeck")==="dalbit"?"dalbit":"basic"}catch(_){return "basic"}})();
+var DK="/hanbam-tarot/assets/packs/dalbit/",DECK=(function(){var q=(location.search.match(/[?&]deck=(\w+)/)||[])[1];return q==="dalbit"?"dalbit":"basic"})(); /* 덱 고르기 버튼 없음: 기본 덱. 상점 이 덱으로 뽑기·?deck=dalbit 만 */
 function FRONT(i){return DECK==="dalbit"?DK+i+".webp":C+i+".webp"}function DAR(){return DECK==="dalbit"?1.5:412/240}
 
 function won(n){return n.toLocaleString("ko-KR")+"원"}
@@ -757,7 +759,7 @@ var SKY=[1,2,3,4].map(function(n){return "/hanbam-tarot/assets/skyhd/sky"+n+".we
 function pickSky(not){var i;do{i=Math.random()*SKY.length|0}while(i===not);return i}
 var preS=false;function preSky(){bgA=pickSky(-1);bgB=pickSky(bgA);preS=true;[START,FINALE].forEach(function(u){loadImg(u).then(function(im){return im.decode&&im.decode()}).catch(function(){})})}
 function setBg(url,cls){var L=rit.querySelectorAll(".rbg"),nx=L[bgL^1],cur=L[bgL];loadImg(url).then(function(im){return im&&im.decode?im.decode().catch(function(){}):0}).then(function(){nx.className="photo rbg"+(cls?" "+cls:"");nx.style.backgroundImage="url('"+url+"')";void nx.offsetWidth;nx.classList.add("on");cur.classList.remove("on");bgL^=1}).catch(function(){})}
-var PACK=(location.search.match(/[?&]pack=(classic|fancy)/)||[])[1]||(function(){try{return localStorage.getItem("mtPack")}catch(_){return null}})()||"fancy"; /* 카드팩: 1 클래식 / 2 화려(기본) */ /* 역방향 옵션: 기본 꺼짐 (정방향만). ?rev=1 로만 켬 */
+var PACK=(location.search.match(/[?&]pack=(classic|fancy)/)||[])[1]||"fancy"; /* 카드팩: 1 클래식 / 2 화려(기본) */ /* 역방향 옵션: 기본 꺼짐 (정방향만). ?rev=1 로만 켬 */
 var friend="",els=[],deck=[],G={},sel=-1,hov=-1,phase="idle",topic="today",ritSky=Sky(R$("rsky"),6000),runId=0,drag=false,liftOn=false;
 var X=new Float32Array(N),Y=new Float32Array(N),A=new Float32Array(N),S=new Float32Array(N).fill(1),O=new Float32Array(N).fill(1),lift=new Float32Array(N),ltg=new Float32Array(N);
 /* 달 시계 무브먼트: 코드로 그린 그림 (사진·상표 없음). 톱니는 바퀴 회전(--rot)에 맞춰 돌고, 밸런스는 혼자 흔들려
@@ -876,9 +878,10 @@ function open(tp,fr){runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textCo
  dkUI();rit.hidden=false;if(!preS){bgA=pickSky(-1);bgB=pickSky(bgA)}preS=false;setBg(START,"start");document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();intro()}
 function close(){clearPlanet();runId++;rit.hidden=true;ring.classList.remove("lay","anim");ritSky.hold(false);document.body.classList.remove("lock");ritSky.stop();gateSky.start();clearBig();phase="idle"}
 function clearBig(){var b=document.querySelector(".big");if(b)b.remove();burst.style.opacity="";var po=R$("rPost");if(po)po.remove();var pc=rit.querySelector(".p-cue");if(pc)pc.remove();rit.classList.remove("leave");burst.classList.remove("on","major");rit.classList.remove("shake");rit.querySelectorAll(".mj-banner").forEach(function(e){e.remove()});rev.hidden=true;wrap.style.opacity="";wrap.style.transition="";wrap.style.transform="";ring.classList.remove("dim","pull")}
-document.addEventListener("click",function(e){var dk=e.target.closest("[data-deck]");if(dk){DECK=dk.dataset.deck==="dalbit"?"dalbit":"basic";try{localStorage.setItem("mtDeck",DECK)}catch(_){}}var o=e.target.closest("[data-open]");if(o){e.preventDefault();dive(o.dataset.open,"")}var f=e.target.closest("[data-focus]");if(f){setTimeout(function(){var i=document.getElementById(f.dataset.focus);i&&i.focus({preventScroll:true})},500)}});
-R$("rX").onclick=close;
-if(R$("rX2"))R$("rX2").onclick=close;
+document.addEventListener("click",function(e){var dk=e.target.closest("[data-deck]");if(dk){DECK=dk.dataset.deck==="dalbit"?"dalbit":"basic";}var o=e.target.closest("[data-open]");if(o){e.preventDefault();dive(o.dataset.open,"")}var f=e.target.closest("[data-focus]");if(f){setTimeout(function(){var i=document.getElementById(f.dataset.focus);i&&i.focus({preventScroll:true})},500)}});
+function xOut(){var r=document.referrer||"";if(RD){location.href="/hanbam-tarot/menu.html#reading";return}if(r.indexOf(location.origin+"/hanbam-tarot/menu.html")===0&&history.length>1){history.back();return}close()}
+R$("rX").onclick=xOut;
+if(R$("rX2"))R$("rX2").onclick=xOut;
 function dkUI(){rit.querySelectorAll("[data-dk]").forEach(function(b){b.classList.toggle("on",b.dataset.dk===DECK);b.setAttribute("aria-pressed",b.dataset.dk===DECK)})}dkUI();
 var rDkEl=rit.querySelector(".r-dk");if(rDkEl)rDkEl.addEventListener("click",function(e){var b=e.target.closest("[data-dk]");if(!b||b.dataset.dk===DECK)return;DECK=b.dataset.dk;try{localStorage.setItem("mtDeck",DECK)}catch(_){}dkUI();if(phase==="intro"||phase==="choose"){runId++;clearBig();geo();intro()}});
 function pkUI(){rit.querySelectorAll("[data-pk]").forEach(function(b){b.classList.toggle("on",b.dataset.pk===PACK);b.setAttribute("aria-pressed",b.dataset.pk===PACK)})}pkUI();
@@ -886,13 +889,13 @@ var rPkEl=rit.querySelector(".r-pk");if(rPkEl)rPkEl.addEventListener("click",fun
 addEventListener("resize",function(){if(rit.hidden||phase!=="choose")return;geo();placeFan()});
 /* ===== 만지작 훑기 → 아래로 끝까지 당겨야 뽑힘 (자체 물리 코드) ===== */
 var lv=new Float32Array(N),R2=new Float32Array(N),grab=-1,anc=null,gp=null,lastP=null;
-function pre(i){var im=new Image();im.src=C+deck[i]+".webp";return im.decode?im.decode().catch(function(){}):Promise.resolve()}
+var preDone={};function pre(i){if(preDone[i])return preDone[i];var im=new Image();im.src=FRONT(deck[i]);return preDone[i]=(im.decode?im.decode().catch(function(){}):Promise.resolve())}
 function tapSnd(){if(!AC||AC.state!=="running")return;var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.setValueAtTime(1150,t);o.frequency.exponentialRampToValueAtTime(520,t+.07);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.1)}
-function tapFx(i){var el=els[i];el.classList.remove("tapf");void el.offsetWidth;el.classList.add("tapf");tapSnd();buzz(14)}
+function tapFx(i){var el=els[i];if(!still&&el.animate){var f=el.querySelector(".tfx");if(!f){f=document.createElement("i");f.className="tfx";el.appendChild(f)}f.animate([{opacity:.55},{opacity:0}],{duration:380,easing:"ease-out"})}tapSnd();buzz(14)}
 function buzz(p){if(navigator.vibrate)try{navigator.vibrate(p)}catch(_){}}
 function hit(x,y,any){var dx=x-G.wx,dy=y-G.wy,d=Math.hypot(dx,dy);if(!any&&(d<G.R-G.ch*.62||d>G.R+G.ch*.8))return -1;var th=Math.atan2(dx,dy)*180/Math.PI,i=Math.round(nang(th+rot-180)/G.step);return ((i%N)+N)%N}
 function setHov(i){if(i===hov)return;if(hov>=0)els[hov].classList.remove("lift");hov=i;ltg.fill(0);
- if(i>=0){els[i].classList.add("lift");for(var d=-3;d<=3;d++){var j=((i+d)%N+N)%N;ltg[j]=-G.ch*(d===0?.2:d*d===1?.07:d*d===4?.03:.012)}lv[i]-=G.ch*2.2;buzz(4)}
+ if(i>=0){els[i].classList.add("lift");pre(i);for(var d=-3;d<=3;d++){var j=((i+d)%N+N)%N;ltg[j]=-G.ch*(d===0?.2:d*d===1?.07:d*d===4?.03:.012)}lv[i]-=G.ch*2.2;buzz(4)}
  liftLoop();dbg()}
 function liftLoop(){if(still){for(var i=0;i<N;i++){if(i===grab)continue;lift[i]=ltg[i];R2[i]=0;lv[i]=0;put(i)}return}if(liftOn)return;liftOn=true;var last=performance.now();
  requestAnimationFrame(function f(now){var dt=Math.min(.034,Math.max(.008,(now-last)/1000)),busy=false,k=G.m?420:460,c=2*Math.sqrt(k)*.42;last=now;
