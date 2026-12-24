@@ -261,6 +261,11 @@ body.lock{overflow:hidden}
 .rc.pk{z-index:5}
 .r-seal{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;gap:.5em;border-radius:3px;background:linear-gradient(90deg,#8a6a22,#f3dc9a 28%,#fff3cf 50%,#e2bd62 72%,#8a6a22);color:#2a1c58;font-weight:900;letter-spacing:.2em;box-shadow:0 0 18px rgba(243,220,154,.7),0 2px 6px rgba(0,0,0,.4);opacity:0;pointer-events:none;z-index:6;white-space:nowrap;transform-origin:50% 50%}
 .r-seal i{font-style:normal;opacity:.75}
+.r-seal:not(.cl)::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.85) 48%,transparent 62%);background-size:250% 100%;animation:foil 1.2s .2s ease-in-out}
+.r-seal.cl{background:#120c2a;color:#e2bd62;border:1px solid rgba(226,189,98,.8);box-shadow:0 2px 8px rgba(0,0,0,.5);letter-spacing:.3em;font-weight:700}
+.r-pk{display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3)}
+.r-pk button{height:30px;padding:0 11px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.65);font:inherit;font-size:12px;font-weight:700}
+.r-pk button.on{background:var(--gold2);color:#1a1236}
 .r-glow{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle,rgba(255,246,216,.85),rgba(243,220,154,.32) 28%,rgba(155,107,255,.16) 52%,transparent 70%);opacity:0;pointer-events:none}
 .flash{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#fff 0,rgba(255,246,216,.9) 12%,rgba(243,220,154,.3) 35%,transparent 60%);opacity:0}
 .flash.go{animation:flash .9s ease-out}
@@ -483,7 +488,7 @@ body.lock{overflow:hidden}
   <div class="nebula" aria-hidden="true"></div>
   <canvas id="rsky" aria-hidden="true"></canvas>
   <i class="orb" aria-hidden="true"></i><i class="orb" aria-hidden="true"></i><i class="orb" aria-hidden="true"></i>
-  <div class="r-top"><span id="rTopic">오늘의 카드</span><button class="r-x" id="rX" type="button" aria-label="닫기">✕</button></div>
+  <div class="r-top"><span id="rTopic">오늘의 카드</span><div class="r-pk" role="group" aria-label="카드팩 모양"><button type="button" data-pk="classic">1 클래식</button><button type="button" data-pk="fancy">2 화려</button></div><button class="r-x" id="rX" type="button" aria-label="닫기">✕</button></div>
   <p class="r-guide off" id="rGuide">카드를 만지작 훑다가<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small></p>
   <div class="ring-wrap" id="ringWrap"><div class="ring3" id="ring3"></div></div>
   <div class="burst" id="burst" aria-hidden="true"></div>
@@ -631,7 +636,8 @@ var R$=function(id){return document.getElementById(id)};
 var rit=R$("ritual"),wrap=R$("ringWrap"),ring=R$("ring3"),guide=R$("rGuide"),flash=R$("flash"),burst=R$("burst"),rev=R$("reveal");
 var CARDS=(window.SITE&&SITE.cards)||[],TOP=(window.SITE&&SITE.topics)||{};
 var N=78,backURL="url('data:image/svg+xml,"+encodeURIComponent(backHD()).replace(/'/g,"%27")+"')";
-var REV=/[?&]rev=1(&|$)/.test(location.search); /* 역방향 옵션: 기본 꺼짐 (정방향만). ?rev=1 로만 켬 */
+var REV=/[?&]rev=1(&|$)/.test(location.search);
+var PACK=(location.search.match(/[?&]pack=(classic|fancy)/)||[])[1]||(function(){try{return localStorage.getItem("mtPack")}catch(_){return null}})()||"fancy"; /* 카드팩: 1 클래식 / 2 화려(기본) */ /* 역방향 옵션: 기본 꺼짐 (정방향만). ?rev=1 로만 켬 */
 var friend="",els=[],deck=[],G={},sel=-1,hov=-1,phase="idle",topic="today",ritSky=Sky(R$("rsky"),6000),runId=0,drag=false,liftOn=false;
 var X=new Float32Array(N),Y=new Float32Array(N),A=new Float32Array(N),S=new Float32Array(N).fill(1),O=new Float32Array(N).fill(1),lift=new Float32Array(N),ltg=new Float32Array(N);
 var glow=document.createElement("div");glow.className="r-glow";ring.appendChild(glow);
@@ -659,11 +665,14 @@ function intro(){phase="intro";guide.classList.add("off");hov=-1;sel=-1;drag=fal
  tween(1700,function(t){var ms=t*1700;for(var i=0;i<N;i++){var q=cl1((ms-p[i].d)/1050),e=1-Math.pow(1-q,3),an=p[i].a+e*1.7,r=p[i].r*(1-e);
   X[i]=cx+i*.05+Math.cos(an)*r;Y[i]=cy-i*.13+Math.sin(an)*r;A[i]=p[i].t*(1-e);S[i]=p[i].s+(1-p[i].s)*e;O[i]=Math.min(1,q*4);put(i)}},packUp)}
 /* 2) 모인 카드가 번쩍하며 카드팩으로 변신 → 띠가 풀림 */
-function packUp(){var cx=G.cx,cy=G.cy-N*.065,g=G.ch*1.3,sw=G.cw*1.12,sh=G.ch*.2,sb="translate("+(cx-sw/2)+"px,"+(cy-sh/2)+"px)";
- flashAt(cx,cy);if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}
- if(!still)glow.animate([{opacity:0,transform:"translate("+(cx-g)+"px,"+(cy-g)+"px) scale(.25)"},{opacity:1,offset:.3,transform:"translate("+(cx-g)+"px,"+(cy-g)+"px) scale(1)"},{opacity:0,transform:"translate("+(cx-g)+"px,"+(cy-g)+"px) scale(1.5)"}],{duration:1100,easing:"ease-out"});
- seal.animate([{opacity:0,transform:sb+" scaleX(0)"},{opacity:1,offset:.22,transform:sb+" scaleX(1)"},{opacity:1,offset:.72,transform:sb+" scaleX(1)"},{opacity:0,transform:sb+" translateY("+(-G.ch*.55)+"px) scale(1.25)"}],{duration:still?1:1500,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
- tween(1500,function(t){var b=t<.28?Math.sin(t/.28*Math.PI)*.08:0;for(var i=0;i<N;i++){S[i]=1+b;put(i)}},moveDeck)}
+function packUp(){var cx=G.cx,cy=G.cy-N*.065,g=G.ch*1.3,sw=G.cw*1.12,sh=G.ch*.2,sb="translate("+(cx-sw/2)+"px,"+(cy-sh/2)+"px)",fz=PACK!=="classic";
+ seal.classList.toggle("cl",!fz);seal.innerHTML=fz?"<b>TAROT</b><i>78</i>":"<b>TAROT</b><i>· 78</i>";
+ if(fz){flashAt(cx,cy);buzz(10);sparks(cx,cy);shock(cx,cy,1);
+  if(!still)glow.animate([{opacity:0,transform:"translate("+(cx-g)+"px,"+(cy-g)+"px) scale(.25)"},{opacity:1,offset:.3,transform:"translate("+(cx-g)+"px,"+(cy-g)+"px) scale(1)"},{opacity:0,transform:"translate("+(cx-g)+"px,"+(cy-g)+"px) scale(1.5)"}],{duration:1100,easing:"ease-out"})}
+ else buzz(6);
+ var D=fz?1500:1100;
+ seal.animate([{opacity:0,transform:sb+" scaleX(0)"},{opacity:1,offset:.22,transform:sb+" scaleX(1)"},{opacity:1,offset:.72,transform:sb+" scaleX(1)"},{opacity:0,transform:sb+(fz?" translateY("+(-G.ch*.55)+"px) scale(1.25)":" translateY("+(G.ch*.08)+"px)")}],{duration:still?1:D,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
+ tween(D,function(t){var b=t<.28?Math.sin(t/.28*Math.PI)*(fz?.08:.03):0;for(var i=0;i<N;i++){S[i]=1+b;put(i)}},moveDeck)}
 /* 3) 팩을 왼쪽 끝으로 옮김 */
 function moveDeck(){var f0=fan(0),sx=G.cx,sy=G.cy;
  tween(650,function(t){var e=eio(t);for(var i=0;i<N;i++){X[i]=sx+(f0.x-sx)*e+i*.05;Y[i]=sy+(f0.y-sy)*e-i*.13;A[i]=f0.a*e;S[i]=1;put(i)}},spread)}
@@ -679,7 +688,9 @@ function open(tp,fr){runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textCo
 function close(){runId++;rit.hidden=true;document.body.classList.remove("lock");ritSky.stop();gateSky.start();clearBig();phase="idle"}
 function clearBig(){var b=document.querySelector(".big");if(b)b.remove();burst.style.opacity="";var po=R$("rPost");if(po)po.remove();var pc=rit.querySelector(".p-cue");if(pc)pc.remove();rit.classList.remove("leave");burst.classList.remove("on");rev.hidden=true;wrap.style.opacity="";wrap.style.transition="";wrap.style.transform="";ring.classList.remove("dim","pull")}
 document.addEventListener("click",function(e){var o=e.target.closest("[data-open]");if(o){e.preventDefault();dive(o.dataset.open,"")}var f=e.target.closest("[data-focus]");if(f){setTimeout(function(){var i=document.getElementById(f.dataset.focus);i&&i.focus({preventScroll:true})},500)}});
-R$("rX").onclick=close;addEventListener("keydown",function(e){if(e.key==="Escape"&&!rit.hidden)close()});
+R$("rX").onclick=close;
+function pkUI(){rit.querySelectorAll("[data-pk]").forEach(function(b){b.classList.toggle("on",b.dataset.pk===PACK);b.setAttribute("aria-pressed",b.dataset.pk===PACK)})}pkUI();
+rit.querySelector(".r-pk").addEventListener("click",function(e){var b=e.target.closest("[data-pk]");if(!b||b.dataset.pk===PACK)return;PACK=b.dataset.pk;try{localStorage.setItem("mtPack",PACK)}catch(_){}pkUI();if(phase==="intro"||phase==="choose"){runId++;clearBig();geo();intro()}});addEventListener("keydown",function(e){if(e.key==="Escape"&&!rit.hidden)close()});
 addEventListener("resize",function(){if(rit.hidden||phase!=="choose")return;geo();placeFan()});
 /* ===== 만지작 훑기 → 아래로 끝까지 당겨야 뽑힘 (자체 물리 코드) ===== */
 var lv=new Float32Array(N),R2=new Float32Array(N),grab=-1,anc=null,gp=null,lastP=null;
@@ -719,7 +730,7 @@ function endPress(){if(grab>=0){letGo()}else if(drag&&hov>=0){hint("고른 카�
 rit.addEventListener("pointerup",endPress);rit.addEventListener("pointercancel",function(){if(grab>=0)letGo();drag=false});
 rit.addEventListener("keydown",function(e){if(phase!=="choose")return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();setHov(Math.max(0,Math.min(N-1,(hov<0?N>>1:hov+(e.key==="ArrowRight"?1:-1)))))}else if((e.key==="Enter"||e.key===" "||e.key==="ArrowDown")&&hov>=0&&!e.target.closest("button")){e.preventDefault();pre(hov);fire(hov)}});
 /* 끝까지 당겨짐 → 아래로 튕겨 나감 */
-function fire(i){if(phase!=="choose")return;grab=-1;drag=false;buzz([18,28,40]);ring.classList.remove("pull");ring.classList.add("dim");els[i].classList.add("lift","pk");drop(i)}
+function fire(i){if(phase!=="choose")return;grab=-1;drag=false;guide.classList.add("off");buzz([18,28,40]);ring.classList.remove("pull");ring.classList.add("dim");els[i].classList.add("lift","pk");drop(i)}
 /* 6) 다 나오면 아래로 툭 낙하 → 번쩍 → 3바퀴 빙글 → 공개 */
 function sparks(x,y){if(still)return;for(var j=0;j<28;j++){var sp=document.createElement("i");sp.className="spark";rit.appendChild(sp);var A=Math.random()*6.283,D=90+Math.random()*Math.min(innerWidth,innerHeight)*.45,sz=.5+Math.random();
   sp.animate([{transform:"translate("+x+"px,"+y+"px) scale("+sz+")",opacity:1},{transform:"translate("+(x+Math.cos(A)*D)+"px,"+(y+Math.sin(A)*D)+"px) scale(0)",opacity:0}],{duration:700+Math.random()*500,easing:"cubic-bezier(.1,.7,.2,1)",fill:"forwards"}).onfinish=function(){this.effect.target.remove()}}}
