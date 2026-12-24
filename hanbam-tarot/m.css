@@ -116,3 +116,4 @@ details p{color:#444;margin:8px 0 0}
 @keyframes mglow{0%{filter:none}40%{filter:drop-shadow(0 0 8px #f3d27a) brightness(1.4)}100%{filter:none}}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:12px}.chk input{margin-top:3px;width:18px;height:18px;flex:none}
 .tier .bd{position:absolute;top:-9px;left:14px;background:var(--gold);color:#1a1205;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}.tier .moon{filter:drop-shadow(0 0 6px rgba(243,210,122,.6))}
+.dtoast{width:max-content;white-space:nowrap}
