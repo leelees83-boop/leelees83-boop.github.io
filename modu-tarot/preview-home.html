@@ -832,14 +832,14 @@ function warpFx(ms){if(still)return;var cv=document.createElement("canvas");cv.c
  /* 앞으로 날아가는 워프: 별이 가운데(카드 뒤)에서 생겨 화면 가장자리로 스쳐 지나감. 카드는 우리와 같이 가운데 머묾 */
  var cx0=W/2,cy0=H*.47,F=Math.max(W,H)*.9,St=[],n=G.m?210:320;function spawn(s,far){s.a=Math.random()*6.283;s.r=Math.min(W,H)*(.2+Math.random()*.38);s.z=far?.25+Math.random()*.75:1;s.pz=s.z;s.c=Math.random()<.2;s.w=.6+Math.random()*1.2;return s}
  for(var i=0;i<n;i++)St.push(spawn({},false));St.forEach(function(s){s.z=.05+Math.random()*.95;s.pz=s.z});
- var t0=performance.now(),last=t0,fr=0;(function f(now){try{fr++;window.__wf=fr;var t=(now-t0)/ms,dt=Math.max(0,Math.min(3,(now-last)/16.67));last=Math.max(last,now);if(t>=1){cv.remove();return}x.clearRect(0,0,W,H);
+ var t0=performance.now(),last=t0;(function f(){var now=performance.now(),t=(now-t0)/ms,dt=Math.max(0,Math.min(3,(now-last)/16.67));last=Math.max(last,now);if(t>=1){cv.remove();return}x.clearRect(0,0,W,H);
   var ramp=t<.35?t/.35:1,sp=(.003+ramp*ramp*.016)*dt,al=Math.min(1,t*5)*(t>.86?1-(t-.86)/.14:1),sh=ramp*2.2;x.globalAlpha=al;
   var ox=cx0+(Math.random()-.5)*sh,oy=cy0+(Math.random()-.5)*sh;
   for(var i=0;i<St.length;i++){var s=St[i];s.pz=s.z;s.z-=sp*(.6+s.w*.4);if(s.z<=.02){spawn(s,true);continue}
    var k1=1/Math.min(1.3,s.z+sp*(.6+s.w*.4)*(6+ramp*18)),k2=1/s.z,ca=Math.cos(s.a),sa=Math.sin(s.a),x1=ox+ca*s.r*k1,y1=oy+sa*s.r*k1,x2=ox+ca*s.r*k2,y2=oy+sa*s.r*k2;
    if(x2<-40||x2>W+40||y2<-40||y2>H+40){spawn(s,true);continue}
-   x.strokeStyle=s.c?"#f3dc9a":"#d6e4ff";x.lineWidth=s.w*Math.min(4,1.2+k2*.3);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()}window.__wa=al;window.__wt=t.toFixed(2);
-  requestAnimationFrame(f)}catch(e){window.__we=e.message}})(t0)}
+   x.strokeStyle=s.c?"#f3dc9a":"#d6e4ff";x.lineWidth=s.w*Math.min(4,1.2+k2*.3);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()}
+  requestAnimationFrame(f)})()}
 function arrive(){clearPlanet();if(still)return;var p=document.createElement("div");p.className="planet";var m=document.createElement("div");m.className="moon";rit.appendChild(p);rit.appendChild(m);void p.offsetWidth;p.classList.add("on");m.classList.add("on")}
 function clearPlanet(){rit.querySelectorAll(".planet,.moon").forEach(function(e){e.remove()})}
 function majorFx(W,ty,bh,c){if(still)return;var cy=ty+bh/2;setTimeout(function(){flashAt(W/2,cy);sparks(W/2,cy)},140);setTimeout(function(){sparks(W/2,cy)},320);shock(W/2,cy,3);rit.classList.remove("shake");void rit.offsetWidth;rit.classList.add("shake");if(navigator.vibrate)try{navigator.vibrate([40,40,60,40,90])}catch(_){}
@@ -1018,7 +1018,7 @@ drawShare(R$("frMock"),"지민",17,false).catch(function(){});
 /* 시안 점검용 프레임 측정기: 주소 끝에 ?fps=1 일 때만 */
 if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("div");d.style.cssText="position:fixed;right:8px;top:64px;z-index:999;font:12px/1.35 monospace;color:#0f0;background:rgba(0,0,0,.7);padding:4px 7px;border-radius:6px;pointer-events:none;white-space:pre";document.body.appendChild(d);var T=[],last=performance.now(),worst=0,long=0,tot=0,slow=0;
  (function f(now){var dt=now-last;last=now;T.push([now,dt]);while(T.length&&now-T[0][0]>1000)T.shift();tot++;if(dt>50)slow++;requestAnimationFrame(f)})(last);
- setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp f"+window.__wf+" t"+window.__wt+" a"+window.__wa+(window.__we?" E:"+window.__we:"")+" z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
+ setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
 </body>
 </html>
