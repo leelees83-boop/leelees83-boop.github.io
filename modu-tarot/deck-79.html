@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>모두의 타로 · 카드 79장 한눈에 (확인용)</title>
+<style>
+body{margin:0;background:#0f0b1a;color:#fff;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+h1{font-size:20px;margin:0;padding:20px 16px 4px}p.s{margin:0;padding:0 16px 14px;color:rgba(255,255,255,.6);font-size:13px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;padding:0 16px 40px}
+.c{margin:0}.f{position:relative;aspect-ratio:240/412;border-radius:9px;background:radial-gradient(120% 80% at 50% 30%,#2a1c58,#0d0920);box-shadow:0 0 0 1.5px rgba(243,220,154,.75),0 6px 14px rgba(0,0,0,.5);overflow:hidden}
+.f img{position:absolute;left:11.5%;right:11.5%;top:5.2%;width:77%;aspect-ratio:240/412;height:auto;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px rgba(226,189,98,.9)}
+.f.bk{background-size:100% 100%}
+figcaption{font-size:12px;text-align:center;margin-top:6px;color:#f3dc9a}figcaption i{display:block;font-style:normal;font-size:10px;color:rgba(243,220,154,.6)}
+</style></head><body>
+<h1>카드 79장 한눈에</h1><p class="s">뒷면 1장(새 금테 디자인) + 앞면 78장(지금 사이트에 쓰는 그림). 확인용 페이지라 검색엔 안 나와.</p>
+<div class="g" id="g"></div>
+<script src="/modu-tarot/content.js"></script>
+<script>
+function backHD(){var W=240,H=412,cx=120,cy=206,P=function(n){return n.toFixed(2)},o=[];
+ o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 412"><defs>');
+ o.push('<radialGradient id="hbg" cx="50%" cy="48%" r="75%"><stop offset="0" stop-color="#34226e"/><stop offset=".55" stop-color="#1a1240"/><stop offset="1" stop-color="#090613"/></radialGradient>');
+ o.push('<linearGradient id="hgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".28" stop-color="#e2bd62"/><stop offset=".5" stop-color="#a87a2a"/><stop offset=".72" stop-color="#f1d58a"/><stop offset="1" stop-color="#b98b35"/></linearGradient>');
+ o.push('<radialGradient id="hgl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f6dc8c" stop-opacity=".55"/><stop offset="1" stop-color="#f6dc8c" stop-opacity="0"/></radialGradient>');
+ o.push('<pattern id="hht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#e2bd62" stroke-width=".35" opacity=".16"/></pattern>');
+ o.push('</defs>');
+ o.push('<rect width="240" height="412" rx="16" fill="url(#hbg)"/><rect width="240" height="412" rx="16" fill="url(#hht)"/>');
+ // 별 점 (고정 배치)
+ var sd=7;function rnd(){sd=(sd*9301+49297)%233280;return sd/233280}
+ for(var i=0;i<70;i++){var x=18+rnd()*204,y=20+rnd()*372,r=rnd()<.15?1.1:.5;if(Math.hypot(x-cx,y-cy)<92)continue;o.push('<circle cx="'+P(x)+'" cy="'+P(y)+'" r="'+r+'" fill="#fff4d6" opacity="'+P(.35+rnd()*.5)+'"/>')}
+ // 테두리
+ o.push('<rect x="8" y="8" width="224" height="396" rx="12" fill="none" stroke="url(#hgd)" stroke-width="2.4"/>');
+ o.push('<rect x="15" y="15" width="210" height="382" rx="8" fill="none" stroke="url(#hgd)" stroke-width=".8" opacity=".85"/>');
+ // 모서리 장식
+ [[15,15,1,1],[225,15,-1,1],[15,397,1,-1],[225,397,-1,-1]].forEach(function(c){var x=c[0],y=c[1],sx=c[2],sy=c[3];
+  o.push('<path d="M'+x+' '+(y+sy*26)+'Q'+x+' '+y+' '+(x+sx*26)+' '+y+'" fill="none" stroke="url(#hgd)" stroke-width="1.2"/>');
+  o.push('<path d="M'+(x+sx*13)+' '+(y+sy*6)+'l2.2 4.8 4.8 2.2-4.8 2.2-2.2 4.8-2.2-4.8-4.8-2.2 4.8-2.2z" fill="url(#hgd)"/>');});
+ // 위·아래 달의 위상
+ function moons(y){var xs=[84,120,156];o.push('<g fill="url(#hgd)">');
+  o.push('<path d="M'+xs[0]+' '+(y-7)+'A7 7 0 0 0 '+xs[0]+' '+(y+7)+'A3.6 7 0 0 1 '+xs[0]+' '+(y-7)+'Z"/>');
+  o.push('<circle cx="'+xs[1]+'" cy="'+y+'" r="7"/><circle cx="'+xs[1]+'" cy="'+y+'" r="10" fill="none" stroke="url(#hgd)" stroke-width=".6"/>');
+  o.push('<path d="M'+xs[2]+' '+(y-7)+'A7 7 0 0 1 '+xs[2]+' '+(y+7)+'A3.6 7 0 0 0 '+xs[2]+' '+(y-7)+'Z"/></g>');
+  o.push('<path d="M40 '+y+'H70M170 '+y+'H200" stroke="url(#hgd)" stroke-width=".7"/>')}
+ moons(48);moons(364);
+ // 가운데 메달
+ o.push('<circle cx="'+cx+'" cy="'+cy+'" r="96" fill="url(#hgl)" opacity=".5"/>');
+ o.push('<circle cx="'+cx+'" cy="'+cy+'" r="84" fill="none" stroke="url(#hgd)" stroke-width=".7"/>');
+ o.push('<circle cx="'+cx+'" cy="'+cy+'" r="78" fill="none" stroke="url(#hgd)" stroke-width="1.8"/>');
+ for(var i=0;i<72;i++){var t=i/72*6.2832,r1=70,r2=i%6?74:76;o.push('<line x1="'+P(cx+Math.cos(t)*r1)+'" y1="'+P(cy+Math.sin(t)*r1)+'" x2="'+P(cx+Math.cos(t)*r2)+'" y2="'+P(cy+Math.sin(t)*r2)+'" stroke="#e8c97a" stroke-width="'+(i%6?.5:1)+'"/>')}
+ for(var i=0;i<12;i++){var t=i/12*6.2832+.26;o.push('<circle cx="'+P(cx+Math.cos(t)*89)+'" cy="'+P(cy+Math.sin(t)*89)+'" r="1.6" fill="url(#hgd)"/>')}
+ o.push('<circle cx="'+cx+'" cy="'+cy+'" r="64" fill="none" stroke="url(#hgd)" stroke-width=".6" stroke-dasharray="1.5 3"/>');
+ // 태양 빛살
+ var ray='';for(var i=0;i<24;i++){var t=i/24*6.2832,L=i%2?52:60,w=i%2?.06:.09;ray+='M'+P(cx+Math.cos(t-w)*34)+' '+P(cy+Math.sin(t-w)*34)+'L'+P(cx+Math.cos(t)*L)+' '+P(cy+Math.sin(t)*L)+'L'+P(cx+Math.cos(t+w)*34)+' '+P(cy+Math.sin(t+w)*34)+'Z'}
+ o.push('<path d="'+ray+'" fill="url(#hgd)"/>');
+ o.push('<circle cx="'+cx+'" cy="'+cy+'" r="31" fill="#120c2a" stroke="url(#hgd)" stroke-width="1.6"/>');
+ o.push('<path d="M'+(cx+4)+' '+(cy-22)+'A22 22 0 0 0 '+(cx+4)+' '+(cy+22)+'A12 22 0 0 1 '+(cx+4)+' '+(cy-22)+'Z" fill="url(#hgd)"/>');
+ o.push('<path d="M'+(cx+9)+' '+(cy-9)+'l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff4d6"/>');
+ o.push('</svg>');return o.join("")}
+var C="/modu-tarot/assets/card/",CARDS=(window.SITE&&SITE.cards)||[],g=document.getElementById("g"),h=[];
+h.push('<figure class="c"><div class="f bk" style="background-image:url(\'data:image/svg+xml,'+encodeURIComponent(backHD()).replace(/'/g,"%27")+'\')"></div><figcaption>뒷면<i>BACK</i></figcaption></figure>');
+for(var i=0;i<78;i++){var c=CARDS[i]||{n:"카드 "+i,e:""};h.push('<figure class="c"><div class="f"><img loading="lazy" src="'+C+i+'.webp" alt="'+c.n+'"></div><figcaption>'+(i+1)+'. '+c.n+'<i>'+(c.e||"").toUpperCase()+'</i></figcaption></figure>')}
+g.innerHTML=h.join("");
+</script></body></html>
