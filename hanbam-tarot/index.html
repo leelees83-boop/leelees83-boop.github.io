@@ -463,6 +463,7 @@ body.lock{overflow:hidden}
 .fr-form input::placeholder{color:rgba(255,255,255,.45)}
 .fr-form input:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(243,220,154,.2)}
 .fr-form .pill{height:56px}
+.fr-left{margin:10px 0 0;font-size:12px;color:#f3dc9a}.fr-left.warn{color:#ffb3a8}
 .fr-note{margin:12px 0 0;font-size:12px;color:rgba(255,255,255,.5)}
 .fr-mock{position:relative;justify-self:center;width:min(78vw,330px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(243,220,154,.3);transform:rotate(3deg)}
 .fr-mock canvas{width:100%;height:100%;display:block}
@@ -525,7 +526,7 @@ body.lock{overflow:hidden}
       <p class="lead" style="margin:12px 0 0">이름만 넣으면 내가 대신 카드를 뽑아 줄 수 있어. 결과는 예쁜 카드 이미지로 만들어서 바로 보내.</p>
       <div class="steps3"><div><b>01</b><span>친구 이름 넣기</span></div><div><b>02</b><span>대신 한 장 뽑기</span></div><div><b>03</b><span>카드 이미지 보내기</span></div></div>
       <form class="fr-form" id="frForm" autocomplete="off"><input id="frName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">대신 뽑아 주기 ✦</button></form>
-      <p class="fr-note">이름은 이 기기와 보내는 링크에만 들어가.</p>
+      <p class="fr-left" aria-live="polite"></p><p class="fr-note">이름은 이 기기와 보내는 링크에만 들어가.</p>
     </div>
     <div class="fr-mock" aria-hidden="true"><span class="tag">보내는 이미지 예시</span><canvas id="frMock" width="540" height="960"></canvas></div>
   </div>
@@ -579,7 +580,7 @@ body.lock{overflow:hidden}
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 점"></div>
 <footer class="foot">© 2026 한밤타로 · <a href="/hanbam-tarot/guide.html">이용 안내</a> · <a href="/hanbam-tarot/calendar.html">내 기록</a> · <a href="/hanbam-tarot/terms.html">이용약관</a> · <a href="/hanbam-tarot/privacy.html">개인정보처리방침</a><br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.</footer>
 
-<script src="/hanbam-tarot/content.js" defer></script><script src="/hanbam-tarot/store.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dal.js?v=1" defer></script><script src="/hanbam-tarot/auth.js?v=5" defer></script>
+<script src="/hanbam-tarot/content.js" defer></script><script src="/hanbam-tarot/store.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dal.js?v=2" defer></script><script src="/hanbam-tarot/auth.js?v=7" defer></script>
 <script>
 addEventListener("DOMContentLoaded",function(){
 var C="/hanbam-tarot/assets/card/";
@@ -924,6 +925,7 @@ function drop(i){phase="reveal";
  var el=els[i],r2=el.getBoundingClientRect(),idx=/[?&]major=1/.test(location.search)?deck[i]%22:deck[i],MJ=idx<22,XB=MJ&&!still?700:0,isRev=REV&&Math.random()<.3,c=CARDS[idx]||{n:"카드 "+idx,e:"",a:"",r:"",d:"",dr:""};
  var paidR=RD&&RD.type===topic&&!friend?RD:null,dres=null,spread=[];
  if(!friend&&window.TarotStore)try{TarotStore.add(topic,idx,isRev,!!paidR)}catch(_){}
+ if(friend&&window.DalStore)try{DalStore.friendUse();frLeft()}catch(_){}
  if(!friend&&window.DalStore)try{dres=DalStore.record(idx,paidR?paidR.type:"today",paidR);if(paidR){spread=spreadFor(paidR.type,idx);spread.forEach(function(x){if(x.c!==idx)DalStore.star(x.c,paidR.type)})}}catch(_){}
  if(paidR){RD=null;try{sessionStorage.removeItem("mt.reading")}catch(_){}}
  setTimeout(function(){var q=[];if(paidR)q.push([DalStore.copy.spend(paidR.paid+paidR.free),.3]);if(dres&&dres.full)q.push([DalStore.copy.full,1]);else if(dres&&dres.up)q.push([DalStore.copy.up(dres.stage.name),DalStore.phase(DalStore.state().cells)]);q.forEach(function(x,k){setTimeout(function(){dToast(x[0],x[1])},k*3200)})},1600);
@@ -1016,7 +1018,11 @@ function wireShare(name,idx,isRev){var cv=document.createElement("canvas");cv.wi
  R$("shCopy").onclick=function(){copy(url).then(function(){msg.textContent="링크를 복사했어."})};
  ready.then(function(){var im=new Image();im.className="share-prev";im.alt="보낼 이미지 미리보기";im.src=cv.toDataURL("image/jpeg",.7);var row=R$("shGo").closest(".share-row");row.parentNode.insertBefore(im,row)});}
 function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);return new Promise(function(ok){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove();ok()})}
-R$("frForm").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("frName").value);if(!n){R$("frName").focus();R$("frName").placeholder="친구 이름을 넣어 줘";return}dive("today",n)});
+R$("frForm").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("frName").value);if(!n){R$("frName").focus();R$("frName").placeholder="친구 이름을 넣어 줘";return}
+ if(window.DalStore&&DalStore.friendLeft()<=0&&!noLimit()){var fm=document.querySelector(".fr-left");if(fm){fm.textContent="친구 뽑아 주기는 하루 5번까지야. 내일 0시에 다시 채워져.";fm.classList.add("warn")}return}
+ dive("today",n)});
+function frLeft(){var fm=document.querySelector(".fr-left");if(fm&&window.DalStore)fm.textContent="오늘 친구 뽑아 주기 "+DalStore.friendLeft()+"번 남았어 · 하루 5번 무료"}
+addEventListener("load",frLeft);addEventListener("pageshow",frLeft);
 
 /* 대문 → 우주로 내려가기 → 카드 원 (자체 코드) */
 var dv=R$("dive"),dcv=R$("diveCv"),dcx=dcv.getContext("2d"),dL=R$("dLines"),dPaths=dL.querySelectorAll("path"),dCap=R$("dCap"),dSt=R$("dSteps").children,dFl=R$("dFlash"),dPh=dv.querySelector(".photo"),diving=false,dT0=0,dDur=4800,dArg=null,dStars=[],dW,dH,dDpr=Math.min(1.5,devicePixelRatio||1),dLast=0,dCapI=-1;
@@ -1028,7 +1034,7 @@ function caps(f){return f?[["숨 한 번 고르고","선을 따라 들어가"],[
 /* 님 테스트용: 주소 끝에 ?free=1 한 번 → 이 기기에서 하루 제한 없음, ?free=0 → 원래대로 (실제 판매 전에 지울 것) */
 (function(){var m=location.search.match(/[?&]free=([01])/);try{if(m){if(m[1]==="1")localStorage.setItem("mt.nolimit","1");else localStorage.removeItem("mt.nolimit")}}catch(_){}})();
 function noLimit(){try{return localStorage.getItem("mt.nolimit")==="1"}catch(_){return false}}
-function limitNote(){var t=document.querySelector(".lim");if(!t){t=document.createElement("div");t.className="lim";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML="오늘의 한 장은 하루 한 번이야. 달파편으로 더 펼칠 수 있고, 친구 점은 계속 무료야.<br><a href=\"/hanbam-tarot/menu.html#reading\">리딩 고르기</a> · <a href=\"/hanbam-tarot/moon.html\">내 달·밤하늘</a>";t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},8000)}
+function limitNote(){var t=document.querySelector(".lim");if(!t){t=document.createElement("div");t.className="lim";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML="오늘의 한 장은 하루 한 번이야. 달을 채우면 더 펼칠 수 있고, 친구 점은 하루 5번 무료야.<br><a href=\"/hanbam-tarot/menu.html#reading\">리딩 고르기</a> · <a href=\"/hanbam-tarot/moon.html\">내 달·밤하늘</a>";t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},8000)}
 function dive(tp,fr){if(diving)return;if(!rit.hidden)return;if(!fr&&!(RD&&RD.type===tp)&&!noLimit()&&window.TarotStore&&TarotStore.freeLeft()<=0){limitNote();return}preSky();
  if(still){open(tp,fr);return}
  diving=true;dArg=[tp,fr];var g=document.querySelector(".gate");if(scrollY<g.offsetHeight)scrollTo(0,g.offsetHeight);

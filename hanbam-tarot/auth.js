@@ -43,7 +43,8 @@
         return new Promise(function (done) {
           var first = true;
           state.fb.auth.onAuthStateChanged(function (u) {
-            state.user = u ? { uid: u.uid, name: u.displayName || "", email: u.email || "", provider: "google", test: false } : null;
+            var md = u && u.metadata, isNew = !!(md && md.creationTime && md.lastSignInTime && Math.abs(Date.parse(md.lastSignInTime) - Date.parse(md.creationTime)) < 60000); /* 방금 만든 계정 = 새로 가입 (초대 보상용) */
+            state.user = u ? { uid: u.uid, name: u.displayName || "", email: u.email || "", provider: "google", test: false, isNew: isNew } : null;
             if (u) migrate(state.user);
             if (first) { first = false; done(); }
             emit();
@@ -108,7 +109,7 @@
     },
     signInTest: function (name) {
       if (state.live) return Promise.reject(new Error("실제 로그인이 켜져 있어서 시험 로그인은 꺼져 있어."));
-      var u = { uid: "test-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: name || "시험 사용자", email: "", provider: "test", test: true };
+      var u = { uid: "test-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: name || "시험 사용자", email: "", provider: "test", test: true, isNew: true };
       lsSet(K_TEST_USER, u); state.user = u; migrate(u); emit(); return Promise.resolve(u);
     },
     signOut: function () {

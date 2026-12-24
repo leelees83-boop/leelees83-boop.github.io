@@ -29,10 +29,10 @@
     kinds: { dal: "달파편", deck: "덱", frame: "테두리", back: "카드 뒷면" },
     readings: [
       { id: "today",  name: "오늘의 한 장", desc: "하루 1회 무료", cost: 0 },
-      { id: "light",  name: "가벼운 질문", desc: "원카드 · 질문 하나에 한 장", cost: 4 },
-      { id: "basic",  name: "기본 리딩", desc: "쓰리카드 · 과거·현재·미래", cost: 5 },
-      { id: "deep",   name: "심화 리딩", desc: "켈틱 크로스·궁합 등 · 달이 자라", cost: 7, grows: true },
-      { id: "friend", name: "친구 뽑아 주기", desc: "무제한 무료 · 친구의 달이 자라", cost: 0 }
+      { id: "light",  name: "가벼운 질문", desc: "원카드 · 질문 하나에 한 장", cost: 1, grows: true },
+      { id: "basic",  name: "기본 리딩", desc: "쓰리카드 · 과거·현재·미래", cost: 3, grows: true },
+      { id: "deep",   name: "심화 리딩", desc: "켈틱 크로스·궁합 등 · 무료 달빛도 쓸 수 있어", cost: 5, grows: true },
+      { id: "friend", name: "친구 뽑아 주기", desc: "하루 5번 무료 · 내 달엔 안 들어가", cost: 0 }
     ],
     moon: { steps: [ ["그믐", 1], ["초승달", 10], ["상현달", 40], ["차오름", 90], ["보름달", 180] ], colors: ["은빛 달", "푸른 달", "금빛 달"] },
     get: function (id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; }

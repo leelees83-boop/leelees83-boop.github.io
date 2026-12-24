@@ -89,14 +89,14 @@ a{color:inherit}
   <div class="sea" id="sea"><div class="road" id="road"></div></div>
   <div id="lifeLayer"></div>
   <div class="moonwrap"><div class="halo"></div><button class="moonbtn" id="moonBtn" type="button" aria-label="내 달 · 눌러서 칸 보기"></button><div class="mbubble" id="mBubble" role="status"></div></div>
-  <p class="mnote" id="mNote">심화 리딩 기준 · 영구 유지 · 보름달 이후 색이 바뀐 다음 달 시작</p>
+  <p class="mnote" id="mNote">달파편 소모 기준 · 영구 유지 · 보름달 이후 색이 바뀐 다음 달 시작</p>
   <div class="tip" id="tip" role="status"></div>
 </main>
-<div class="side"><a class="gold" href="/hanbam-tarot/menu.html#reading">리딩 고르기</a><a href="/hanbam-tarot/menu.html#dal">달파편 채우기</a></div>
+<div class="side"><a class="gold" href="/hanbam-tarot/menu.html#reading">리딩 고르기</a><a href="/hanbam-tarot/menu.html#dal">달 채우기</a></div>
 
 <script src="/hanbam-tarot/content.js"></script>
 <script src="/hanbam-tarot/config.js?v=6"></script>
-<script src="/hanbam-tarot/dal.js?v=1"></script>
+<script src="/hanbam-tarot/dal.js?v=2"></script>
 <script>
 /* 내 달 · 밤하늘 (2026-12-25 작업지시서 v2 4·5·6번)
    ▣ 대표님 이미지 자리 — 달빛 생명 (달 단계별 세트):
@@ -114,7 +114,7 @@ var D=window.DalStore,CARDS=(window.SITE&&SITE.cards)||[];
 var $=function(id){return document.getElementById(id)};
 var q=new URLSearchParams(location.search);
 /* 미리보기: ?moon=칸수&cycle=회차 — 저장 안 하고 모양만 봄 (대표님 검수용) */
-var st=D.state(),prev=q.has("moon"),cells=prev?Math.max(0,Math.min(180,+q.get("moon")||0)):st.cells,cycle=prev?Math.max(0,+q.get("cycle")||0):st.cycle;
+var st=D.state(),prev=q.has("moon"),cells=prev?Math.max(0,Math.min(180,+q.get("moon")||0)):Math.min(180,st.cells),cycle=prev?Math.max(0,+q.get("cycle")||0):st.cycle;
 var sg=D.stage(cells),sidx=Math.max(0,sg.idx),p=cells/180;
 
 /* 맵(회차)별 설정 — 나중에 맵마다 따로 바꾸기 쉽게 */
@@ -130,7 +130,7 @@ if(prev){var pv=document.createElement("div");pv.className="prev";pv.textContent
 /* ── 달 ── */
 function moonSVG(f,col){var r=46,d=2*r*f;return '<svg viewBox="-50 -50 100 100"><defs><radialGradient id="mg" cx="-.2" cy="-.25" r="1.1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="'+col+'"/><stop offset="1" stop-color="#8f88b5"/></radialGradient><mask id="mm"><rect x="-50" y="-50" width="100" height="100" fill="#fff"/>'+(f<1?'<circle cx="'+(-d).toFixed(2)+'" cy="0" r="'+r+'" fill="#000"/>':'')+'</mask><filter id="mb"><feGaussianBlur stdDeviation="1.2"/></filter></defs><circle r="'+r+'" fill="#1d1838" stroke="rgba(255,255,255,.12)" stroke-width=".6"/><g mask="url(#mm)"><circle r="'+r+'" fill="url(#mg)"/><g fill="#7d76a3" opacity=".28" filter="url(#mb)"><circle cx="-14" cy="-12" r="9"/><circle cx="16" cy="8" r="7"/><circle cx="4" cy="-24" r="4"/><circle cx="-6" cy="22" r="6"/><circle cx="26" cy="-14" r="3.5"/></g></g></svg>'}
 var MB=$("moonBtn");MB.innerHTML=moonSVG(D.phase(cells),MAP.moon);
-MB.addEventListener("click",function(){var b=$("mBubble");b.textContent=(cycle?(cycle+1)+"번째 "+MAP.name+" · ":"")+"이번 달 "+cells+"칸"+(sg.next?" · "+sg.nextName+"까지 "+sg.next+"칸":" · 보름달")+(D.noteUnlocked()?" · 고민 노트 열림":"");b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("on")},3200)});
+MB.addEventListener("click",function(){var b=$("mBubble");b.textContent=(cycle?(cycle+1)+"번째 "+MAP.name+" · ":"")+"이번 달 "+D.fmtCells(cells)+"칸"+(sg.next?" · "+sg.nextName+"까지 "+D.fmtCells(sg.next)+"칸":" · 보름달")+(D.noteUnlocked()?" · 고민 노트 열림":"");b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("on")},3200)});
 
 /* ── 바다 위 달빛 길 ── */
 (function(){var r=$("road"),h="";for(var i=0;i<26;i++){var y=3+i*3.7,w=8+i*2.4+Math.random()*10;h+='<i style="top:'+y+'%;width:'+w+'%;animation-delay:'+(Math.random()*3).toFixed(2)+'s;opacity:'+(0.9-i*.025).toFixed(2)+'"></i>'}r.innerHTML=h})();

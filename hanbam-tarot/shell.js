@@ -6,7 +6,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var view = $("#view");
   var MENU = [
-    ["reading", "리딩 고르기"], ["moon", "내 달 · 밤하늘"], ["dal", "달파편 채우기"], ["shop", "상점"], ["event", "이벤트"], ["my", "마이페이지"], ["tutorial", "튜토리얼"], ["notice", "공지사항"], ["help", "고객센터"],
+    ["reading", "리딩 고르기"], ["moon", "내 달 · 밤하늘"], ["dal", "달 채우기"], ["shop", "상점"], ["event", "이벤트"], ["my", "마이페이지"], ["tutorial", "튜토리얼"], ["notice", "공지사항"], ["help", "고객센터"],
     null, ["settings", "설정"], ["terms", "약관"]
   ];
   var ownMap = { deck: "decks", frame: "frames", back: "backs" };
@@ -19,7 +19,8 @@
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function owned(it) { var f = ownMap[it.kind]; if (!f) return false; var g = (it.grant || {})[f] || []; return g.length && g.every(function (x) { return (ent[f] || []).indexOf(x) >= 0; }); }
-  /* 달파편·달 성장 화면 틀 (2026-12-25 작업지시서). 차감·칸 적립·무료 리셋 로직은 아직 없음: 숫자는 자리 표시 */
+  /* 달파편·달 성장 (2026-12-25 작업지시서 v2 + 추가 지시서 01:35). 계산은 dal.js(DalStore).
+     '달파편'이라는 말은 결제·충전 화면·약관에서만. 리딩·달 화면은 달 아이콘 + 숫자만. */
   var MOON = MT_CATALOG.moon, FR = [0.14, 0.32, 0.52, 0.78, 1], MCOL = ["#e9e6f5", "#9cc7ff", "#f3d27a"], mk = 0;
   var DS = window.DalStore;
   function paidDal() { return DS ? DS.paid() : 0; }
@@ -34,15 +35,26 @@
     var next = st[i + 1];
     return { idx: i, name: i >= 0 ? st[i][0] : "아직 달이 뜨지 않았어", next: next ? next[1] - cells : 0, nextName: next ? next[0] : "", pct: next ? Math.round(100 * (cells - (i >= 0 ? st[i][1] : 0)) / (next[1] - (i >= 0 ? st[i][1] : 0))) : 100 };
   }
-  function dalChip() { return moonSvg(0.32, MCOL[0], 18) + '<b>' + paidDal() + '</b><small>무료 ' + freeDal() + '</small>'; }
+  function dalChip() { return moonSvg(0.32, MCOL[0], 18) + '<b>' + paidDal() + '</b><small>· 무료 ' + freeDal() + '</small>'; }
   function dalToast(t, f) {
     var d = document.createElement("div"); d.className = "dtoast"; d.innerHTML = moonSvg(f == null ? 0.32 : f, MCOL[0], 22) + '<span>' + esc(t) + '</span>';
     document.body.appendChild(d); requestAnimationFrame(function () { d.classList.add("on"); });
     setTimeout(function () { d.classList.remove("on"); setTimeout(function () { d.remove(); }, 400); }, 2600);
   }
-  var DAL_NOTE = "달은 심화 리딩에 소모한 달파편 기준으로 영구 누적되며, 무료 지급 달파편은 유료분과 별도로 계산됩니다. 결제 취소·환불 시 해당 수량만큼 누적치에서 차감됩니다.";
-  function balCard() {
-    return '<div class="bal"><div><span>유료 달파편</span><b>' + paidDal() + '<small>개</small></b></div><div><span>무료 달파편</span><b>' + freeDal() + '<small>개</small></b><em>매일 0시 2개 · 심화 리딩에만</em></div></div>';
+  var DAL_NOTE = "달은 리딩에 소모한 달파편 기준으로 영구 누적되며, 무료 지급 달파편은 유료분과 별도로 계산됩니다. 결제 취소·환불 시 해당 수량만큼 누적치에서 차감됩니다.";
+  /* formal=true 는 충전 화면용(정식 명칭), 아니면 달 아이콘 + 숫자만 */
+  function balCard(formal) {
+    var ex = DS && DS.freeExpiring ? DS.freeExpiring() : null;
+    var em = "매일 0시 2개 · 2주(28개)까지 쌓여 · 심화 리딩에만" + (ex && freeDal() > 2 ? " · " + ex.lastDay.slice(5).replace("-", "/") + "에 " + ex.n + "개 사라져" : "");
+    return '<div class="bal"><div><span>' + (formal ? "유료 달파편" : moonSvg(0.32, MCOL[0], 14) + " 보유") + '</span><b>' + paidDal() + '<small>개</small></b></div><div><span>' + (formal ? "무료 달파편" : moonSvg(0.32, MCOL[0], 14) + " 무료") + '</span><b>' + freeDal() + '<small>개</small></b><em>' + em + '</em></div></div>';
+  }
+
+  function fc(c) { return DS && DS.fmtCells ? DS.fmtCells(c) : String(Math.round(c)); }
+  /* 친구 초대: 링크로 가입한 친구 +10, 그 친구가 처음 뽑으면 나 +5 (서버 확인 붙기 전까지는 기록만 쌓임) */
+  function inviteCard() {
+    var u = window.MTAuth && MTAuth.user(), link = u && DS && DS.invite ? DS.invite.link(u.uid) : "";
+    return '<div class="card invite"><b>친구 초대하고 달파편 받기</b><p class="sub" style="margin:4px 0 10px">내 링크로 친구가 가입하면 친구에게 유료 달파편 ' + (DS ? DS.INVITE_JOIN : 10) + '개, 그 친구가 카드를 처음 뽑으면 나에게 ' + (DS ? DS.INVITE_INVITER : 5) + '개. 같은 친구는 한 번만, 내 계정끼리는 안 돼.</p>' +
+      (link ? '<div class="invrow"><input readonly value="' + esc(link) + '" aria-label="내 초대 링크"><button class="btn sm" data-act="invcopy" data-link="' + esc(link) + '">링크 보내기</button></div>' : '<button class="btn line" data-act="login">로그인하고 내 링크 받기</button>') + '</div>';
   }
 
   function head(kick, title, sub) { return '<p class="kick">' + kick + '</p><h1>' + title + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : ""); }
@@ -50,8 +62,8 @@
   var pages = {
     dal: function () {
       var tiers = MT_CATALOG.items.filter(function (x) { return x.kind === "dal"; });
-      return head("MOON SHARD", "달파편 채우기", "1개 = 100원 (부가세 포함). 리딩을 펼칠 때 써.") + balCard() +
-        '<p class="note" style="margin:8px 0 14px">쓸 때는 무료 달파편부터 먼저 빠지고, 모자란 만큼 유료 달파편에서 빠져.</p>' +
+      return head("MOON SHARD", "달파편 채우기", "1개 = 100원 (부가세 포함). 원카드 1개 · 쓰리카드 3개 · 심화 5개.") + balCard(true) +
+        '<p class="note" style="margin:8px 0 14px">심화 리딩은 무료 달파편부터 먼저 빠지고, 모자란 만큼 유료 달파편에서 빠져. 무료 달파편은 2주가 지나면 오래된 것부터 사라지고, 유료로 바꿀 수 없어.</p>' +
         '<div class="tiers">' + tiers.map(function (x) {
           return '<div class="tier">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + moonSvg(1, MCOL[2], 30) + '<div class="tn"><b>' + x.grant.dal + '개</b><small>' + esc(x.desc) + '</small></div><button class="btn sm" data-buy="' + x.id + '">' + MTPay.won(x.price) + '</button></div>';
         }).join("") + '</div>' +
@@ -60,17 +72,17 @@
     },
     reading: function () {
       var R = MT_CATALOG.readings, paid = paidDal();
-      return head("READING", "리딩 고르기", "심화 리딩을 펼칠 때만 내 달이 자라.") + balCard() +
+      return head("READING", "리딩 고르기", "어느 리딩이든 펼친 만큼 내 달이 차올라.") + balCard() +
         '<div class="reads">' + R.map(function (r) {
           var can = DS ? DS.canPay(r.id) : false, b;
           if (r.id === "today") b = '<a class="btn" href="/hanbam-tarot/">오늘의 한 장 뽑기</a>';
-          else if (r.id === "friend") b = '<a class="btn line" href="/hanbam-tarot/#friend">친구 뽑아 주기</a>';
-          else if (can) b = '<button class="btn" data-read="' + r.id + '">달파편 ' + r.cost + '개로 펼치기</button>';
-          else b = '<a class="btn line" href="#dal">달파편이 부족해요 · 채우러 가기</a>';
+          else if (r.id === "friend") b = '<a class="btn line" href="/hanbam-tarot/#friend">친구 뽑아 주기 · 오늘 ' + (DS ? DS.friendLeft() : 5) + '번 남음</a>';
+          else if (can) b = '<button class="btn" data-read="' + r.id + '">' + moonSvg(0.32, MCOL[2], 18) + ' ' + r.cost + '개로 펼치기</button>';
+          else b = '<a class="btn line" href="#dal">달빛이 모자라요 · 채우러 가기</a>';
           return '<div class="read' + (r.grows ? " grow" : "") + '"><div class="rh"><div><b>' + esc(r.name) + '</b><small>' + esc(r.desc) + '</small></div><span class="cost">' + (r.cost ? moonSvg(0.32, MCOL[0], 16) + r.cost + '개' : "무료") + '</span></div>' + b + '</div>';
         }).join("") + '</div>' +
         '<a class="btn line" href="/hanbam-tarot/moon.html" style="margin-top:12px">내 달과 밤하늘 보기</a>' +
-        '<p class="fine">무료 한 장 뽑기·친구 뽑아 주기·가벼운 질문·기본 리딩은 달이 자라지 않아. 친구가 자기 카드를 뽑으면 친구의 달이 자라.</p>';
+        '<p class="fine">무료 한 장 뽑기·친구 뽑아 주기는 달이 자라지 않아. 채우기만 해서는 안 자라고, 펼칠 때 자라.</p>';
     },
     shop: function () {
       var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
@@ -80,15 +92,15 @@
         '<div class="grid">' + items.map(function (x) {
           var own = owned(x);
           return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + MTPay.won(x.price) + '</span>' +
-            (own ? '<span class="own">보유 중</span>' : '<button class="btn buy" data-buy="' + x.id + '">' + (x.kind === "dal" ? "달파편 채우기" : "구매") + '</button>') + '</div>';
+            (own ? '<span class="own">보유 중</span>' : '<button class="btn buy" data-buy="' + x.id + '">' + (x.kind === "dal" ? "달 채우기" : "구매") + '</button>') + '</div>';
         }).join("") + '</div>' +
         '<p class="note" style="margin-top:14px">카드 그림은 심사를 거친 작가 덱만 들어와. 확률로 나오는 상품(랜덤 팩)은 팔지 않아.</p>';
     },
     event: function () {
       return HERO + head("EVENT", "이벤트", "지금 받을 수 있는 혜택이야.") +
         '<div class="card"><b>가입 전 맛보기 ' + (CFG.guestTrial || 1) + '장</b><p class="sub" style="margin:4px 0 0">로그인 없이 한 장 뽑아 보고, 가입하면 그 기록이 계정으로 옮겨져.</p></div>' +
-        '<div class="card"><b>매일 오늘의 한 장 무료 + 무료 달파편 2개</b><p class="sub" style="margin:4px 0 0">한국 시간 자정마다 다시 채워져. 무료 달파편은 심화 리딩에만 써. 친구 점은 횟수에 안 세.</p></div>' +
-        '<div class="card soft"><b>준비 중</b><p class="sub" style="margin:4px 0 0">출석·친구 초대 이벤트는 정해지면 여기 올라와.</p></div>';
+        '<div class="card"><b>매일 오늘의 한 장 무료 + 무료 달파편 2개</b><p class="sub" style="margin:4px 0 0">한국 시간 자정마다 들어와. 무료 달파편은 2주(28개)까지 쌓이고 심화 리딩에만 써. 친구 뽑아 주기는 하루 5번 무료.</p></div>' +
+        inviteCard();
     },
     my: function () {
       var u = MTAuth.user();
@@ -102,13 +114,13 @@
       var orders = MTPay.orders().slice(0, 10);
       var st = { ready: "결제 안 함", done: "완료", fail: "실패", amount_mismatch: "금액 불일치" };
       var dst = DS ? DS.state() : { cells: 0, cycle: 0 }, cells = dst.cells, ms = moonState(cells), cyc = Math.min(dst.cycle, 2);
-      var moonCard = '<div class="card mooncard"><div class="mrow">' + moonSvg(ms.idx >= 0 ? FR[ms.idx] : 0.06, MCOL[cyc], 46) + '<div class="mt"><b>' + (dst.cycle ? (dst.cycle + 1) + "번째 " + MOON.colors[cyc] + " · " : "") + esc(ms.name) + '</b><small>현재 ' + cells + '칸 / 다음 달까지 ' + ms.next + '칸</small></div><a class="pill sm" href="/hanbam-tarot/moon.html">내 달 보기</a></div>' +
-        '<div class="gauge"><i style="width:' + ms.pct + '%"></i></div><p class="mnote">심화 리딩 기준 · 영구 유지 · 보름달 이후 색이 바뀐 다음 달 시작</p>' +
+      var moonCard = '<div class="card mooncard"><div class="mrow">' + moonSvg(ms.idx >= 0 ? FR[ms.idx] : 0.06, MCOL[cyc], 46) + '<div class="mt"><b>' + (dst.cycle ? (dst.cycle + 1) + "번째 " + MOON.colors[cyc] + " · " : "") + esc(ms.name) + '</b><small>현재 ' + fc(cells) + '칸' + (ms.next ? ' / ' + esc(ms.nextName) + '까지 ' + fc(ms.next) + '칸' : '') + '</small></div><a class="pill sm" href="/hanbam-tarot/moon.html">내 달 보기</a></div>' +
+        '<div class="gauge"><i style="width:' + ms.pct + '%"></i></div><p class="mnote">달파편 소모 기준 · 영구 유지 · 보름달 이후 색이 바뀐 다음 달 시작</p>' +
         '<div class="msteps">' + MOON.steps.map(function (s, i) { return '<div class="' + (i <= ms.idx ? "on" : "") + '">' + moonSvg(FR[i], MCOL[cyc], 26) + '<b>' + s[0] + '</b><small>' + s[1] + '칸</small></div>'; }).join("") + '</div>' +
         '<p class="mnote" style="margin-top:8px">보름달(180칸)이 뜨면 고민 노트를 간직할 수 있어. 다음 달은 ' + MOON.colors.join(" → ") + ' 순서로 다시 차올라.</p></div>';
-      return HERO + head("MY", "마이페이지") + top + moonCard +
+      return HERO + head("MY", "마이페이지") + top + moonCard + inviteCard() +
         '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>유료 달파편</span></div><div class="stat"><b>' + freeDal() + '</b><span>무료 달파편</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>' +
-        '<a class="btn" href="#dal" style="margin-top:12px">달파편 채우기</a>' +
+        '<a class="btn" href="#dal" style="margin-top:12px">달 채우기</a>' +
         '<h2>소장 아이템</h2><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 없어. <a href="#shop">상점 가기</a></p>') + '</div>' +
         '<h2>결제 내역</h2><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : "이전 상품 (추가 뽑기)") + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험(이 기기)" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>' +
         '<a class="btn line" href="/hanbam-tarot/calendar.html" style="margin-top:14px">날짜별 기록 보기</a>';
@@ -128,9 +140,10 @@
     },
     help: function () {
       return head("HELP", "고객센터", "자주 묻는 것부터 봐.") +
-        '<details><summary>무료로 몇 번 뽑을 수 있어?</summary><p>오늘의 한 장은 하루 ' + (CFG.freePerDay || 1) + '번 무료야. 한국 시간 자정에 다시 채워져. 친구 뽑아 주기는 횟수 제한이 없어.</p></details>' +
-        '<details><summary>달파편이 뭐야?</summary><p>리딩을 펼칠 때 쓰는 재화야. 1개 = 100원(부가세 포함). 가벼운 질문 4개, 기본 리딩 5개, 심화 리딩 7개. 매일 0시에 무료 달파편 2개가 채워지고, 무료분은 심화 리딩에만 쓸 수 있어.</p></details>' +
-        '<details><summary>달은 어떻게 자라?</summary><p>심화 리딩을 펼칠 때만 자라. 유료 달파편으로 1칸, 무료 달파편으로 2칸. 180칸이면 보름달이고, 그다음엔 색이 바뀐 달이 다시 차올라.</p></details>' +
+        '<details><summary>무료로 몇 번 뽑을 수 있어?</summary><p>오늘의 한 장은 하루 ' + (CFG.freePerDay || 1) + '번 무료야. 한국 시간 자정에 다시 채워져. 친구 뽑아 주기는 하루 5번 무료야.</p></details>' +
+        '<details><summary>달파편이 뭐야?</summary><p>리딩을 펼칠 때 쓰는 재화야. 1개 = 100원(부가세 포함). 가벼운 질문(원카드) 1개, 기본 리딩(쓰리카드) 3개, 심화 리딩 5개. 매일 0시에 무료 달파편 2개가 들어오고 2주(28개)까지 쌓여. 2주 지난 건 오래된 것부터 사라지고, 무료분은 심화 리딩에만 써.</p></details>' +
+        '<details><summary>달은 어떻게 자라?</summary><p>어느 리딩이든 펼칠 때 쓴 만큼 자라. 유료 7개면 1칸, 무료 7개면 2칸이고 소수 칸도 쌓여. 채우기(결제)만으로는 안 자라. 180칸이면 보름달이고, 그다음엔 색이 바뀐 달이 다시 차올라.</p></details>' +
+        '<details><summary>친구 초대는 어떻게 해?</summary><p>마이페이지나 이벤트에서 내 초대 링크를 보내. 친구가 그 링크로 가입하면 친구에게 유료 달파편 10개, 그 친구가 카드를 처음 뽑으면 나에게 5개. 같은 친구는 한 번만이고, 내 계정끼리는 안 돼.</p></details>' +
         '<details><summary>산 아이템은 어디서 봐?</summary><p>마이페이지 소장 아이템에 있어. 같은 계정으로 로그인하면 다른 기기에서도 보여.</p></details>' +
         '<details><summary>환불은 어떻게 해?</summary><p>환불 기준은 정식 오픈 전에 약관에 정해서 올릴게.</p></details>' +
         '<details><summary>기록이 사라졌어</summary><p>로그인 전 기록은 그 기기 브라우저에만 있어. 로그인하면 계정으로 옮겨져.</p></details>' +
@@ -197,11 +210,16 @@
     if (t.dataset.kind) { shopKind = t.dataset.kind; render(); return; }
     if (t.dataset.buy) { if (!MTAuth.user()) openLogin(t.dataset.buy); else location.href = "checkout.html?item=" + encodeURIComponent(t.dataset.buy); return; }
     if (t.dataset.act === "login") { openLogin(); return; }
-    if (t.dataset.act === "moonpreview") { dalToast("달이 한 뼘 더 자라 [초승달]이 되었어요.", FR[1]); return; }
+    if (t.dataset.act === "invcopy") {
+      var lk = t.dataset.link, sh = { title: "한밤타로", text: "한밤타로에서 오늘의 카드 뽑아 봐. 이 링크로 가입하면 달파편 10개를 받아.", url: lk };
+      if (navigator.share) navigator.share(sh).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(lk).then(function () { toast("링크를 복사했어"); }, function () { toast("링크를 길게 눌러 복사해 줘"); });
+      return;
+    }
     if (t.dataset.read) {
       if (!DS) return;
       var r = DS.spend(t.dataset.read);
-      if (!r.ok) { toast("달파편이 부족해요"); location.hash = "#dal"; return; }
+      if (!r.ok) { toast("달빛이 모자라요"); location.hash = "#dal"; return; }
       try { sessionStorage.setItem("mt.reading", JSON.stringify(r)); } catch (_) {}
       location.href = "/hanbam-tarot/?reading=" + encodeURIComponent(r.type);
       return;
@@ -216,6 +234,7 @@
   if (!MTPay.isTest()) $("#testBar").hidden = true;
   addEventListener("hashchange", render);
   MTAuth.onChange(function () { refresh(); });
+  addEventListener("mt:invite-bonus", function (e) { dalToast("초대 선물로 유료 달파편 " + ((e.detail && e.detail.got) || 10) + "개가 들어왔어", 1); render(); });
   MTAuth.ready.then(refresh, function () { toast("로그인 모듈을 못 불러왔어"); render(); });
   if (/[?&]login=1/.test(location.search)) MTAuth.ready.then(function () { if (!MTAuth.user()) openLogin(); });
 

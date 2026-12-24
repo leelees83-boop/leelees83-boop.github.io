@@ -117,3 +117,6 @@ details p{color:#444;margin:8px 0 0}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:12px}.chk input{margin-top:3px;width:18px;height:18px;flex:none}
 .tier .bd{position:absolute;top:-9px;left:14px;background:var(--gold);color:#1a1205;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}.tier .moon{filter:drop-shadow(0 0 6px rgba(243,210,122,.6))}
 .dtoast{width:max-content;white-space:nowrap}
+/* 친구 초대 (2026-12-25 추가 지시서) */
+.invite .invrow{display:flex;gap:8px}.invite .invrow input{flex:1;min-width:0;font:inherit;font-size:12px;padding:8px 10px;border:1px solid #ddd;border-radius:10px;background:#faf9fc;color:#333}
+.btn .moon{vertical-align:-4px}
