@@ -1,0 +1,17 @@
+/* brand.css — 한밤타로 공통: 어두운 상단바 + 로고, 휴대폰 아래 탭. 모든 안쪽 페이지가 같이 씀 */
+.nav{background:linear-gradient(#0f0b1f,#0b0817)!important;border-bottom:1px solid rgba(110,92,140,.7);color:#fff}
+.nav .brand img{display:block;height:44px;width:auto}
+.nav .menu a,.nav .icon{color:#fff}
+.nav .menu a:hover,.nav .menu a.on{border-bottom-color:#d9b65c}
+.nav .icon:hover{background:rgba(255,255,255,.1)}
+.nav .search{background:rgba(255,255,255,.1)}.nav .search input{color:#fff}.nav .search input::placeholder{color:rgba(255,255,255,.6)}
+.nav .search button{color:#fff}
+.util{background:#0b0817;color:rgba(255,255,255,.75)}.util nav i{background:#fff}.util-date{color:rgba(255,255,255,.55)}
+.promo{background:#1a1236;color:#fff}.promo small{color:#f3dc9a}
+.htabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#0f0b1f;border-top:1px solid rgba(110,92,140,.7);padding-bottom:env(safe-area-inset-bottom)}
+.htabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.htabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;font-size:11px;font-weight:600;text-decoration:none;color:rgba(255,255,255,.6);font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.htabs a svg{width:22px;height:22px}.htabs a.on{color:#f3dc9a}
+@media(max-width:719px){body.has-htabs{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
+@media(min-width:720px){.htabs{display:none}}
+body.lock .htabs{display:none}

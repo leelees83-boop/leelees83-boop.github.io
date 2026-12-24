@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>상점·마이페이지 · 한밤타로</title>
+<meta name="theme-color" content="#0f0b1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z' fill='%23111'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="한밤타로">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="m.css?v=5">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="#shop"><img class="logo" src="/hanbam-tarot/assets/brand/logo.webp" alt="한밤타로" width="570" height="180"></a>
+  <div><button class="ic" id="openMenu" type="button" aria-label="전체 메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button></div>
+</div></header>
+<div class="test" id="testBar">결제는 아직 토스 테스트 모드라 실제 돈이 안 나가.</div>
+<main id="view" aria-live="polite"></main>
+
+<nav class="tabs" aria-label="아래 메뉴"><div class="in">
+  <a href="/hanbam-tarot/" data-t="draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8l1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2z"/></svg>뽑기</a>
+  <a href="#shop" data-t="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h16l-1.5 11H5.5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>상점</a>
+  <a href="#event" data-t="event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/><path d="M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg>이벤트</a>
+  <a href="#my" data-t="my"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>마이페이지</a>
+  <a href="#menu" data-t="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>더보기</a>
+</div></nav>
+
+<div class="sheet" id="loginSheet" hidden><div class="pn" role="dialog" aria-modal="true" aria-label="로그인">
+  <div class="hd"><b>로그인</b><button class="ic" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <p class="sub">로그인하면 이 기기에서 뽑은 기록이 계정으로 옮겨지고, 산 아이템이 계정에 남아.</p>
+  <div class="stack" id="loginBtns"></div>
+  <p class="note" id="loginNote"></p>
+</div></div>
+
+<script src="config.js?v=5"></script>
+<script src="catalog.js?v=5"></script>
+<script src="/hanbam-tarot/store.js?v=82e943e7"></script>
+<script src="auth.js?v=5"></script>
+<script src="pay.js?v=5"></script>
+<script src="shell.js?v=5"></script>
+</body>
+</html>

@@ -9,6 +9,8 @@
 <meta property="og:title" content="한밤타로 · 오늘의 카드 한 장">
 <meta property="og:description" content="하루에 한 장, 오늘의 타로 카드를 뽑아 보세요. 친구 대신 뽑아서 카드 이미지로 보내 줄 수도 있어요.">
 <meta property="og:image" content="https://leelees83-boop.github.io/hanbam-tarot/assets/tile-major.webp?v=6536eb5c">
+<link rel="manifest" href="/hanbam-tarot/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/hanbam-tarot/icon-192.png">
 <meta name="theme-color" content="#0f0b1a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z' fill='%23d9b65c'/%3E%3C/svg%3E">
 <style>
@@ -473,7 +475,7 @@ body.lock{overflow:hidden}
 
 <header class="nav"><div class="in">
   <a class="brand" href="/hanbam-tarot/" aria-label="한밤타로 처음으로"><picture><source media="(min-width:720px)" srcset="/hanbam-tarot/assets/brand/bar.webp?v=2"><img src="/hanbam-tarot/assets/brand/logo.webp" alt="한밤타로 HanbamTarot · 한밤에 펼쳐지는 나만의 이야기" width="570" height="180"></picture></a>
-  <nav class="menu"><a href="#" data-open="today">카드 뽑기</a><a href="#friend">친구 점</a><a href="#shop" class="keep">아이템</a><a href="/hanbam-tarot/cards.html">카드 78장</a><a href="/hanbam-tarot/calendar.html">내 기록</a></nav>
+  <nav class="menu"><a href="#" data-open="today">카드 뽑기</a><a href="#friend">친구 점</a><a href="#shop" class="keep">아이템</a><a href="/hanbam-tarot/cards.html">카드 78장</a><a href="/hanbam-tarot/calendar.html">내 기록</a><a href="/hanbam-tarot/menu.html#shop">상점</a><a href="/hanbam-tarot/menu.html#my" class="keep">마이</a></nav>
 </div></header>
 
 <main>
@@ -514,7 +516,7 @@ body.lock{overflow:hidden}
 <section class="sec shop" id="shop" aria-labelledby="h-shop">
   <div class="wrap">
     <div class="shop-top"><div><p class="kick">ITEMS · 예시</p><h2 id="h-shop">나만의 덱을<br>꾸며 봐</h2><p>카드팩, 테두리, 카드 뒷면. 뽑을 때마다 내 스타일로. 카드 그림은 심사를 거친 작가 덱만 들어와.</p></div></div>
-    <p class="note">※ 아이템은 준비 중이야. 이름·가격은 예시고, 시험 결제는 <a href="/hanbam-tarot/m/#shop">앱 시험판 상점</a>에서 해 볼 수 있어(테스트 모드, 실제 돈 안 나감).</p>
+    <p class="note">※ 아이템은 준비 중이야. 이름·가격은 예시고, <a href="/hanbam-tarot/menu.html#shop">상점</a>에서 시험 결제를 해 볼 수 있어(테스트 모드, 실제 돈 안 나감).</p>
     <div class="duo">
       <a class="tile" href="#" data-deck="dalbit" data-open="today"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#2a2350,#0a0818)" id="tilePack"></span><span class="cap"><p>새로 나온 덱 · 78장</p><h3>달빛하루</h3><span class="pl">이 덱으로 뽑기</span></span></a>
       <a class="tile" href="#g-frame"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#3a2d1a,#0d0a06)" id="tileFrame"></span><span class="cap"><p>겨울 한정 테두리</p><h3>눈꽃 · 실버 문</h3><span class="pl">구경하기</span></span></a>
@@ -558,7 +560,7 @@ body.lock{overflow:hidden}
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 점"></div>
 <footer class="foot">© 2026 한밤타로 · <a href="/hanbam-tarot/guide.html">이용 안내</a> · <a href="/hanbam-tarot/calendar.html">내 기록</a> · <a href="/hanbam-tarot/terms.html">이용약관</a> · <a href="/hanbam-tarot/privacy.html">개인정보처리방침</a><br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.</footer>
 
-<script src="/hanbam-tarot/content.js" defer></script><script src="/hanbam-tarot/store.js" defer></script>
+<script src="/hanbam-tarot/content.js" defer></script><script src="/hanbam-tarot/store.js" defer></script><script src="/hanbam-tarot/config.js?v=5" defer></script><script src="/hanbam-tarot/auth.js?v=5" defer></script>
 <script>
 addEventListener("DOMContentLoaded",function(){
 var C="/hanbam-tarot/assets/card/";
@@ -947,8 +949,11 @@ function cl(x){return Math.max(0,Math.min(1,x))}
 function dSize(){dW=dv.clientWidth;dH=dv.clientHeight;dcv.width=dW*dDpr;dcv.height=dH*dDpr;dcx.setTransform(dDpr,0,0,dDpr,0,0);dStars=[];var n=Math.round(Math.min(520,dW*dH/2600));for(var i=0;i<n;i++)dStars.push(nStar(Math.random()))}
 function nStar(z){return{x:(Math.random()*2-1)*1.2,y:(Math.random()*2-1)*1.2,z:z||1,px:null,py:null,g:Math.random()<.12}}
 function caps(f){return f?[["숨 한 번 고르고","선을 따라 들어가"],[esc(f)+"님을 떠올려","얼굴 하나, 목소리 하나"],["더 깊이, 별 사이로",""],[esc(f)+"님 카드가 기다리고 있어",""]]:[["숨 한 번 고르고","선을 따라 들어가"],["마음에 걸리는 거 하나만","떠올리면 돼"],["더 깊이, 별 사이로",""],["78장이 기다리고 있어",""]]}
-function limitNote(){var t=document.querySelector(".lim");if(!t){t=document.createElement("div");t.className="lim";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML="오늘 무료 뽑기 "+TarotStore.FREE_PER_DAY+"번을 다 썼어. 내일 다시 뽑을 수 있어 · <a href=\"/hanbam-tarot/calendar.html\">내 기록 보기</a>";t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},5000)}
-function dive(tp,fr){if(diving)return;if(!rit.hidden)return;if(!fr&&window.TarotStore&&TarotStore.freeLeft()<=0){limitNote();return}preSky();
+/* 님 테스트용: 주소 끝에 ?free=1 한 번 → 이 기기에서 하루 제한 없음, ?free=0 → 원래대로 (실제 판매 전에 지울 것) */
+(function(){var m=location.search.match(/[?&]free=([01])/);try{if(m){if(m[1]==="1")localStorage.setItem("mt.nolimit","1");else localStorage.removeItem("mt.nolimit")}}catch(_){}})();
+function noLimit(){try{return localStorage.getItem("mt.nolimit")==="1"}catch(_){return false}}
+function limitNote(){var t=document.querySelector(".lim");if(!t){t=document.createElement("div");t.className="lim";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML="오늘 무료 뽑기 "+TarotStore.FREE_PER_DAY+"번을 다 썼어. 친구 점은 계속 무료야.<br><a href=\"/hanbam-tarot/menu.html#shop\">추가 뽑기</a> · <a href=\"/hanbam-tarot/calendar.html\">내 기록 보기</a>";t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},8000)}
+function dive(tp,fr){if(diving)return;if(!rit.hidden)return;if(!fr&&!noLimit()&&window.TarotStore&&TarotStore.freeLeft()<=0){limitNote();return}preSky();
  if(still){open(tp,fr);return}
  diving=true;dArg=[tp,fr];var g=document.querySelector(".gate");if(scrollY<g.offsetHeight)scrollTo(0,g.offsetHeight);
  document.body.classList.add("lock");dv.hidden=false;loadPhoto(dPh);gateSky.stop();dSize();
@@ -1004,7 +1009,7 @@ drawShare(R$("frMock"),"지민",17,false).catch(function(){});
 .bgm svg{width:20px;height:20px}.bgm .off{display:none}.bgm.mute .on{display:none}.bgm.mute .off{display:block}
 .bgm.play .on{animation:bgmPulse 2.4s ease-in-out infinite}@keyframes bgmPulse{50%{opacity:.55}}
 
-.lim{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:95;transform:translate(-50%,20px);width:min(92vw,420px);padding:14px 18px;border-radius:16px;background:#1a1236;color:#fff;font-size:14px;line-height:1.5;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}.lim.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.lim a{color:var(--gold2);font-weight:700}
+.lim{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:95;transform:translate(-50%,20px);width:min(92vw,420px);padding:14px 18px;border-radius:16px;background:#1a1236;color:#fff;font-size:14px;line-height:1.5;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}.lim.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}@media(max-width:719px){.lim{bottom:calc(76px + env(safe-area-inset-bottom))}}.lim a{color:var(--gold2);font-weight:700}
 /* 한밤타로 브랜드 상단바·대문 그림 (2026-12-24) */
 .nav{background:linear-gradient(#0f0b1f,#0b0817);border-bottom:1px solid rgba(110,92,140,.7)}
 .nav .in{height:56px;padding-left:max(8px,calc(var(--pad) - 12px))}
@@ -1047,5 +1052,7 @@ if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("
  (function f(now){var dt=now-last;last=now;T.push([now,dt]);while(T.length&&now-T[0][0]>1000)T.shift();tot++;if(dt>50)slow++;requestAnimationFrame(f)})(last);
  setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
+<link rel="stylesheet" href="/hanbam-tarot/brand.css?v=1">
+<script src="/hanbam-tarot/tabs.js?v=1" defer></script>
 </body>
 </html>

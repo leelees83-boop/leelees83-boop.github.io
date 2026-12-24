@@ -67,7 +67,7 @@
     },
     notice: function () {
       return head("NOTICE", "공지사항") +
-        '<details open><summary>앱 시험판 열림 · 2026.12.24</summary><p>로그인과 상점을 시험하는 중이야. 결제는 테스트 모드라 실제로 청구되지 않아.</p></details>' +
+        '<details open><summary>한밤타로 새 주소 · 2026.12.24</summary><p>주소가 hanbam-tarot 으로 바뀌었어. 결제는 아직 테스트 모드라 실제로 청구되지 않아.</p></details>' +
         '<details><summary>달빛하루 덱 추가 예정</summary><p>상점에서 소장 덱으로 팔 예정이야. 가격은 정식 오픈 때 확정돼.</p></details>';
     },
     help: function () {
@@ -151,6 +151,6 @@
   MTAuth.ready.then(refresh, function () { toast("로그인 모듈을 못 불러왔어"); render(); });
   if (/[?&]login=1/.test(location.search)) MTAuth.ready.then(function () { if (!MTAuth.user()) openLogin(); });
 
-  /* 앱처럼: 홈 화면 추가 + 오프라인 기본 캐시 (이 폴더 /hanbam-tarot/m/ 안에서만 동작) */
+  /* 앱처럼: 홈 화면 추가 + 기본 캐시 (/hanbam-tarot/ 안에서만) */
   if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {}); });
 })();

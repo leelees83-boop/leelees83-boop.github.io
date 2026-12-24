@@ -9,7 +9,8 @@ h1{font-size:20px;margin:0;padding:20px 16px 4px}p.s{margin:0;padding:0 16px 14p
 .f img{position:absolute;left:11.5%;right:11.5%;top:5.2%;width:77%;aspect-ratio:240/412;height:auto;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px rgba(226,189,98,.9)}
 .f.bk{background-size:100% 100%}
 figcaption{font-size:12px;text-align:center;margin-top:6px;color:#f3dc9a}figcaption i{display:block;font-style:normal;font-size:10px;color:rgba(243,220,154,.6)}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="/hanbam-tarot/brand.css?v=1"></head><body>
 <h1>카드 79장 한눈에</h1><p class="s">뒷면 1장(새 금테 디자인) + 앞면 78장(지금 사이트에 쓰는 그림). 확인용 페이지라 검색엔 안 나와.</p>
 <div class="g" id="g"></div>
 <script src="/hanbam-tarot/content.js"></script>
@@ -57,4 +58,5 @@ var C="/hanbam-tarot/assets/card/",CARDS=(window.SITE&&SITE.cards)||[],g=documen
 h.push('<figure class="c"><div class="f bk" style="background-image:url(\'data:image/svg+xml,'+encodeURIComponent(backHD()).replace(/'/g,"%27")+'\')"></div><figcaption>뒷면<i>BACK</i></figcaption></figure>');
 for(var i=0;i<78;i++){var c=CARDS[i]||{n:"카드 "+i,e:""};h.push('<figure class="c"><div class="f"><img loading="lazy" src="'+C+i+'.webp" alt="'+c.n+'"></div><figcaption>'+(i+1)+'. '+c.n+'<i>'+(c.e||"").toUpperCase()+'</i></figcaption></figure>')}
 g.innerHTML=h.join("");
-</script></body></html>
+</script><script src="/hanbam-tarot/tabs.js?v=1" defer></script>
+</body></html>

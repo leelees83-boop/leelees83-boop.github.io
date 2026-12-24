@@ -1,15 +1,15 @@
 # 한밤타로 — 로그인·결제 뼈대 (2026-12-24)
 
-앱 시험판: `/hanbam-tarot/m/` (라이브 홈과 분리, 검색 노출 안 함)
+한 사이트: 메인 `/hanbam-tarot/` + 상점·마이페이지 등 메뉴 `/hanbam-tarot/menu.html` (옛 m/ 는 메인으로 이동)
 
 ## 지금 되는 것 (설정 없이)
 - 메뉴 8개: 상점 · 이벤트 · 마이페이지 · 튜토리얼 · 공지사항 · 고객센터 | 설정 · 약관
-- 아래 탭(뽑기·상점·이벤트·마이페이지·더보기), 홈 화면에 추가하면 주소창 없이 앱처럼 열림 (manifest + sw.js, 범위 /hanbam-tarot/m/ 만)
+- 아래 탭(뽑기·상점·이벤트·마이페이지·더보기), 홈 화면에 추가하면 주소창 없이 앱처럼 열림 (manifest + sw.js, 범위 /hanbam-tarot/ 만)
 - 시험 로그인(이 기기에만) → 기기 기록 이전 표시
 - 상점 → 결제(토스 테스트 위젯) → 성공/실패 화면 → 시험 이용권이 이 기기에만 붙음. 실제 돈 안 나감
 
 ## 실제로 켜는 순서 (승인 필요한 것)
-1. Firebase 프로젝트: 님이 만든 `modu-tarot` 사용 (웹 앱 값은 `m/config.js` 에 이미 넣음, 2026-12-24).
+1. Firebase 프로젝트: 님이 만든 `modu-tarot` 사용 (웹 앱 값은 `config.js` 에 이미 넣음, 2026-12-24).
    콘솔에서 할 것:
    - 프로젝트 설정 > 일반 > 프로젝트 이름 → 한밤타로 (ID `modu-tarot` 은 못 바꿈, 그대로 둬도 됨)
    - Authentication > 시작하기 > 로그인 방법 > Google 사용 설정 (지원 이메일 고르기, 공개용 이름 한밤타로)
@@ -19,11 +19,11 @@
 3. 토스페이먼츠 가맹 계약(사업자등록증·통신판매업 신고증) → 개발자센터에서 결제위젯 키 받기.
 4. 승인 서버 배포 (Blaze 요금제 필요):
    ```
-   cd server/functions && cp ../../m/catalog.js ./catalog.js && npm install
+   cd server/functions && cp ../../catalog.js ./catalog.js && npm install
    firebase functions:secrets:set TOSS_SECRET_KEY   # test_gsk_ 또는 live_gsk_
    firebase deploy --only functions
    ```
-   나온 confirmPayment 주소를 `m/config.js` 의 confirmUrl 에.
+   나온 confirmPayment 주소를 `config.js` 의 confirmUrl 에.
 5. 라이브 키로 바꿀 때: config.js 의 toss.clientKey → live_gck_…, mode → "live".
 6. 약관 화면에 사업자 정보·환불 기준 채우기.
 
