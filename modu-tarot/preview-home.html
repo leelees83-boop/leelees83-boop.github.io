@@ -661,7 +661,7 @@ function cl1(x){return x<0?0:x>1?1:x}
 function eio(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function esn(t){return -(Math.cos(Math.PI*t)-1)/2}
 function geo(){var W=innerWidth,H=innerHeight,m=W<720;G.m=m;G.W=W;G.H=H;
- G.ch=m?Math.min(H*.19,W*.36):Math.min(H*.22,W*.11);G.cw=G.ch*240/412;G.cx=W/2;G.cy=H*.4;G.step=360/N;
+ G.ch=m?Math.min(H*.23,W*.44):Math.min(H*.25,W*.125);G.cw=G.ch*240/412;G.cx=W/2;G.cy=H*.4;G.step=360/N;
  /* 360도 원: 화면엔 아래쪽 약 90도만, 위쪽에 원 가운데가 살짝 보이게. 카드 바깥 끝 간격이 손가락으로 찍을 만큼 */
  G.R=m?Math.max(W*.72,N*24/(2*Math.PI)):Math.min(Math.max(W*.36,H*.5),H*.62);G.wx=W/2;G.wy=Math.min(H*.12,H*.5-G.R*.25);G.wy=H*(m?.47:.56)-G.R;G.R0=Math.min(W,H)*(m?.27:.24);
  for(var i=0;i<N;i++){var s=els[i].style;s.width=G.cw+"px";s.height=G.ch+"px";s.left="0";s.top="0";s.setProperty("--rr",(G.cw*.065).toFixed(1)+"px")}
@@ -752,11 +752,11 @@ rit.addEventListener("pointermove",function(e){if(phase!=="choose")return;var x=
  if(drag){var dx=x-down.x,dy=y-down.y;
   if(!mode&&Math.hypot(dx,dy)>8)mode=(hov>=0&&dy>Math.abs(dx)*1.1)?"pull":"spin";
   if(mode==="pull"){startGrab(hov,x,down.y);pullMove(x,y);return}
-  if(mode==="spin"){var now=performance.now(),d=(x-lastP.x)/G.R*180/Math.PI,dt=Math.max(1,(now-lastP.t)/16.67);rot+=d;vel=vel*.5+(d/dt)*.5;lastP={x:x,y:y,t:now};spin();tickCheck()}}
+  if(mode==="spin"){var now=performance.now(),d=-(x-lastP.x)/G.R*180/Math.PI,dt=Math.max(1,(now-lastP.t)/16.67);rot+=d;vel=vel*.5+(d/dt)*.5;lastP={x:x,y:y,t:now};spin();tickCheck()}}
  else if(e.pointerType==="mouse")setHov(hit(x,y))});
 function endPress(){if(grab>=0){letGo()}else if(drag&&mode==="spin"){if(Math.abs(vel)>.05)coast();if(hov>=0){els[hov].classList.remove("lift");hov=-1;ltg.fill(0);liftLoop()}}else if(drag&&hov>=0&&!mode){hint("고른 카드를 <b>아래로 끝까지</b> 끌어내려 봐<small>펼친 카드를 만지작 훑다가 마음 가는 한 장에서</small>")}drag=false;mode=null}
 rit.addEventListener("pointerup",endPress);rit.addEventListener("pointercancel",function(){if(grab>=0)letGo();drag=false;mode=null});
-rit.addEventListener("keydown",function(e){if(phase!=="choose")return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();touched=true;audio();vel=(e.key==="ArrowRight"?1:-1)*G.step*.35;coast();var b=hit(G.wx,G.wy+G.R,true);setHov(b)}else if((e.key==="Enter"||e.key===" "||e.key==="ArrowDown")&&hov>=0&&!e.target.closest("button")){e.preventDefault();pre(hov);fire(hov)}});
+rit.addEventListener("keydown",function(e){if(phase!=="choose")return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();touched=true;audio();vel=(e.key==="ArrowRight"?-1:1)*G.step*.35;coast();var b=hit(G.wx,G.wy+G.R,true);setHov(b)}else if((e.key==="Enter"||e.key===" "||e.key==="ArrowDown")&&hov>=0&&!e.target.closest("button")){e.preventDefault();pre(hov);fire(hov)}});
 /* 끝까지 당겨짐 → 아래로 튕겨 나감 */
 function fire(i){if(phase!=="choose")return;grab=-1;drag=false;guide.classList.add("off");var tu=TRAIL[Math.random()*TRAIL.length|0];setBg(tu,"warp");warpFx(950);buzz([18,28,40]);ring.classList.remove("pull");ring.classList.add("dim");els[i].classList.add("lift","pk");drop(i)}
 /* 6) 다 나오면 아래로 툭 낙하 → 번쩍 → 3바퀴 빙글 → 공개 */
