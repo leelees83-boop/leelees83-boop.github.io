@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>내 달 · 밤하늘 · 한밤타로</title>
+<meta name="description" content="심화 리딩으로 자라는 내 달, 뽑은 카드마다 켜지는 밤하늘 별 78개.">
+<link rel="canonical" href="https://leelees83-boop.github.io/hanbam-tarot/moon.html">
+<meta name="theme-color" content="#0b0820">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="/hanbam-tarot/brand.css?v=1">
+<style>
+:root{--gold:#f3d27a;--ink:#0b0820}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--ink);color:#fff;font:15px/1.5 "Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;overflow:hidden}
+a{color:inherit}
+.top{position:fixed;top:0;left:0;right:0;z-index:30;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 10px;padding-top:env(safe-area-inset-top);background:linear-gradient(rgba(11,8,32,.85),rgba(11,8,32,0))}
+.top img{height:40px;display:block}
+.top .cnt{font-size:12px;font-weight:700;letter-spacing:.02em;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px}
+.top .cnt b{color:var(--gold)}
+.scene{position:fixed;inset:0;overflow:hidden}
+.sky{position:absolute;inset:0;transition:background 2.4s ease}
+.sea{position:absolute;left:0;right:0;bottom:0;height:32%;background:linear-gradient(#141238 0%,#0a0a24 40%,#05051a 100%);border-top:1px solid rgba(200,210,255,.18)}
+.sea::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(160,180,255,.05) 0 2px,transparent 2px 9px);opacity:.7}
+.road{position:absolute;left:50%;top:0;height:100%;width:60%;transform:translateX(-50%);pointer-events:none}
+.road i{position:absolute;left:50%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(240,235,255,.9),transparent);transform:translateX(-50%);animation:shim 3.2s ease-in-out infinite}
+@keyframes shim{50%{opacity:.25}}
+.stars{position:absolute;left:0;right:0;top:0;height:68%}
+.star{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.star i{display:block;width:3px;height:3px;border-radius:50%;background:rgba(200,205,235,.35)}
+.star.on i{width:var(--s);height:var(--s);border-radius:0;background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 var(--g) rgba(243,210,122,.9));animation:tw 4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes tw{50%{opacity:.7}}
+.star:focus-visible{outline:1px dashed rgba(255,255,255,.5);border-radius:50%}
+.star.hot i{transform:scale(1.9)}
+.tip{position:absolute;z-index:25;transform:translate(-50%,10px);background:rgba(16,12,40,.94);border:1px solid rgba(243,210,122,.35);border-radius:10px;padding:6px 10px;font-size:12px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.tip.on{opacity:1}.tip b{display:block;font-size:13px}.tip span{color:rgba(255,255,255,.65)}
+.moonwrap{position:absolute;left:50%;top:max(15%,86px);width:min(40vw,230px);aspect-ratio:1;transform:translate(-50%,0);z-index:12}
+.moonbtn{position:absolute;inset:0;border:0;background:none;padding:0;cursor:pointer;border-radius:50%}
+.moonbtn svg{width:100%;height:100%;display:block;overflow:visible}
+.moonbtn.glow svg{animation:mglow 1.5s ease-in-out}
+@keyframes mglow{40%{filter:drop-shadow(0 0 28px rgba(243,210,122,.95)) brightness(1.25)}}
+.moonbtn.turn svg{animation:mturn 2.2s ease-in-out}
+@keyframes mturn{to{transform:rotate(360deg)}}
+.halo{position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(closest-side,rgba(233,230,245,.28),rgba(233,230,245,.08) 55%,transparent);pointer-events:none}
+.mbubble{position:absolute;left:50%;top:104%;transform:translateX(-50%);background:rgba(16,12,40,.92);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:6px 10px;font-size:11px;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+.mbubble.on{opacity:1}
+.mnote{position:absolute;left:0;right:0;text-align:center;top:calc(max(15%,86px) + min(40vw,230px) + 14px);font-size:11px;color:rgba(220,215,240,.6);z-index:12;padding:0 16px}
+.mnote em{font-style:normal;color:var(--gold)}
+.life{position:absolute;pointer-events:none;z-index:8}
+.life svg,.life img{width:100%;height:100%;display:block;overflow:visible}
+.rabbit{left:50%;width:var(--w);aspect-ratio:1;top:calc(max(15%,86px) + min(40vw,230px) * .95);transform:translateX(-50%);animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{margin-top:-10px}}
+.deer{left:4%;bottom:31.2%;width:var(--w);aspect-ratio:1}
+.flame{width:var(--w);aspect-ratio:.7;animation:fly var(--t) ease-in-out infinite alternate,fl 1.6s ease-in-out infinite}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy))}}
+@keyframes fl{50%{opacity:.6;filter:brightness(1.4)}}
+.flame.big{animation:fly var(--t) ease-in-out infinite alternate,flbig 2.4s ease-in-out}
+@keyframes flbig{40%{transform:scale(2.2);filter:brightness(1.8)}}
+.whale{left:50%;top:0;width:var(--w);aspect-ratio:2;z-index:7}
+.whale .tail{transform-origin:20% 50%;animation:tail 1.8s ease-in-out infinite}
+@keyframes tail{50%{transform:rotate(14deg)}}
+.dust{position:absolute;width:3px;height:3px;border-radius:50%;background:#f3e6b6;box-shadow:0 0 6px #f3e6b6;pointer-events:none;z-index:7;animation:dust 2.6s ease-in forwards}
+@keyframes dust{to{transform:translateY(70px);opacity:0}}
+.jelly{width:var(--w);aspect-ratio:.66;animation:rise var(--t) ease-in-out infinite alternate}
+.jelly .bell{transform-origin:50% 30%;animation:pulse 2.6s ease-in-out infinite}
+@keyframes rise{from{transform:translateY(0)}to{transform:translateY(var(--dy))}}
+@keyframes pulse{50%{transform:scale(1.12,.84)}}
+.jelly.pair{animation:none;transition:transform 1.4s ease,left 1.4s ease,top 1.4s ease;filter:drop-shadow(0 0 12px rgba(190,170,255,.9))}
+.sparkle .life{animation-name:none}
+.sparkle .life svg{animation:spk 1.6s ease-in-out}
+@keyframes spk{40%{filter:drop-shadow(0 0 14px #fff) brightness(1.6)}}
+.whale.leap{transition:none}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,10px);opacity:0;z-index:40;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 32px);background:rgba(16,12,40,.94);border:1px solid rgba(243,210,122,.3);border-radius:999px;padding:8px 16px;font-size:13px;transition:opacity .35s,transform .35s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.side{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.side a{font-size:12px;font-weight:700;text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 12px}
+.side a.gold{background:linear-gradient(180deg,#f3dc9a,#d9b65c);color:#1a1205;border:0}
+.prev{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;font-size:11px;color:#ffe9a8;background:rgba(0,0,0,.5);border-radius:8px;padding:4px 8px}
+@media(min-width:720px){.side,.toast,.prev{bottom:24px}.moonwrap{top:13%}.mnote{top:calc(13% + 230px + 14px)}.rabbit{top:calc(13% + 220px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a href="/hanbam-tarot/" aria-label="한밤타로 처음으로"><img src="/hanbam-tarot/assets/brand/logo.webp" alt="한밤타로" width="570" height="180"></a><span class="cnt" id="cnt">켜진 별 <b>0</b> / 78</span></header>
+<main class="scene" id="scene" aria-label="내 달과 밤하늘">
+  <div class="sky" id="sky"></div>
+  <div class="stars" id="stars" role="list" aria-label="카드 78장 별"></div>
+  <div class="sea" id="sea"><div class="road" id="road"></div></div>
+  <div id="lifeLayer"></div>
+  <div class="moonwrap"><div class="halo"></div><button class="moonbtn" id="moonBtn" type="button" aria-label="내 달 · 눌러서 칸 보기"></button><div class="mbubble" id="mBubble" role="status"></div></div>
+  <p class="mnote" id="mNote">심화 리딩 기준 · 영구 유지 · 보름달 이후 색이 바뀐 다음 달 시작</p>
+  <div class="tip" id="tip" role="status"></div>
+</main>
+<div class="side"><a class="gold" href="/hanbam-tarot/menu.html#reading">리딩 고르기</a><a href="/hanbam-tarot/menu.html#dal">달파편 채우기</a></div>
+
+<script src="/hanbam-tarot/content.js"></script>
+<script src="/hanbam-tarot/config.js?v=6"></script>
+<script src="/hanbam-tarot/dal.js?v=1"></script>
+<script>
+/* 내 달 · 밤하늘 (2026-12-25 작업지시서 v2 4·5·6번)
+   ▣ 대표님 이미지 자리 — 달빛 생명 (달 단계별 세트):
+     /hanbam-tarot/moon-life/{단계}-{종}.png
+       단계: 그믐 · 초승 · 상현 · 차오름 · 보름달      종: 토끼 · 사슴 · 불꽃 · 고래 · 해파리
+       예: moon-life/상현-고래.png   권장: 투명 PNG, 토끼·사슴·불꽃 512×512, 고래 1024×512, 해파리 340×512
+     파일을 넣고 LIFE_IMG 를 true 로 바꾸면 아래 SVG 대신 그 단계의 그림을 씀 (못 불러오면 SVG로 돌아감).
+   ▣ 등급 변환·카드 반응 영상/이미지 자리: /hanbam-tarot/moon-life/transition/
+       예: transition/초승.webm (승급 순간 1~2초), transition/react-고래.webm (카드 반응). 지금은 코드 연출로 대신함. */
+(function(){
+"use strict";
+var LIFE_IMG=false;
+var STAGE_KO=["그믐","초승","상현","차오름","보름달"];
+var D=window.DalStore,CARDS=(window.SITE&&SITE.cards)||[];
+var $=function(id){return document.getElementById(id)};
+var q=new URLSearchParams(location.search);
+/* 미리보기: ?moon=칸수&cycle=회차 — 저장 안 하고 모양만 봄 (대표님 검수용) */
+var st=D.state(),prev=q.has("moon"),cells=prev?Math.max(0,Math.min(180,+q.get("moon")||0)):st.cells,cycle=prev?Math.max(0,+q.get("cycle")||0):st.cycle;
+var sg=D.stage(cells),sidx=Math.max(0,sg.idx),p=cells/180;
+
+/* 맵(회차)별 설정 — 나중에 맵마다 따로 바꾸기 쉽게 */
+var MAPS=[
+ {name:"은빛 달",moon:"#ece9f7",sky:"radial-gradient(120% 70% at 50% 18%,#3a2c6e 0%,#1b1440 38%,#0b0820 72%)",life:["rabbit","deer","flame","whale","jelly"]},
+ {name:"푸른 달",moon:"#a9cfff",sky:"radial-gradient(120% 70% at 50% 18%,#1f3f7a 0%,#10204a 40%,#060b22 74%)",life:["whale"]},
+ {name:"금빛 달",moon:"#f6d98a",sky:"radial-gradient(120% 70% at 50% 18%,#5a3a5e 0%,#2a1838 40%,#0e0818 74%)",life:["whale"]}
+];
+var MAP=MAPS[Math.min(cycle,MAPS.length-1)];
+$("sky").style.background=MAP.sky;
+if(prev){var pv=document.createElement("div");pv.className="prev";pv.textContent="미리보기 · "+cells+"칸 · "+(cycle+1)+"번째 달 (저장 안 됨)";document.body.appendChild(pv)}
+
+/* ── 달 ── */
+function moonSVG(f,col){var r=46,d=2*r*f;return '<svg viewBox="-50 -50 100 100"><defs><radialGradient id="mg" cx="-.2" cy="-.25" r="1.1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="'+col+'"/><stop offset="1" stop-color="#8f88b5"/></radialGradient><mask id="mm"><rect x="-50" y="-50" width="100" height="100" fill="#fff"/>'+(f<1?'<circle cx="'+(-d).toFixed(2)+'" cy="0" r="'+r+'" fill="#000"/>':'')+'</mask><filter id="mb"><feGaussianBlur stdDeviation="1.2"/></filter></defs><circle r="'+r+'" fill="#1d1838" stroke="rgba(255,255,255,.12)" stroke-width=".6"/><g mask="url(#mm)"><circle r="'+r+'" fill="url(#mg)"/><g fill="#7d76a3" opacity=".28" filter="url(#mb)"><circle cx="-14" cy="-12" r="9"/><circle cx="16" cy="8" r="7"/><circle cx="4" cy="-24" r="4"/><circle cx="-6" cy="22" r="6"/><circle cx="26" cy="-14" r="3.5"/></g></g></svg>'}
+var MB=$("moonBtn");MB.innerHTML=moonSVG(D.phase(cells),MAP.moon);
+MB.addEventListener("click",function(){var b=$("mBubble");b.textContent=(cycle?(cycle+1)+"번째 "+MAP.name+" · ":"")+"이번 달 "+cells+"칸"+(sg.next?" · "+sg.nextName+"까지 "+sg.next+"칸":" · 보름달")+(D.noteUnlocked()?" · 고민 노트 열림":"");b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("on")},3200)});
+
+/* ── 바다 위 달빛 길 ── */
+(function(){var r=$("road"),h="";for(var i=0;i<26;i++){var y=3+i*3.7,w=8+i*2.4+Math.random()*10;h+='<i style="top:'+y+'%;width:'+w+'%;animation-delay:'+(Math.random()*3).toFixed(2)+'s;opacity:'+(0.9-i*.025).toFixed(2)+'"></i>'}r.innerHTML=h})();
+
+/* ── 밤하늘 별 78개: 카드 하나에 별 하나, 정해진 자리(시드)로 겹치지 않게 ── */
+var lit=prev?{}:D.stars(cycle),litN=Object.keys(lit).length;$("cnt").innerHTML="켜진 별 <b>"+litN+"</b> / 78";
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var R=rng(7878),pos=[],tries=0;
+while(pos.length<78&&tries<40000){tries++;var x=.05+R()*.9,y=.10+R()*.84,ok=true;
+ var mx=(x-.5)*1.6,my=(y-.30)*1.0;if(mx*mx+my*my<.06)ok=false;          /* 달 자리 비우기 */
+ for(var k=0;ok&&k<pos.length;k++){var dx=(x-pos[k][0])*1.5,dy=y-pos[k][1];if(dx*dx+dy*dy<.0042)ok=false}
+ if(ok)pos.push([x,y])}
+var SH=$("stars"),TIP=$("tip");
+function fmt(t){var d=new Date(t);return (d.getMonth()+1)+"월 "+d.getDate()+"일"}
+pos.forEach(function(pt,i){var s=lit[i],b=document.createElement("button");b.type="button";b.className="star"+(s?" on":"");b.style.left=(pt[0]*100)+"%";b.style.top=(pt[1]*100)+"%";
+ var lv=s?Math.min(4,s.n):0;if(s){b.style.setProperty("--s",(7+lv*2.5)+"px");b.style.setProperty("--g",(3+lv*2)+"px");b.style.setProperty("--d",(R()*4).toFixed(2)+"s")}
+ var nm=(CARDS[i]&&CARDS[i].n)||("카드 "+i);b.setAttribute("aria-label",nm+(s?" · 켜짐":" · 아직 안 뽑음"));b.setAttribute("role","listitem");b.innerHTML="<i></i>";
+ function show(){TIP.innerHTML="<b>"+nm+"</b><span>"+(s?fmt(s.first)+" 처음 뽑음 · "+s.n+"번"+(s.deep?" · 심화 리딩 "+s.deep+"번":""):"아직 안 뽑음")+"</span>";var r=b.getBoundingClientRect(),W=innerWidth;TIP.style.left=Math.max(80,Math.min(W-80,r.left+r.width/2))+"px";TIP.style.top=(r.bottom)+"px";TIP.classList.add("on");b.classList.add("hot")}
+ function hide(){TIP.classList.remove("on");b.classList.remove("hot")}
+ b.addEventListener("mouseenter",show);b.addEventListener("mouseleave",hide);b.addEventListener("focus",show);b.addEventListener("blur",hide);
+ b.addEventListener("click",function(){show();clearTimeout(b._t);b._t=setTimeout(hide,2600)});
+ SH.appendChild(b)});
+
+/* ── 달빛 생명 (SVG 대신 그림: LIFE_IMG) ── */
+var L=$("lifeLayer");
+function part(kind,svg,cls,style){var el=document.createElement("div");el.className="life "+cls;if(style)el.setAttribute("style",style);
+ var KO={rabbit:"토끼",deer:"사슴",flame:"불꽃",whale:"고래",jelly:"해파리"}[kind];
+ if(LIFE_IMG){var im=new Image();im.alt="";im.src="/hanbam-tarot/moon-life/"+encodeURIComponent(STAGE_KO[sidx]+"-"+KO)+".png";im.onerror=function(){el.innerHTML=svg};el.appendChild(im)}else el.innerHTML=svg;
+ L.appendChild(el);return el}
+var S={
+ rabbit:'<svg viewBox="0 0 120 120"><defs><radialGradient id="rb" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfc8ee"/></radialGradient></defs><g filter="drop-shadow(0 0 6px rgba(230,225,255,.8))"><ellipse cx="52" cy="20" rx="6" ry="20" fill="url(#rb)" transform="rotate(-12 52 38)"/><ellipse cx="68" cy="22" rx="6" ry="19" fill="url(#rb)" transform="rotate(14 68 40)"/><ellipse cx="60" cy="80" rx="27" ry="23" fill="url(#rb)"/><circle cx="60" cy="50" r="17" fill="url(#rb)"/><circle cx="86" cy="86" r="7" fill="#fff"/><circle cx="54" cy="48" r="2.2" fill="#3a3160"/><circle cx="66" cy="48" r="2.2" fill="#3a3160"/><path d="M58 55q2 2 4 0" stroke="#b69bd6" stroke-width="1.3" fill="none"/></g></svg>',
+ deer:function(g){var a=(0.25+0.75*g);return '<svg viewBox="0 0 160 160"><g fill="rgba(200,225,255,.22)" stroke="rgba(225,240,255,.75)" stroke-width="1.2"><path d="M40 92c10-10 50-12 70-6 8 2 12 8 14-2l6-22c2-6 10-6 12 0l2 8-8 6-4 18c-2 12-10 16-20 18l-4 26h-6l-2-24c-14 2-28 2-40 0l-4 24h-6l0-26c-8-4-12-12-10-20z"/></g><g fill="none" stroke="rgba(235,245,255,.9)" stroke-width="2" stroke-linecap="round" style="filter:drop-shadow(0 0 4px #bfe1ff)"><path pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100-100*a).toFixed(0)+'" d="M134 58c-2-14 2-26 12-34M140 40l10-4M138 30c-4-6-4-12-2-18"/><path pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100-100*a).toFixed(0)+'" d="M128 58c-6-12-6-24-2-34M127 38l-9-6M126 28c2-6 6-10 10-12"/></g><circle cx="140" cy="66" r="1.6" fill="#1c2a4a"/></svg>'},
+ flame:'<svg viewBox="0 0 70 100"><defs><radialGradient id="fg" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#c9b4ff"/><stop offset="1" stop-color="#5a6cff" stop-opacity="0"/></radialGradient></defs><path d="M35 4C46 30 62 44 62 64a27 27 0 0 1-54 0C8 44 26 34 35 4z" fill="url(#fg)" opacity=".9"/><circle cx="28" cy="62" r="2.4" fill="#2a2150"/><circle cx="42" cy="62" r="2.4" fill="#2a2150"/></svg>',
+ whale:'<svg viewBox="0 0 200 100"><defs><linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb1ff" stop-opacity=".55"/><stop offset="1" stop-color="#3a5fb8" stop-opacity=".5"/></linearGradient><radialGradient id="wg" cx=".5" cy=".5"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#cfe4ff" stop-opacity="0"/></radialGradient></defs><g style="filter:drop-shadow(0 0 10px rgba(150,190,255,.6))"><g class="tail"><path d="M44 50C30 40 14 30 4 34c8 6 14 12 18 16-4 4-10 10-18 16 10 4 26-6 40-16z" fill="url(#wb)" stroke="rgba(220,235,255,.6)" stroke-width=".8"/></g><path d="M40 50c10-22 60-34 104-26 30 6 52 22 52 34 0 14-34 26-80 24-38-2-66-14-76-32z" fill="url(#wb)" stroke="rgba(220,235,255,.7)" stroke-width="1"/><ellipse cx="120" cy="64" rx="46" ry="12" fill="url(#wg)"/><path d="M96 70c8 10 14 14 22 14" stroke="rgba(220,235,255,.6)" stroke-width="1" fill="none"/><circle cx="172" cy="48" r="2.4" fill="#0e1838"/><g fill="#fff" opacity=".8"><circle cx="110" cy="40" r="1"/><circle cx="130" cy="36" r=".8"/><circle cx="150" cy="42" r="1"/></g></g></svg>',
+ jelly:'<svg viewBox="0 0 66 100"><defs><radialGradient id="jg" cx=".5" cy=".4"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#c7b6ff" stop-opacity=".55"/><stop offset="1" stop-color="#7a8cff" stop-opacity=".15"/></radialGradient></defs><g style="filter:drop-shadow(0 0 8px rgba(190,170,255,.7))"><g class="bell"><path d="M6 36C6 14 20 4 33 4s27 10 27 32c-6 4-14 2-18 0-4 3-14 3-18 0-4 2-12 4-18 0z" fill="url(#jg)" stroke="rgba(235,230,255,.7)" stroke-width=".8"/></g><g fill="none" stroke="rgba(220,210,255,.55)" stroke-width="1.1" stroke-linecap="round"><path d="M18 40c-4 14 4 22-2 38"/><path d="M28 41c2 16-4 24 2 44"/><path d="M38 41c-3 16 4 24-1 42"/><path d="M48 40c4 12-3 22 2 34"/></g></g></svg>'
+};
+var EL={flames:[],jellies:[]},has=function(k){return MAP.life.indexOf(k)>=0},sc=.55+.75*p;
+if(has("rabbit"))EL.rabbit=part("rabbit",S.rabbit,"rabbit","--w:"+(54*sc).toFixed(0)+"px");
+if(has("deer"))EL.deer=part("deer",S.deer(p),"deer","--w:"+(110*sc).toFixed(0)+"px");
+if(has("flame")){var nf=[1,2,3,4,6][sidx]+(sg.idx<0?0:0);for(var f=0;f<nf;f++){var fx=20+R()*60,fy=40+R()*18;EL.flames.push(part("flame",S.flame,"flame","left:"+fx+"%;top:"+fy+"%;--w:"+(14+10*sc).toFixed(0)+"px;--t:"+(5+R()*4).toFixed(1)+"s;--dx:"+(R()*40-20).toFixed(0)+"px;--dy:"+(R()*30-15).toFixed(0)+"px"))}}
+if(has("jelly")){var nj=[1,2,4,6,8][sidx];for(var j=0;j<nj;j++){var jx=8+R()*84,jy=74+R()*16;EL.jellies.push(part("jelly",S.jelly,"jelly","left:"+jx+"%;top:"+jy+"%;--w:"+(20+12*sc).toFixed(0)+"px;--t:"+(6+R()*5).toFixed(1)+"s;--dy:-"+(20+R()*40).toFixed(0)+"px;animation-delay:-"+(R()*6).toFixed(1)+"s"))}}
+/* 달고래: 바다 ↔ 달빛 길 ↔ 달 왕복 */
+if(has("whale")){var W=EL.whale=part("whale",S.whale,"whale","--w:"+(110*sc).toFixed(0)+"px");var t0=performance.now(),lastDust=0,leapUntil=0;
+ (function loop(now){var H=innerHeight,seaY=H*.80,topY=seaY-H*(.18+.32*p),per=26000,t=((now-t0)%per)/per,s=Math.sin(Math.PI*t),y=seaY-(seaY-topY)*s,dir=Math.cos(Math.PI*t);
+  if(now<leapUntil){var k=1-(leapUntil-now)/2600;y-=Math.sin(Math.PI*k)*H*.12}
+  var x=Math.sin(t*Math.PI*4)*innerWidth*.06,ang=-dir*38,ww=W.offsetWidth;
+  W.style.transform="translate("+(x-ww/2)+"px,"+(y-ww/4)+"px) rotate("+ang.toFixed(1)+"deg)";
+  if(now-lastDust>420){lastDust=now;var d=document.createElement("div");d.className="dust";d.style.left=(innerWidth/2+x-ww*.35)+"px";d.style.top=(y)+"px";$("scene").appendChild(d);setTimeout(function(){d.remove()},2700)}
+  requestAnimationFrame(loop)})(t0);
+ EL.leap=function(){leapUntil=performance.now()+2600}}
+
+/* ── 카드 반응 (한 번만, 2~3초) ── */
+function react(card){
+ var cups=(card>=32&&card<=41)||(card>=66&&card<=69),swords=(card>=42&&card<=51)||(card>=70&&card<=73);
+ if((card===17||card===18||card===19)&&EL.leap){EL.leap();return}
+ if((card===6||cups)&&EL.jellies.length>=1){var a=EL.jellies[0],b=EL.jellies[1]||part("jelly",S.jelly,"jelly","left:60%;top:86%;--w:26px;--t:8s;--dy:-30px"),o=[a.style.cssText,b.style.cssText];[a,b].forEach(function(e,k){e.classList.add("pair");e.style.left=(44+k*9)+"%";e.style.top="70%"});setTimeout(function(){a.classList.remove("pair");b.classList.remove("pair");a.style.cssText=o[0];b.style.cssText=o[1]},2800);return}
+ if((card===16||swords)&&EL.flames.length){EL.flames.forEach(function(e){e.classList.add("big");setTimeout(function(){e.classList.remove("big")},2500)});return}
+ if(EL.leap&&!EL.rabbit){EL.leap();return}
+ $("scene").classList.add("sparkle");setTimeout(function(){$("scene").classList.remove("sparkle")},1700)}
+function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add("on")});setTimeout(function(){d.classList.remove("on");setTimeout(function(){d.remove()},400)},3000)}
+if(!prev){
+ var last=st.last,seen=st.seen||{stage:-1,cycle:0};
+ setTimeout(function(){
+  if(st.cycle!==seen.cycle){MB.classList.add("turn");setTimeout(function(){MB.classList.remove("turn")},2300)}
+  else if(sg.idx>seen.stage&&sg.idx>=0){MB.classList.add("glow");$("scene").classList.add("sparkle");setTimeout(function(){MB.classList.remove("glow");$("scene").classList.remove("sparkle")},1700);toast(sg.idx===4?D.copy.full:D.copy.up(sg.name))}
+  D.markSeen();
+  if(last&&!last.played&&Date.now()-last.ts<30*60000){setTimeout(function(){react(last.card)},sg.idx>seen.stage?2000:300);D.markPlayed()}
+ },900);
+}
+if(q.has("react"))setTimeout(function(){react(+q.get("react"))},1200);
+})();
+</script>
+<script src="/hanbam-tarot/tabs.js?v=1"></script>
+</body>
+</html>

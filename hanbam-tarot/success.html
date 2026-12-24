@@ -20,9 +20,10 @@
 <a class="btn" href="menu.html#my" style="margin-top:8px">마이페이지로</a>
 <a class="btn line" href="menu.html#shop" style="margin-top:8px">상점으로</a>
 </main>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="dal.js?v=1"></script>
 <script src="catalog.js?v=6"></script>
-<script src="/hanbam-tarot/store.js?v=82e943e7"></script>
+<script src="/hanbam-tarot/store.js?v=2"></script>
 <script src="auth.js?v=6"></script>
 <script src="pay.js?v=5"></script>
 <script>
@@ -33,6 +34,7 @@ MTAuth.ready.then(function(){return MTPay.confirm(q)}).then(function(r){
  t.textContent=r.stub?"시험 결제 완료":"결제 완료";
  box.innerHTML='<div class="row"><b>'+r.item.name+'</b><b>'+MTPay.won(r.order.amount)+'</b></div><div class="row"><small>주문번호</small><small>'+r.order.orderId+'</small></div>'+
  (r.stub?'<p class="note" style="margin:10px 0 0">승인 서버가 아직 없어서 토스 승인은 하지 않았어(돈 안 나감). 이용권은 이 기기에 "시험"으로만 붙었어.</p>':'');
+ if(window.DalStore&&r.item&&r.item.grant&&r.item.grant.dal){DalStore.addPaid(r.item.grant.dal,r.order.orderId);box.innerHTML+='<p class="note" style="margin:8px 0 0">달파편 '+r.item.grant.dal+'개가 채워졌어. 지금 유료 달파편 '+DalStore.paid()+'개.</p><a class="btn" href="menu.html#reading" style="margin-top:10px">리딩 고르러 가기</a>'}
  history.replaceState(null,"",location.pathname);
 }).catch(function(e){t.textContent="승인하지 않았어";var p=document.createElement("p");p.className="bad";p.textContent=(e&&e.message)||String(e);box.innerHTML="";box.appendChild(p)});
 })();

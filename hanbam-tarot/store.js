@@ -4,7 +4,7 @@
   "use strict";
   var KEY = "motd.tarot.readings.v1";
   var OLD = "motd.tarot.v1";
-  var FREE_PER_DAY = 2;
+  var FREE_PER_DAY = 1; /* 2026-12-25 v2: 오늘의 한 장 하루 1회 무료 */
 
   function kstDay(ts) {
     var d = new Date((ts == null ? Date.now() : ts) + 9 * 3600 * 1000);
@@ -38,11 +38,12 @@
       var d = kstDay();
       return load().filter(function (r) { return r.date === d && r.topic === "today"; })[0] || null;
     },
-    usedToday: function () { return T.byDate(kstDay()).length; },
+    usedToday: function () { return T.byDate(kstDay()).filter(function (r) { return !r.paid; }).length; },
     freeLeft: function () { return Math.max(0, FREE_PER_DAY - T.usedToday()); },
-    add: function (topic, card, rev) {
+    add: function (topic, card, rev, paid) {
       var a = load(), ts = Date.now();
       var r = { id: ts.toString(36) + Math.random().toString(36).slice(2, 6), date: kstDay(ts), topic: topic, card: card, rev: !!rev, ts: ts };
+      if (paid) r.paid = true;
       a.push(r); save(a);
       return r;
     }
