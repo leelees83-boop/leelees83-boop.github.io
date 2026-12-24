@@ -188,7 +188,7 @@ if(has("jelly")){var nj=[1,2,4,6,8][sidx],jf=lifeFile("jelly");if(jf&&jf.m.n)nj=
 if(has("whale")){var W=EL.whale=part("whale",S.whale,"whale","--w:"+(110*sc).toFixed(0)+"px");var t0=performance.now(),lastDust=0,leapUntil=0;
  (function loop(now){var H=innerHeight,seaY=H*.80,topY=seaY-H*(.18+.32*p),per=26000,t=((now-t0)%per)/per,s=Math.sin(Math.PI*t),y=seaY-(seaY-topY)*s,dir=Math.cos(Math.PI*t);
   if(now<leapUntil){var k=1-(leapUntil-now)/2600;y-=Math.sin(Math.PI*k)*H*.12}
-  var x=Math.sin(t*Math.PI*4)*innerWidth*.06,ang=-dir*38,ww=W.offsetWidth;
+  var x=Math.sin(t*Math.PI*4)*innerWidth*.06,ang=-dir*(W.classList.contains("img")?8:38),ww=W.offsetWidth;
   W.style.transform="translate("+(x-ww/2)+"px,"+(y-W.offsetHeight/2)+"px) rotate("+ang.toFixed(1)+"deg)";
   if(now-lastDust>420){lastDust=now;var d=document.createElement("div");d.className="dust";d.style.left=(innerWidth/2+x-ww*.35)+"px";d.style.top=(y)+"px";$("scene").appendChild(d);setTimeout(function(){d.remove()},2700)}
   requestAnimationFrame(loop)})(t0);
