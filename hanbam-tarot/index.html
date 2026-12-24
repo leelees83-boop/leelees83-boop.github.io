@@ -488,8 +488,8 @@ body.lock{overflow:hidden}
   <div class="gate-in">
     <picture class="hero-art"><source media="(min-width:720px)" srcset="/hanbam-tarot/assets/brand/hero-pc-1280.webp 1280w, /hanbam-tarot/assets/brand/hero-pc-1920.webp 1920w" sizes="(min-width:720px) min(100vw, 142svh)"><img src="/hanbam-tarot/assets/brand/hero-m-720.webp" srcset="/hanbam-tarot/assets/brand/hero-m-720.webp 720w, /hanbam-tarot/assets/brand/hero-m-1200.webp 1200w" sizes="100vw" alt="한밤타로 — 후드를 쓴 소녀와 검은 고양이" width="1200" height="800" fetchpriority="high"></picture>
     <h1 class="sr">한밤타로 · 오늘의 운명, 한 장에 담다</h1>
-    <p class="sub">친구 대신 카드 한 장 뽑아서 보내 줘. 내 카드도 하루 두 번 무료.</p>
     <div class="trio" id="trio" aria-hidden="true"></div>
+    <p class="sub">친구 대신 카드 한 장 뽑아서 보내 줘. 내 카드도 하루 두 번 무료.</p>
     <div class="ctas"><button class="pill gold" type="button" id="gFrBtn">친구 점 쳐 주기 ✦</button><button class="pill ghost" type="button" data-open="today">내 카드 뽑기</button></div>
     <form class="gfr" id="gFr" hidden autocomplete="off"><input id="gName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">우주로 들어가기 ✦</button></form>
   </div>
@@ -643,7 +643,7 @@ function backHD(){var W=240,H=412,cx=120,cy=206,P=function(n){return n.toFixed(2
 /* 대문 카드 3장: 뒤로 들어와서 가운데가 뒤집힘 */
 var trio=document.getElementById("trio"),picks=[17,19,21];
 trio.innerHTML=picks.map(function(n){return '<div class="c"><div class="inner"><div class="back">'+backSVG(DEF)+'</div><div class="face"><img src="'+C+n+'.webp" alt=""></div></div></div>'}).join("");
-var cs=trio.children;setTimeout(function(){cs[1].classList.add("flip")},2300);setTimeout(function(){cs[0].classList.add("flip")},2700);setTimeout(function(){cs[2].classList.add("flip")},3100);
+var cs=trio.children;setTimeout(function(){cs[1].classList.add("flip")},1600);setTimeout(function(){cs[0].classList.add("flip")},2000);setTimeout(function(){cs[2].classList.add("flip")},2400);
 
 document.getElementById("tick").textContent=" 오늘의 카드 ✦ 애정운 ✦ 재물운 ✦ 일운 ✦ 관계운 ✦ 새 카드팩 ✦ 테두리 ✦ 카드 뒷면 ✦".repeat(8);
 
@@ -1017,7 +1017,10 @@ drawShare(R$("frMock"),"지민",17,false).catch(function(){});
 .brand img{display:block;height:44px;width:auto}
 @media(min-width:720px){.nav .in{height:64px}.brand img{height:64px}}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.gate .photo,.gate .halo,.gate .ring,.gate .trio{display:none!important}
+.gate .photo,.gate .halo,.gate .ring{display:none!important}
+.gate .trio{margin:0 auto 14px;height:clamp(220px,30vw,340px)}
+.trio .c:nth-child(1){animation-delay:.35s}.trio .c:nth-child(2){animation-delay:.5s}.trio .c:nth-child(3){animation-delay:.65s}
+@media(min-width:720px){.gate .hero-art{margin-bottom:0}.gate .trio{margin-top:-40px}}
 .gate{flex-direction:column;align-items:center;justify-content:flex-start}
 .gate-in{margin:0 auto;align-self:center}
 .gate .ctas{animation-delay:.3s}
