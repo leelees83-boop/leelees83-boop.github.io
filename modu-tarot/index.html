@@ -417,12 +417,28 @@ body.lock{overflow:hidden}
 .gift .res p{margin:6px 0 0;color:rgba(255,255,255,.8)}
 .gift .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+
+/* 한밤타로 브랜드 상단바·대문 그림 (2026-12-24) */
+.nav{background:linear-gradient(#0f0b1f,#0b0817);border-bottom:1px solid rgba(110,92,140,.7)}
+.nav .in{height:56px;padding-left:max(8px,calc(var(--pad) - 12px))}
+.brand img{display:block;height:44px;width:auto}
+@media(min-width:720px){.nav .in{height:64px}.brand img{height:64px}}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gate .photo,.gate .halo,.gate .ring,.gate .trio{display:none!important}
+.gate{align-items:flex-start}
+.gate-in{padding-top:56px}
+.hero-art{display:block;margin:0 calc(var(--pad)*-1) 18px}
+.hero-art img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+@media(min-width:720px){.gate-in{padding-top:64px}.hero-art{margin:0 auto 14px;width:min(100vw,142svh);max-width:none;position:relative;left:50%;transform:translateX(-50%)}
+.hero-art img{-webkit-mask-image:radial-gradient(120% 95% at 50% 40%,#000 70%,transparent);mask-image:radial-gradient(120% 95% at 50% 40%,#000 70%,transparent)}}
+.gate .sub{opacity:1;animation:none}
+.gate .scroll-cue{position:static;transform:none;margin:18px auto 0}
 </style>
 </head>
 <body>
 
 <header class="nav"><div class="in">
-  <a class="brand" href="/modu-tarot/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z" fill="#fff"/><circle cx="25.5" cy="6.5" r="2.2" fill="#d9b65c"/></svg><span>한밤타로</span></a>
+  <a class="brand" href="/modu-tarot/" aria-label="한밤타로 처음으로"><picture><source media="(min-width:720px)" srcset="/modu-tarot/assets/brand/bar.webp"><img src="/modu-tarot/assets/brand/logo.webp" alt="한밤타로 HanbamTarot · 한밤에 펼쳐지는 나만의 이야기" width="570" height="180"></picture></a>
   <nav class="menu"><a href="#" data-open="today">카드 뽑기</a><a href="#friend">친구 점</a><a href="#shop" class="keep">아이템</a><a href="/modu-tarot/cards.html">카드 78장</a><a href="/modu-tarot/calendar.html">내 기록</a></nav>
 </div></header>
 
@@ -431,12 +447,11 @@ body.lock{overflow:hidden}
 <section class="gate" aria-label="대문">
   <div class="photo" data-src="https://images-assets.nasa.gov/image/PIA24579/PIA24579~large.jpg" aria-hidden="true"></div>
   <canvas id="sky" aria-hidden="true"></canvas>
-  <span class="credit">배경: NASA/JPL-Caltech</span>
   <div class="halo" aria-hidden="true"></div>
   <div class="ring" aria-hidden="true"></div>
   <div class="gate-in">
-    <span class="eyebrow">MODU TAROT</span>
-    <h1><span>오늘의 운명,</span><br><span class="g">한 장에 담다</span></h1>
+    <picture class="hero-art"><source media="(min-width:720px)" srcset="/modu-tarot/assets/brand/hero-pc-1280.webp 1280w, /modu-tarot/assets/brand/hero-pc-1920.webp 1920w" sizes="(min-width:720px) min(100vw, 142svh)"><img src="/modu-tarot/assets/brand/hero-m-720.webp" srcset="/modu-tarot/assets/brand/hero-m-720.webp 720w, /modu-tarot/assets/brand/hero-m-1200.webp 1200w" sizes="100vw" alt="한밤타로 — 후드를 쓴 소녀와 검은 고양이" width="1200" height="800" fetchpriority="high"></picture>
+    <h1 class="sr">한밤타로 · 오늘의 운명, 한 장에 담다</h1>
     <p class="sub">친구 대신 카드 한 장 뽑아서 보내 줘. 내 카드도 하루 두 번 무료.</p>
     <div class="trio" id="trio" aria-hidden="true"></div>
     <div class="ctas"><button class="pill gold" type="button" id="gFrBtn">친구 점 쳐 주기 ✦</button><button class="pill ghost" type="button" data-open="today">내 카드 뽑기</button></div>
@@ -525,7 +540,7 @@ function Sky(cv,dense){var cx=cv.getContext("2d"),st=[],W,H,dpr=Math.min(2,windo
  return{start:function(){size();if(!on){on=true;frame()}},stop:function(){on=false}}}
 var gateSky=Sky(document.getElementById("sky"),9000);gateSky.start();
 function loadPhoto(el){if(!el||el.dataset.ok)return;var im=new Image();im.onload=function(){el.style.backgroundImage="url('"+el.dataset.src+"')";el.classList.add("on")};im.src=el.dataset.src;el.dataset.ok=1}
-loadPhoto(document.querySelector(".gate .photo"));
+/* 대문 NASA 사진은 한밤타로 그림으로 바뀌어서 안 불러옴 */
 if(!still&&matchMedia("(pointer:fine)").matches){addEventListener("pointermove",function(e){var x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);document.querySelectorAll(".photo").forEach(function(p){p.style.translate=(x*-18)+"px "+(y*-12)+"px"})},{passive:true})}
 
 /* 뒷면 무늬 (자체 SVG) */

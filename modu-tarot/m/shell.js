@@ -24,7 +24,7 @@
     shop: function () {
       var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
       var items = MT_CATALOG.items.filter(function (x) { return shopKind === "all" || x.kind === shopKind; });
-      return head("SHOP", "상점", "추가 뽑기, 덱, 테두리, 카드 뒷면. 덱·테두리·뒷면은 한 번 사면 계속 소장이야.") +
+      return '<picture class="hero"><source media="(min-width:720px)" srcset="/modu-tarot/assets/brand/hero-pc-1280.webp"><img src="/modu-tarot/assets/brand/hero-m-720.webp" srcset="/modu-tarot/assets/brand/hero-m-720.webp 720w, /modu-tarot/assets/brand/hero-m-1200.webp 1200w" sizes="100vw" alt="한밤타로" width="1200" height="800"></picture>' + head("SHOP", "상점", "추가 뽑기, 덱, 테두리, 카드 뒷면. 덱·테두리·뒷면은 한 번 사면 계속 소장이야.") +
         '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>' +
         '<div class="grid">' + items.map(function (x) {
           var own = owned(x);
