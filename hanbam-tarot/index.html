@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0f0b1a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z' fill='%23d9b65c'/%3E%3C/svg%3E">
 <style>
-/* 첫 화면 시안 — 자체 코드만. 순서: 대문 연출 → 게임하기(뽑기, 바로 시작하기) → 아이템 */
+/* 첫 화면 — 자체 코드만. 순서: 대문 연출 → 게임하기(뽑기, 바로 시작하기) → 아이템 */
 :root{
   --ink:#111;--grey:#707072;--line:#e5e5e5;--soft:#f5f5f5;
   --night:#0f0b1a;--night2:#1c1430;--gold:#d9b65c;--gold2:#f3dc9a;
@@ -470,7 +470,6 @@ body.lock{overflow:hidden}
 </style>
 </head>
 <body>
-<div class="pv-flag">시안 · 실제 화면 아님</div>
 
 <header class="nav"><div class="in">
   <a class="brand" href="/hanbam-tarot/" aria-label="한밤타로 처음으로"><picture><source media="(min-width:720px)" srcset="/hanbam-tarot/assets/brand/bar.webp?v=2"><img src="/hanbam-tarot/assets/brand/logo.webp" alt="한밤타로 HanbamTarot · 한밤에 펼쳐지는 나만의 이야기" width="570" height="180"></picture></a>
@@ -505,7 +504,7 @@ body.lock{overflow:hidden}
       <p class="lead" style="margin:12px 0 0">이름만 넣으면 내가 대신 카드를 뽑아 줄 수 있어. 결과는 예쁜 카드 이미지로 만들어서 바로 보내.</p>
       <div class="steps3"><div><b>01</b><span>친구 이름 넣기</span></div><div><b>02</b><span>대신 한 장 뽑기</span></div><div><b>03</b><span>카드 이미지 보내기</span></div></div>
       <form class="fr-form" id="frForm" autocomplete="off"><input id="frName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">대신 뽑아 주기 ✦</button></form>
-      <p class="fr-note">이름은 이 기기와 보내는 링크에만 들어가. 시안이라 저장은 안 해.</p>
+      <p class="fr-note">이름은 이 기기와 보내는 링크에만 들어가.</p>
     </div>
     <div class="fr-mock" aria-hidden="true"><span class="tag">보내는 이미지 예시</span><canvas id="frMock" width="540" height="960"></canvas></div>
   </div>
@@ -515,7 +514,7 @@ body.lock{overflow:hidden}
 <section class="sec shop" id="shop" aria-labelledby="h-shop">
   <div class="wrap">
     <div class="shop-top"><div><p class="kick">ITEMS · 예시</p><h2 id="h-shop">나만의 덱을<br>꾸며 봐</h2><p>카드팩, 테두리, 카드 뒷면. 뽑을 때마다 내 스타일로. 카드 그림은 심사를 거친 작가 덱만 들어와.</p></div></div>
-    <p class="note">※ 시안용 아이템이야. 시험 결제는 <a href="/hanbam-tarot/m/#shop">앱 시험판 상점</a>에서 해 볼 수 있어(테스트 모드, 실제 돈 안 나감).</p>
+    <p class="note">※ 아이템은 준비 중이야. 이름·가격은 예시고, 시험 결제는 <a href="/hanbam-tarot/m/#shop">앱 시험판 상점</a>에서 해 볼 수 있어(테스트 모드, 실제 돈 안 나감).</p>
     <div class="duo">
       <a class="tile" href="#" data-deck="dalbit" data-open="today"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#2a2350,#0a0818)" id="tilePack"></span><span class="cap"><p>새로 나온 덱 · 78장</p><h3>달빛하루</h3><span class="pl">이 덱으로 뽑기</span></span></a>
       <a class="tile" href="#g-frame"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#3a2d1a,#0d0a06)" id="tileFrame"></span><span class="cap"><p>겨울 한정 테두리</p><h3>눈꽃 · 실버 문</h3><span class="pl">구경하기</span></span></a>
@@ -557,7 +556,7 @@ body.lock{overflow:hidden}
   <div class="reveal" id="reveal" hidden aria-live="polite"></div>
 </div>
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 점"></div>
-<footer class="foot">© 2026 한밤타로 · 첫 화면 시안 페이지 (검색 제외)<br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.</footer>
+<footer class="foot">© 2026 한밤타로 · <a href="/hanbam-tarot/guide.html">이용 안내</a> · <a href="/hanbam-tarot/calendar.html">내 기록</a> · <a href="/hanbam-tarot/terms.html">이용약관</a> · <a href="/hanbam-tarot/privacy.html">개인정보처리방침</a><br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.</footer>
 
 <script src="/hanbam-tarot/content.js" defer></script><script src="/hanbam-tarot/store.js" defer></script>
 <script>
