@@ -120,3 +120,5 @@ details p{color:#444;margin:8px 0 0}
 /* 친구 초대 (2026-12-25 추가 지시서) */
 .invite .invrow{display:flex;gap:8px}.invite .invrow input{flex:1;min-width:0;font:inherit;font-size:12px;padding:8px 10px;border:1px solid #ddd;border-radius:10px;background:#faf9fc;color:#333}
 .btn .moon{vertical-align:-4px}
+
+.mooncard .fmini{width:46px;height:69px;object-fit:contain;flex:none;filter:drop-shadow(0 0 6px rgba(243,210,122,.35))}

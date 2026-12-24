@@ -51,6 +51,7 @@ a{color:inherit}
 .life svg,.life img{width:100%;height:100%;display:block;overflow:visible}
 .life.img img{object-fit:contain;filter:drop-shadow(0 0 10px rgba(200,190,255,.35));animation:breath 5s ease-in-out infinite}
 @keyframes breath{50%{transform:scale(1.04);filter:drop-shadow(0 0 16px rgba(220,210,255,.55))}}
+.fmoon{position:absolute;width:135.4%;left:-17.7%;top:-42.2%;z-index:13;pointer-events:none;filter:drop-shadow(0 0 18px rgba(243,210,122,.25))}
 .trans{position:absolute;left:-30%;top:-30%;width:160%;height:160%;object-fit:contain;z-index:14;pointer-events:none;animation:trans 3.2s ease-in-out forwards}
 @keyframes trans{0%{opacity:0;transform:scale(.6) rotate(-20deg)}30%{opacity:1;transform:scale(1.02) rotate(0)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
 .rabbit{right:calc(50% + min(40vw,230px) * .42);width:var(--w);aspect-ratio:1;top:calc(max(15%,86px) + min(40vw,230px) * .62);animation:bob 5s ease-in-out infinite}
@@ -138,6 +139,13 @@ if(prev){var pv=document.createElement("div");pv.className="prev";pv.textContent
 /* ── 달 ── */
 function moonSVG(f,col){var r=46,d=2*r*f;return '<svg viewBox="-50 -50 100 100"><defs><radialGradient id="mg" cx="-.2" cy="-.25" r="1.1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="'+col+'"/><stop offset="1" stop-color="#8f88b5"/></radialGradient><mask id="mm"><rect x="-50" y="-50" width="100" height="100" fill="#fff"/>'+(f<1?'<circle cx="'+(-d).toFixed(2)+'" cy="0" r="'+r+'" fill="#000"/>':'')+'</mask><filter id="mb"><feGaussianBlur stdDeviation="1.2"/></filter></defs><circle r="'+r+'" fill="#1d1838" stroke="rgba(255,255,255,.12)" stroke-width=".6"/><g mask="url(#mm)"><circle r="'+r+'" fill="url(#mg)"/><g fill="#7d76a3" opacity=".28" filter="url(#mb)"><circle cx="-14" cy="-12" r="9"/><circle cx="16" cy="8" r="7"/><circle cx="4" cy="-24" r="4"/><circle cx="-6" cy="22" r="6"/><circle cx="26" cy="-14" r="3.5"/></g></g></svg>'}
 var MB=$("moonBtn");MB.innerHTML=moonSVG(D.phase(cells),MAP.moon);
+/* 달 차오르는 그림 12장 (moon-life/fill/f00~f11): 0~5 대표님 GIF(그믐→초승), 6~11 이어서 만든 상현·차오름·보름
+   첫 번째 달은 단계마다 맞는 장을 금빛 틀 달로 보여 줌. 승급 때는 이전 단계 장부터 새 단계 장까지 차오름 */
+var FILL_STOP=[0,5,7,9,11],FILL_URL=function(i){return "/hanbam-tarot/moon-life/fill/f"+(i<10?"0":"")+i+".webp"};
+function stopOf(idx){return FILL_STOP[Math.max(0,Math.min(4,idx))]}
+var FRAME=null;if(LIFE_IMG&&cycle===0){FRAME=document.createElement("img");FRAME.className="fmoon";FRAME.alt="";FRAME.src=FILL_URL(stopOf(sg.idx));FRAME.onerror=function(){FRAME.remove();FRAME=null};document.querySelector(".moonwrap").appendChild(FRAME);
+ for(var pi=0;pi<12;pi++){var pre=new Image();pre.src=FILL_URL(pi)}}
+function playFill(from,to,done){if(!FRAME){if(done)done();return}var i=from;(function step(){FRAME.src=FILL_URL(i);if(i<to){i++;setTimeout(step,170)}else if(done)setTimeout(done,500)})()}
 MB.addEventListener("click",function(){var b=$("mBubble");b.textContent=(cycle?(cycle+1)+"번째 "+MAP.name+" · ":"")+"이번 달 "+D.fmtCells(cells)+"칸"+(sg.next?" · "+sg.nextName+"까지 "+D.fmtCells(sg.next)+"칸":" · 보름달")+(D.noteUnlocked()?" · 고민 노트 열림":"");b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("on")},3200)});
 
 /* ── 바다 위 달빛 길 ── */
@@ -212,7 +220,11 @@ if(!prev){
   if(last&&!last.played&&Date.now()-last.ts<30*60000){setTimeout(function(){react(last.card)},sg.idx>seen.stage?2000:300);D.markPlayed()}
  },900);
 }
-function showTrans(key){if(!LIFE_IMG||!TRANS_FILES[key])return;var t=document.createElement("img");t.className="trans";t.alt="";t.src="/hanbam-tarot/moon-life/transition/"+key+".webp";document.querySelector(".moonwrap").appendChild(t);setTimeout(function(){t.remove()},3300)}
+function showTrans(key){if(!LIFE_IMG)return;
+ var m=/^s(\d)-s(\d)$/.exec(key);
+ if(m&&FRAME){playFill(stopOf(+m[1]),stopOf(+m[2]),function(){showEmblem(key)});return}
+ showEmblem(key)}
+function showEmblem(key){if(!TRANS_FILES[key])return;var t=document.createElement("img");t.className="trans";t.alt="";t.src="/hanbam-tarot/moon-life/transition/"+key+".webp";document.querySelector(".moonwrap").appendChild(t);setTimeout(function(){t.remove()},3300)}
 if(q.has("trans"))setTimeout(function(){showTrans(q.get("trans"))},900);
 if(q.has("react"))setTimeout(function(){react(+q.get("react"))},1200);
 })();
