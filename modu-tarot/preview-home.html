@@ -363,6 +363,7 @@ body.lock{overflow:hidden}
 
 .ring3{will-change:transform}
 .ring3 .rc.lift,.ring3 .rc.pk,.ring3.anim .rc{will-change:transform,opacity}
+.ring3.anim .rc{box-shadow:0 0 0 1px rgba(226,189,98,.55);transition:none}
 .r-hub{position:absolute;border-radius:50%;pointer-events:auto;cursor:grab;touch-action:none;opacity:0;transition:opacity .8s,box-shadow .3s;box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 26px rgba(243,220,154,.28)}
 .r-hub img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .r-hub::after{content:"";position:absolute;inset:-3%;border-radius:50%;border:2px solid rgba(243,220,154,.5);animation:gearHint 1.8s ease-out infinite;pointer-events:none}
@@ -818,11 +819,11 @@ rit.addEventListener("pointermove",function(e){if(phase!=="choose")return;var x=
  else if(e.pointerType==="mouse")setHov(hit(x,y))});
 function endPress(){hub.classList.remove("grab");gearOn=false;if(grab>=0){letGo()}else if(drag&&mode==="spin"){var now=performance.now(),v0=vs[0],v1=vs[vs.length-1];vel=0;if(v0&&v1&&v1.t>v0.t&&now-v1.t<70)vel=(v1.r-v0.r)/((v1.t-v0.t)/16.67)*1.15;vel=Math.max(-VMAX,Math.min(VMAX,vel));drag=false;coast();if(hov>=0){els[hov].classList.remove("lift");hov=-1;ltg.fill(0);liftLoop()}}else if(drag&&hov>=0&&!mode){hint("고른 카드를 <b>아래로 끝까지</b> 끌어내려 봐<small>펼친 카드를 만지작 훑다가 마음 가는 한 장에서</small>")}drag=false;mode=null}
 rit.addEventListener("pointerup",endPress);rit.addEventListener("pointercancel",function(){hub.classList.remove("grab");gearOn=false;if(grab>=0)letGo();drag=false;mode=null});
-rit.addEventListener("keydown",function(e){if(phase!=="choose")return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();touched=true;audio();vel=(e.key==="ArrowRight"?-1:1)*G.step*.35;coast();var b=hit(G.wx,G.wy+G.R,true);setHov(b)}else if((e.key==="Enter"||e.key===" "||e.key==="ArrowDown")&&hov>=0&&!e.target.closest("button")){e.preventDefault();pre(hov);fire(hov)}});
+rit.addEventListener("keydown",function(e){if(phase!=="choose")return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();touched=true;audio();vel=(e.key==="ArrowRight"?-1:1)*G.step*.35;grip.classList.add("used");hub.classList.add("used");coast();var b=hit(G.wx,G.wy+G.R,true);setHov(b)}else if((e.key==="Enter"||e.key===" "||e.key==="ArrowDown")&&hov>=0&&!e.target.closest("button")){e.preventDefault();pre(hov);fire(hov)}});
 /* 끝까지 당겨짐 → 아래로 튕겨 나감 */
-function fire(i){if(phase!=="choose")return;grab=-1;drag=false;guide.classList.add("off");var tu=TRAIL[Math.random()*TRAIL.length|0];setBg(tu,"warp");warpFx(3000);buzz([18,28,40]);ring.classList.remove("pull");ring.classList.add("dim");els[i].classList.add("lift","pk");drop(i)}
+function fire(i){if(phase!=="choose")return;grip.classList.add("used");hub.classList.add("used");grab=-1;drag=false;guide.classList.add("off");var tu=TRAIL[Math.random()*TRAIL.length|0];setBg(tu,"warp");warpFx(3000);buzz([18,28,40]);ring.classList.remove("pull");ring.classList.add("dim");els[i].classList.add("lift","pk");drop(i)}
 /* 6) 다 나오면 아래로 툭 낙하 → 번쩍 → 3바퀴 빙글 → 공개 */
-function sparks(x,y){if(still)return;for(var j=0;j<28;j++){var sp=document.createElement("i");sp.className="spark";rit.appendChild(sp);var A=Math.random()*6.283,D=90+Math.random()*Math.min(innerWidth,innerHeight)*.45,sz=.5+Math.random();
+function sparks(x,y){if(still)return;for(var j=0,nS=G.m?18:28;j<nS;j++){var sp=document.createElement("i");sp.className="spark";rit.appendChild(sp);var A=Math.random()*6.283,D=90+Math.random()*Math.min(innerWidth,innerHeight)*.45,sz=.5+Math.random();
   sp.animate([{transform:"translate("+x+"px,"+y+"px) scale("+sz+")",opacity:1},{transform:"translate("+(x+Math.cos(A)*D)+"px,"+(y+Math.sin(A)*D)+"px) scale(0)",opacity:0}],{duration:700+Math.random()*500,easing:"cubic-bezier(.1,.7,.2,1)",fill:"forwards"}).onfinish=function(){this.effect.target.remove()}}}
 function warpFx(ms){if(still)return;var cv=document.createElement("canvas");cv.className="warpfx";rit.appendChild(cv);var dp=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dp;cv.height=H*dp;var x=cv.getContext("2d");x.setTransform(dp,0,0,dp,0,0);x.lineCap="round";
  /* 아래(폰 하단) 방향 워프: 별빛 줄기가 아래로 쏟아지며 점점 빨라짐 */
