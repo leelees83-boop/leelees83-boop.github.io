@@ -4,8 +4,12 @@
 (function (root) {
   "use strict";
   var items = [
-    { id: "draw1",  kind: "credit", name: "추가 뽑기 1회", desc: "오늘 무료 2번을 다 쓴 뒤 한 번 더", price: 1000, grant: { credits: 1 } },
-    { id: "draw5",  kind: "credit", name: "추가 뽑기 5회", desc: "1회씩보다 1,100원 아껴", price: 3900, grant: { credits: 5 }, badge: "추천" },
+    /* 유료 달파편: 1개 = 100원(부가세 포함). 2026-12-25 작업지시서 */
+    { id: "dal10",  kind: "dal", name: "달파편 10개", desc: "가벼운 질문 두 번", price: 1100, grant: { dal: 10 } },
+    { id: "dal30",  kind: "dal", name: "달파편 30개", desc: "심화 리딩 네 번", price: 3300, grant: { dal: 30 }, badge: "추천" },
+    { id: "dal50",  kind: "dal", name: "달파편 50개", desc: "심화 리딩 일곱 번", price: 5500, grant: { dal: 50 } },
+    { id: "dal100", kind: "dal", name: "달파편 100개", desc: "심화 리딩 열네 번", price: 11000, grant: { dal: 100 } },
+    { id: "dal200", kind: "dal", name: "달파편 200개", desc: "심화 리딩 스물여덟 번", price: 22000, grant: { dal: 200 } },
 
     { id: "deck_dalbit", kind: "deck", name: "달빛하루 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["dalbit"] }, badge: "NEW" },
 
@@ -22,7 +26,15 @@
   ];
   var C = {
     items: items,
-    kinds: { credit: "뽑기 이용권", deck: "덱", frame: "테두리", back: "카드 뒷면" },
+    kinds: { dal: "달파편", deck: "덱", frame: "테두리", back: "카드 뒷면" },
+    readings: [
+      { id: "today",  name: "오늘의 한 장", desc: "하루 1회 무료", cost: 0 },
+      { id: "light",  name: "가벼운 질문", desc: "원카드 · 질문 하나에 한 장", cost: 4 },
+      { id: "basic",  name: "기본 리딩", desc: "쓰리카드 · 과거·현재·미래", cost: 5 },
+      { id: "deep",   name: "심화 리딩", desc: "켈틱 크로스·궁합 등 · 달이 자라", cost: 7, grows: true },
+      { id: "friend", name: "친구 뽑아 주기", desc: "무제한 무료 · 친구의 달이 자라", cost: 0 }
+    ],
+    moon: { steps: [ ["그믐", 1], ["초승달", 10], ["상현달", 40], ["차오름", 90], ["보름달", 180] ], colors: ["은빛 달", "푸른 달", "금빛 달"] },
     get: function (id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = C; else root.MT_CATALOG = C;

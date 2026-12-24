@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="m.css?v=5">
+<link rel="stylesheet" href="m.css?v=6">
 </head>
 <body>
 <header class="top"><div class="in"><a class="brand" href="menu.html#shop"><img class="logo" src="/hanbam-tarot/assets/brand/logo.webp" alt="한밤타로" width="570" height="180"></a><a class="ic" href="menu.html#shop" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5l14 14M19 5 5 19"/></svg></a></div></header>
@@ -19,17 +19,18 @@
 <div class="card" id="sum"><p class="note">불러오는 중…</p></div>
 <div id="methods"></div>
 <div id="agreement"></div>
+<div id="dalNote" hidden><label class="chk"><input type="checkbox" id="dalOk"> <span>유료 달파편으로 리딩을 1회라도 펼치면 그 사용분은 청약철회가 안 돼. 미사용분 유효기간(5년)과 부분환불 기준은 <a href="/hanbam-tarot/terms.html#dal">이용약관</a>에 있어. 확인했어.</span></label><p class="fine">달은 유료 달파편으로 한 심화 리딩 소모량 기준으로 영구 누적되며, 무료 지급분은 유료 달파편 소모분과 별도로 계산됩니다. 결제 취소·환불 시 해당 수량만큼 누적치에서 차감됩니다.</p></div>
 <button class="btn" id="pay" disabled style="margin-top:12px">결제하기</button>
 <p class="note" id="msg" style="margin-top:10px"></p>
 </main>
 <script src="config.js?v=5"></script>
-<script src="catalog.js?v=5"></script>
+<script src="catalog.js?v=6"></script>
 <script src="/hanbam-tarot/store.js?v=82e943e7"></script>
-<script src="auth.js?v=5"></script>
+<script src="auth.js?v=6"></script>
 <script src="pay.js?v=5"></script>
 <script>
 (function(){
-var q=new URLSearchParams(location.search),item=MT_CATALOG.get(q.get("item")),msg=document.getElementById("msg"),btn=document.getElementById("pay");
+var mounted=false,q=new URLSearchParams(location.search),item=MT_CATALOG.get(q.get("item")),msg=document.getElementById("msg"),btn=document.getElementById("pay");
 if(!MTPay.isTest())document.getElementById("testBar").hidden=true;
 function say(t){msg.textContent=t}
 if(!item){document.getElementById("sum").innerHTML='<p>없는 상품이야. <a href="menu.html#shop">상점으로</a></p>';return}
@@ -37,7 +38,8 @@ MTAuth.ready.then(function(){
  if(!MTAuth.user()){location.replace("menu.html?login=1#shop");return}
  var o=MTPay.createOrder(item.id);
  document.getElementById("sum").innerHTML='<div class="row"><div><b>'+item.name+'</b><br><small>'+MT_CATALOG.kinds[item.kind]+' · 주문번호 '+o.orderId+'</small></div><b>'+MTPay.won(item.price)+'</b></div>';
- return MTPay.mount(o,{methods:"#methods",agreement:"#agreement"}).then(function(){btn.disabled=false});
+ var dal=item.kind==="dal",ok=document.getElementById("dalOk");if(dal){document.getElementById("dalNote").hidden=false;btn.textContent="달파편 채우기";ok.addEventListener("change",function(){btn.disabled=!(mounted&&ok.checked)})}
+ return MTPay.mount(o,{methods:"#methods",agreement:"#agreement"}).then(function(){mounted=true;btn.disabled=dal&&!ok.checked});
 }).catch(function(e){say("결제창을 못 띄웠어: "+(e&&e.message||e))});
 btn.addEventListener("click",function(){btn.disabled=true;say("토스 결제창으로 넘어가는 중…");MTPay.request().catch(function(e){btn.disabled=false;say(e&&e.message?e.message:"결제를 취소했어")})});
 })();

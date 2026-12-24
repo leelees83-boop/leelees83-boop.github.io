@@ -140,7 +140,7 @@
         .then(function (v) {
           /* 승인 서버가 생기기 전 토스 테스트 결제분은 이 기기 '시험' 이용권으로 더해서 보여 줌 */
           var u = function (a, b) { var o = (a || []).slice(); (b || []).forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o; };
-          return { credits: (v.credits || 0) + (t.credits || 0), decks: u(v.decks, t.decks), frames: u(v.frames, t.frames), backs: u(v.backs, t.backs) };
+          return { credits: (v.credits || 0) + (t.credits || 0), dal: (v.dal || 0) + (t.dal || 0), decks: u(v.decks, t.decks), frames: u(v.frames, t.frames), backs: u(v.backs, t.backs) };
         });
     },
     /* 시험 모드 전용: 승인 서버 없이 이 기기에만 이용권을 붙임 (실서비스에서는 호출 안 됨) */
@@ -152,6 +152,7 @@
       if (e.orders.indexOf(orderId) >= 0) return Promise.resolve(e);
       var g = item.grant || {};
       e.credits = (e.credits || 0) + (g.credits || 0);
+      e.dal = (e.dal || 0) + (g.dal || 0);
       ["decks", "frames", "backs"].forEach(function (f) { (g[f] || []).forEach(function (x) { e[f] = e[f] || []; if (e[f].indexOf(x) < 0) e[f].push(x); }); });
       e.orders.push(orderId); lsSet(k, e); return Promise.resolve(e);
     }
