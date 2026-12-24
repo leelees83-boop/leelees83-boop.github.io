@@ -317,7 +317,13 @@ body.lock{overflow:hidden}
 @keyframes drift{0%{transform:scale(1.04) translate3d(-1.5%,1%,0)}100%{transform:scale(1.16) translate3d(2%,-2%,0)}}
 .gate .photo{z-index:-3}.gate canvas{z-index:-2}
 .ritual .photo{z-index:0;inset:-10%;animation-duration:60s}
-.ritual .photo::after{background:radial-gradient(70% 60% at 50% 55%,rgba(7,5,13,.25),rgba(7,5,13,.8) 80%,#07050d)}
+.ritual .photo::after{background:radial-gradient(75% 65% at 50% 50%,rgba(7,5,13,0),rgba(7,5,13,.55) 85%,rgba(7,5,13,.85))}
+.ritual .rbg{transition:opacity .6s;animation:none;inset:-4%}
+.ritual .rbg.warp{transition:opacity .25s;animation:warp 1.6s cubic-bezier(.15,.7,.2,1) both}
+.ritual .rbg.warp.spin{animation:warp 1.6s cubic-bezier(.15,.7,.2,1) both,twirl 12s linear infinite}
+@keyframes warp{0%{transform:scale(1.35)}100%{transform:scale(1.04)}}
+@keyframes twirl{to{rotate:360deg}}
+.ritual .rbg.spin{inset:-50vmax}
 .ritual .nebula{z-index:1;opacity:.6}.ritual canvas{z-index:1}
 .credit{position:absolute;right:12px;bottom:10px;z-index:4;font-size:10px;color:rgba(255,255,255,.45);letter-spacing:.02em;pointer-events:none}
 .ritual .credit{z-index:9}
@@ -484,7 +490,7 @@ body.lock{overflow:hidden}
   <span class="credit">배경: NASA/JPL-Caltech</span>
 </div>
 <div class="ritual" id="ritual" hidden aria-label="카드 뽑기" role="dialog" aria-modal="true">
-  <div class="photo" data-src="https://images-assets.nasa.gov/image/PIA14728/PIA14728~orig.jpg" aria-hidden="true"></div>
+  <div class="photo rbg" aria-hidden="true"></div><div class="photo rbg" aria-hidden="true"></div>
   <div class="nebula" aria-hidden="true"></div>
   <canvas id="rsky" aria-hidden="true"></canvas>
   <i class="orb" aria-hidden="true"></i><i class="orb" aria-hidden="true"></i><i class="orb" aria-hidden="true"></i>
@@ -494,10 +500,9 @@ body.lock{overflow:hidden}
   <div class="burst" id="burst" aria-hidden="true"></div>
   <div class="flash" id="flash" aria-hidden="true"></div>
   <div class="reveal" id="reveal" hidden aria-live="polite"></div>
-  <span class="credit">배경: NASA/JPL-Caltech</span>
 </div>
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 점"></div>
-<footer class="foot">© 2026 모두의 타로 · 첫 화면 시안 페이지 (검색 제외)<br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579·PIA14728). NASA가 이 사이트를 보증하거나 후원하지 않아.</footer>
+<footer class="foot">© 2026 모두의 타로 · 첫 화면 시안 페이지 (검색 제외)<br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.</footer>
 
 <script src="/modu-tarot/content.js" defer></script>
 <script>
@@ -637,6 +642,10 @@ var rit=R$("ritual"),wrap=R$("ringWrap"),ring=R$("ring3"),guide=R$("rGuide"),fla
 var CARDS=(window.SITE&&SITE.cards)||[],TOP=(window.SITE&&SITE.topics)||{};
 var N=78,backURL="url('data:image/svg+xml,"+encodeURIComponent(backHD()).replace(/'/g,"%27")+"')";
 var REV=/[?&]rev=1(&|$)/.test(location.search);
+/* 배경: 전반·후반은 밤하늘 4장 중 무작위(서로 다르게), 카드를 뽑는 순간엔 별 궤적 2장 중 무작위 */
+var SKY=[1,2,3,4].map(function(n){return "/modu-tarot/assets/sky/sky"+n+".webp"}),TRAIL=["/modu-tarot/assets/sky/trail1.webp","/modu-tarot/assets/sky/trail2.webp"],bgA=0,bgB=1,bgL=0;
+function pickSky(not){var i;do{i=Math.random()*SKY.length|0}while(i===not);return i}
+function setBg(url,cls){var L=rit.querySelectorAll(".rbg"),nx=L[bgL^1],cur=L[bgL];loadImg(url).then(function(){nx.className="photo rbg"+(cls?" "+cls:"");nx.style.backgroundImage="url('"+url+"')";void nx.offsetWidth;nx.classList.add("on");cur.classList.remove("on");bgL^=1}).catch(function(){})}
 var PACK=(location.search.match(/[?&]pack=(classic|fancy)/)||[])[1]||(function(){try{return localStorage.getItem("mtPack")}catch(_){return null}})()||"fancy"; /* 카드팩: 1 클래식 / 2 화려(기본) */ /* 역방향 옵션: 기본 꺼짐 (정방향만). ?rev=1 로만 켬 */
 var friend="",els=[],deck=[],G={},sel=-1,hov=-1,phase="idle",topic="today",ritSky=Sky(R$("rsky"),6000),runId=0,drag=false,liftOn=false;
 var X=new Float32Array(N),Y=new Float32Array(N),A=new Float32Array(N),S=new Float32Array(N).fill(1),O=new Float32Array(N).fill(1),lift=new Float32Array(N),ltg=new Float32Array(N);
@@ -684,7 +693,7 @@ function open(tp,fr){runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textCo
  deck=Array.from({length:N},function(_,i){return i});for(var i=N-1;i>0;i--){var j=Math.random()*(i+1)|0,t=deck[i];deck[i]=deck[j];deck[j]=t}
  els.forEach(function(x){x.style.visibility="";x.classList.remove("lift","pk")});
  R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"카드를 만지작 훑다가<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small>";
- rit.hidden=false;loadPhoto(rit.querySelector(".photo"));document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();intro()}
+ rit.hidden=false;bgA=pickSky(-1);bgB=pickSky(bgA);setBg(SKY[bgA],0);TRAIL.forEach(function(u){loadImg(u).catch(function(){})});document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();intro()}
 function close(){runId++;rit.hidden=true;document.body.classList.remove("lock");ritSky.stop();gateSky.start();clearBig();phase="idle"}
 function clearBig(){var b=document.querySelector(".big");if(b)b.remove();burst.style.opacity="";var po=R$("rPost");if(po)po.remove();var pc=rit.querySelector(".p-cue");if(pc)pc.remove();rit.classList.remove("leave");burst.classList.remove("on");rev.hidden=true;wrap.style.opacity="";wrap.style.transition="";wrap.style.transform="";ring.classList.remove("dim","pull")}
 document.addEventListener("click",function(e){var o=e.target.closest("[data-open]");if(o){e.preventDefault();dive(o.dataset.open,"")}var f=e.target.closest("[data-focus]");if(f){setTimeout(function(){var i=document.getElementById(f.dataset.focus);i&&i.focus({preventScroll:true})},500)}});
@@ -730,7 +739,7 @@ function endPress(){if(grab>=0){letGo()}else if(drag&&hov>=0){hint("고른 카�
 rit.addEventListener("pointerup",endPress);rit.addEventListener("pointercancel",function(){if(grab>=0)letGo();drag=false});
 rit.addEventListener("keydown",function(e){if(phase!=="choose")return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();setHov(Math.max(0,Math.min(N-1,(hov<0?N>>1:hov+(e.key==="ArrowRight"?1:-1)))))}else if((e.key==="Enter"||e.key===" "||e.key==="ArrowDown")&&hov>=0&&!e.target.closest("button")){e.preventDefault();pre(hov);fire(hov)}});
 /* 끝까지 당겨짐 → 아래로 튕겨 나감 */
-function fire(i){if(phase!=="choose")return;grab=-1;drag=false;guide.classList.add("off");buzz([18,28,40]);ring.classList.remove("pull");ring.classList.add("dim");els[i].classList.add("lift","pk");drop(i)}
+function fire(i){if(phase!=="choose")return;grab=-1;drag=false;guide.classList.add("off");var tu=TRAIL[Math.random()*TRAIL.length|0];setBg(tu,tu.indexOf("trail2")>0?"warp spin":"warp");buzz([18,28,40]);ring.classList.remove("pull");ring.classList.add("dim");els[i].classList.add("lift","pk");drop(i)}
 /* 6) 다 나오면 아래로 툭 낙하 → 번쩍 → 3바퀴 빙글 → 공개 */
 function sparks(x,y){if(still)return;for(var j=0;j<28;j++){var sp=document.createElement("i");sp.className="spark";rit.appendChild(sp);var A=Math.random()*6.283,D=90+Math.random()*Math.min(innerWidth,innerHeight)*.45,sz=.5+Math.random();
   sp.animate([{transform:"translate("+x+"px,"+y+"px) scale("+sz+")",opacity:1},{transform:"translate("+(x+Math.cos(A)*D)+"px,"+(y+Math.sin(A)*D)+"px) scale(0)",opacity:0}],{duration:700+Math.random()*500,easing:"cubic-bezier(.1,.7,.2,1)",fill:"forwards"}).onfinish=function(){this.effect.target.remove()}}}
@@ -756,6 +765,7 @@ function drop(i){phase="reveal";
   if(!still)b.querySelector(".tl").animate([{scale:1},{scale:1.1,offset:.3},{scale:.98,offset:.65},{scale:1}],{duration:680,easing:"cubic-bezier(.2,.8,.2,1)"});
   sparks(W/2,ty+bh/2);b.classList.add("glint");shock(W/2,ty+bh/2,2);if(navigator.vibrate)try{navigator.vibrate([20,40,30])}catch(_){}
  },2220);
+ later(function(){setBg(SKY[bgB],0)},2400);
  later(function(){showPost(b,ty,bh,idx,isRev,c)},2700)}
 function showPost(b,ty,bh,idx,isRev,c){
  var tl=b.querySelector(".tl"),gl=b.querySelector(".gl");function tiltTo(x,y){var r=b.getBoundingClientRect(),nx=(x-(r.left+r.width/2))/r.width,ny=(y-(r.top+r.height/2))/r.height;nx=Math.max(-1,Math.min(1,nx));ny=Math.max(-1,Math.min(1,ny));tl.style.transform="rotateY("+(nx*10).toFixed(2)+"deg) rotateX("+(-ny*8).toFixed(2)+"deg)";gl.style.setProperty("--gx",(50-nx*40)+"%");gl.style.setProperty("--gy",(40-ny*40)+"%")}
