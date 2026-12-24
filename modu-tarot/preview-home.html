@@ -248,6 +248,8 @@ body.lock{overflow:hidden}
 .rc.lift{box-shadow:0 0 0 1.5px #fff1c4,0 0 18px 4px rgba(243,220,154,.75),0 0 50px 14px rgba(155,107,255,.5),0 18px 30px rgba(0,0,0,.5);z-index:3}
 .rc::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,246,216,.28),rgba(255,246,216,0) 60%);opacity:0;transition:opacity .25s;pointer-events:none}
 .rc.lift::after{opacity:var(--g,1)}
+@keyframes tapf{0%{filter:brightness(2.1) saturate(1.3)}100%{filter:none}}
+.rc.tapf{animation:tapf .38s ease-out}
 /* 새 뽑기 연출: 집결 → 카드팩 → 오른쪽 펼침 → 클로즈업 → 낙하·3바퀴 (자체 코드) */
 .r-guide{top:auto;bottom:max(13%,calc(env(safe-area-inset-bottom) + 48px));text-shadow:0 2px 12px #000}
 @media(min-width:720px){.r-guide{bottom:14%;font-size:clamp(18px,1.8vw,24px)}}
@@ -691,7 +693,7 @@ function packUp(){var cx=G.cx,cy=G.cy-N*.065,g=G.ch*1.3,sw=G.cw*1.12,sh=G.ch*.2,
  seal.animate([{opacity:0,transform:sb+" scaleX(0)"},{opacity:1,offset:.22,transform:sb+" scaleX(1)"},{opacity:1,offset:.72,transform:sb+" scaleX(1)"},{opacity:0,transform:sb+(fz?" translateY("+(-G.ch*.55)+"px) scale(1.25)":" translateY("+(G.ch*.08)+"px)")}],{duration:still?1:D,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
  tween(D,function(t){var b=t<.28?Math.sin(t/.28*Math.PI)*(fz?.08:.03):0;for(var i=0;i<N;i++){S[i]=1+b;put(i)}},moveDeck)}
 /* 3) 가운데서 360도로 활짝 → 4) 줌이 빠지며 아래쪽 90도만 보이게 올라감 */
-var rot=0,vel=0,touched=false,spinOn=false,tickK=null;
+var rot=0,vel=0,touched=false,spinOn=false,tickK=null,vs=[];
 function moveDeck(){var cx=G.cx,cy=G.cy;
  tween(1500,function(t){var e=eio(t);for(var i=0;i<N;i++){var p=wpos(i,cx,cy,G.R0*e,e,0);X[i]=p.x;Y[i]=p.y;A[i]=p.a;S[i]=1;put(i)}},rise)}
 function rise(){var cx=G.cx,cy=G.cy;
@@ -705,7 +707,12 @@ var AC=null,lastTk=0,lastBz=0;
 function audio(){if(!AC){try{var K=window.AudioContext||window.webkitAudioContext;if(K)AC=new K()}catch(_){}}if(AC&&AC.state==="suspended")try{AC.resume()}catch(_){}}
 function tick(){var now=performance.now();if(now-lastTk<22)return;lastTk=now;if(AC&&AC.state==="running"){var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.setValueAtTime(2400,t);o.frequency.exponentialRampToValueAtTime(700,t+.03);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.05)}if(now-lastBz>45){lastBz=now;buzz(3)}}
 function tickCheck(){var k=Math.floor((rot+G.step/2)/G.step);if(tickK===null)tickK=k;if(k!==tickK){tickK=k;tick()}}
-function coast(){if(spinOn)return;spinOn=true;var id=runId,last=performance.now();(function f(now){if(id!==runId||phase!=="choose"||drag||grab>=0){spinOn=false;return}var dt=Math.min(3,(now-last)/16.67);last=now;vel*=Math.pow(.962,dt);rot+=vel*dt;spin();tickCheck();if(Math.abs(vel)<.015){spinOn=false;return}requestAnimationFrame(f)})(last)}
+/* 스피너 물리: 놓은 순간 속도로 쭉 돌다가, 공기저항+마찰로 서서히 줄고, 마지막엔 카드 한 칸에 딸깍 걸려 멈춤 */
+var FR=.018,DRAG=.011,VMAX=28;
+function coast(){if(spinOn)return;spinOn=true;var id=runId,last=performance.now(),settle=false;(function f(now){if(id!==runId||phase!=="choose"||drag||grab>=0){spinOn=false;return}var dt=Math.min(3,(now-last)/16.67);last=now;
+ if(!settle){var a=(FR+DRAG*Math.abs(vel))*dt;if(Math.abs(vel)<=a+.35){settle=true}else vel-=Math.sign(vel)*a}
+ if(settle){var tg=Math.round(rot/G.step)*G.step,df=tg-rot;vel+=df*.06*dt;vel*=Math.pow(.8,dt);if(Math.abs(df)<.03&&Math.abs(vel)<.02){rot=tg;spin();spinOn=false;return}}
+ rot+=vel*dt;spin();tickCheck();requestAnimationFrame(f)})(last)}
 function open(tp,fr){runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textContent=friend?friend+"님 대신 뽑는 중":((TOP[topic]&&TOP[topic].name)||"오늘의 카드");
  deck=Array.from({length:N},function(_,i){return i});for(var i=N-1;i>0;i--){var j=Math.random()*(i+1)|0,t=deck[i];deck[i]=deck[j];deck[j]=t}
  els.forEach(function(x){x.style.visibility="";x.classList.remove("lift","pk")});
@@ -721,8 +728,10 @@ addEventListener("resize",function(){if(rit.hidden||phase!=="choose")return;geo(
 /* ===== 만지작 훑기 → 아래로 끝까지 당겨야 뽑힘 (자체 물리 코드) ===== */
 var lv=new Float32Array(N),R2=new Float32Array(N),grab=-1,anc=null,gp=null,lastP=null;
 function pre(i){var im=new Image();im.src=C+deck[i]+".webp";return im.decode?im.decode().catch(function(){}):Promise.resolve()}
+function tapSnd(){if(!AC||AC.state!=="running")return;var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.setValueAtTime(1150,t);o.frequency.exponentialRampToValueAtTime(520,t+.07);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.1)}
+function tapFx(i){var el=els[i];el.classList.remove("tapf");void el.offsetWidth;el.classList.add("tapf");tapSnd();buzz(14)}
 function buzz(p){if(navigator.vibrate)try{navigator.vibrate(p)}catch(_){}}
-function hit(x,y,any){var dx=x-G.wx,dy=y-G.wy,d=Math.hypot(dx,dy);if(!any&&(d<G.R-G.ch*.62||d>G.R+G.ch*.8))return -1;var th=Math.atan2(dx,dy)*180/Math.PI,i=Math.round(nang(th-rot)/G.step);return ((i%N)+N)%N}
+function hit(x,y,any){var dx=x-G.wx,dy=y-G.wy,d=Math.hypot(dx,dy);if(!any&&(d<G.R-G.ch*.62||d>G.R+G.ch*.8))return -1;var th=Math.atan2(dx,dy)*180/Math.PI,i=Math.round(nang(th+rot)/G.step);return ((i%N)+N)%N}
 function setHov(i){if(i===hov)return;if(hov>=0)els[hov].classList.remove("lift");hov=i;ltg.fill(0);
  if(i>=0){els[i].classList.add("lift");for(var d=-3;d<=3;d++){var j=((i+d)%N+N)%N;ltg[j]=-G.ch*(d===0?.2:d*d===1?.07:d*d===4?.03:.012)}lv[i]-=G.ch*2.2;buzz(4)}
  liftLoop()}
@@ -733,7 +742,7 @@ function liftLoop(){if(still){for(var i=0;i<N;i++){if(i===grab)continue;lift[i]=
   if(busy&&(phase==="choose"))requestAnimationFrame(f);else liftOn=false})}
 function cam(s,fx,fy,tr){wrap.style.transition=tr?"transform .5s cubic-bezier(.2,.9,.25,1.15)":"";wrap.style.transform=s===1?"":"translate("+(fx*(1-s)).toFixed(1)+"px,"+(fy*(1-s)).toFixed(1)+"px) scale("+s.toFixed(3)+")"}
 function hint(t){var g=R$("rGuide");g.innerHTML=t;g.classList.remove("off");g.classList.remove("nudge");void g.offsetWidth;g.classList.add("nudge")}
-function startGrab(i,x,y){grab=i;pre(i);var f=wpos(i,G.wx,G.wy,G.R,1,rot);gp={x:x,y:y,T:Math.max(G.ch*1.15,G.H*.86-y),p:0,n:0,fx:f.x,fy:f.y,l0:lift[i],t:performance.now(),v:0,py:y,pt:performance.now()};
+function startGrab(i,x,y){grab=i;pre(i);var f=wpos(i,G.wx,G.wy,G.R,1,-rot);gp={x:x,y:y,T:Math.max(G.ch*1.15,G.H*.86-y),p:0,n:0,fx:f.x,fy:f.y,l0:lift[i],t:performance.now(),v:0,py:y,pt:performance.now()};
  els[i].classList.add("lift","pk");ring.classList.add("pull");guide.classList.add("off");buzz(8)}
 function pullMove(x,y){var i=grab,g=gp,d=Math.max(0,y-g.y),p=Math.min(1,d/g.T),vis=d*(1-.32*p),now=performance.now();
  g.v=(y-g.py)/Math.max(.008,(now-g.pt)/1000)*.4+g.v*.6;g.py=y;g.pt=now;g.p=p;
@@ -746,15 +755,15 @@ function letGo(){var i=grab,g=gp;grab=-1;gp=null;ring.classList.remove("pull");e
  lv[i]=0;cam(1,0,0,true);liftLoop();
  if(g&&g.p>.08)hint("조금만 더! <b>아래 끝까지</b> 쭉 당겨야 뽑혀<small>중간에 놓으면 제자리로 돌아가</small>")}
 var mode=null,down=null;
-rit.addEventListener("pointerdown",function(e){audio();if(phase!=="choose"||e.target.closest("button,a,input,.post"))return;var i=hit(e.clientX,e.clientY);if(i<0&&e.clientY<G.wy+G.R-G.ch)return;touched=true;drag=true;mode=null;vel=0;down={x:e.clientX,y:e.clientY};lastP={x:e.clientX,y:e.clientY,t:performance.now()};guide.classList.add("off");if(i>=0)setHov(i);try{rit.setPointerCapture(e.pointerId)}catch(_){}});
+rit.addEventListener("pointerdown",function(e){audio();if(phase!=="choose"||e.target.closest("button,a,input,.post"))return;var i=hit(e.clientX,e.clientY);if(i<0&&e.clientY<G.wy+G.R-G.ch)return;touched=true;drag=true;mode=null;vel=0;vs=[{r:rot,t:performance.now()}];down={x:e.clientX,y:e.clientY};lastP={x:e.clientX,y:e.clientY,t:performance.now()};guide.classList.add("off");if(i>=0){setHov(i);tapFx(i)}try{rit.setPointerCapture(e.pointerId)}catch(_){}});
 rit.addEventListener("pointermove",function(e){if(phase!=="choose")return;var x=e.clientX,y=e.clientY;
  if(grab>=0){pullMove(x,y);return}
  if(drag){var dx=x-down.x,dy=y-down.y;
-  if(!mode&&Math.hypot(dx,dy)>8)mode=(hov>=0&&dy>Math.abs(dx)*1.1)?"pull":"spin";
+  if(!mode&&Math.hypot(dx,dy)>8){mode=(hov>=0&&dy>Math.abs(dx)*1.1)?"pull":"spin";if(mode==="spin")setHov(-1)}
   if(mode==="pull"){startGrab(hov,x,down.y);pullMove(x,y);return}
-  if(mode==="spin"){var now=performance.now(),d=-(x-lastP.x)/G.R*180/Math.PI,dt=Math.max(1,(now-lastP.t)/16.67);rot+=d;vel=vel*.5+(d/dt)*.5;lastP={x:x,y:y,t:now};spin();tickCheck()}}
+  if(mode==="spin"){var now=performance.now(),d=-(x-lastP.x)/G.R*180/Math.PI,dt=Math.max(1,(now-lastP.t)/16.67);rot+=d;vs.push({r:rot,t:now});while(vs.length>2&&now-vs[0].t>90)vs.shift();lastP={x:x,y:y,t:now};spin();tickCheck()}}
  else if(e.pointerType==="mouse")setHov(hit(x,y))});
-function endPress(){if(grab>=0){letGo()}else if(drag&&mode==="spin"){if(Math.abs(vel)>.05)coast();if(hov>=0){els[hov].classList.remove("lift");hov=-1;ltg.fill(0);liftLoop()}}else if(drag&&hov>=0&&!mode){hint("고른 카드를 <b>아래로 끝까지</b> 끌어내려 봐<small>펼친 카드를 만지작 훑다가 마음 가는 한 장에서</small>")}drag=false;mode=null}
+function endPress(){if(grab>=0){letGo()}else if(drag&&mode==="spin"){var now=performance.now(),v0=vs[0],v1=vs[vs.length-1];vel=0;if(v0&&v1&&v1.t>v0.t&&now-v1.t<70)vel=(v1.r-v0.r)/((v1.t-v0.t)/16.67)*1.15;vel=Math.max(-VMAX,Math.min(VMAX,vel));coast();if(hov>=0){els[hov].classList.remove("lift");hov=-1;ltg.fill(0);liftLoop()}}else if(drag&&hov>=0&&!mode){hint("고른 카드를 <b>아래로 끝까지</b> 끌어내려 봐<small>펼친 카드를 만지작 훑다가 마음 가는 한 장에서</small>")}drag=false;mode=null}
 rit.addEventListener("pointerup",endPress);rit.addEventListener("pointercancel",function(){if(grab>=0)letGo();drag=false;mode=null});
 rit.addEventListener("keydown",function(e){if(phase!=="choose")return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();touched=true;audio();vel=(e.key==="ArrowRight"?-1:1)*G.step*.35;coast();var b=hit(G.wx,G.wy+G.R,true);setHov(b)}else if((e.key==="Enter"||e.key===" "||e.key==="ArrowDown")&&hov>=0&&!e.target.closest("button")){e.preventDefault();pre(hov);fire(hov)}});
 /* 끝까지 당겨짐 → 아래로 튕겨 나감 */
