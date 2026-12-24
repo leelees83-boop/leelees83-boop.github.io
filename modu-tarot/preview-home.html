@@ -685,7 +685,7 @@ addEventListener("resize",function(){if(rit.hidden||phase!=="choose")return;geo(
 var lv=new Float32Array(N),R2=new Float32Array(N),grab=-1,anc=null,gp=null,lastP=null;
 function pre(i){var im=new Image();im.src=C+deck[i]+".webp";return im.decode?im.decode().catch(function(){}):Promise.resolve()}
 function buzz(p){if(navigator.vibrate)try{navigator.vibrate(p)}catch(_){}}
-function hit(x,y,any){var i=Math.max(0,Math.min(N-1,Math.floor((x+G.cw/2-G.L)/G.step)));if(any)return i;if(x<G.L-G.cw/2-10||x>G.Rr+G.cw/2+10)return -1;var fy=fan(i/(N-1)).y;if(y<fy-G.ch*.85||y>fy+G.ch*.8)return -1;return i}
+function hit(x,y,any){var i=Math.max(0,Math.min(N-1,Math.floor((x+G.cw/2-G.L)/G.step)));if(any)return i;if(x<G.L-G.cw/2-10||x>G.Rr+G.cw/2+10)return -1;var fy=fan(i/(N-1)).y;if(y<fy-G.ch*.85||y>fy+G.ch*1.05)return -1;return i}
 function setHov(i){if(i===hov)return;if(hov>=0)els[hov].classList.remove("lift");hov=i;ltg.fill(0);
  if(i>=0){els[i].classList.add("lift");for(var d=-3;d<=3;d++){var j=i+d;if(j>=0&&j<N)ltg[j]=G.ch*(d===0?.24:d*d===1?.09:d*d===4?.04:.015)}lv[i]+=G.ch*2.4;buzz(4)}
  liftLoop()}
