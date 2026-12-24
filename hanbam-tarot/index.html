@@ -346,6 +346,11 @@ body.lock{overflow:hidden}
 /* 워프 뒤 도착: 다른 행성 하늘 (색감 바꾼 사진 + 코드로 그린 행성) */
 .rbg.arrive{transition:opacity .35s;filter:hue-rotate(-62deg) saturate(1.55) brightness(1.08) contrast(1.06);animation:arrive 1.6s cubic-bezier(.15,.8,.2,1) both}
 @keyframes arrive{0%{transform:scale(1.28) translateY(-4%)}100%{transform:scale(1.02) translateY(0)}}
+/* 시작 배경: 위 금빛 테두리를 화면 맨 위(달 시계 자리)에 */
+.ritual .rbg.start{inset:0;background-position:50% 0;background-repeat:no-repeat;background-color:#0b0716}
+.ritual .rbg.start::after{background:linear-gradient(180deg,transparent 60%,rgba(8,5,20,.35) 100%)}
+@media (min-aspect-ratio:3/4){.ritual .rbg.start{background-size:auto 104%}
+ .ritual .rbg.start::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0716 0,#0b0716 calc(50% - 30vh),transparent calc(50% - 22vh),transparent calc(50% + 22vh),#0b0716 calc(50% + 30vh),#0b0716 100%)}}
 /* 마지막 배경: 고리 가운데(그림 높이 44%)가 카드 자리(화면 44%)에 오게 */
 .ritual .rbg.finale{transition:opacity .35s;inset:0;background-position:50% 44%;background-repeat:no-repeat;background-color:#120a2a;animation:finIn 1.6s cubic-bezier(.15,.8,.2,1) both}
 .ritual .rbg.finale::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,5,20,.25) 0,transparent 14%,transparent 58%,rgba(8,5,20,.6) 100%)}
@@ -735,10 +740,11 @@ var RB=null,RBbusy=0;function bakeBack(){var d=Math.min(2,devicePixelRatio||1),w
 var N=78,backURL="url('data:image/svg+xml,"+encodeURIComponent(backHD()).replace(/'/g,"%27")+"')";
 var REV=/[?&]rev=1(&|$)/.test(location.search);
 /* 배경: 전반·후반은 밤하늘 4장 중 무작위(서로 다르게), 카드를 뽑는 순간엔 별 궤적 2장 중 무작위 */
+var START="/hanbam-tarot/assets/skyhd/start.webp"; /* 뽑기 시작 배경 (대표님 그림, 12-25): 위 금빛 테두리가 달 시계 자리 */
 var FINALE="/hanbam-tarot/assets/skyhd/finale.webp"; /* 뽑기 마지막 배경 (대표님 그림, 12-25): 가운데 금빛 고리 안에 카드가 앉음 */
 var SKY=[1,2,3,4].map(function(n){return "/hanbam-tarot/assets/skyhd/sky"+n+".webp"}),TRAIL=["/hanbam-tarot/assets/skyhd/trail1.webp","/hanbam-tarot/assets/skyhd/trail2.webp"],bgA=0,bgB=1,bgL=0;
 function pickSky(not){var i;do{i=Math.random()*SKY.length|0}while(i===not);return i}
-var preS=false;function preSky(){bgA=pickSky(-1);bgB=pickSky(bgA);preS=true;[SKY[bgA],SKY[bgB],FINALE].forEach(function(u){loadImg(u).then(function(im){return im.decode&&im.decode()}).catch(function(){})})}
+var preS=false;function preSky(){bgA=pickSky(-1);bgB=pickSky(bgA);preS=true;[START,FINALE].forEach(function(u){loadImg(u).then(function(im){return im.decode&&im.decode()}).catch(function(){})})}
 function setBg(url,cls){var L=rit.querySelectorAll(".rbg"),nx=L[bgL^1],cur=L[bgL];loadImg(url).then(function(im){return im&&im.decode?im.decode().catch(function(){}):0}).then(function(){nx.className="photo rbg"+(cls?" "+cls:"");nx.style.backgroundImage="url('"+url+"')";void nx.offsetWidth;nx.classList.add("on");cur.classList.remove("on");bgL^=1}).catch(function(){})}
 var PACK=(location.search.match(/[?&]pack=(classic|fancy)/)||[])[1]||(function(){try{return localStorage.getItem("mtPack")}catch(_){return null}})()||"fancy"; /* 카드팩: 1 클래식 / 2 화려(기본) */ /* 역방향 옵션: 기본 꺼짐 (정방향만). ?rev=1 로만 켬 */
 var friend="",els=[],deck=[],G={},sel=-1,hov=-1,phase="idle",topic="today",ritSky=Sky(R$("rsky"),6000),runId=0,drag=false,liftOn=false;
@@ -856,7 +862,7 @@ function open(tp,fr){runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textCo
  deck=Array.from({length:N},function(_,i){return i});for(var i=N-1;i>0;i--){var j=Math.random()*(i+1)|0,t=deck[i];deck[i]=deck[j];deck[j]=t}
  els.forEach(function(x){x.style.visibility="";x.classList.remove("lift","pk")});
  R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small>";
- dkUI();rit.hidden=false;if(!preS){bgA=pickSky(-1);bgB=pickSky(bgA)}preS=false;setBg(SKY[bgA],0);document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();intro()}
+ dkUI();rit.hidden=false;if(!preS){bgA=pickSky(-1);bgB=pickSky(bgA)}preS=false;setBg(START,"start");document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();intro()}
 function close(){clearPlanet();runId++;rit.hidden=true;ring.classList.remove("lay","anim");ritSky.hold(false);document.body.classList.remove("lock");ritSky.stop();gateSky.start();clearBig();phase="idle"}
 function clearBig(){var b=document.querySelector(".big");if(b)b.remove();burst.style.opacity="";var po=R$("rPost");if(po)po.remove();var pc=rit.querySelector(".p-cue");if(pc)pc.remove();rit.classList.remove("leave");burst.classList.remove("on","major");rit.classList.remove("shake");rit.querySelectorAll(".mj-banner").forEach(function(e){e.remove()});rev.hidden=true;wrap.style.opacity="";wrap.style.transition="";wrap.style.transform="";ring.classList.remove("dim","pull")}
 document.addEventListener("click",function(e){var dk=e.target.closest("[data-deck]");if(dk){DECK=dk.dataset.deck==="dalbit"?"dalbit":"basic";try{localStorage.setItem("mtDeck",DECK)}catch(_){}}var o=e.target.closest("[data-open]");if(o){e.preventDefault();dive(o.dataset.open,"")}var f=e.target.closest("[data-focus]");if(f){setTimeout(function(){var i=document.getElementById(f.dataset.focus);i&&i.focus({preventScroll:true})},500)}});
