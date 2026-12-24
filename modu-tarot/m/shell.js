@@ -11,7 +11,7 @@
   ];
   var ownMap = { deck: "decks", frame: "frames", back: "backs" };
   var ent = { credits: 0, decks: [], frames: [], backs: [] };
-  var shopKind = "all";
+  var shopKind = "all", cloud = null;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
@@ -44,7 +44,7 @@
       var rs = (window.TarotStore && TarotStore.all()) || [];
       var top = u
         ? '<div class="card"><div class="row"><div><b>' + esc(u.name || "이름 없음") + '</b><br><small>' + (u.test ? "시험 로그인 (이 기기에만)" : esc(u.email || "구글 로그인")) + '</small></div><button class="pill" data-act="logout">로그아웃</button></div>' +
-          (function () { var m = MTAuth.migration(); return '<div class="row"><small>기기 기록 이전</small><span class="' + (m ? "ok" : "") + '">' + (m ? m.count + "장 옮김" : "아직") + '</span></div>'; })() + '</div>'
+          (function () { var m = MTAuth.migration(), er = MTAuth.syncError(); return '<div class="row"><small>기기 기록 → 계정</small><span class="' + (er ? "bad" : m ? "ok" : "") + '">' + (er ? "저장 실패 (" + esc(er) + ")" : m ? m.count + "장 저장됨" : "올리는 중") + '</span></div>' + (cloud != null ? '<div class="row"><small>계정에 있는 기록</small><span>' + cloud + '장</span></div>' : ""); })() + '</div>'
         : '<div class="card"><b>로그인이 필요해</b><p class="sub" style="margin:4px 0 12px">로그인하면 기록과 산 아이템이 계정에 남아.</p><button class="btn" data-act="login">로그인</button></div>';
       var owns = [];
       MT_CATALOG.items.forEach(function (x) { if (owned(x)) owns.push(x.name); });
@@ -53,7 +53,7 @@
       return head("MY", "마이페이지") + top +
         '<div class="stats"><div class="stat"><b>' + (ent.credits || 0) + '</b><span>추가 뽑기</span></div><div class="stat"><b>' + TarotStore.freeLeft() + '</b><span>오늘 무료 남음</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>' +
         '<h2>소장 아이템</h2><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 없어. <a href="#shop">상점 가기</a></p>') + '</div>' +
-        '<h2>결제 내역</h2><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : o.itemId) + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>' +
+        '<h2>결제 내역</h2><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : o.itemId) + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험(이 기기)" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>' +
         '<a class="btn line" href="/modu-tarot/calendar.html" style="margin-top:14px">날짜별 기록 보기</a>';
     },
     tutorial: function () {
@@ -109,7 +109,12 @@
     document.querySelectorAll(".tabs a").forEach(function (a) { a.classList.toggle("on", a.dataset.t === k || (a.dataset.t === "menu" && ["tutorial", "notice", "help", "settings", "terms", "menu"].indexOf(k) >= 0)); });
     scrollTo(0, 0);
   }
-  function refresh() { return MTAuth.entitlements().then(function (e) { ent = e; }).catch(function () {}).then(render); }
+  function refresh() {
+    return Promise.all([
+      MTAuth.entitlements().then(function (e) { ent = e; }).catch(function () {}),
+      MTAuth.cloudCount().then(function (n) { cloud = n; })
+    ]).then(render);
+  }
 
   /* 로그인 창 */
   var sheet = $("#loginSheet"), pendingBuy = null;
@@ -121,7 +126,7 @@
     h += '<button class="btn naver" disabled>네이버로 계속하기 (준비 중)</button>';
     if (!live) h += '<button class="btn line" data-login="test">시험 로그인 (이 기기에만)</button>';
     $("#loginBtns").innerHTML = h;
-    $("#loginNote").textContent = live ? "" : "실제 로그인은 Firebase 프로젝트를 만든 뒤 켜져. 지금은 시험 로그인으로 흐름만 볼 수 있어.";
+    $("#loginNote").textContent = live ? "구글 계정으로 들어와. 기록과 산 아이템이 계정에 저장돼." : "실제 로그인은 Firebase 설정 뒤 켜져. 지금은 시험 로그인으로 흐름만 볼 수 있어.";
     sheet.hidden = false;
   }
   function afterLogin() { sheet.hidden = true; toast("로그인됐어"); refresh().then(function () { if (pendingBuy) location.href = "checkout.html?item=" + encodeURIComponent(pendingBuy); }); }

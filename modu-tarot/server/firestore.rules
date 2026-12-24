@@ -1,4 +1,4 @@
-// firestore.rules — 모두의 타로 (초안, 아직 게시 안 함)
+// firestore.rules — 한밤타로 (초안, 아직 게시 안 함)
 // 새 Firebase 프로젝트를 만든 뒤 콘솔 > Firestore > 규칙 에 붙여 넣고 게시.
 // 원칙: 내 것만 읽고 쓰기. 이용권·주문은 서버(Cloud Functions, 관리자 권한)만 씀 → 화면에서 조작 불가.
 rules_version = '2';

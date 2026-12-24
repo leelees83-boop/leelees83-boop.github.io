@@ -1,4 +1,4 @@
-/* m.css — 모두의 타로 앱(시험판) 화면. 휴대폰 먼저, 흰 바탕·굵은 제목 */
+/* m.css — 한밤타로 앱(시험판) 화면. 휴대폰 먼저, 흰 바탕·굵은 제목 */
 :root{--ink:#111;--grey:#707072;--line:#e8e8e8;--soft:#f5f5f5;--gold:#d9b65c;--deep:#16121f;--ok:#0a7f4f;--bad:#c0392b;
 --sans:"Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}

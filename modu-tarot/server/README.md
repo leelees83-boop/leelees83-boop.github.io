@@ -1,4 +1,4 @@
-# 모두의 타로 — 로그인·결제 뼈대 (2026-12-24)
+# 한밤타로 — 로그인·결제 뼈대 (2026-12-24)
 
 앱 시험판: `/modu-tarot/m/` (라이브 홈과 분리, 검색 노출 안 함)
 
@@ -9,9 +9,13 @@
 - 상점 → 결제(토스 테스트 위젯) → 성공/실패 화면 → 시험 이용권이 이 기기에만 붙음. 실제 돈 안 나감
 
 ## 실제로 켜는 순서 (승인 필요한 것)
-1. Firebase 새 프로젝트 만들기 (cheolsu·bid-terminal 과 분리) → Authentication 에서 Google 켜기
-   → 승인된 도메인에 `leelees83-boop.github.io` 추가 → 웹 앱 값을 `m/config.js` 의 firebase 칸에.
-2. `server/firestore.rules` 를 콘솔 Firestore 규칙에 게시.
+1. Firebase 프로젝트: 님이 만든 `modu-tarot` 사용 (웹 앱 값은 `m/config.js` 에 이미 넣음, 2026-12-24).
+   콘솔에서 할 것:
+   - 프로젝트 설정 > 일반 > 프로젝트 이름 → 한밤타로 (ID `modu-tarot` 은 못 바꿈, 그대로 둬도 됨)
+   - Authentication > 시작하기 > 로그인 방법 > Google 사용 설정 (지원 이메일 고르기, 공개용 이름 한밤타로)
+   - Authentication > 설정 > 승인된 도메인 > `leelees83-boop.github.io` 추가
+   - Firestore Database > 데이터베이스 만들기 > 위치 asia-northeast3(서울) > 프로덕션 모드
+2. `server/firestore.rules` 내용을 Firestore > 규칙 에 붙여 넣고 게시.
 3. 토스페이먼츠 가맹 계약(사업자등록증·통신판매업 신고증) → 개발자센터에서 결제위젯 키 받기.
 4. 승인 서버 배포 (Blaze 요금제 필요):
    ```

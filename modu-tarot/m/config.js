@@ -1,13 +1,17 @@
-/* config.js — 모두의 타로 앱(시험판) 설정. 여기 값만 바꾸면 로그인·결제가 실제로 붙어.
+/* config.js — 한밤타로 앱(시험판) 설정. 여기 값만 바꾸면 로그인·결제가 실제로 붙어.
    ⚠ 이 파일은 공개돼. 비밀 키(시크릿 키)는 절대 여기에 넣지 마. 비밀 키는 서버(server/functions)에만. */
 window.MT_CONFIG = {
   /* 1) Firebase — 새 프로젝트 만든 뒤 콘솔 '웹 앱 추가'에서 나온 값 붙여 넣기.
         비어 있으면 '시험 로그인'(이 기기에만 저장)으로 돌아가. */
+  /* 이 값들은 공개돼도 되는 '웹 앱 주소표'야(비밀 키 아님). 보안은 firestore.rules 와 승인된 도메인이 지켜.
+     프로젝트 ID는 modu-tarot 그대로(Firebase는 ID를 못 바꿔). 보이는 이름만 한밤타로. */
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    appId: ""
+    apiKey: "AIzaSyBos717_KSTDoVHEN14gRYUnepDNU3tGK0",
+    authDomain: "modu-tarot.firebaseapp.com",
+    projectId: "modu-tarot",
+    storageBucket: "modu-tarot.firebasestorage.app",
+    messagingSenderId: "244376252232",
+    appId: "1:244376252232:web:9e3eb5f64d4cdcde44cd7d"
   },
 
   /* 2) 로그인 방법. google은 Firebase만 있으면 바로 됨.

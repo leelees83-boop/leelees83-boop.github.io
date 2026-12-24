@@ -60,7 +60,7 @@
     /* 결제 요청 → 토스 창 → success.html / fail.html 로 돌아옴 */
     request: function () {
       var item = MT_CATALOG.get(current.itemId), u = MTAuth.user();
-      var req = { orderId: current.orderId, orderName: "모두의 타로 · " + item.name, successUrl: base() + "success.html", failUrl: base() + "fail.html", customerName: u.name || undefined };
+      var req = { orderId: current.orderId, orderName: "한밤타로 · " + item.name, successUrl: base() + "success.html", failUrl: base() + "fail.html", customerName: u.name || undefined };
       if (u.email) req.customerEmail = u.email;
       return widgets.requestPayment(req);
     },

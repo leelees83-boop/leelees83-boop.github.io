@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>모두의 타로 · 오늘의 카드 한 장</title>
+<title>한밤타로 · 오늘의 카드 한 장</title>
 <meta name="description" content="하루에 한 장, 오늘의 타로 카드를 뽑아 보세요. 친구 대신 뽑아서 카드 이미지로 보내 줄 수도 있어요.">
-<meta property="og:title" content="모두의 타로 · 오늘의 카드 한 장">
+<meta property="og:title" content="한밤타로 · 오늘의 카드 한 장">
 <meta property="og:description" content="하루에 한 장, 오늘의 타로 카드를 뽑아 보세요. 친구 대신 뽑아서 카드 이미지로 보내 줄 수도 있어요.">
 <meta property="og:image" content="https://leelees83-boop.github.io/modu-tarot/assets/tile-major.webp?v=6536eb5c">
 <meta name="theme-color" content="#0f0b1a">
@@ -422,7 +422,7 @@ body.lock{overflow:hidden}
 <body>
 
 <header class="nav"><div class="in">
-  <a class="brand" href="/modu-tarot/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z" fill="#fff"/><circle cx="25.5" cy="6.5" r="2.2" fill="#d9b65c"/></svg><span>모두의 타로</span></a>
+  <a class="brand" href="/modu-tarot/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z" fill="#fff"/><circle cx="25.5" cy="6.5" r="2.2" fill="#d9b65c"/></svg><span>한밤타로</span></a>
   <nav class="menu"><a href="#" data-open="today">카드 뽑기</a><a href="#friend">친구 점</a><a href="#shop" class="keep">아이템</a><a href="/modu-tarot/cards.html">카드 78장</a><a href="/modu-tarot/calendar.html">내 기록</a></nav>
 </div></header>
 
@@ -506,7 +506,7 @@ body.lock{overflow:hidden}
   <div class="reveal" id="reveal" hidden aria-live="polite"></div>
 </div>
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 점"></div>
-<footer class="foot">© 2026 모두의 타로 · <a href="/modu-tarot/guide.html">이용 안내</a> · <a href="/modu-tarot/calendar.html">내 기록</a> · <a href="/modu-tarot/terms.html">이용약관</a> · <a href="/modu-tarot/privacy.html">개인정보처리방침</a><br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.</footer>
+<footer class="foot">© 2026 한밤타로 · <a href="/modu-tarot/guide.html">이용 안내</a> · <a href="/modu-tarot/calendar.html">내 기록</a> · <a href="/modu-tarot/terms.html">이용약관</a> · <a href="/modu-tarot/privacy.html">개인정보처리방침</a><br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.</footer>
 
 <script src="/modu-tarot/content.js" defer></script><script src="/modu-tarot/store.js" defer></script>
 <script>
@@ -806,7 +806,7 @@ function drawShare(cv,name,idx,isRev){var W=cv.width,H=cv.height,k=W/1080,cx=cv.
   var seed=idx*97+7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
   for(var i=0;i<260;i++){cx.globalAlpha=.3+rnd()*.7;cx.fillStyle=i%7?"#fff":"#f3dc9a";cx.beginPath();cx.arc(rnd()*W,rnd()*H,(rnd()*2.2+.4)*k,0,6.283);cx.fill()}cx.globalAlpha=1;
   cx.save();cx.translate(W/2,H*.44);cx.strokeStyle="rgba(243,220,154,.35)";cx.lineWidth=2*k;cx.beginPath();cx.arc(0,0,440*k,0,6.283);cx.stroke();cx.setLineDash([6*k,12*k]);cx.beginPath();cx.arc(0,0,380*k,0,6.283);cx.stroke();cx.restore();
-  cx.textAlign="center";cx.fillStyle="#f3dc9a";cx.font="800 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText("✦ 모두의 타로",W/2,140*k);
+  cx.textAlign="center";cx.fillStyle="#f3dc9a";cx.font="800 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText("✦ 한밤타로",W/2,140*k);
   cx.fillStyle="#fff";cx.font="800 "+(64*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText((name||"친구")+"님을 위한",W/2,250*k);cx.fillText("오늘의 카드",W/2,330*k);
   var cw=520*k,ch=cw*412/240,x=W/2-cw/2,y=H*.44-ch/2+20*k;
   cx.save();cx.shadowColor="rgba(243,220,154,.7)";cx.shadowBlur=60*k;rr(cx,x-12*k,y-12*k,cw+24*k,ch+24*k,30*k);cx.fillStyle="#f3dc9a";cx.fill();cx.restore();
@@ -814,14 +814,14 @@ function drawShare(cv,name,idx,isRev){var W=cv.width,H=cv.height,k=W/1080,cx=cv.
   var ty=y+ch+110*k;cx.fillStyle="#fff";cx.font="900 "+(76*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText(c.n,W/2,ty);
   cx.fillStyle="#f3dc9a";cx.font="700 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText((isRev?"역방향":"정방향")+" · "+(isRev?c.r:c.a),W/2,ty+66*k);
   cx.fillStyle="rgba(255,255,255,.85)";cx.font="500 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";wrapText(cx,isRev?S1.rev:S1.up,W/2,ty+140*k,860*k,50*k);
-  cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 "+(28*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText("너도 친구 점 쳐 줘 → 모두의 타로",W/2,H-80*k);
+  cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 "+(28*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText("너도 친구 점 쳐 줘 → 한밤타로",W/2,H-80*k);
  })}
 function shareURL(name,idx,isRev){return location.origin+location.pathname+"?to="+encodeURIComponent(name)+"&c="+idx+"&r="+(isRev?1:0)}
 function wireShare(name,idx,isRev){var cv=document.createElement("canvas");cv.width=1080;cv.height=1920;var url=shareURL(name,idx,isRev),msg=R$("shMsg"),ready=drawShare(cv,name,idx,isRev),blobP=ready.then(function(){return new Promise(function(r){cv.toBlob(r,"image/png")})});
  var text=name+"님, 오늘의 카드를 뽑아 왔어 ✦";
  R$("shGo").onclick=function(){blobP.then(function(b){var f=new File([b],"modu-tarot-"+idx+".png",{type:"image/png"});
    if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:text+" "+url});
-   if(navigator.share)return navigator.share({title:"모두의 타로",text:text,url:url});
+   if(navigator.share)return navigator.share({title:"한밤타로",text:text,url:url});
    return copy(url).then(function(){msg.textContent="이 기기엔 공유창이 없어서 링크를 복사했어. 메신저에 붙여 넣어 줘."})}).catch(function(){})};
  R$("shSave").onclick=function(){blobP.then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="modu-tarot-"+idx+".png";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);msg.textContent="이미지를 저장했어."})};
  R$("shCopy").onclick=function(){copy(url).then(function(){msg.textContent="링크를 복사했어."})};

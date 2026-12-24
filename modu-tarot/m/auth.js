@@ -11,6 +11,14 @@
   var listeners = [];
   var state = { user: null, live: false, fb: null };
 
+  function authMsg(e) {
+    var c = (e && e.code) || "";
+    if (/operation-not-allowed/.test(c)) return "구글 로그인이 Firebase에서 아직 안 켜졌어.";
+    if (/unauthorized-domain/.test(c)) return "이 주소가 Firebase 승인된 도메인에 아직 없어.";
+    if (/popup-closed/.test(c)) return "로그인 창을 닫았어.";
+    if (/network/.test(c)) return "인터넷 연결을 확인해 줘.";
+    return "로그인 실패" + (c ? " (" + c + ")" : "");
+  }
   function hasFirebase() { var f = CFG.firebase || {}; return !!(f.apiKey && f.projectId && f.appId); }
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -31,6 +39,7 @@
       .then(function () {
         var app = firebase.initializeApp(CFG.firebase);
         state.fb = { auth: firebase.auth(), db: firebase.firestore() };
+        state.fb.auth.getRedirectResult().catch(function (e) { state.authError = authMsg(e); });
         return new Promise(function (done) {
           var first = true;
           state.fb.auth.onAuthStateChanged(function (u) {
@@ -43,30 +52,42 @@
       });
   })();
 
-  /* 기기 기록 → 계정으로 옮기기 (한 계정당 한 번, 같은 id 는 덮어쓰기라 여러 번 돌아도 안전) */
+  /* 기기 기록 → 계정으로 올리기. 로그인할 때·앱 열 때마다 아직 안 올린 것만 올림 (같은 id 라 여러 번 돌아도 안전) */
   function migrate(user) {
-    var flag = "mt.migrated." + user.uid;
-    if (lsGet(flag, null)) return Promise.resolve(lsGet(flag, null));
+    var flag = "mt.migrated." + user.uid, doneK = "mt.synced." + user.uid;
     var rs = (window.TarotStore && TarotStore.all()) || [];
     if (!state.live) {
-      var r = { at: Date.now(), count: rs.length, test: true };
-      lsSet(flag, r); return Promise.resolve(r);
+      var r0 = { at: Date.now(), count: rs.length, test: true };
+      lsSet(flag, r0); return Promise.resolve(r0);
     }
-    var db = state.fb.db, chunks = [];
-    for (var i = 0; i < rs.length; i += 400) chunks.push(rs.slice(i, i + 400));
+    var done = lsGet(doneK, []), set = {};
+    done.forEach(function (id) { set[id] = 1; });
+    var todo = rs.filter(function (x) { return !set[String(x.id)]; });
+    var db = state.fb.db, uref = db.collection("users").doc(user.uid);
+    var first = lsGet(flag, null) ? Promise.resolve() :
+      uref.set({ name: user.name || "", createdAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(function () {});
+    var chunks = [];
+    for (var i = 0; i < todo.length; i += 400) chunks.push(todo.slice(i, i + 400));
     return chunks.reduce(function (p, part) {
       return p.then(function () {
         var b = db.batch();
         part.forEach(function (x) {
-          b.set(db.collection("users").doc(user.uid).collection("readings").doc(String(x.id)),
-            { date: x.date, topic: x.topic, card: x.card, rev: !!x.rev, ts: x.ts, from: "device" }, { merge: true });
+          b.set(uref.collection("readings").doc(String(x.id)),
+            { date: x.date, topic: x.topic, card: x.card | 0, rev: !!x.rev, ts: x.ts, from: "device" });
         });
-        return b.commit();
+        return b.commit().then(function () { part.forEach(function (x) { done.push(String(x.id)); }); lsSet(doneK, done); });
       });
-    }, Promise.resolve()).then(function () {
-      var r = { at: Date.now(), count: rs.length };
-      lsSet(flag, r); return r;
-    });
+    }, first).then(function () {
+      var r = { at: Date.now(), count: done.length };
+      lsSet(flag, r); emit(); return r;
+    }).catch(function (e) { state.syncError = (e && e.code) || "error"; emit(); return null; });
+  }
+
+  /* 계정에 저장된 기록 수 (다른 기기에서 뽑은 것 포함) */
+  function cloudCount() {
+    if (!state.live || !state.user) return Promise.resolve(null);
+    return state.fb.db.collection("users").doc(state.user.uid).collection("readings").get()
+      .then(function (s) { return s.size; }).catch(function () { return null; });
   }
 
   var A = window.MTAuth = {
@@ -77,7 +98,13 @@
     providers: function () { return CFG.providers || { google: true }; },
     signInGoogle: function () {
       if (!state.live) return Promise.reject(new Error("Firebase 설정 전이라 구글 로그인은 아직 안 돼. 시험 로그인을 써 봐."));
-      return state.fb.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+      var p = new firebase.auth.GoogleAuthProvider();
+      p.setCustomParameters({ prompt: "select_account" });
+      return state.fb.auth.signInWithPopup(p).catch(function (e) {
+        /* 홈 화면 앱·인앱 브라우저처럼 팝업이 막히는 곳은 화면 전환 방식으로 */
+        if (e && /popup-blocked|operation-not-supported|cancelled-popup/.test(e.code || "")) return state.fb.auth.signInWithRedirect(p);
+        throw new Error(authMsg(e));
+      });
     },
     signInTest: function (name) {
       if (state.live) return Promise.reject(new Error("실제 로그인이 켜져 있어서 시험 로그인은 꺼져 있어."));
@@ -91,6 +118,9 @@
     },
     idToken: function () { return state.live && state.fb.auth.currentUser ? state.fb.auth.currentUser.getIdToken() : Promise.resolve(null); },
     migration: function () { return state.user ? lsGet("mt.migrated." + state.user.uid, null) : null; },
+    syncError: function () { return state.syncError || null; },
+    cloudCount: cloudCount,
+    sync: function () { return state.user ? migrate(state.user) : Promise.resolve(null); },
 
     /* 로그인 전 맛보기: 기기에 기록이 guestTrial 장 이상이면 로그인 필요 (라이브 홈에는 아직 안 붙임) */
     guestTrialLeft: function () {
@@ -103,13 +133,20 @@
     entitlements: function () {
       var empty = { credits: 0, decks: [], frames: [], backs: [] };
       if (!state.user) return Promise.resolve(empty);
-      if (!state.live) return Promise.resolve(lsGet("mt.ent.test." + state.user.uid, empty));
+      var t = lsGet("mt.ent.test." + state.user.uid, empty);
+      if (!state.live) return Promise.resolve(t);
       return state.fb.db.collection("entitlements").doc(state.user.uid).get()
-        .then(function (d) { var v = d.exists ? d.data() : {}; return { credits: v.credits || 0, decks: v.decks || [], frames: v.frames || [], backs: v.backs || [] }; });
+        .then(function (d) { return d.exists ? d.data() : {}; }, function () { return {}; })
+        .then(function (v) {
+          /* 승인 서버가 생기기 전 토스 테스트 결제분은 이 기기 '시험' 이용권으로 더해서 보여 줌 */
+          var u = function (a, b) { var o = (a || []).slice(); (b || []).forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o; };
+          return { credits: (v.credits || 0) + (t.credits || 0), decks: u(v.decks, t.decks), frames: u(v.frames, t.frames), backs: u(v.backs, t.backs) };
+        });
     },
     /* 시험 모드 전용: 승인 서버 없이 이 기기에만 이용권을 붙임 (실서비스에서는 호출 안 됨) */
     grantTest: function (item, orderId) {
-      if (state.live || !state.user) return Promise.reject(new Error("시험 모드에서만 돼."));
+      var C2 = window.MT_CONFIG || {};
+      if (!state.user || C2.confirmUrl || (C2.toss || {}).mode === "live") return Promise.reject(new Error("시험 모드에서만 돼."));
       var k = "mt.ent.test." + state.user.uid, e = lsGet(k, { credits: 0, decks: [], frames: [], backs: [], orders: [] });
       e.orders = e.orders || [];
       if (e.orders.indexOf(orderId) >= 0) return Promise.resolve(e);
