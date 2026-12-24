@@ -333,6 +333,18 @@ body.lock{overflow:hidden}
  box-shadow:0 0 60px 18px rgba(170,130,255,.45),0 0 160px 60px rgba(90,200,255,.18),inset -40px -60px 120px rgba(0,0,0,.65);opacity:0}
 .planet::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(-14deg,rgba(255,255,255,0) 0 18px,rgba(255,230,255,.07) 18px 26px,rgba(255,255,255,0) 26px 46px);mix-blend-mode:screen}
 .planet::after{content:"";position:absolute;left:-18%;right:-18%;top:44%;height:12%;border-radius:50%;border:2px solid rgba(243,220,154,.55);box-shadow:0 0 18px rgba(243,220,154,.35);transform:rotate(-10deg)}
+/* 메이저 카드 공개: 더 강한 금빛 연출 */
+.burst.major{background:repeating-conic-gradient(from 0deg,rgba(255,226,140,.26) 0 4deg,transparent 4deg 12deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%)}
+.burst.major.on{animation:rays 9s linear infinite}
+.big.charge .tl{animation:charge .5s ease-in-out infinite alternate}
+@keyframes charge{0%{filter:drop-shadow(0 0 10px rgba(243,220,154,.5))}100%{filter:drop-shadow(0 0 38px rgba(255,226,140,1)) brightness(1.15)}}
+.mj-banner{position:absolute;left:0;right:0;top:9%;z-index:9;text-align:center;pointer-events:none;color:#fff1c4;text-shadow:0 0 18px rgba(243,220,154,.9),0 0 50px rgba(155,107,255,.7);opacity:0}
+.mj-banner small{display:block;font-size:12px;letter-spacing:.42em;color:#f3dc9a;margin-bottom:6px}
+.mj-banner b{display:block;font-size:clamp(30px,9vw,52px);font-weight:800;letter-spacing:.04em}
+.mj-banner.on{animation:mjIn 2.2s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes mjIn{0%{opacity:0;transform:scale(1.6);filter:blur(8px)}18%{opacity:1;transform:scale(1);filter:none}72%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-6px,2px)}40%,60%{transform:translate(6px,-1px)}}
 .planet.on{animation:planetUp 2.4s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes planetUp{0%{opacity:0;transform:translate(-50%,6%)}100%{opacity:.95;transform:translate(-50%,-22%)}}
 .moon{position:absolute;z-index:1;pointer-events:none;width:min(16vw,110px);aspect-ratio:1;border-radius:50%;right:9%;top:16%;background:radial-gradient(circle at 35% 30%,#fff4d6,#e2bd62 35%,#7a5a1e 75%,#2a1d07);box-shadow:0 0 30px 6px rgba(243,220,154,.35);opacity:0}
@@ -737,7 +749,7 @@ function open(tp,fr){runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textCo
  R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"카드를 좌우로 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small>";
  rit.hidden=false;bgA=pickSky(-1);bgB=pickSky(bgA);setBg(SKY[bgA],0);TRAIL.forEach(function(u){loadImg(u).catch(function(){})});document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();intro()}
 function close(){clearPlanet();runId++;rit.hidden=true;document.body.classList.remove("lock");ritSky.stop();gateSky.start();clearBig();phase="idle"}
-function clearBig(){var b=document.querySelector(".big");if(b)b.remove();burst.style.opacity="";var po=R$("rPost");if(po)po.remove();var pc=rit.querySelector(".p-cue");if(pc)pc.remove();rit.classList.remove("leave");burst.classList.remove("on");rev.hidden=true;wrap.style.opacity="";wrap.style.transition="";wrap.style.transform="";ring.classList.remove("dim","pull")}
+function clearBig(){var b=document.querySelector(".big");if(b)b.remove();burst.style.opacity="";var po=R$("rPost");if(po)po.remove();var pc=rit.querySelector(".p-cue");if(pc)pc.remove();rit.classList.remove("leave");burst.classList.remove("on","major");rit.classList.remove("shake");rit.querySelectorAll(".mj-banner").forEach(function(e){e.remove()});rev.hidden=true;wrap.style.opacity="";wrap.style.transition="";wrap.style.transform="";ring.classList.remove("dim","pull")}
 document.addEventListener("click",function(e){var o=e.target.closest("[data-open]");if(o){e.preventDefault();dive(o.dataset.open,"")}var f=e.target.closest("[data-focus]");if(f){setTimeout(function(){var i=document.getElementById(f.dataset.focus);i&&i.focus({preventScroll:true})},500)}});
 R$("rX").onclick=close;
 function pkUI(){rit.querySelectorAll("[data-pk]").forEach(function(b){b.classList.toggle("on",b.dataset.pk===PACK);b.setAttribute("aria-pressed",b.dataset.pk===PACK)})}pkUI();
@@ -798,8 +810,10 @@ function warpFx(ms){if(still)return;var cv=document.createElement("canvas");cv.c
   requestAnimationFrame(f)})(t0)}
 function arrive(){clearPlanet();if(still)return;var p=document.createElement("div");p.className="planet";var m=document.createElement("div");m.className="moon";rit.appendChild(p);rit.appendChild(m);void p.offsetWidth;p.classList.add("on");m.classList.add("on")}
 function clearPlanet(){rit.querySelectorAll(".planet,.moon").forEach(function(e){e.remove()})}
+function majorFx(W,ty,bh,c){if(still)return;var cy=ty+bh/2;setTimeout(function(){flashAt(W/2,cy);sparks(W/2,cy)},140);setTimeout(function(){sparks(W/2,cy)},320);shock(W/2,cy,3);rit.classList.remove("shake");void rit.offsetWidth;rit.classList.add("shake");if(navigator.vibrate)try{navigator.vibrate([40,40,60,40,90])}catch(_){}
+ var bn=document.createElement("div");bn.className="mj-banner";bn.innerHTML="<small>MAJOR ARCANA · 메이저 카드</small><b>"+esc(c.n||"")+"</b>";rit.appendChild(bn);void bn.offsetWidth;bn.classList.add("on");setTimeout(function(){bn.remove()},2400)}
 function drop(i){phase="reveal";
- var el=els[i],r2=el.getBoundingClientRect(),idx=deck[i],isRev=REV&&Math.random()<.3,c=CARDS[idx]||{n:"카드 "+idx,e:"",a:"",r:"",d:"",dr:""};
+ var el=els[i],r2=el.getBoundingClientRect(),idx=/[?&]major=1/.test(location.search)?deck[i]%22:deck[i],MJ=idx<22,XB=MJ&&!still?700:0,isRev=REV&&Math.random()<.3,c=CARDS[idx]||{n:"카드 "+idx,e:"",a:"",r:"",d:"",dr:""};
  var W=innerWidth,H=innerHeight,bw=Math.min(W*.56,(H*.56)*240/412,300),bh=bw*412/240;
  var b=document.createElement("div");b.className="big";b.style.width=bw+"px";b.style.height=bh+"px";b.style.setProperty("--s",1);
  b.style.setProperty("--bw",bw+"px");b.innerHTML='<div class="fl"><div class="tl"><div class="in"><div class="bk" style="background-image:'+backURL.replace(/"/g,"&quot;")+';background-size:100% 100%"></div><div class="fc"><div class="frm"></div><div class="art"><img src="'+C+idx+'.webp" alt="'+c.n+'"'+(isRev?' class="rev"':'')+' decoding="async"></div><div class="plate"><b>'+c.n+'</b><i>'+(c.e||"").toUpperCase()+(isRev?" · 역방향":"")+'</i></div><div class="gl"></div></div></div></div></div>';
@@ -822,13 +836,15 @@ function drop(i){phase="reveal";
   b.animate([{transform:T(tx,yb,kb)},{transform:T(tx,ty,1)}],{duration:still?1:1700,easing:"cubic-bezier(.2,.75,.2,1)",fill:"forwards"});
   inn.animate([{transform:"rotateY(0deg)"},{transform:"rotateY(1260deg)"}],{duration:still?1:1700,easing:"cubic-bezier(.25,.1,.15,1)",fill:"forwards"});
  },WP+620);
- later(function(){                                               /* 공개: 펑 (그대로) */
+ if(XB)later(function(){b.classList.add("charge");buzz([10,60,10,60,10,60])},WP+2320-XB+120);   /* 메이저: 공개 전 금빛 모으기 */
+ later(function(){                                               /* 공개: 펑 (메이저는 더 세게) */
+  if(MJ){b.classList.remove("charge");burst.classList.add("major");majorFx(W,ty,bh,c)}
   burst.classList.add("on");flashAt(W/2,ty+bh/2);
   if(!still)b.querySelector(".tl").animate([{scale:1},{scale:1.1,offset:.3},{scale:.98,offset:.65},{scale:1}],{duration:680,easing:"cubic-bezier(.2,.8,.2,1)"});
   sparks(W/2,ty+bh/2);b.classList.add("glint");shock(W/2,ty+bh/2,2);if(navigator.vibrate)try{navigator.vibrate([20,40,30])}catch(_){}
- },WP+2320);
+ },WP+2320+XB);
 
- later(function(){showPost(b,ty,bh,idx,isRev,c)},WP+2810)}
+ later(function(){showPost(b,ty,bh,idx,isRev,c)},WP+2810+XB+(MJ?900:0))}
 function showPost(b,ty,bh,idx,isRev,c){
  var tl=b.querySelector(".tl"),gl=b.querySelector(".gl");function tiltTo(x,y){var r=b.getBoundingClientRect(),nx=(x-(r.left+r.width/2))/r.width,ny=(y-(r.top+r.height/2))/r.height;nx=Math.max(-1,Math.min(1,nx));ny=Math.max(-1,Math.min(1,ny));tl.style.transform="rotateY("+(nx*10).toFixed(2)+"deg) rotateX("+(-ny*8).toFixed(2)+"deg)";gl.style.setProperty("--gx",(50-nx*40)+"%");gl.style.setProperty("--gy",(40-ny*40)+"%")}
  if(!still){rit.addEventListener("pointermove",function(e){if(phase==="reveal")tiltTo(e.clientX,e.clientY)});rit.addEventListener("pointerleave",function(){tl.style.transform=""})}var tp=TOP[topic],line=topic!=="today"&&tp&&tp.up?(isRev?tp.rev:tp.up):"",kw=String(isRev?c.r:c.a).split(/,\s*/).filter(Boolean);
