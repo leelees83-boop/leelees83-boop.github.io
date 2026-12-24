@@ -284,6 +284,7 @@ body.lock{overflow:hidden}
 .big .tl{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .big .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.25,.8,.2,1)}
 .big.flip .in{transform:rotateY(180deg)}
+.big.travel .bk{box-shadow:0 0 0 2px rgba(255,241,196,.9),0 0 60px 16px rgba(243,220,154,.55),0 30px 60px rgba(0,0,0,.6)}
 .big .bk,.big .fc{position:absolute;inset:0;border-radius:calc(14px / var(--s,1));backface-visibility:hidden;-webkit-backface-visibility:hidden;background-size:cover;background-position:center;box-shadow:0 0 0 2px rgba(243,220,154,.7),0 0 calc(50px / var(--s,1)) calc(10px / var(--s,1)) rgba(243,220,154,.45),0 calc(30px / var(--s,1)) calc(60px / var(--s,1)) rgba(0,0,0,.6)}
 .big .bk{transform:translateZ(1px)}
 .big .fc{transform:rotateY(180deg) translateZ(1px);background:radial-gradient(120% 80% at 50% 30%,#2a1c58,#0d0920);overflow:hidden}
@@ -695,6 +696,7 @@ document.getElementById("tileFrame").innerHTML='<span style="display:flex;gap:6%
 var R$=function(id){return document.getElementById(id)};
 var rit=R$("ritual"),wrap=R$("ringWrap"),ring=R$("ring3"),guide=R$("rGuide"),flash=R$("flash"),burst=R$("burst"),rev=R$("reveal");
 var CARDS=(window.SITE&&SITE.cards)||[],TOP=(window.SITE&&SITE.topics)||{};
+var RB=null,RBbusy=0;function bakeBack(){var d=Math.min(2,devicePixelRatio||1),w=Math.round(G.cw*d),h=Math.round(G.ch*d);if(!w||!h||(RB&&RB.w===w)||RBbusy===w)return;RBbusy=w;var im=new Image();im.onload=function(){try{var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);c.toBlob(function(b){RBbusy=0;if(!b)return;if(RB)URL.revokeObjectURL(RB.u);RB={w:w,u:URL.createObjectURL(b)};if(DECK!=="dalbit")els.forEach(function(e){e.style.backgroundImage="url('"+RB.u+"')"})},"image/png")}catch(_){RBbusy=0}};im.onerror=function(){RBbusy=0};im.src=backURL.slice(5,-2)}
 var N=78,backURL="url('data:image/svg+xml,"+encodeURIComponent(backHD()).replace(/'/g,"%27")+"')";
 var REV=/[?&]rev=1(&|$)/.test(location.search);
 /* 배경: 전반·후반은 밤하늘 4장 중 무작위(서로 다르게), 카드를 뽑는 순간엔 별 궤적 2장 중 무작위 */
@@ -714,7 +716,8 @@ function geo(){var W=innerWidth,H=innerHeight,m=W<720;G.m=m;G.W=W;G.H=H;
  G.ch=m?Math.min(H*.29,W*.56):Math.min(H*.28,W*.14);G.cw=G.ch/DAR();G.cx=W/2;G.cy=H*.4;G.step=360/N;
  /* 360도 원: 화면엔 아래쪽 약 90도만, 위쪽에 원 가운데가 살짝 보이게. 카드 바깥 끝 간격이 손가락으로 찍을 만큼 */
  G.R=m?Math.max(W*.86,N*30/(2*Math.PI)):Math.min(Math.max(W*.36,H*.5),H*.62);G.wx=W/2;G.wy=Math.min(H*.12,H*.5-G.R*.25);G.wy=H*(m?.47:.56)-G.R;G.R0=Math.min(W,H)*(m?.32:.26);G.zz=G.ch*.075;
- for(var i=0;i<N;i++){var s=els[i].style;s.backgroundImage=DECK==="dalbit"?"url('"+DK+"back.webp')":backURL;s.backgroundSize=DECK==="dalbit"?"cover":"";s.width=G.cw+"px";s.height=G.ch+"px";s.left="0";s.top="0";s.setProperty("--rr",(G.cw*.065).toFixed(1)+"px")}
+ var bgU=DECK==="dalbit"?"url('"+DK+"back-ring.webp')":(RB?"url('"+RB.u+"')":backURL);bakeBack();
+ for(var i=0;i<N;i++){var s=els[i].style;s.backgroundImage=bgU;s.backgroundSize=DECK==="dalbit"?"cover":"";s.width=G.cw+"px";s.height=G.ch+"px";s.left="0";s.top="0";s.setProperty("--rr",(G.cw*.065).toFixed(1)+"px")}
  var g=G.ch*2.6;glow.style.width=g+"px";glow.style.height=g+"px";
  var hr=(G.R-G.ch*.6)*2*.96;ring.style.setProperty("--vd",((G.R+G.ch*.75)*2).toFixed(0)+"px");hub.style.width=hr+"px";hub.style.height=hr+"px";hub.style.left=(-hr/2)+"px";hub.style.top=(-hr/2)+"px";var gy=Math.max(70,Math.min(G.wy+hr/2*.78,G.H*.32));grip.style.left=G.wx+"px";grip.style.top=gy+"px";
  seal.style.width=(G.cw*1.12)+"px";seal.style.height=(G.ch*.2)+"px";seal.style.fontSize=(G.ch*.07)+"px"}
@@ -826,11 +829,16 @@ function fire(i){if(phase!=="choose")return;grip.classList.add("used");hub.class
 function sparks(x,y){if(still)return;for(var j=0,nS=G.m?18:28;j<nS;j++){var sp=document.createElement("i");sp.className="spark";rit.appendChild(sp);var A=Math.random()*6.283,D=90+Math.random()*Math.min(innerWidth,innerHeight)*.45,sz=.5+Math.random();
   sp.animate([{transform:"translate("+x+"px,"+y+"px) scale("+sz+")",opacity:1},{transform:"translate("+(x+Math.cos(A)*D)+"px,"+(y+Math.sin(A)*D)+"px) scale(0)",opacity:0}],{duration:700+Math.random()*500,easing:"cubic-bezier(.1,.7,.2,1)",fill:"forwards"}).onfinish=function(){this.effect.target.remove()}}}
 function warpFx(ms){if(still)return;var cv=document.createElement("canvas");cv.className="warpfx";rit.appendChild(cv);var dp=Math.min(1.5,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dp;cv.height=H*dp;var x=cv.getContext("2d");x.setTransform(dp,0,0,dp,0,0);x.lineCap="round";
- /* 아래(폰 하단) 방향 워프: 별빛 줄기가 아래로 쏟아지며 점점 빨라짐 */
- var St=[];for(var i=0;i<(G.m?150:240);i++)St.push({x:Math.random()*W,y:Math.random()*H,d:Math.random(),w:.5+Math.random()*1.4,c:Math.random()<.22});
+ /* 앞으로 날아가는 워프: 별이 가운데(카드 뒤)에서 생겨 화면 가장자리로 스쳐 지나감. 카드는 우리와 같이 가운데 머묾 */
+ var cx0=W/2,cy0=H*.47,F=Math.max(W,H)*.9,St=[],n=G.m?160:260;function spawn(s,far){s.a=Math.random()*6.283;s.r=8+Math.random()*Math.min(W,H)*.12;s.z=far?.25+Math.random()*.75:1;s.pz=s.z;s.c=Math.random()<.2;s.w=.6+Math.random()*1.2;return s}
+ for(var i=0;i<n;i++)St.push(spawn({},false));St.forEach(function(s){s.z=.05+Math.random()*.95;s.pz=s.z});
  var t0=performance.now(),last=t0;(function f(now){var t=(now-t0)/ms,dt=Math.max(0,Math.min(3,(now-last)/16.67));last=Math.max(last,now);if(t>=1){cv.remove();return}x.clearRect(0,0,W,H);
-  var ramp=t<.3?t/.3:1,ramp2=ramp*ramp,sp=(1.5+ramp2*34)*dt,al=Math.min(1,t*6)*(t>.85?1-(t-.85)/.15:1);x.globalAlpha=al;
-  for(var i=0;i<St.length;i++){var s=St[i],v=sp*(.45+s.d*1.1);s.y+=v;var L=4+v*(4+s.d*6);if(s.y-L>H){s.y=-Math.random()*H*.25;s.x=Math.random()*W}x.strokeStyle=s.c?"#f3dc9a":"#d6e4ff";x.lineWidth=s.w*(1+s.d);x.beginPath();x.moveTo(s.x,s.y-L);x.lineTo(s.x,s.y);x.stroke()}
+  var ramp=t<.35?t/.35:1,sp=(.004+ramp*ramp*.03)*dt,al=Math.min(1,t*5)*(t>.86?1-(t-.86)/.14:1),sh=ramp*2.2;x.globalAlpha=al;
+  var ox=cx0+(Math.random()-.5)*sh,oy=cy0+(Math.random()-.5)*sh;
+  for(var i=0;i<St.length;i++){var s=St[i];s.pz=s.z;s.z-=sp*(.6+s.w*.4);if(s.z<=.02){spawn(s,true);continue}
+   var k1=1/s.pz,k2=1/s.z,ca=Math.cos(s.a),sa=Math.sin(s.a),x1=ox+ca*s.r*k1,y1=oy+sa*s.r*k1,x2=ox+ca*s.r*k2,y2=oy+sa*s.r*k2;
+   if(x2<-40||x2>W+40||y2<-40||y2>H+40){spawn(s,true);continue}
+   x.strokeStyle=s.c?"#f3dc9a":"#d6e4ff";x.lineWidth=s.w*Math.min(3,.6+k2*.12);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()}
   requestAnimationFrame(f)})(t0)}
 function arrive(){clearPlanet();if(still)return;var p=document.createElement("div");p.className="planet";var m=document.createElement("div");m.className="moon";rit.appendChild(p);rit.appendChild(m);void p.offsetWidth;p.classList.add("on");m.classList.add("on")}
 function clearPlanet(){rit.querySelectorAll(".planet,.moon").forEach(function(e){e.remove()})}
@@ -845,14 +853,16 @@ function drop(i){phase="reveal";
  var wt=getComputedStyle(wrap).transform,cs=wt&&wt!=="none"?(new DOMMatrix(wt).a||1):1,ra=nang(A[i]+rot+R2[i]),k=G.cw*cs/bw,sx=r2.left+r2.width/2-bw/2,sy=r2.top+r2.height/2-bh/2,tx=W/2-bw/2,ty=Math.max(64,H*.44-bh/2),kb=.78,yb=Math.min(H*(G.m?.67:.64),H-bh*kb/2-20)-bh/2;
  function T(x,y,s,r){return "translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) scale("+s.toFixed(3)+")"+(r?" rotate("+r.toFixed(1)+"deg)":"")}
  var WP=3000,DV=720;          /* 1) 폰 아래쪽으로 광속 워프: 살짝 들렸다가 아래로 쏜살같이 빠져나감 (약 3초) */
- b.animate([{transform:T(sx,sy,k,ra)},{transform:T(sx,sy-26,k*1.06,ra*.5),offset:.22,easing:"cubic-bezier(.55,0,1,.45)"},{transform:T(sx+(tx-sx)*.3,H+bh*.2,k*1.12,0)}],{duration:still?1:DV,fill:"forwards"});
+ var yh=H*.47-bh*kb/2;          /* 워프 동안 카드가 머무는 자리: 화면 가운데 앞 */
+ b.animate([{transform:T(sx,sy,k,ra)},{transform:T(sx,sy+18,k*1.04,ra*.6),offset:.18,easing:"cubic-bezier(.3,0,.2,1)"},{transform:T(tx,yh,kb,0)}],{duration:still?1:DV,easing:"cubic-bezier(.2,.7,.2,1)",fill:"forwards"});
+ if(!still){var tlw=b.querySelector(".tl");later(function(){b.classList.add("travel");tlw.animate([{transform:"translate(0,0) rotate(0deg)"},{transform:"translate(-2px,1px) rotate(-.8deg)"},{transform:"translate(2px,-1px) rotate(.7deg)"},{transform:"translate(-1px,-2px) rotate(-.4deg)"},{transform:"translate(0,0) rotate(0deg)"}],{duration:420,iterations:Math.max(1,Math.round((WP-DV)/420)),easing:"ease-in-out"})},DV)}
  wrap.style.transition="opacity .45s";wrap.style.opacity="0";
  var inn=b.querySelector(".in");
  later(function(){buzz([30,60,30,60,30])},DV*.4);
  later(function(){flashAt(W/2,H*.12)},WP-110);
  later(function(){setBg(SKY[bgB],"arrive");arrive()},WP-140);   /* 워프 끝: 다른 행성 하늘로 도착 */
  later(function(){                                               /* 2) 워프 끝 → 위에서 아래로 툭 떨어져 착지 */
-  b.animate([{transform:T(tx,-bh*kb-60,kb,0),easing:"cubic-bezier(.45,0,1,.7)"},{transform:T(tx,yb+bh*kb*.07,kb*1.03,0),offset:.6,easing:"cubic-bezier(.2,.8,.3,1)"},{transform:T(tx,yb-bh*kb*.035,kb*.985,0),offset:.82,easing:"ease-in-out"},{transform:T(tx,yb,kb,0)}],{duration:still?1:620,fill:"forwards"});
+  b.classList.remove("travel");b.animate([{transform:T(tx,yh,kb,0)},{transform:T(tx,yh+(yb-yh)*.55,kb*1.07,0),offset:.45,easing:"cubic-bezier(.2,.8,.3,1)"},{transform:T(tx,yb-bh*kb*.02,kb*.99,0),offset:.8,easing:"ease-in-out"},{transform:T(tx,yb,kb,0)}],{duration:still?1:620,fill:"forwards"});
  },WP);
  later(function(){flashAt(W/2,yb+bh/2);buzz(22)},WP+380);
  later(function(){                                               /* 3) 착지 → 3바퀴 */
