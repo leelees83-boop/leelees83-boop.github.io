@@ -51,6 +51,21 @@
 
   function fc(c) { return DS && DS.fmtCells ? DS.fmtCells(c) : String(Math.round(c)); }
   /* 친구 초대: 링크로 가입한 친구 +10, 그 친구가 처음 뽑으면 나 +5 (서버 확인 붙기 전까지는 기록만 쌓임) */
+  /* 관리자(님) 모드: ?free=1 로 켠 기기에서만 보임. 이 기기 지갑만 바꿈 */
+  function adminCard() {
+    if (!DS || !DS.admin || !DS.admin.on()) return "";
+    if (!DS.admin.ok()) return '<div class="card adm"><b>관리자 모드</b><p class="sub">지금은 서버 지갑으로 로그인돼 있어서 여기선 안 바꿔. 서버 지갑은 서버에서만 바뀌어.</p></div>';
+    var s = DS.state(), cyc = s.cycle, cells = s.cells;
+    var steps = MOON.steps.map(function (x) { return '<button class="pill' + (cells >= x[1] && (MOON.steps[MOON.steps.indexOf(x) + 1] || [0, 1e9])[1] > cells ? " on" : "") + '" data-adm="cells" data-v="' + x[1] + '">' + x[0] + ' ' + x[1] + '</button>'; }).join("");
+    var nudge = [[-10, "-10칸"], [-1, "-1칸"], [1, "+1칸"], [10, "+10칸"]].map(function (x) { return '<button class="pill" data-adm="cells" data-v="' + Math.max(0, Math.min(180, cells + x[0])) + '">' + x[1] + '</button>'; }).join("");
+    var cols = MOON.colors.map(function (c, k) { return '<button class="pill' + (k === Math.min(cyc, 2) ? " on" : "") + '" data-adm="cycle" data-v="' + k + '">' + (k + 1) + '번째 · ' + c + '</button>'; }).join("");
+    return '<div class="card adm"><div class="row"><b>관리자 모드 · 이 기기만</b><span class="ok">켜짐</span></div>' +
+      '<div class="row"><span>달파편</span><b>' + DS.paid() + '개</b></div><button class="btn sm" data-adm="fill">달파편 10000개로 채우기</button>' +
+      '<p class="k2">달 칸 · 지금 ' + fc(cells) + '칸</p><div class="chips">' + steps + '</div><div class="chips">' + nudge + '</div>' +
+      '<p class="k2">달 색</p><div class="chips">' + cols + '</div>' +
+      '<div class="chips"><button class="pill" data-adm="seen">승급 연출 다시 안 보게</button><a class="pill" href="/hanbam-tarot/moon.html">내 달 보기</a></div>' +
+      '<p class="note" style="margin:8px 0 0">끄기: 주소 끝에 ?free=0. 끄면 이 기기 시험 지갑의 유료 달파편이 0이 돼.</p></div>';
+  }
   function inviteCard() {
     var u = window.MTAuth && MTAuth.user(), link = u && DS && DS.invite ? DS.invite.link(u.uid) : "";
     return '<div class="card invite"><b>친구 초대하고 달파편 받기</b><p class="sub" style="margin:4px 0 10px">내 링크로 친구가 가입하면 친구에게 유료 달파편 ' + (DS ? DS.INVITE_JOIN : 10) + '개, 그 친구가 카드를 처음 뽑으면 나에게 ' + (DS ? DS.INVITE_INVITER : 5) + '개. 같은 친구는 한 번만, 내 계정끼리는 안 돼.</p>' +
@@ -118,7 +133,7 @@
         '<div class="gauge"><i style="width:' + ms.pct + '%"></i></div><p class="mnote">쓴 만큼 차오르고 줄지 않아 · 보름달 다음엔 새 색의 달</p>' +
         '<div class="msteps">' + MOON.steps.map(function (s, i) { return '<div class="' + (i <= ms.idx ? "on" : "") + '">' + moonSvg(FR[i], MCOL[cyc], 26) + '<b>' + s[0] + '</b><small>' + s[1] + '칸</small></div>'; }).join("") + '</div>' +
         '<p class="mnote" style="margin-top:8px">보름달(180칸)이 뜨면 고민 노트를 간직할 수 있어. 다음 달은 ' + MOON.colors.join(" → ") + ' 순서로 다시 차올라.</p></div>';
-      return HERO + head("MY", "마이페이지") + top + moonCard + inviteCard() +
+      return HERO + head("MY", "마이페이지") + adminCard() + top + moonCard + inviteCard() +
         '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>유료 달파편</span></div><div class="stat"><b>' + freeDal() + '</b><span>무료 달파편</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>' +
         '<a class="btn" href="#dal" style="margin-top:12px">달 채우기</a>' +
         '<h2>소장 아이템</h2><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 없어. <a href="#shop">상점 가기</a></p>') + '</div>' +
@@ -210,6 +225,14 @@
     if (t.dataset.kind) { shopKind = t.dataset.kind; render(); return; }
     if (t.dataset.buy) { if (!MTAuth.user()) openLogin(t.dataset.buy); else location.href = "checkout.html?item=" + encodeURIComponent(t.dataset.buy); return; }
     if (t.dataset.act === "login") { openLogin(); return; }
+    if (t.dataset.adm && DS && DS.admin) {
+      var a = t.dataset.adm, v = t.dataset.v;
+      if (a === "fill") DS.admin.fill();
+      else if (a === "cells") DS.admin.setCells(v);
+      else if (a === "cycle") DS.admin.setCycle(v);
+      else if (a === "seen") DS.admin.seenNow();
+      toast("관리자: 바꿨어"); render(); return;
+    }
     if (t.dataset.act === "invcopy") {
       var lk = t.dataset.link, sh = { title: "한밤타로", text: "한밤타로에서 오늘의 카드 뽑아 봐. 이 링크로 가입하면 달파편 10개를 받아.", url: lk };
       if (navigator.share) navigator.share(sh).catch(function () {});

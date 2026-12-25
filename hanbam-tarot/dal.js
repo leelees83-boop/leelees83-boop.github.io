@@ -133,6 +133,27 @@
     },
     resetTest: function () { if (!isTest() || remote()) return false; lsSet(KEY, K.blank(Date.now())); return true; }
   };
+  /* ── 관리자(님) 모드 ── 주소 끝 ?free=1 한 번 → 이 기기에서만 켜짐, ?free=0 → 꺼짐.
+     이 기기 모드 지갑만 바꿈. 서버 지갑(Firestore)은 절대 안 건드림. 실제 판매 전에 지울 것 */
+  var ADMIN_DAL = 10000;
+  function adminOn() { try { return localStorage.getItem("mt.nolimit") === "1"; } catch (e) { return false; } }
+  function fire() { try { window.dispatchEvent(new CustomEvent("mt:dal-sync")); } catch (e) {} }
+  (function () {
+    var m = /[?&]free=([01])/.exec(location.search); if (!m) return;
+    try {
+      if (m[1] === "1") localStorage.setItem("mt.nolimit", "1");
+      else { localStorage.removeItem("mt.nolimit"); var s = lsGet(KEY, null); if (s && s.adminInit) { s.paid = 0; delete s.adminInit; lsSet(KEY, s); } }
+    } catch (e) {}
+  })();
+  D.admin = {
+    on: adminOn,
+    ok: function () { return adminOn() && !remote(); },
+    fill: function (n) { if (!D.admin.ok()) return false; var s = loadLocal(); s.paid = n == null ? ADMIN_DAL : Math.max(0, Math.floor(n)); s.adminInit = s.adminInit || Date.now(); save(s); fire(); return true; },
+    setCells: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cells = Math.max(0, Math.min(C.FULL, +c || 0)); save(s); fire(); return true; },
+    setCycle: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cycle = Math.max(0, Math.min(C.COLORS.length - 1, +c || 0)); save(s); fire(); return true; },
+    seenNow: function () { if (!D.admin.ok()) return false; D.markSeen(); fire(); return true; }
+  };
+  if (adminOn()) { try { var s0 = loadLocal(); if (!s0.adminInit) { s0.paid = Math.max(s0.paid, ADMIN_DAL); s0.adminInit = Date.now(); lsSet(KEY, s0); } } catch (e) {} }
   D.invite.capture();
   /* 로그인 상태가 바뀌면: 서버 모드면 지갑 받아 오고, 초대 가입 보상 확인 */
   function hook() {
