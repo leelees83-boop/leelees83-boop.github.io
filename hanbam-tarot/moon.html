@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>내 달 · 밤하늘 · 한밤타로</title>
-<meta name="description" content="심화 리딩으로 자라는 내 달, 뽑은 카드마다 켜지는 밤하늘 별 78개.">
+<title>나의 달, 나의 밤하늘 · 한밤타로</title>
+<meta name="description" content="펼친 만큼 차오르는 나의 달, 뽑은 카드마다 하나씩 켜지는 별 78개.">
 <link rel="canonical" href="https://leelees83-boop.github.io/hanbam-tarot/moon.html">
 <meta name="theme-color" content="#0b0820">
 <link rel="manifest" href="manifest.webmanifest">
@@ -103,12 +103,12 @@ a{color:inherit}
   <div class="sea" id="sea"><div class="road" id="road"></div></div>
   <div id="lifeLayer"></div>
   <div class="moonwrap"><div class="halo"></div><button class="moonbtn" id="moonBtn" type="button" aria-label="내 달 · 눌러서 칸 보기"></button><div class="mbubble" id="mBubble" role="status"></div></div>
-  <p class="mnote" id="mNote">쓴 만큼 차오르고 줄지 않아 · 보름달 다음엔 새 색의 달</p>
+  <p class="mnote" id="mNote">펼친 만큼 차오르고, 줄지 않아 · 보름달 다음엔 새 빛깔의 달</p>
   <div class="tip" id="tip" role="status"></div>
 </main>
 <div class="side"><a class="gold" href="/hanbam-tarot/menu.html#reading">리딩 고르기</a><a href="/hanbam-tarot/menu.html#dal">달 채우기</a></div>
 
-<script src="/hanbam-tarot/content.js"></script>
+<script src="/hanbam-tarot/content.js?v=9"></script>
 <script src="/hanbam-tarot/config.js?v=6"></script>
 <script src="/hanbam-tarot/dalcore.js?v=1"></script><script src="/hanbam-tarot/dal.js?v=5"></script>
 <script>
@@ -173,8 +173,8 @@ var SH=$("stars"),TIP=$("tip");
 function fmt(t){var d=new Date(t);return (d.getMonth()+1)+"월 "+d.getDate()+"일"}
 pos.forEach(function(pt,i){var s=lit[i],b=document.createElement("button");b.type="button";b.className="star"+(s?" on":"");b.style.left=(pt[0]*100)+"%";b.style.top=(pt[1]*100)+"%";
  var lv=s?Math.min(4,s.n):0;if(s){b.style.setProperty("--s",(7+lv*2.5)+"px");b.style.setProperty("--g",(3+lv*2)+"px");b.style.setProperty("--d",(R()*4).toFixed(2)+"s")}
- var nm=(CARDS[i]&&CARDS[i].n)||("카드 "+i);b.setAttribute("aria-label",nm+(s?" · 켜짐":" · 아직 안 뽑음"));b.setAttribute("role","listitem");b.innerHTML="<i></i>";
- function show(){TIP.innerHTML="<b>"+nm+"</b><span>"+(s?fmt(s.first)+" 처음 뽑음 · "+s.n+"번"+(s.basic?" · 3장 리딩 "+s.basic+"번":"")+(s.deep?" · 7장 심화 "+s.deep+"번":""):"아직 안 뽑음")+"</span>";var r=b.getBoundingClientRect(),W=innerWidth;TIP.style.left=Math.max(80,Math.min(W-80,r.left+r.width/2))+"px";TIP.style.top=(r.bottom)+"px";TIP.classList.add("on");b.classList.add("hot")}
+ var nm=(CARDS[i]&&CARDS[i].n)||("카드 "+i);b.setAttribute("aria-label",nm+(s?" · 켜짐":" · 아직 잠든 별"));b.setAttribute("role","listitem");b.innerHTML="<i></i>";
+ function show(){TIP.innerHTML="<b>"+nm+"</b><span>"+(s?fmt(s.first)+" 처음 뽑음 · "+s.n+"번"+(s.basic?" · 3장 리딩 "+s.basic+"번":"")+(s.deep?" · 7장 심화 "+s.deep+"번":""):"아직 잠든 별")+"</span>";var r=b.getBoundingClientRect(),W=innerWidth;TIP.style.left=Math.max(80,Math.min(W-80,r.left+r.width/2))+"px";TIP.style.top=(r.bottom)+"px";TIP.classList.add("on");b.classList.add("hot")}
  function hide(){TIP.classList.remove("on");b.classList.remove("hot")}
  b.addEventListener("mouseenter",show);b.addEventListener("mouseleave",hide);b.addEventListener("focus",show);b.addEventListener("blur",hide);
  b.addEventListener("click",function(){show();clearTimeout(b._t);b._t=setTimeout(hide,2600)});

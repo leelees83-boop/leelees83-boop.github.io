@@ -53,7 +53,7 @@
     /* 이번 달 통계 한 줄 */
     var mon = all.filter(function (r) { return r.date.slice(0, 7) === ym; });
     if (!mon.length) {
-      stat.innerHTML = '<p class="statline">이 달에는 아직 뽑은 카드가 없어. <a href="./#draw">오늘의 카드 뽑기</a></p>';
+      stat.innerHTML = '<p class="statline">이 달엔 아직 만난 카드가 없어. 오늘 밤의 첫 장을 기다리고 있어. <a href="./#draw">오늘 밤의 한 장 만나기</a></p>';
     } else {
       var cnt = {}, sc = {};
       mon.forEach(function (r) { cnt[r.card] = (cnt[r.card] || 0) + 1; var s = suit(r.card); sc[s] = (sc[s] || 0) + 1; });

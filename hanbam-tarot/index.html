@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <link rel="canonical" href="https://leelees83-boop.github.io/hanbam-tarot/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>한밤타로 · 오늘의 카드 한 장</title>
-<meta name="description" content="하루에 한 장, 오늘의 타로 카드를 뽑아 보세요. 친구 대신 뽑아서 카드 이미지로 보내 줄 수도 있어요.">
+<title>한밤타로 · 오늘 밤, 나에게 온 한 장</title>
+<meta name="description" content="잠들기 전, 오늘 밤의 타로 한 장을 만나 봐. 소중한 사람을 떠올리며 대신 뽑아 카드로 건넬 수도 있어.">
 <meta property="og:title" content="한밤타로 · 오늘의 카드 한 장">
-<meta property="og:description" content="하루에 한 장, 오늘의 타로 카드를 뽑아 보세요. 친구 대신 뽑아서 카드 이미지로 보내 줄 수도 있어요.">
+<meta property="og:description" content="잠들기 전, 오늘 밤의 타로 한 장을 만나 봐. 소중한 사람을 떠올리며 대신 뽑아 카드로 건넬 수도 있어.">
 <meta property="og:image" content="https://leelees83-boop.github.io/hanbam-tarot/assets/tile-major.webp?v=6536eb5c">
 <link rel="manifest" href="/hanbam-tarot/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/hanbam-tarot/icon-192.png">
@@ -600,10 +600,10 @@ body.lock{overflow:hidden}
     <picture class="hero-art"><source media="(min-width:720px)" srcset="/hanbam-tarot/assets/brand/hero-pc-1280.webp 1280w, /hanbam-tarot/assets/brand/hero-pc-1920.webp 1920w" sizes="(min-width:720px) min(100vw, 142svh)"><img src="/hanbam-tarot/assets/brand/hero-m-720.webp" srcset="/hanbam-tarot/assets/brand/hero-m-720.webp 720w, /hanbam-tarot/assets/brand/hero-m-1200.webp 1200w" sizes="100vw" alt="한밤타로 — 후드를 쓴 소녀와 검은 고양이" width="1200" height="800" fetchpriority="high"></picture>
     <h1 class="sr">한밤타로 · 오늘의 운명, 한 장에 담다</h1>
     <div class="enter"><div class="enter-card" id="gEnterCard" aria-hidden="true"></div><button class="pill gold enter-btn" type="button" data-open="today">우주로 들어가기 ✦</button></div>
-    <div class="ctas" hidden><button class="pill gold" type="button" id="gFrBtn">친구 뽑아 주기 ✦</button><button class="pill ghost" type="button" data-open="today">내 카드 뽑기</button></div>
+    <div class="ctas" hidden><button class="pill gold" type="button" id="gFrBtn">친구에게 별 건네기 ✦</button><button class="pill ghost" type="button" data-open="today">나의 한 장 만나기</button></div>
     <form class="gfr" id="gFr" hidden autocomplete="off"><input id="gName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">우주로 들어가기 ✦</button></form>
   </div>
-  <div class="scroll-cue" aria-hidden="true"><b>내리면 바로 우주로 들어가</b>SCROLL<i></i></div>
+  <div class="scroll-cue" aria-hidden="true"><b>살짝 내리면 밤하늘로 들어가</b>SCROLL<i></i></div>
 </section>
 
 <div class="ticker" aria-hidden="true"><span id="tick"></span></div>
@@ -612,10 +612,10 @@ body.lock{overflow:hidden}
   <div class="wrap fr-grid">
     <div>
       <p class="kick">FOR YOUR FRIEND</p>
-      <h2 id="h-fr" style="margin:6px 0 0;font-size:clamp(30px,4.6vw,58px);line-height:1.06;font-weight:900;letter-spacing:-.035em">친구에게<br>오늘의 점을 쳐 줘</h2>
-      <p class="lead" style="margin:12px 0 0">이름만 넣으면 내가 대신 카드를 뽑아 줄 수 있어. 결과는 예쁜 카드 이미지로 만들어서 바로 보내.</p>
-      <div class="steps3"><div><b>01</b><span>친구 이름 넣기</span></div><div><b>02</b><span>대신 한 장 뽑기</span></div><div><b>03</b><span>카드 이미지 보내기</span></div></div>
-      <form class="fr-form" id="frForm" autocomplete="off"><input id="frName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">대신 뽑아 주기 ✦</button></form>
+      <h2 id="h-fr" style="margin:6px 0 0;font-size:clamp(30px,4.6vw,58px);line-height:1.06;font-weight:900;letter-spacing:-.035em">친구에게<br>별 하나를 건네 줘</h2>
+      <p class="lead" style="margin:12px 0 0">떠오르는 이름 하나면 돼. 그 사람을 생각하며 대신 한 장을 뽑고, 예쁜 카드로 만들어 건네줄게.</p>
+      <div class="steps3"><div><b>01</b><span>떠오르는 이름 적기</span></div><div><b>02</b><span>그 사람 몫의 한 장</span></div><div><b>03</b><span>별빛 카드로 건네기</span></div></div>
+      <form class="fr-form" id="frForm" autocomplete="off"><input id="frName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">그 사람 몫으로 뽑기 ✦</button></form>
       <p class="fr-left" aria-live="polite"></p><p class="fr-note">이름은 이 기기와 보내는 링크에만 들어가.</p>
     </div>
     <div class="fr-mock" aria-hidden="true"><span class="tag">보내는 이미지 예시</span><canvas id="frMock" width="540" height="960"></canvas></div>
@@ -625,7 +625,7 @@ body.lock{overflow:hidden}
 <!-- 2. 아이템 -->
 <section class="sec shop" id="shop" aria-labelledby="h-shop">
   <div class="wrap">
-    <div class="shop-top"><div><p class="kick">DECK · 예시</p><h2 id="h-shop">나만의 덱을<br>꾸며 봐</h2><p>카드팩, 테두리, 카드 뒷면. 뽑을 때마다 내 스타일로. 카드 그림은 심사를 거친 작가 덱만 들어와.</p></div></div>
+    <div class="shop-top"><div><p class="kick">DECK · 예시</p><h2 id="h-shop">나만의 밤을<br>꾸며 봐</h2><p>카드팩, 테두리, 카드 뒷면. 뽑을 때마다 나다운 밤으로. 카드 그림은 심사를 거친 작가 덱만 들어와.</p></div></div>
     <p class="note">※ 덱·꾸미기는 준비 중이야. 이름·가격은 예시고, <a href="/hanbam-tarot/menu.html#shop" class="keep">달 채우기</a>에서 시험 결제를 해 볼 수 있어(테스트 모드, 실제 돈 안 나감).</p>
     <div class="duo">
       <a class="tile" href="#" data-deck="dalbit" data-open="today"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#2a2350,#0a0818)" id="tilePack"></span><span class="cap"><p>새로 나온 덱 · 78장</p><h3>달빛하루</h3><span class="pl">이 덱으로 뽑기</span></span></a>
@@ -670,7 +670,7 @@ body.lock{overflow:hidden}
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 점"></div>
 <footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로<br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.</p></footer>
 
-<script src="/hanbam-tarot/content.js" defer></script><script src="/hanbam-tarot/store.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dalcore.js?v=1" defer></script><script src="/hanbam-tarot/dal.js?v=5" defer></script><script src="/hanbam-tarot/auth.js?v=7" defer></script>
+<script src="/hanbam-tarot/content.js?v=9" defer></script><script src="/hanbam-tarot/store.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dalcore.js?v=1" defer></script><script src="/hanbam-tarot/dal.js?v=5" defer></script><script src="/hanbam-tarot/auth.js?v=7" defer></script>
 <script>
 addEventListener("DOMContentLoaded",function(){
 var C="/hanbam-tarot/assets/card/";
@@ -754,7 +754,7 @@ function backHD(){var W=240,H=412,cx=120,cy=206,P=function(n){return n.toFixed(2
 /* 대문: 은은하게 빛나는 카드 뒷면 */
 var gEC=document.getElementById("gEnterCard");if(gEC)gEC.innerHTML=backSVG(DEF);
 
-document.getElementById("tick").textContent=" 오늘의 카드 ✦ 애정운 ✦ 재물운 ✦ 일운 ✦ 관계운 ✦ 새 카드팩 ✦ 테두리 ✦ 카드 뒷면 ✦".repeat(8);
+document.getElementById("tick").textContent=" 오늘 밤의 한 장 ✦ 마음이 닿는 밤 ✦ 달빛이 모이는 곳 ✦ 꿈을 짓는 시간 ✦ 곁에 머무는 사람들 ✦ 새 카드팩 ✦ 테두리 ✦ 카드 뒷면 ✦".repeat(8);
 
 /* 뽑기 부채꼴 */
 
@@ -764,7 +764,7 @@ var packs=[
  {n:"별빛 스타터 팩",d:"메이저 카드 위주, 반짝이 효과",p:1000,cnt:"5장",g:"linear-gradient(160deg,#5b3fb0,#1c1430)",ic:"star",b:"new"},
  {n:"달의 정원 팩",d:"밤하늘 테마 일러스트",p:1500,cnt:"5장",g:"linear-gradient(160deg,#284b8f,#0e1a3a)",ic:"moon"},
  {n:"황금 태양 팩",d:"금박 한정 카드 확률 업",p:2500,cnt:"7장",g:"linear-gradient(160deg,#e0a73a,#8a4b0c)",ic:"sun",b:"hot"},
- {n:"벚꽃 연애 팩",d:"애정운 전용 카드 모음",p:1500,cnt:"5장",g:"linear-gradient(160deg,#f28bb0,#a2345e)",ic:"rose"},
+ {n:"벚꽃 연애 팩",d:"마음이 닿는 밤을 위한 카드 모음",p:1500,cnt:"5장",g:"linear-gradient(160deg,#f28bb0,#a2345e)",ic:"rose"},
  {n:"바다 소원 팩",d:"물의 컵 슈트 특별판",p:1500,cnt:"5장",g:"linear-gradient(160deg,#2fb3c7,#0b4a63)",ic:"wave"},
  {n:"고양이 마녀 팩",d:"귀여운 고양이 일러스트",p:2000,cnt:"5장",g:"linear-gradient(160deg,#3b3b3b,#111)",ic:"cat",b:"new"},
  {n:"신비의 눈 팩",d:"희귀 카드만 3장",p:3900,cnt:"3장",g:"linear-gradient(160deg,#7b2fa6,#250b3a)",ic:"eye"},
@@ -811,7 +811,7 @@ var R$=function(id){return document.getElementById(id)};
 var rit=R$("ritual"),wrap=R$("ringWrap"),ring=R$("ring3"),guide=R$("rGuide"),flash=R$("flash"),burst=R$("burst"),rev=R$("reveal");
 var CARDS=(window.SITE&&SITE.cards)||[],TOP=(window.SITE&&SITE.topics)||{};
 /* 달파편 리딩 (2026-12-25 v2): 리딩 고르기에서 달파편을 쓰고 넘어오면 ?reading=종류 로 바로 펼침 */
-[["light","가벼운 질문"],["basic","기본 리딩"],["deep","심화 리딩"]].forEach(function(x){TOP[x[0]]=TOP[x[0]]||{name:x[1]}});
+[["light","마음속 물음 하나"],["basic","밤에서 새벽까지"],["deep","일곱 별의 긴 이야기"]].forEach(function(x){TOP[x[0]]=TOP[x[0]]||{name:x[1]}});
 var RD=null;(function(){var m=location.search.match(/[?&]reading=(light|basic|deep)/);if(!m)return;try{var p=JSON.parse(sessionStorage.getItem("mt.reading")||"null");if(p&&p.type===m[1]&&Date.now()-p.ts<15*60000){RD=p;var q=sessionStorage.getItem("mt.sit");if(q&&q!=="today"&&TOP[q]&&TOP[q].up)RD.sit=q}sessionStorage.removeItem("mt.sit")}catch(_){}history.replaceState(null,"",location.pathname);if(RD)setTimeout(function(){dive(RD.type,"")},700)})();
 var SPREAD={basic:["지나온 밤","지금의 달","다가올 새벽"],deep:["지나온 밤","지금의 달","다가올 새벽","조언","숨은 변수","걸림돌","최종 흐름"]};
 /* 78장 풀이 (대표님 파일 2026-12-25): readings78.json, 사이트 카드 번호 순서. 뽑기 들어갈 때 미리 받아 둠 */
@@ -962,7 +962,7 @@ function coast(){if(spinOn)return;spinOn=true;var id=runId,last=performance.now(
  if(!settle){var a=(FR+DRAG*Math.abs(vel))*dt;if(Math.abs(vel)<=a+.35){settle=true}else vel-=Math.sign(vel)*a}
  if(settle){var tg=Math.round(rot/G.step)*G.step,df=tg-rot;vel+=df*.06*dt;vel*=Math.pow(.8,dt);if(Math.abs(df)<.03&&Math.abs(vel)<.02){rot=tg;spin();spinOn=false;return}}
  rot+=vel*dt;spin();tickCheck();requestAnimationFrame(f)})(last)}
-function open(tp,fr){runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textContent=friend?friend+"님 대신 뽑는 중":((TOP[topic]&&TOP[topic].name)||"오늘의 카드")+(RD&&RD.type===topic&&RD.sit?" · "+TOP[RD.sit].name:"");
+function open(tp,fr){runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textContent=friend?friend+"님을 떠올리며 뽑는 중":((TOP[topic]&&TOP[topic].name)||"오늘의 카드")+(RD&&RD.type===topic&&RD.sit?" · "+TOP[RD.sit].name:"");
  deck=Array.from({length:N},function(_,i){return i});for(var i=N-1;i>0;i--){var j=Math.random()*(i+1)|0,t=deck[i];deck[i]=deck[j];deck[j]=t}
  els.forEach(function(x){x.style.visibility="";x.classList.remove("lift","pk");delete x.dataset.used});
  R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small>";
@@ -1101,10 +1101,10 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  var tl=b.querySelector(".tl"),gl=b.querySelector(".gl");function tiltTo(x,y){var r=b.getBoundingClientRect(),nx=(x-(r.left+r.width/2))/r.width,ny=(y-(r.top+r.height/2))/r.height;nx=Math.max(-1,Math.min(1,nx));ny=Math.max(-1,Math.min(1,ny));tl.style.transform="rotateY("+(nx*10).toFixed(2)+"deg) rotateX("+(-ny*8).toFixed(2)+"deg)";gl.style.setProperty("--gx",(50-nx*40)+"%");gl.style.setProperty("--gy",(40-ny*40)+"%")}
  if(!still){rit.addEventListener("pointermove",function(e){if(phase==="reveal")tiltTo(e.clientX,e.clientY)});rit.addEventListener("pointerleave",function(){tl.style.transform=""})}var tp=TOP[topic],line=topic!=="today"&&tp&&tp.up?(isRev?tp.rev:tp.up):"",kw=String(isRev?c.r:c.a).split(/,\s*/).filter(Boolean);
  var po=document.createElement("div");po.className="post";po.id="rPost";
- var sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님의 오늘 카드':((tp&&tp.name)||"오늘의 카드"))+' · 카드의 상징</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div><p class="desc">'+esc((isRev?c.dr:c.d)||"")+'</p>'+(line?'<p class="one">'+esc(line)+'</p>':'<p class="one">'+esc(isRev?S1.rev:S1.up)+'</p>')+'</section>';
- var ST=paidR&&paidR.sit&&TOP[paidR.sit];if(RR)sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님의 오늘 카드':((tp&&tp.name)||"오늘의 카드")+(ST?" · "+ST.name:""))+'</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div>'+(ST?'<p class="sit"><i>'+esc(ST.name)+'</i>'+esc(isRev?ST.rev:ST.up)+'</p>':'')+'<p class="mo-o"><i>'+esc(PH5[mi])+'의 달</i>'+esc(MO[0])+'</p><p class="desc">'+esc(RR.b[curSeen?1:0])+'</p>'+(spread.length?'':'<p class="pos"><small>한 장 질문</small>'+esc(RR.p["한 장 질문"])+'</p><p class="mo-c">'+esc(MO[1])+'</p>')+'</section>';
- var sns=friend?'<section class="sns"><p class="k">SHARE</p><h4>'+esc(friend)+'님에게 보내기</h4><p class="s">카드 이미지랑 링크가 같이 가. 받으면 카드를 직접 뒤집어 볼 수 있어.</p><div class="share-row"><button class="pill gold" type="button" id="shGo">친구에게 보내기</button><button class="pill ghost" type="button" id="shSave">이미지 저장</button><button class="pill ghost" type="button" id="shCopy">링크 복사</button></div><p class="nt" id="shMsg">카카오톡·인스타 등 휴대폰 공유창으로 보내져.</p></section>'
-  :'<section class="sns"><p class="k">SHARE</p><h4>이번엔 친구 차례</h4><p class="s">친구 이름만 넣으면 대신 한 장 뽑아서 카드 이미지로 보내 줄 수 있어.</p><form class="fr-form" id="pFr" autocomplete="off"><input id="pName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">친구 뽑아 주기 ✦</button></form><div class="share-row"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button><a class="pill ghost" href="/hanbam-tarot/cards.html#'+idx+'">풀이 자세히</a></div><p class="nt">내 기록에 남았어 · <a href="/hanbam-tarot/calendar.html">기록 보기</a> · <a href="/hanbam-tarot/moon.html">내 달·밤하늘</a></p></section>';
+ var sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님에게 온 오늘 밤의 카드':((tp&&tp.name)||"오늘 밤의 한 장"))+' · 카드의 상징</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div><p class="desc">'+esc((isRev?c.dr:c.d)||"")+'</p>'+(line?'<p class="one">'+esc(line)+'</p>':'<p class="one">'+esc(isRev?S1.rev:S1.up)+'</p>')+'</section>';
+ var ST=paidR&&paidR.sit&&TOP[paidR.sit];if(RR)sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님에게 온 오늘 밤의 카드':((tp&&tp.name)||"오늘 밤의 한 장")+(ST?" · "+ST.name:""))+'</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div>'+(ST?'<p class="sit"><i>'+esc(ST.name)+'</i>'+esc(isRev?ST.rev:ST.up)+'</p>':'')+'<p class="mo-o"><i>'+esc(PH5[mi])+'의 달</i>'+esc(MO[0])+'</p><p class="desc">'+esc(RR.b[curSeen?1:0])+'</p>'+(spread.length?'':'<p class="pos"><small>오늘 밤의 물음</small>'+esc(RR.p["한 장 질문"])+'</p><p class="mo-c">'+esc(MO[1])+'</p>')+'</section>';
+ var sns=friend?'<section class="sns"><p class="k">SHARE</p><h4>'+esc(friend)+'님에게 보내기</h4><p class="s">카드 그림과 링크가 함께 가. 받은 사람이 직접 카드를 살며시 뒤집어 보게 돼.</p><div class="share-row"><button class="pill gold" type="button" id="shGo">친구에게 보내기</button><button class="pill ghost" type="button" id="shSave">이미지 저장</button><button class="pill ghost" type="button" id="shCopy">링크 복사</button></div><p class="nt" id="shMsg">카카오톡·인스타 등 휴대폰 공유창으로 보내져.</p></section>'
+  :'<section class="sns"><p class="k">SHARE</p><h4>이번엔 네가 별을 건넬 차례</h4><p class="s">떠오르는 이름 하나면, 그 사람 몫의 한 장을 뽑아 카드로 건넬 수 있어.</p><form class="fr-form" id="pFr" autocomplete="off"><input id="pName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">친구에게 별 건네기 ✦</button></form><div class="share-row"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button><a class="pill ghost" href="/hanbam-tarot/cards.html#'+idx+'">풀이 자세히</a></div><p class="nt">오늘 밤이 기록에 남았어 · <a href="/hanbam-tarot/calendar.html">기록 보기</a> · <a href="/hanbam-tarot/moon.html">나의 달, 나의 밤하늘</a></p></section>';
  var spr=spread.length?'<section class="spr"><p class="k">'+esc(TOP[topic].name)+' · 펼친 카드</p><div class="spr-g'+(R78?' txt':'')+'">'+spread.map(function(x){var cc=CARDS[x.c]||{n:"카드 "+x.c,a:""};var tx=R78&&R78[x.c]&&R78[x.c].p[x.p];return '<a class="sc'+(x.c===idx?" me":"")+(tx?" tx":"")+'" href="/hanbam-tarot/cards.html#'+x.c+'"><img src="'+FRONT(x.c)+'" alt=""'+(x.rev?' class="rev"':'')+' loading="lazy"><span><small>'+esc(x.p)+'</small><b>'+esc(cc.n)+(x.rev?' · 역':'')+'</b><em>'+esc(String((x.rev?cc.r:cc.a)||"").split(/,\s*/).slice(0,2).join(" · "))+'</em>'+(tx?'<p class="st">'+esc(tx)+'</p>':'')+'</span></a>'}).join("")+'</div>'+(MO?'<p class="mo-c">'+esc(MO[1])+'</p>':'')+'</section>':'';
  var STEP=!!(RR&&spread.length>1),wait="";
  if(STEP){var s0=spread[0],k0=String((CARDS[s0.c]||{}).a||"").split(/,\s*/).slice(0,3);
@@ -1116,7 +1116,7 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  if(wait)sns=sns.replace('<section class="sns"','<section class="sns rv-wait"');
  var SPLIT=true,SL=null;
  if(!STEP&&RR&&MO){var moO='<p class="mo-o"><i>'+esc(PH5[mi])+'의 달</i>'+esc(MO[0])+'</p>';if(sym.indexOf(moO)>=0){sym=sym.replace(moO,"");sym=sym.indexOf('<p class="mo-c">')>=0?sym.replace('<p class="mo-c">',moO+'<p class="mo-c">'):sym.replace(/<\/section>$/,moO+'</section>')}}
- po.innerHTML='<div class="sp" style="height:'+(ty+bh+76)+'px"></div>'+sym+spr+sns+'<section class="home in'+wait+'" id="pHome"><span>더 내리면 홈으로</span><i></i></section>';
+ po.innerHTML='<div class="sp" style="height:'+(ty+bh+76)+'px"></div>'+sym+spr+sns+'<section class="home in'+wait+'" id="pHome"><span>더 내리면 처음 하늘로 돌아가</span><i></i></section>';
  function swapBig(x,fx){var cc=CARDS[x.c]||{n:"",e:""},im=b.querySelector(".art img"),pl=b.querySelector(".plate");function put(){if(im){im.src=FRONT(x.c);im.alt=cc.n;im.classList.toggle("rev",!!x.rev)}if(pl)pl.innerHTML="<b>"+esc(cc.n)+"</b><i>"+esc((cc.e||"").toUpperCase())+(x.rev?" · 역방향":"")+"</i>"}
   if(!fx||still){put();return}var t=b.querySelector(".tl");t.animate([{scale:1},{scale:.86,offset:.45},{scale:1.04,offset:.8},{scale:1}],{duration:440,easing:"ease-in-out"});setTimeout(put,190);var r=b.getBoundingClientRect();setTimeout(function(){flashAt(r.left+r.width/2,r.top+r.height/2);sparks(r.left+r.width/2,r.top+r.height/2)},200)}
  if(STEP){var sy=po.querySelector(".sym");["#rvL","#rvNext","#rvR",".mo-o","#rvEnd"].forEach(function(q){var n=sy.querySelector(q);if(n)sy.appendChild(n)});if(spread[0]&&spread[0].c!==idx)swapBig(spread[0],false);
@@ -1146,7 +1146,7 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  var raf=0;po.addEventListener("scroll",function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;var st=po.scrollTop;if(SPLIT){if(phase==="reveal"&&!R$("pHome").classList.contains("rv-wait")&&po.scrollHeight>po.clientHeight+40&&st+po.clientHeight>=po.scrollHeight-2)goHome();return}b.style.top=(-st)+"px";burst.style.opacity=Math.max(0,1-st/300);
    var ph=R$("pHome"),hm=ph.getBoundingClientRect();if(!ph.classList.contains("rv-wait")&&hm.top<innerHeight*.35&&phase==="reveal")goHome()})},{passive:true});
  if(friend)wireShare(friend,idx,isRev);
- else{R$("pFr").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("pName").value);if(!n){R$("pName").focus();R$("pName").placeholder="친구 이름을 넣어 줘";return}close();dive("today",n)});
+ else{R$("pFr").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("pName").value);if(!n){R$("pName").focus();R$("pName").placeholder="떠오르는 이름을 적어 줘";return}close();dive("today",n)});
   R$("rAgain").onclick=function(){if(paidR){location.href="/hanbam-tarot/menu.html#reading";return}close();dive(topic,"")}}
  /* 첫 화면: 아래에 뭐가 더 있다는 걸 살짝 보여줌 */
  if(SPLIT)return;
@@ -1183,11 +1183,11 @@ function drawShare(cv,name,idx,isRev){var W=cv.width,H=cv.height,k=W/1080,cx=cv.
   var ty=y+ch+110*k;cx.fillStyle="#fff";cx.font="900 "+(76*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText(c.n,W/2,ty);
   cx.fillStyle="#f3dc9a";cx.font="700 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText((isRev?"역방향":"정방향")+" · "+(isRev?c.r:c.a),W/2,ty+66*k);
   cx.fillStyle="rgba(255,255,255,.85)";cx.font="500 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";wrapText(cx,isRev?S1.rev:S1.up,W/2,ty+140*k,860*k,50*k);
-  cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 "+(28*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText("너도 친구 뽑아 줘 → 한밤타로",W/2,H-80*k);
+  cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 "+(28*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText("너도 누군가를 떠올려 봐 → 한밤타로",W/2,H-80*k);
  })}
 function shareURL(name,idx,isRev){return location.origin+location.pathname+"?to="+encodeURIComponent(name)+"&c="+idx+"&r="+(isRev?1:0)}
 function wireShare(name,idx,isRev){var cv=document.createElement("canvas");cv.width=1080;cv.height=1920;var url=shareURL(name,idx,isRev),msg=R$("shMsg"),ready=drawShare(cv,name,idx,isRev),blobP=ready.then(function(){return new Promise(function(r){cv.toBlob(r,"image/png")})});
- var text=name+"님, 오늘의 카드를 뽑아 왔어 ✦";
+ var text=name+"님, 너를 떠올리며 뽑은 카드야 ✦";
  R$("shGo").onclick=function(){blobP.then(function(b){var f=new File([b],"modu-tarot-"+idx+".png",{type:"image/png"});
    if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:text+" "+url});
    if(navigator.share)return navigator.share({title:"한밤타로",text:text,url:url});
@@ -1196,10 +1196,10 @@ function wireShare(name,idx,isRev){var cv=document.createElement("canvas");cv.wi
  R$("shCopy").onclick=function(){copy(url).then(function(){msg.textContent="링크를 복사했어."})};
  ready.then(function(){var im=new Image();im.className="share-prev";im.alt="보낼 이미지 미리보기";im.src=cv.toDataURL("image/jpeg",.7);var row=R$("shGo").closest(".share-row");row.parentNode.insertBefore(im,row)});}
 function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);return new Promise(function(ok){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove();ok()})}
-R$("frForm").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("frName").value);if(!n){R$("frName").focus();R$("frName").placeholder="친구 이름을 넣어 줘";return}
- if(window.DalStore&&DalStore.friendLeft()<=0&&!noLimit()){var fm=document.querySelector(".fr-left");if(fm){fm.textContent="친구 뽑아 주기는 하루 5번까지야. 내일 0시에 다시 채워져.";fm.classList.add("warn")}return}
+R$("frForm").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("frName").value);if(!n){R$("frName").focus();R$("frName").placeholder="떠오르는 이름을 적어 줘";return}
+ if(window.DalStore&&DalStore.friendLeft()<=0&&!noLimit()){var fm=document.querySelector(".fr-left");if(fm){fm.textContent="친구에게 건네는 별은 하루 5번까지야. 내일 0시에 다시 채워져.";fm.classList.add("warn")}return}
  dive("today",n)});
-function frLeft(){var fm=document.querySelector(".fr-left");if(fm&&window.DalStore)fm.textContent="오늘 친구 뽑아 주기 "+DalStore.friendLeft()+"번 남았어 · 하루 5번 무료"}
+function frLeft(){var fm=document.querySelector(".fr-left");if(fm&&window.DalStore)fm.textContent="오늘 건넬 수 있는 별 "+DalStore.friendLeft()+"번 남았어 · 하루 5번 무료"}
 addEventListener("load",frLeft);addEventListener("pageshow",frLeft);
 
 /* 대문 → 우주로 내려가기 → 카드 원 (자체 코드) */
@@ -1212,7 +1212,7 @@ function caps(f){return f?[["숨 한 번 고르고","선을 따라 들어가"],[
 /* 님 테스트용: 주소 끝에 ?free=1 한 번 → 이 기기에서 하루 제한 없음, ?free=0 → 원래대로 (실제 판매 전에 지울 것) */
 (function(){var m=location.search.match(/[?&]free=([01])/);try{if(m){if(m[1]==="1")localStorage.setItem("mt.nolimit","1");else localStorage.removeItem("mt.nolimit")}}catch(_){}})();
 function noLimit(){try{return localStorage.getItem("mt.nolimit")==="1"}catch(_){return false}}
-function limitNote(){var t=document.querySelector(".lim");if(!t){t=document.createElement("div");t.className="lim";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML="오늘의 한 장은 하루 한 번이야. 달을 채우면 더 펼칠 수 있고, 친구 뽑아 주기는 하루 5번 무료야.<br><a href=\"/hanbam-tarot/menu.html#reading\">리딩 고르기</a> · <a href=\"/hanbam-tarot/moon.html\">내 달·밤하늘</a>";t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},8000)}
+function limitNote(){var t=document.querySelector(".lim");if(!t){t=document.createElement("div");t.className="lim";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML="오늘 밤의 한 장은 하루 한 번이야. 달빛을 채우면 더 펼칠 수 있고, 친구에게 건네는 별은 하루 5번 무료야.<br><a href=\"/hanbam-tarot/menu.html#reading\">리딩 고르기</a> · <a href=\"/hanbam-tarot/moon.html\">나의 달, 나의 밤하늘</a>";t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},8000)}
 function dive(tp,fr){if(diving)return;if(!rit.hidden)return;if(!fr&&!(RD&&RD.type===tp)&&!noLimit()&&window.TarotStore&&TarotStore.freeLeft()<=0){limitNote();return}preSky();
  if(still){open(tp,fr);return}
  diving=true;dArg=[tp,fr];var g=document.querySelector(".gate");if(scrollY<g.offsetHeight)scrollTo(0,g.offsetHeight);
@@ -1249,13 +1249,13 @@ addEventListener("scroll",function(){var y=scrollY,h=gateEl.offsetHeight;if(y<h*
  var f=R$("gFr"),fn=cleanName(R$("gName").value);if(armed&&Date.now()>jumpT&&!diving&&rit.hidden&&R$("gift").hidden&&y>lastY&&y>h*.3&&y<h&&(f.hidden||fn)){armed=false;dive("today",f.hidden?"":fn)}
  lastY=y},{passive:true});
 R$("gFrBtn").onclick=function(){var f=R$("gFr");f.hidden=false;document.querySelector(".gate .scroll-cue").style.opacity=0;R$("gName").focus({preventScroll:true})};
-R$("gFr").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("gName").value);if(!n){R$("gName").focus();R$("gName").placeholder="친구 이름을 넣어 줘";return}armed=false;dive("today",n)});
+R$("gFr").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("gName").value);if(!n){R$("gName").focus();R$("gName").placeholder="떠오르는 이름을 적어 줘";return}armed=false;dive("today",n)});
 addEventListener("resize",function(){if(diving)dSize()});
 /* 예시 이미지 */
 drawShare(R$("frMock"),"지민",17,false).catch(function(){});
 /* 받은 링크로 들어온 경우 */
 (function(){var q=new URLSearchParams(location.search),ci=parseInt(q.get("c"),10);if(isNaN(ci)||ci<0||ci>=CARDS.length)return;var n=cleanName(q.get("to")),isR=q.get("r")==="1",c=CARDS[ci],gift=R$("gift");
- gift.innerHTML='<div class="g-top"><div class="gc" id="gc" role="button" tabindex="0" aria-label="카드 뒤집기"><div class="in"><div class="bk">'+(ISPK()?'<img src="'+PK()+'back.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block">':backSVG(DEF).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" '))+'</div><div class="fc"><img src="'+FRONT(ci)+'" alt="'+c.n+'"'+(isR?' class="rev"':'')+'></div></div></div></div><div class="g-pan"><p class="from">누군가 너를 위해 뽑은 카드</p><h2>'+(n?esc(n)+'님의':'너의')+' 오늘의 카드</h2><p class="tap" id="gTap">카드를 눌러서 뒤집어 봐</p><div class="res" id="gRes" hidden><h3>'+c.n+'</h3><p>'+(isR?"역방향":"정방향")+' · '+(isR?c.r:c.a)+'</p><p>'+esc(isR?S1.rev:S1.up)+'</p></div><div class="btns" id="gBtns" hidden><a class="pill gold" href="#friend" id="gBack">나도 친구 뽑아 주기 ✦</a><button class="pill ghost" type="button" id="gMine">내 카드 뽑기</button></div></div>';gift.classList.add("split");
+ gift.innerHTML='<div class="g-top"><div class="gc" id="gc" role="button" tabindex="0" aria-label="카드 뒤집기"><div class="in"><div class="bk">'+(ISPK()?'<img src="'+PK()+'back.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block">':backSVG(DEF).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" '))+'</div><div class="fc"><img src="'+FRONT(ci)+'" alt="'+c.n+'"'+(isR?' class="rev"':'')+'></div></div></div></div><div class="g-pan"><p class="from">누군가 너를 떠올리며 뽑은 카드</p><h2>'+(n?esc(n)+'님의':'너의')+' 오늘의 카드</h2><p class="tap" id="gTap">카드를 눌러 살며시 뒤집어 봐</p><div class="res" id="gRes" hidden><h3>'+c.n+'</h3><p>'+(isR?"역방향":"정방향")+' · '+(isR?c.r:c.a)+'</p><p>'+esc(isR?S1.rev:S1.up)+'</p></div><div class="btns" id="gBtns" hidden><a class="pill gold" href="#friend" id="gBack">나도 누군가에게 별 건네기 ✦</a><button class="pill ghost" type="button" id="gMine">나의 한 장 만나기</button></div></div>';gift.classList.add("split");
  gift.hidden=false;document.body.classList.add("lock");
  function flip(){var g=R$("gc");if(g.classList.contains("flip"))return;g.classList.add("flip");R$("gTap").hidden=true;setTimeout(function(){R$("gRes").hidden=false;R$("gBtns").hidden=false},700)}
  R$("gc").onclick=flip;R$("gc").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};

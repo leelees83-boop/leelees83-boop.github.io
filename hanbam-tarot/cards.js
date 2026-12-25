@@ -70,7 +70,7 @@
           '<div class="tags"><span class="tag on">정방향 · ' + esc(c.a) + '</span><span class="tag">역방향 · ' + esc(c.r) + '</span></div>',
           '<p class="rtext"><b>정방향.</b> ' + esc(c.d) + '</p>',
           '<p class="rtext"><b>역방향.</b> ' + esc(c.dr) + '</p>',
-          '<div class="share"><button class="pill dark" id="copyBtn" type="button">이 카드 링크 복사</button><a class="pill line" href="./">오늘 카드 뽑으러 가기</a></div>',
+          '<div class="share"><button class="pill dark" id="copyBtn" type="button">이 카드 링크 복사</button><a class="pill line" href="./">오늘 밤의 한 장 만나러 가기</a></div>',
         '</div>',
       '</div>'
     ].join("");
