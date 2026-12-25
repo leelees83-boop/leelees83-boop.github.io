@@ -72,16 +72,80 @@
       (link ? '<div class="invrow"><input readonly value="' + esc(link) + '" aria-label="내 초대 링크"><button class="btn sm" data-act="invcopy" data-link="' + esc(link) + '">링크 보내기</button></div>' : '<button class="btn line" data-act="login">로그인하고 내 링크 받기</button>') + '</div>';
   }
 
-  /* 2026-12-26 대표님: 글 목록 대신 실제 카드 그림을 눌러서 들어가는 메뉴 */
-  function MI(k) { return "/hanbam-tarot/assets/menu/" + k + ".webp"; }
-  function ct(o) { /* o: {href | read, sit, img, label, badge, dim} */
-    var inner = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="ci"><img src="' + MI(o.img) + '" alt="" loading="lazy" width="240" height="360"></span><b>' + esc(o.label) + '</b>';
-    if (o.read) return '<button type="button" class="ct" data-read="' + o.read + '"' + (o.sit ? ' data-sit="' + o.sit + '"' : "") + ' aria-label="' + esc(o.aria || o.label) + '">' + inner + '</button>';
-    return '<a class="ct' + (o.dim ? " dim" : "") + '" href="' + o.href + '"' + (o.aria ? ' aria-label="' + esc(o.aria) + '"' : "") + '>' + inner + '</a>';
+  /* 2026-12-26 대표님: 메뉴마다 색감 + 추상 라인으로 새로 그린 카드, 글씨는 카드 안 (코드로 그림, 바깥 그림 없음) */
+  var PAL = {
+    love: ["#ff9ec4", "#4f1744", "#ffe0ec"], money: ["#f6d98a", "#4a3209", "#fff3cc"], work: ["#6fe0c0", "#0c3a38", "#d8fff2"],
+    rel: ["#a8c8ff", "#22296a", "#e6eeff"], gen: ["#b9a6ff", "#241759", "#eee8ff"], free: ["#ffc07a", "#5e230e", "#fff1dc"],
+    deep: ["#d7a6ff", "#1a0c38", "#f3dc9a"], friend: ["#ff9f8a", "#541a26", "#ffe3db"], info: ["#9fe3ff", "#10324d", "#e2f7ff"],
+    soft: ["#c9cbe0", "#262838", "#f4f5ff"], moon: ["#e9e6f5", "#171236", "#f3dc9a"]
+  };
+  function C(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>'; }
+  function P(d) { return '<path d="' + d + '"/>'; }
+  function star(x, y, s) { return '<path class="f" d="M' + x + ' ' + (y - s) + 'Q' + x + ' ' + y + ' ' + (x + s) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + s) + 'Q' + x + ' ' + y + ' ' + (x - s) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - s) + 'z"/>'; }
+  var ART = {
+    sun: function () { var s = C(60, 52, 14); for (var i = 0; i < 12; i++) { var t = i / 12 * 6.283, a = i % 2 ? 22 : 20, b = i % 2 ? 30 : 36; s += P("M" + (60 + Math.cos(t) * a).toFixed(1) + " " + (52 + Math.sin(t) * a).toFixed(1) + "L" + (60 + Math.cos(t) * b).toFixed(1) + " " + (52 + Math.sin(t) * b).toFixed(1)); } return s; },
+    ask: function () { return star(60, 50, 20) + P("M60 50m-30 0a30 30 0 1 1 30 30a22 22 0 1 1 22-22") + C(60, 50, 3); },
+    mind: function () { return C(48, 52, 20) + C(72, 52, 20) + P("M60 36q6 16 0 32") + star(60, 52, 5); },
+    coin: function () { return C(60, 50, 26) + C(60, 50, 18) + P("M52 50h16M60 42v16") + P("M28 86h64"); },
+    plane: function () { return P("M24 60L96 30L72 84L60 64Z") + P("M60 64L96 30") + P("M30 84q10-8 20-6") + C(26, 86, 2); },
+    flow: function () { return P("M18 40q14-12 28 0t28 0t28 0") + P("M18 56q14-12 28 0t28 0t28 0") + P("M18 72q14-12 28 0t28 0t28 0") + '<g class="f">' + C(32, 40, 3) + C(60, 56, 3) + C(88, 72, 3) + '</g>'; },
+    spark: function () { return C(60, 54, 24) + star(60, 54, 10) + star(86, 28, 5) + star(32, 82, 4) + star(90, 76, 3); },
+    reunion: function () { return P("M24 70q18-40 34-6") + P("M96 70q-18-40-34-6") + P("M58 64q2 6 4 0") + C(24, 70, 3) + C(96, 70, 3); },
+    bars: function () { return P("M28 86V66M44 86V56M60 86V48M76 86V38M92 86V28") + P("M26 60L44 48L60 52L92 22") + P("M84 22h8v8"); },
+    move: function () { return '<rect x="22" y="40" width="28" height="36" rx="4"/><rect x="70" y="30" width="28" height="36" rx="4"/>' + P("M50 58q12-18 20-10") + P("M64 44l6 4-6 4"); },
+    target: function () { return C(60, 54, 28) + C(60, 54, 18) + C(60, 54, 8) + P("M52 54l6 6 12-14"); },
+    knot: function () { return P("M30 76L60 28L90 76Z") + '<g class="f">' + C(60, 28, 5) + C(30, 76, 5) + C(90, 76, 5) + '</g>' + P("M52 60l16-8M52 52l16 8"); },
+    shoe: function () { var s = P("M28 84V54a32 32 0 0 1 64 0V84"); [[28, 84], [28, 62], [36, 38], [60, 22], [84, 38], [92, 62], [92, 84]].forEach(function (p) { s += '<g class="f">' + C(p[0], p[1], 4) + '</g>'; }); return s; },
+    pair: function () { return C(46, 54, 22) + C(74, 54, 22) + star(46, 54, 5) + star(74, 54, 5); },
+    rings: function () { return C(48, 58, 18) + C(72, 58, 18) + star(60, 28, 7) + P("M54 36l6-8 6 8"); },
+    chart: function () { return '<rect x="22" y="26" width="76" height="60" rx="6"/>' + P("M30 76L46 62L58 68L74 46L90 38") + C(90, 38, 3); },
+    fork: function () { return P("M60 92V60") + P("M60 60Q60 40 34 26") + P("M60 60Q60 40 86 26") + C(34, 26, 4) + C(86, 26, 4) + star(60, 60, 4); },
+    scale: function () { return P("M60 24V86M40 86h40") + P("M30 40h60") + P("M30 40l-10 22h20zM90 40l-10 22h20z") + C(60, 24, 3); },
+    record: function () { var s = '<rect x="22" y="28" width="76" height="58" rx="6"/>' + P("M22 42h76"); for (var r = 0; r < 3; r++) for (var c = 0; c < 5; c++) s += C(32 + c * 14, 54 + r * 12, 2); return s + star(74, 66, 5); },
+    fan: function () { return '<rect x="42" y="24" width="36" height="54" rx="4" transform="rotate(-18 60 80)"/><rect x="42" y="24" width="36" height="54" rx="4"/><rect x="42" y="24" width="36" height="54" rx="4" transform="rotate(18 60 80)"/>' + star(60, 50, 6); },
+    compass: function () { return C(60, 54, 28) + P("M60 30l8 24-8 24-8-24z") + P("M36 54h6M78 54h6M60 30v-4") + C(60, 54, 3); },
+    party: function () { return star(36, 36, 8) + star(84, 44, 10) + star(56, 78, 6) + C(80, 80, 4) + C(30, 70, 3) + P("M44 56q8-14 20-8") + P("M70 26q10 4 6 14"); },
+    steps: function () { return P("M24 84q20-6 24-24t30-20t20-14") + '<g class="f">' + C(32, 80, 5) + C(52, 56, 5) + C(78, 38, 5) + '</g>' + star(98, 24, 5); },
+    bell: function () { return C(40, 56, 4) + P("M50 44a16 16 0 0 1 0 24M58 36a28 28 0 0 1 0 40M66 28a40 40 0 0 1 0 56"); },
+    talk: function () { return P("M26 32h68a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H52l-14 12V76H26a6 6 0 0 1-6-6V38a6 6 0 0 1 6-6z") + '<g class="f">' + C(44, 54, 3) + C(60, 54, 3) + C(76, 54, 3) + '</g>'; },
+    gear: function () { var s = C(60, 54, 14) + C(60, 54, 26); for (var i = 0; i < 8; i++) { var t = i / 8 * 6.283; s += P("M" + (60 + Math.cos(t) * 26).toFixed(1) + " " + (54 + Math.sin(t) * 26).toFixed(1) + "L" + (60 + Math.cos(t) * 34).toFixed(1) + " " + (54 + Math.sin(t) * 34).toFixed(1)); } return s; },
+    doc: function () { return P("M34 22h40l14 14v52H34z") + P("M74 22v14h14") + P("M44 48h34M44 58h34M44 68h22"); },
+    shield: function () { return P("M60 22l28 10v20c0 18-12 30-28 36c-16-6-28-18-28-36V32z") + C(60, 50, 6) + P("M60 56v12"); },
+    crescent: function () { return P("M70 24a32 32 0 1 0 0 60a26 26 0 1 1 0-60z") + star(88, 34, 5) + star(92, 66, 3); },
+    full: function () { return C(60, 54, 28) + P("M36 64h48M34 54h52M38 44h44") + star(92, 26, 5); },
+    me: function () { return C(60, 42, 14) + P("M30 88q2-26 30-26t30 26") + star(88, 28, 4); }
+  };
+  function artSvg(k) {
+    return '<svg class="mart" viewBox="0 0 120 150" aria-hidden="true"><g class="fr"><rect x="5" y="5" width="110" height="140" rx="9"/><rect x="9" y="9" width="102" height="132" rx="7"/></g>' +
+      star(14, 14, 3) + star(106, 14, 3) + '<g class="ln">' + (ART[k] ? ART[k]() : "") + '</g></svg>';
+  }
+  var MC = { /* 키: [영문, 한글, 그림, 색] */
+    today: ["Tonight", "오늘 밤의 한 장", "sun", "free"], ask: ["One Question", "마음속 물음 하나", "ask", "gen"],
+    love: ["Love", "마음이 닿는 밤", "mind", "love"], money: ["Fortune", "달빛이 모이는 곳", "coin", "money"],
+    work: ["Work", "꿈을 짓는 시간", "bars", "work"], relation: ["Bond", "곁에 머무는 사람들", "knot", "rel"],
+    friend: ["For a Friend", "너에게 보내는 별", "plane", "friend"], flow: ["Flow", "밤에서 새벽까지", "flow", "gen"],
+    whole: ["Seven Stars", "일곱 별의 긴 이야기", "shoe", "deep"], mymoon: ["My Moon", "나의 달, 나의 밤하늘", "crescent", "moon"],
+    diary: ["Diary", "지나온 밤의 기록", "record", "info"], cards: ["78 Cards", "별들의 도감", "spark", "deep"],
+    guide: ["Guide", "처음 오는 밤에게", "compass", "free"], event: ["Gifts", "달이 주는 작은 선물", "party", "friend"],
+    tutorial: ["How to", "카드와 처음 만나기", "steps", "work"], notice: ["News", "달에서 온 소식", "bell", "info"],
+    help: ["Help", "무엇이든 물어봐", "talk", "rel"], settings: ["Settings", "나만의 밤 맞추기", "gear", "soft"],
+    terms: ["Terms", "약관", "doc", "soft"], tos: ["Terms of Use", "이용약관", "doc", "soft"], privacy: ["Privacy", "개인정보처리방침", "shield", "soft"],
+    draw: ["Draw", "오늘 밤 카드 뽑기", "fan", "deep"], fill: ["Moonlight", "달빛 채우기", "full", "money"], me: ["Me", "나의 밤", "me", "gen"],
+    d_dalbit: ["Moonlit Day", "달빛하루", "", "moon", "dalbit"], d_hanbam: ["Hanbam", "한밤타로", "", "gen", "hanbam"],
+    d_mimiel: ["Mimiel", "미미엘", "", "money", "mimiel"], d_basic: ["Classic", "기본 덱", "", "soft", "basic"]
+  };
+  function ct(o) { /* o: {k, href | read, sit, badge, dim, aria} */
+    var m = MC[o.k] || ["", "", "", "gen"], p = PAL[m[3]] || PAL.gen;
+    var face = m[4] ? '<img src="/hanbam-tarot/assets/menu/' + m[4] + '.webp" alt="" loading="lazy" width="240" height="360"><i class="shade"></i>' : artSvg(m[2]);
+    var inner = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc" style="--a:' + p[0] + ';--b:' + p[1] + ';--l:' + p[2] + '">' + face +
+      '<span class="mt"><b lang="en">' + esc(m[0]) + '</b><small>' + esc(m[1]) + '</small></span></span>';
+    var al = ' aria-label="' + esc(o.aria || m[1]) + '"';
+    if (o.read) return '<button type="button" class="ct" data-read="' + o.read + '"' + (o.sit ? ' data-sit="' + o.sit + '"' : "") + al + '>' + inner + '</button>';
+    return '<a class="ct' + (o.dim ? " dim" : "") + '" href="' + o.href + '"' + al + '>' + inner + '</a>';
   }
   function cgrid(list, cls) { return '<div class="cgrid' + (cls ? " " + cls : "") + '">' + list.map(ct).join("") + '</div>'; }
-  var SITS = [["love", "연애", "c6"], ["money", "돈", "c52"], ["work", "일", "c22"], ["relation", "관계", "c33"]];
-  var MORE = [{ href: "#event", img: "c17", label: "이벤트" }, { href: "#tutorial", img: "c1", label: "튜토리얼" }, { href: "#notice", img: "c5", label: "공지사항" }, { href: "#help", img: "c14", label: "고객센터" }, { href: "#settings", img: "c4", label: "설정" }, { href: "#terms", img: "c11", label: "약관" }];
+  var SITS = [["love", "연애"], ["money", "돈"], ["work", "일"], ["relation", "관계"]];
+  var MORE = [{ href: "#event", k: "event", aria: "이벤트" }, { href: "#tutorial", k: "tutorial", aria: "튜토리얼" }, { href: "#notice", k: "notice", aria: "공지사항" }, { href: "#help", k: "help", aria: "고객센터" }, { href: "#settings", k: "settings", aria: "설정" }, { href: "#terms", k: "terms", aria: "약관" }];
   function head(kick, title, sub) { return '<p class="kick">' + kick + '</p><h1>' + title + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : ""); }
 
   var pages = {
@@ -96,23 +160,22 @@
         '<p class="fine">유료 달파편으로 리딩을 1회라도 펼친 사용분은 청약철회가 안 돼. 미사용 유료 달파편의 유효기간과 부분환불 기준은 <a href="/hanbam-tarot/terms.html#dal">이용약관</a>에 있어.</p>';
     },
     reading: function () {
-      var paid = paidDal();
-      function paidTile(type, cost, img, label, sit) {
+      function paidTile(type, cost, k, label, sit) {
         var can = DS ? DS.canPay(type) : false, nm = (MT_CATALOG.readings.filter(function (r) { return r.id === type; })[0] || {}).name || "";
-        if (can) return { read: type, sit: sit, img: img, label: label, aria: nm + " · " + label + " · 달 " + cost + "개" };
-        return { href: "#dal", img: img, label: label, badge: "채우기", dim: true, aria: label + " · 달빛이 모자라요, 채우러 가기" };
+        if (can) return { read: type, sit: sit, k: k, aria: nm + " · " + label + " · 달 " + cost + "개" };
+        return { href: "#dal", k: k, badge: "채우기", dim: true, aria: nm + " · " + label + " · 달빛이 모자라요, 채우러 가기" };
       }
-      function row(n, sub, list) { return '<div class="cgrp"><h3><span class="rn">' + n + '장</span><small>' + sub + '</small></h3><div class="crow">' + list.map(ct).join("") + '</div></div>'; }
-      var one = [{ href: "/hanbam-tarot/", img: "c19", label: "오늘의 한 장", badge: "무료" }, paidTile("light", 1, "c9", "질문 하나")]
-        .concat(SITS.map(function (x) { return paidTile("light", 1, x[2], x[1], x[0]); }))
-        .concat([{ href: "/hanbam-tarot/#friend", img: "c17", label: "친구에게", badge: "무료", aria: "친구 뽑아 주기 · 오늘 " + (DS ? DS.friendLeft() : 5) + "번 남음" }]);
-      var three = [paidTile("basic", 3, "c10", "흐름")].concat(SITS.map(function (x) { return paidTile("basic", 3, x[2], x[1], x[0]); }));
-      var seven = [paidTile("deep", 5, "c21", "전체")].concat(SITS.map(function (x) { return paidTile("deep", 5, x[2], x[1], x[0]); }));
+      function row(n, sub, list) { return '<div class="cgrp"><h3><span class="rn">' + n + '장</span><small>' + sub + '</small></h3>' + cgrid(list) + '</div>'; }
+      var one = [{ href: "/hanbam-tarot/", k: "today", badge: "무료", aria: "오늘의 한 장 · 무료" }, paidTile("light", 1, "ask", "질문 하나")]
+        .concat(SITS.map(function (x) { return paidTile("light", 1, x[0], x[1], x[0]); }))
+        .concat([{ href: "/hanbam-tarot/#friend", k: "friend", badge: "무료", aria: "친구 뽑아 주기 · 오늘 " + (DS ? DS.friendLeft() : 5) + "번 남음" }]);
+      var three = [paidTile("basic", 3, "flow", "흐름")].concat(SITS.map(function (x) { return paidTile("basic", 3, x[0], x[1], x[0]); }));
+      var seven = [paidTile("deep", 5, "whole", "전체")].concat(SITS.map(function (x) { return paidTile("deep", 5, x[0], x[1], x[0]); }));
       return head("READING", "리딩 고르기", "카드를 누르면 바로 펼쳐져.") + balCard() +
         row(1, "질문은 " + moonSvg(0.32, MCOL[0], 14) + "1개", one) +
         row(3, "지나온 밤 · 지금 · 새벽 &nbsp;" + moonSvg(0.32, MCOL[0], 14) + "3개", three) +
         row(7, "말굽 일곱 장 &nbsp;" + moonSvg(0.32, MCOL[0], 14) + "5개 · 무료 달빛 OK", seven) +
-        cgrid([{ href: "/hanbam-tarot/moon.html", img: "c18", label: "내 달 보기" }], "one") +
+        cgrid([{ href: "/hanbam-tarot/moon.html", k: "mymoon", aria: "내 달 보기" }], "one") +
         '<p class="fine">펼친 만큼 내 달이 차올라. 무료 한 장·친구 뽑아 주기는 달이 자라지 않아.</p>';
     },
     shop: function () {
@@ -150,8 +213,8 @@
         '<div class="msteps">' + MOON.steps.map(function (s, i) { return '<div class="' + (i <= ms.idx ? "on" : "") + '">' + moonSvg(FR[i], MCOL[cyc], 26) + '<b>' + s[0] + '</b><small>' + s[1] + '칸</small></div>'; }).join("") + '</div>' +
         '<p class="mnote" style="margin-top:8px">보름달(180칸)이 뜨면 고민 노트를 간직할 수 있어. 다음 달은 ' + MOON.colors.join(" → ") + ' 순서로 다시 차올라.</p></div>';
       var myTop = '<a class="btn big" href="#shop">' + moonSvg(1, MCOL[2], 22) + ' 달 채우기</a>' +
-        '' + cgrid([{ href: "/hanbam-tarot/calendar.html", img: "c2", label: "내 기록" }, { href: "/hanbam-tarot/cards.html", img: "c0", label: "카드 78장" }, { href: "/hanbam-tarot/guide.html", img: "c9", label: "이용 가이드" }]) +
-        '<h2 class="ch">덱 보기</h2>' + cgrid([{ href: "/hanbam-tarot/deck-dalbit.html", img: "dalbit", label: "달빛하루", aria: "덱 보기 · 달빛하루" }, { href: "/hanbam-tarot/deck-hanbam.html", img: "hanbam", label: "한밤타로", aria: "덱 보기 · 한밤타로" }, { href: "/hanbam-tarot/deck-mimiel.html", img: "mimiel", label: "미미엘", aria: "덱 보기 · 미미엘" }, { href: "/hanbam-tarot/deck-79.html", img: "basic", label: "기본 덱", aria: "덱 보기 · 기본 덱" }], "c4");
+        cgrid([{ href: "/hanbam-tarot/calendar.html", k: "diary", aria: "내 기록" }, { href: "/hanbam-tarot/cards.html", k: "cards", aria: "카드 78장" }, { href: "/hanbam-tarot/guide.html", k: "guide", aria: "이용 가이드" }]) +
+        '<h2 class="ch">덱 보기</h2>' + cgrid([{ href: "/hanbam-tarot/deck-dalbit.html", k: "d_dalbit", aria: "덱 보기 · 달빛하루" }, { href: "/hanbam-tarot/deck-hanbam.html", k: "d_hanbam", aria: "덱 보기 · 한밤타로" }, { href: "/hanbam-tarot/deck-mimiel.html", k: "d_mimiel", aria: "덱 보기 · 미미엘" }, { href: "/hanbam-tarot/deck-79.html", k: "d_basic", aria: "덱 보기 · 기본 덱" }]);
       return head("MY", "마이") + myTop + adminCard() + top + moonCard + inviteCard() +
         '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 보유</span></div><div class="stat"><b>' + freeDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 무료</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>' +
         '<h2>소장한 덱·꾸미기</h2><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 없어. <a href="#deco">덱·꾸미기 보기</a></p>') + '</div>' +
@@ -197,12 +260,12 @@
     },
     terms: function () {
       return head("POLICY", "약관") +
-        cgrid([{ href: "/hanbam-tarot/terms.html", img: "c11", label: "이용약관" }, { href: "/hanbam-tarot/privacy.html", img: "c2", label: "개인정보처리방침" }]) +
+        cgrid([{ href: "/hanbam-tarot/terms.html", k: "tos", aria: "이용약관" }, { href: "/hanbam-tarot/privacy.html", k: "privacy", aria: "개인정보처리방침" }]) +
         '<div class="card soft" style="margin-top:12px"><b>결제·환불 정책 / 사업자 정보</b><p class="sub" style="margin:4px 0 0">통신판매업 신고 뒤 상호·대표자·사업자번호·통신판매업 번호와 환불 기준을 여기 적어야 해. 지금은 비어 있어.</p></div>';
     },
     menu: function () {
-      var IMG = { reading: "c21", moon: "c18", shop: "c61", my: "c7" };
-      return HERO + head("MORE", "더보기") + cgrid(MENU.filter(function (m) { return m && IMG[m[0]]; }).map(function (m) { return { href: m[0] === "moon" ? "/hanbam-tarot/moon.html" : "#" + m[0], img: IMG[m[0]], label: m[1].replace(" · 밤하늘", "") }; }).concat(MORE));
+      var K = { reading: "draw", moon: "mymoon", shop: "fill", my: "me" };
+      return HERO + head("MORE", "더보기") + cgrid(MENU.filter(function (m) { return m && K[m[0]]; }).map(function (m) { return { href: m[0] === "moon" ? "/hanbam-tarot/moon.html" : "#" + m[0], k: K[m[0]], aria: m[1] }; }).concat(MORE));
     }
   };
 
