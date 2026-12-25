@@ -151,7 +151,16 @@
     fill: function (n) { if (!D.admin.ok()) return false; var s = loadLocal(); s.paid = n == null ? ADMIN_DAL : Math.max(0, Math.floor(n)); s.adminInit = s.adminInit || Date.now(); save(s); fire(); return true; },
     setCells: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cells = Math.max(0, Math.min(C.FULL, +c || 0)); save(s); fire(); return true; },
     setCycle: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cycle = Math.max(0, Math.min(C.COLORS.length - 1, +c || 0)); save(s); fire(); return true; },
-    seenNow: function () { if (!D.admin.ok()) return false; D.markSeen(); fire(); return true; }
+    seenNow: function () { if (!D.admin.ok()) return false; D.markSeen(); fire(); return true; },
+    /* 내 달 별 손으로 켜기: kind = basic(3장) | deep(7장 심화) | off(끄기). 지금 회차, 이 기기 시험 지갑만 */
+    setStar: function (card, kind) {
+      if (!D.admin.ok()) return false; card = +card; if (!(card >= 0 && card <= 77)) return false;
+      var s = loadLocal(), now = Date.now(), m = s.stars[s.cycle] || (s.stars[s.cycle] = {});
+      if (kind === "off") delete m[card];
+      else { var st = m[card] || { n: 0, first: now, last: now, deep: 0 }; st.n++; st.last = now; if (kind === "deep") st.deep = (st.deep || 0) + 1; else st.basic = (st.basic || 0) + 1; m[card] = st; }
+      save(s); fire(); return true;
+    },
+    clearStars: function () { if (!D.admin.ok()) return false; var s = loadLocal(); s.stars[s.cycle] = {}; save(s); fire(); return true; }
   };
   if (adminOn()) { try { var s0 = loadLocal(); if (!s0.adminInit) { s0.paid = Math.max(s0.paid, ADMIN_DAL); s0.adminInit = Date.now(); lsSet(KEY, s0); } } catch (e) {} }
   D.invite.capture();

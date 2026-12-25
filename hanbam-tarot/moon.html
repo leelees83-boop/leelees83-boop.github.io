@@ -84,6 +84,13 @@ a{color:inherit}
 .side a.gold{background:linear-gradient(180deg,#f3dc9a,#d9b65c);color:#1a1205;border:0}
 .prev{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;font-size:11px;color:#ffe9a8;background:rgba(0,0,0,.5);border-radius:8px;padding:4px 8px}
 @media(min-width:720px){.side,.toast,.prev{bottom:24px}.moonwrap{top:13%}.mnote{top:calc(13% + 230px + 14px)}.framed .mnote{top:calc(13% + 372px + 8px)}.rabbit{top:calc(13% + 143px)}}
+.adm-open{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:31;min-height:44px;padding:0 16px;border-radius:999px;border:1px dashed rgba(243,220,154,.8);background:rgba(10,8,25,.8);color:#f3dc9a;font-weight:800;font-size:14px}
+.adm-p{position:fixed;left:8px;right:8px;bottom:calc(136px + env(safe-area-inset-bottom));z-index:31;max-width:440px;max-height:58vh;overflow:auto;background:rgba(14,10,34,.96);border:1px dashed rgba(243,220,154,.7);border-radius:16px;padding:12px 14px;color:#fff;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.adm-p[hidden]{display:none}.adm-p b{color:#f3dc9a}.adm-p h4{margin:10px 0 6px;font-size:14px;color:#f3dc9a}.adm-p .r{display:flex;flex-wrap:wrap;gap:6px}
+.adm-p button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(243,220,154,.5);background:transparent;color:#fff;font-weight:700;font-size:14px}
+.adm-p button.g{background:#f3dc9a;color:#1a1236;border:0}.adm-p select{width:100%;min-height:44px;margin:0 0 6px;border-radius:10px;background:#1a1236;color:#fff;border:1px solid rgba(243,220,154,.5);font-size:15px;padding:0 8px}
+.adm-p small{display:block;color:rgba(255,255,255,.6);margin-top:8px;font-size:12px}
+@media(min-width:720px){.adm-open{bottom:24px}.adm-p{bottom:76px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -103,7 +110,7 @@ a{color:inherit}
 
 <script src="/hanbam-tarot/content.js"></script>
 <script src="/hanbam-tarot/config.js?v=6"></script>
-<script src="/hanbam-tarot/dalcore.js?v=1"></script><script src="/hanbam-tarot/dal.js?v=4"></script>
+<script src="/hanbam-tarot/dalcore.js?v=1"></script><script src="/hanbam-tarot/dal.js?v=5"></script>
 <script>
 /* 내 달 · 밤하늘 (2026-12-25 작업지시서 v2 4·5·6번)
    ▣ 대표님 달빛 생명 그림 (2026-12-25 1차 10장 받음)
@@ -167,7 +174,7 @@ function fmt(t){var d=new Date(t);return (d.getMonth()+1)+"월 "+d.getDate()+"�
 pos.forEach(function(pt,i){var s=lit[i],b=document.createElement("button");b.type="button";b.className="star"+(s?" on":"");b.style.left=(pt[0]*100)+"%";b.style.top=(pt[1]*100)+"%";
  var lv=s?Math.min(4,s.n):0;if(s){b.style.setProperty("--s",(7+lv*2.5)+"px");b.style.setProperty("--g",(3+lv*2)+"px");b.style.setProperty("--d",(R()*4).toFixed(2)+"s")}
  var nm=(CARDS[i]&&CARDS[i].n)||("카드 "+i);b.setAttribute("aria-label",nm+(s?" · 켜짐":" · 아직 안 뽑음"));b.setAttribute("role","listitem");b.innerHTML="<i></i>";
- function show(){TIP.innerHTML="<b>"+nm+"</b><span>"+(s?fmt(s.first)+" 처음 뽑음 · "+s.n+"번"+(s.deep?" · 심화 리딩 "+s.deep+"번":""):"아직 안 뽑음")+"</span>";var r=b.getBoundingClientRect(),W=innerWidth;TIP.style.left=Math.max(80,Math.min(W-80,r.left+r.width/2))+"px";TIP.style.top=(r.bottom)+"px";TIP.classList.add("on");b.classList.add("hot")}
+ function show(){TIP.innerHTML="<b>"+nm+"</b><span>"+(s?fmt(s.first)+" 처음 뽑음 · "+s.n+"번"+(s.basic?" · 3장 리딩 "+s.basic+"번":"")+(s.deep?" · 7장 심화 "+s.deep+"번":""):"아직 안 뽑음")+"</span>";var r=b.getBoundingClientRect(),W=innerWidth;TIP.style.left=Math.max(80,Math.min(W-80,r.left+r.width/2))+"px";TIP.style.top=(r.bottom)+"px";TIP.classList.add("on");b.classList.add("hot")}
  function hide(){TIP.classList.remove("on");b.classList.remove("hot")}
  b.addEventListener("mouseenter",show);b.addEventListener("mouseleave",hide);b.addEventListener("focus",show);b.addEventListener("blur",hide);
  b.addEventListener("click",function(){show();clearTimeout(b._t);b._t=setTimeout(hide,2600)});
@@ -229,6 +236,37 @@ function showTrans(key){if(!LIFE_IMG)return;
 function showEmblem(key){if(!TRANS_FILES[key])return;var t=document.createElement("img");t.className="trans";t.alt="";t.src="/hanbam-tarot/moon-life/transition/"+key+".webp";document.querySelector(".moonwrap").appendChild(t);setTimeout(function(){t.remove()},3300)}
 if(q.has("trans"))setTimeout(function(){showTrans(q.get("trans"))},900);
 if(q.has("react"))setTimeout(function(){react(+q.get("react"))},1200);
+})();
+</script>
+<script>
+/* 관리자(님) 전용: ?free=1 켠 기기에서만. 달 칸 손으로 + 차오름 다시 보기 + 별(카드) 손으로 켜기. 이 기기 시험 지갑만 바뀜 */
+(function(){var D=window.DalStore;if(!D||!D.admin||!D.admin.on())return;
+var C=(window.SITE&&SITE.cards)||[],ST=D.STEPS||[["그믐",1],["초승달",10],["상현달",40],["차오름",90],["보름달",180]];
+var btn=document.createElement("button");btn.type="button";btn.className="adm-open";btn.textContent="관리자";
+var p=document.createElement("div");p.className="adm-p";p.hidden=true;p.setAttribute("role","dialog");p.setAttribute("aria-label","관리자 조절");
+function opts(){var h="";for(var i=0;i<78;i++){var c=C[i]||{n:"카드 "+i};h+='<option value="'+i+'">'+i+" · "+c.n+"</option>"}return h}
+function draw(){var s=D.state(),c=Math.round(s.cells*10)/10,g=D.stage(s.cells),lit=D.stars(),n=Object.keys(lit).length;
+ if(!D.admin.ok()){p.innerHTML='<b>관리자 모드</b><small>지금은 서버 지갑으로 로그인돼 있어서 여기선 안 바꿔.</small>';return}
+ p.innerHTML='<b>관리자 · 이 기기만</b><h4>달 차오름 · 지금 '+c+'칸 ('+(g.idx>=0?ST[g.idx][0]:"아직 없음")+')</h4><div class="r">'+
+ [[-10,"-10칸"],[-1,"-1칸"],[1,"+1칸"],[10,"+10칸"]].map(function(x){return '<button data-c="'+x[0]+'">'+x[1]+'</button>'}).join("")+
+ '<button class="g" data-a="next">다음 단계까지</button><button data-a="zero">0칸으로</button><button data-a="play">차오름 다시 보기</button></div>'+
+ '<h4>별 켜기 · 켜진 별 '+n+' / 78</h4><select id="admCard" aria-label="카드 고르기">'+opts()+'</select><div class="r"><button class="g" data-s="basic">3장 리딩으로 켜기</button><button class="g" data-s="deep">7장 심화로 켜기</button><button data-s="off">이 별 끄기</button><button data-a="clear">이번 달 별 다 끄기</button></div>'+
+ '<small>끄기: 주소 끝에 ?free=0. 일반 방문자에겐 안 보여.</small>';
+ var sel=p.querySelector("#admCard");try{var k=sessionStorage.getItem("mt.adm.card");if(k)sel.value=k}catch(_){}}
+function go(trans){try{sessionStorage.setItem("mt.adm.open","1");var sel=p.querySelector("#admCard");if(sel)sessionStorage.setItem("mt.adm.card",sel.value)}catch(_){}
+ location.href=location.pathname+(trans?"?trans="+trans:"")}
+p.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;var s=D.state(),before=D.stage(s.cells).idx;
+ if(t.dataset.c){D.admin.setCells(Math.max(0,Math.min(180,s.cells+(+t.dataset.c))))}
+ else if(t.dataset.a==="next"){var nx=null;for(var i=0;i<ST.length;i++)if(ST[i][1]>s.cells){nx=ST[i][1];break}D.admin.setCells(nx==null?180:nx)}
+ else if(t.dataset.a==="zero"){D.admin.setCells(0)}
+ else if(t.dataset.a==="play"){var ix=Math.max(0,D.stage(s.cells).idx);go("s0-s"+ix);return}
+ else if(t.dataset.s){D.admin.setStar(p.querySelector("#admCard").value,t.dataset.s);go("");return}
+ else if(t.dataset.a==="clear"){D.admin.clearStars();go("");return}
+ else return;
+ var after=D.stage(D.state().cells).idx;go(after>before?"s"+Math.max(0,before)+"-s"+after:"")});
+btn.addEventListener("click",function(){p.hidden=!p.hidden;if(!p.hidden)draw()});
+document.body.appendChild(p);document.body.appendChild(btn);
+try{if(sessionStorage.getItem("mt.adm.open")==="1"){sessionStorage.removeItem("mt.adm.open");p.hidden=false;draw()}}catch(_){}
 })();
 </script>
 <script src="/hanbam-tarot/tabs.js?v=2"></script>
