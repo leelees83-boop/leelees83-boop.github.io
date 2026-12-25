@@ -1055,7 +1055,7 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
   spr="";wait=" rv-wait"}
  if(wait)sns=sns.replace('<section class="sns"','<section class="sns rv-wait"');
  po.innerHTML='<div class="sp" style="height:'+(ty+bh+76)+'px"></div>'+sym+spr+sns+'<section class="home in'+wait+'" id="pHome"><span>더 내리면 홈으로</span><i></i></section>';
- if(STEP){var rk=0;R$("rvNext").onclick=function(){if(rk>=spread.length-1)return;rk++;var x=spread[rk],cc=CARDS[x.c]||{n:"카드 "+x.c,a:""},R1=R78[x.c]||{p:{},b:["",""]},sl=R$("rvR").children[rk];
+ if(STEP){var rk=0;po.querySelector("#rvNext").onclick=function(){if(rk>=spread.length-1)return;rk++;var x=spread[rk],cc=CARDS[x.c]||{n:"카드 "+x.c,a:""},R1=R78[x.c]||{p:{},b:["",""]},sl=R$("rvR").children[rk];
    sl.classList.add("open");var sr=sl.getBoundingClientRect();if(!still){flashAt(sr.left+sr.width/2,sr.top+sr.height/2);sparks(sr.left+sr.width/2,sr.top+sr.height/2)}buzz([16,30,16]);
    var e=document.createElement("div");e.className="rv-e";e.innerHTML='<small>'+(rk+1)+' · '+esc(x.p)+'</small><b>'+esc(cc.n)+'</b><em>'+esc(String(cc.a||"").split(/,\s*/).slice(0,3).join(" · "))+'</em><p>'+esc(R1.p[x.p]||"")+'</p>'+(x.p==="지금의 달"&&R1.b[0]?'<p class="rv-body">'+esc(R1.b[0])+'</p>':'');
    R$("rvL").appendChild(e);requestAnimationFrame(function(){e.classList.add("in")});setTimeout(function(){try{e.scrollIntoView({block:"nearest",behavior:still?"auto":"smooth"})}catch(_){}},60);
