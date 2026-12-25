@@ -744,12 +744,12 @@ var CARDS=(window.SITE&&SITE.cards)||[],TOP=(window.SITE&&SITE.topics)||{};
 /* 달파편 리딩 (2026-12-25 v2): 리딩 고르기에서 달파편을 쓰고 넘어오면 ?reading=종류 로 바로 펼침 */
 [["light","가벼운 질문"],["basic","기본 리딩"],["deep","심화 리딩"]].forEach(function(x){TOP[x[0]]=TOP[x[0]]||{name:x[1]}});
 var RD=null;(function(){var m=location.search.match(/[?&]reading=(light|basic|deep)/);if(!m)return;try{var p=JSON.parse(sessionStorage.getItem("mt.reading")||"null");if(p&&p.type===m[1]&&Date.now()-p.ts<15*60000)RD=p}catch(_){}history.replaceState(null,"",location.pathname);if(RD)setTimeout(function(){dive(RD.type,"")},700)})();
-var SPREAD={basic:["지나온 밤","지금의 달","다가올 새벽"],deep:["지금의 달","걸림돌","핵심","뿌리","지나온 밤","다가올 새벽","조언","숨은 변수","기회","최종 흐름"]};
+var SPREAD={basic:["지나온 밤","지금의 달","다가올 새벽"],deep:["지나온 밤","지금의 달","다가올 새벽","조언","숨은 변수","걸림돌","최종 흐름"]};
 /* 78장 풀이 (대표님 파일 2026-12-25): readings78.json, 사이트 카드 번호 순서. 뽑기 들어갈 때 미리 받아 둠 */
 var R78=null,R78p=null,PH5=["그믐","초승","상현","차오름","보름"];function r78(){if(!R78p)R78p=fetch("/hanbam-tarot/readings78.json?v=1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(Array.isArray(d)&&d.length===78)R78=d;return R78}).catch(function(){R78p=null;return null});return R78p}
 function moonIdx(){try{if(window.DalStore)return Math.max(0,Math.min(4,DalStore.stage(DalStore.state().cells).idx))}catch(_){}return 0}
 var curSpread=[],curPaid=null,curSeen=false;
-function spreadFor(type,first){var pos=SPREAD[type];if(!pos)return[];var used={},out=[],fi=type==="basic"?1:0;used[first]=1;for(var i=0;i<pos.length;i++){var c;if(i===fi)c=first;else{do{c=Math.floor(Math.random()*78)}while(used[c]);used[c]=1}out.push({p:pos[i],c:c,rev:REV&&i!==fi&&Math.random()<.3})}return out}
+function spreadFor(type,first){var pos=SPREAD[type];if(!pos)return[];var used={},out=[],fi=Math.max(0,pos.indexOf("지금의 달"));used[first]=1;for(var i=0;i<pos.length;i++){var c;if(i===fi)c=first;else{do{c=Math.floor(Math.random()*78)}while(used[c]);used[c]=1}out.push({p:pos[i],c:c,rev:REV&&i!==fi&&Math.random()<.3})}return out}
 function dMoon(f,sz){var r=17,d=2*r*f,id="dm"+Math.random().toString(36).slice(2,7);return '<svg class="moon" width="'+sz+'" height="'+sz+'" viewBox="0 0 40 40" aria-hidden="true"><defs><mask id="'+id+'"><rect width="40" height="40" fill="#fff"/>'+(f<1?'<circle cx="'+(20-d)+'" cy="20" r="'+r+'" fill="#000"/>':'')+'</mask></defs><circle cx="20" cy="20" r="'+r+'" fill="#2a2440"/><circle cx="20" cy="20" r="'+r+'" fill="#e9e6f5" mask="url(#'+id+')"/></svg>'}
 /* 달파편을 써서 달이 차오르는 순간: 달 차오르는 그림을 지금 단계까지 한 번 재생하고 사라짐 */
 function fillFx(){if(still||!window.DalStore)return;var st=DalStore.state(),idx=DalStore.stage(st.cells).idx,stop=[0,5,7,9,11][Math.max(0,Math.min(4,idx))];if(st.cycle>0)stop=11;

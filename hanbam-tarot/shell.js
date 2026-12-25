@@ -73,14 +73,14 @@
     reading: function () {
       var R = MT_CATALOG.readings, paid = paidDal();
       return head("READING", "리딩 고르기", "어느 리딩이든 펼친 만큼 내 달이 차올라.") + balCard() +
-        '<div class="reads">' + R.map(function (r) {
+        [[1, "1장 리딩", "한 장으로 바로 답 보기"], [3, "3장 리딩", "지나온 밤부터 다가올 새벽까지"], [7, "7장 리딩", "말굽 모양으로 깊이 보기"]].map(function (g) { var L = R.filter(function (r) { return (r.cards || 1) === g[0]; }); return L.length ? '<div class="rgrp"><h3><span class="rn">' + g[0] + '장</span>' + '리딩' + '<small>' + esc(g[2]) + '</small></h3><div class="reads">' + L.map(function (r) {
           var can = DS ? DS.canPay(r.id) : false, b;
           if (r.id === "today") b = '<a class="btn" href="/hanbam-tarot/">오늘의 한 장 뽑기</a>';
           else if (r.id === "friend") b = '<a class="btn line" href="/hanbam-tarot/#friend">친구 뽑아 주기 · 오늘 ' + (DS ? DS.friendLeft() : 5) + '번 남음</a>';
           else if (can) b = '<button class="btn" data-read="' + r.id + '">' + moonSvg(0.32, MCOL[2], 18) + ' ' + r.cost + '개로 펼치기</button>';
           else b = '<a class="btn line" href="#dal">달빛이 모자라요 · 채우러 가기</a>';
-          return '<div class="read' + (r.grows ? " grow" : "") + '"><div class="rh"><div><b>' + esc(r.name) + '</b><small>' + esc(r.desc) + '</small></div><span class="cost">' + (r.cost ? moonSvg(0.32, MCOL[0], 16) + r.cost + '개' : "무료") + '</span></div>' + b + '</div>';
-        }).join("") + '</div>' +
+          return '<div class="read' + (r.grows ? " grow" : "") + '"><div class="rh"><div><b>' + esc(r.name) + '</b><small>' + esc(r.desc) + '</small></div><span class="cost">' + (r.cost ? moonSvg(0.32, MCOL[0], 16) + r.cost + '개' : "무료") + '</span></div>' + (r.pos && r.pos.length > 1 ? '<ol class="rpos">' + r.pos.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ol>' : "") + b + '</div>';
+        }).join("") + '</div></div>' : ""; }).join("") +
         '<a class="btn line" href="/hanbam-tarot/moon.html" style="margin-top:12px">내 달과 밤하늘 보기</a>' +
         '<p class="fine">무료 한 장 뽑기·친구 뽑아 주기는 달이 자라지 않아. 채우기만 해서는 안 자라고, 펼칠 때 자라.</p>';
     },
