@@ -224,6 +224,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .post .home i{display:block;width:2px;height:60px;background:linear-gradient(#fff,transparent);animation:cue 1.6s ease-in-out infinite}
 .p-cue{position:absolute;left:0;right:0;z-index:9;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.7);pointer-events:none;transition:opacity .4s;animation:up .6s .3s both}
 .p-cue i{display:block;width:2px;height:34px;background:linear-gradient(#f3dc9a,transparent);animation:cue 1.6s ease-in-out infinite}
+/* 한 장 결과: 위 카드 고정 + 아래 풀이만 스크롤 (넓은 화면은 좌우) */
+.post.split{top:50%;top:50dvh;-webkit-mask:linear-gradient(transparent 0,#000 14px);mask:linear-gradient(transparent 0,#000 14px)}
+.post.split>.sp{display:none}
+.post.split>section{padding:10px var(--pad,20px)}
+.post.split .sym{margin:4px auto 8px;padding:14px 18px 20px}
+.post.split .sym::before{margin:0 auto 8px}
+.post.split .sym h3{margin-top:2px;font-size:clamp(26px,3.2vw,38px)}
+.post.split .sym .en{display:inline-block;margin:4px 6px 0 0;vertical-align:middle}
+.post.split .sym .badge{margin-top:4px;vertical-align:middle}
+.post.split .kws{margin-top:10px}.post.split .desc{margin-top:12px}
+.post.split .home{min-height:40%;min-height:40dvh;padding-top:22px}
+.post.split.side{top:0;left:50%}
+.post.split.side>section{max-width:560px}
+.post.split.side .home{min-height:60vh}
+.ritual.split-on .r-guide{display:none}
+
 .ritual.leave{transition:opacity .55s;opacity:0}
 .spark{position:fixed;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff6d8;box-shadow:0 0 10px 3px rgba(243,220,154,.9);z-index:9;pointer-events:none;will-change:transform,opacity}
 
@@ -532,6 +548,13 @@ body.lock{overflow:hidden}
 .gift .res h3{margin:0;font-size:28px}
 .gift .res p{margin:6px 0 0;color:rgba(255,255,255,.8)}
 .gift .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.gift.split{display:block;padding:0}
+.gift.split .g-top{position:absolute;left:0;right:0;top:0;height:50%;height:50dvh;display:flex;align-items:center;justify-content:center;padding:8px}
+.gift.split .gc{width:auto;height:100%;max-width:calc(100vw - 16px);aspect-ratio:2/3}
+.gift.split .g-pan{position:absolute;left:0;right:0;top:50%;top:50dvh;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 20px 28px;text-align:center}
+.gift.split h2{margin:4px 0 6px}
+@media (min-width:1024px) and (orientation:landscape){.gift.split .g-top{right:50%;height:100%;padding:0}.gift.split .gc{height:80vh}.gift.split .g-pan{left:50%;top:0;display:flex;flex-direction:column;justify-content:center}}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
@@ -909,7 +932,7 @@ function open(tp,fr){runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textCo
  R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small>";
  dkUI();r78();rit.hidden=false;if(!preS){bgA=pickSky(-1);bgB=pickSky(bgA)}preS=false;setBg(START,"start");document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();setTray();intro()}
 function close(){clearPlanet();runId++;rit.hidden=true;ring.classList.remove("lay","anim");ritSky.hold(false);document.body.classList.remove("lock");ritSky.stop();gateSky.start();clearBig();phase="idle"}
-function clearBig(){var b=document.querySelector(".big");if(b)b.remove();var tr=R$("rTray");if(tr)tr.remove();rit.querySelectorAll(".tfly").forEach(function(e){e.remove()});burst.style.opacity="";var po=R$("rPost");if(po)po.remove();var pc=rit.querySelector(".p-cue");if(pc)pc.remove();rit.classList.remove("leave");burst.classList.remove("on","major");rit.classList.remove("shake");rit.querySelectorAll(".mj-banner").forEach(function(e){e.remove()});rev.hidden=true;wrap.style.opacity="";wrap.style.transition="";wrap.style.transform="";ring.classList.remove("dim","pull")}
+function clearBig(){var b=document.querySelector(".big");if(b)b.remove();var tr=R$("rTray");if(tr)tr.remove();rit.querySelectorAll(".tfly").forEach(function(e){e.remove()});burst.style.opacity="";var po=R$("rPost");if(po)po.remove();var pc=rit.querySelector(".p-cue");if(pc)pc.remove();rit.classList.remove("leave","split-on");burst.classList.remove("on","major");rit.classList.remove("shake");rit.querySelectorAll(".mj-banner").forEach(function(e){e.remove()});rev.hidden=true;wrap.style.opacity="";wrap.style.transition="";wrap.style.transform="";ring.classList.remove("dim","pull")}
 document.addEventListener("click",function(e){var dk=e.target.closest("[data-deck]");if(dk){DECK=PKS[dk.dataset.deck]?dk.dataset.deck:"basic";}var o=e.target.closest("[data-open]");if(o){e.preventDefault();dive(o.dataset.open,"")}var f=e.target.closest("[data-focus]");if(f){setTimeout(function(){var i=document.getElementById(f.dataset.focus);i&&i.focus({preventScroll:true})},500)}});
 function xOut(){var r=document.referrer||"";if(RD){location.href="/hanbam-tarot/menu.html#reading";return}if(r.indexOf(location.origin+"/hanbam-tarot/menu.html")===0&&history.length>1){history.back();return}close()}
 R$("rX").onclick=xOut;
@@ -1055,22 +1078,38 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
    '<button class="pill gold rv-next" type="button" id="rvNext">다음 카드 열기 · 2 / '+spread.length+'</button><p class="mo-c" id="rvEnd" hidden>'+esc(MO[1])+'</p></section>';
   spr="";wait=" rv-wait"}
  if(wait)sns=sns.replace('<section class="sns"','<section class="sns rv-wait"');
+ var SPLIT=!STEP,SL=null;
+ if(SPLIT&&RR&&MO){var moO='<p class="mo-o"><i>'+esc(PH5[mi])+'의 달</i>'+esc(MO[0])+'</p>';if(sym.indexOf(moO)>=0){sym=sym.replace(moO,"");sym=sym.indexOf('<p class="mo-c">')>=0?sym.replace('<p class="mo-c">',moO+'<p class="mo-c">'):sym.replace(/<\/section>$/,moO+'</section>')}}
  po.innerHTML='<div class="sp" style="height:'+(ty+bh+76)+'px"></div>'+sym+spr+sns+'<section class="home in'+wait+'" id="pHome"><span>더 내리면 홈으로</span><i></i></section>';
  if(STEP){var rk=0;po.querySelector("#rvNext").onclick=function(){if(rk>=spread.length-1)return;rk++;var x=spread[rk],cc=CARDS[x.c]||{n:"카드 "+x.c,a:""},R1=R78[x.c]||{p:{},b:["",""]},sl=R$("rvR").children[rk];
    sl.classList.add("open");var sr=sl.getBoundingClientRect();if(!still){flashAt(sr.left+sr.width/2,sr.top+sr.height/2);sparks(sr.left+sr.width/2,sr.top+sr.height/2)}buzz([16,30,16]);
    var e=document.createElement("div");e.className="rv-e";e.innerHTML='<small>'+(rk+1)+' · '+esc(x.p)+'</small><b>'+esc(cc.n)+'</b><em>'+esc(String(cc.a||"").split(/,\s*/).slice(0,3).join(" · "))+'</em><p>'+esc(R1.p[x.p]||"")+'</p>'+(x.p==="지금의 달"&&R1.b[0]?'<p class="rv-body">'+esc(R1.b[0])+'</p>':'');
    R$("rvL").appendChild(e);requestAnimationFrame(function(){e.classList.add("in")});setTimeout(function(){try{e.scrollIntoView({block:"nearest",behavior:still?"auto":"smooth"})}catch(_){}},60);
    if(rk>=spread.length-1){this.hidden=true;R$("rvEnd").hidden=false;po.querySelectorAll(".rv-wait").forEach(function(z){z.classList.remove("rv-wait")})}else this.textContent="다음 카드 열기 · "+(rk+2)+" / "+spread.length}}
+ if(SPLIT){po.classList.add("split");rit.classList.add("split-on");SL=splitPlace(b,ty,true);po.classList.toggle("side",SL.side);
+  var onRs=function(){if(!b.isConnected||!po.isConnected){removeEventListener("resize",onRs);return}SL=splitPlace(b,0,false);po.classList.toggle("side",SL.side)};addEventListener("resize",onRs);
+  /* 카드(위) 위에서 끌어도 아래 풀이가 스크롤되게 */
+  var ty0=null,vy=0,lt=0,mom=0;rit.addEventListener("touchstart",function(e){if(!po.isConnected||phase!=="reveal"||e.target.closest(".post,button,a,input"))return;cancelAnimationFrame(mom);ty0=e.touches[0].clientY;vy=0;lt=performance.now()},{passive:true});
+  rit.addEventListener("touchmove",function(e){if(ty0===null)return;var y=e.touches[0].clientY,d=ty0-y,n=performance.now();po.scrollTop+=d;vy=d/Math.max(1,n-lt);lt=n;ty0=y},{passive:true});
+  rit.addEventListener("touchend",function(){if(ty0===null)return;ty0=null;var v=vy*16;(function st(){if(Math.abs(v)<.5)return;po.scrollTop+=v;v*=.94;mom=requestAnimationFrame(st)})()},{passive:true});
+  rit.addEventListener("wheel",function(e){if(phase!=="reveal"||e.target.closest(".post"))return;po.scrollTop+=e.deltaY},{passive:true})}
  rit.appendChild(po);
  var secs=po.querySelectorAll("section");requestAnimationFrame(function(){secs[0].classList.add("in")});
  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)en.target.classList.add("in")})},{root:po,threshold:.2});secs.forEach(function(x){io.observe(x)});
- var raf=0;po.addEventListener("scroll",function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;var st=po.scrollTop;b.style.top=(-st)+"px";burst.style.opacity=Math.max(0,1-st/300);
+ var raf=0;po.addEventListener("scroll",function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;var st=po.scrollTop;if(SPLIT){if(phase==="reveal"&&po.scrollHeight>po.clientHeight+40&&st+po.clientHeight>=po.scrollHeight-2)goHome();return}b.style.top=(-st)+"px";burst.style.opacity=Math.max(0,1-st/300);
    var ph=R$("pHome"),hm=ph.getBoundingClientRect();if(!ph.classList.contains("rv-wait")&&hm.top<innerHeight*.35&&phase==="reveal")goHome()})},{passive:true});
  if(friend)wireShare(friend,idx,isRev);
  else{R$("pFr").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("pName").value);if(!n){R$("pName").focus();R$("pName").placeholder="친구 이름을 넣어 줘";return}close();dive("today",n)});
   R$("rAgain").onclick=function(){if(paidR){location.href="/hanbam-tarot/menu.html#reading";return}close();dive(topic,"")}}
  /* 첫 화면: 아래에 뭐가 더 있다는 걸 살짝 보여줌 */
+ if(SPLIT)return;
  var cue=document.createElement("div");cue.className="p-cue";cue.innerHTML="<span>아래로 내려 봐</span><i></i>";cue.style.top=(ty+bh+18)+"px";rit.appendChild(cue);po.addEventListener("scroll",function(){cue.classList.toggle("off",po.scrollTop>20)},{passive:true})}
+/* 한 장 결과 자리: 폰=위 반(카드 높이 = 위 영역의 96%, 위 여백 8px), 넓은 가로 화면=왼쪽 반(최대 80vh). 카드 비율은 덱 비율(DAR) 그대로 */
+function splitPlace(b,ty,anim){var W=innerWidth,H=innerHeight,side=W>=1024&&W>H,ar=DAR(),aw=side?W/2:W,ah=side?H:H*.5,ch=side?Math.min(H*.8,(aw-64)*ar):Math.min(ah-16,(aw-16)*ar),cw=ch/ar,cx=aw/2,cy=side?H/2:8+ch/2+Math.max(0,(ah-16-ch)/2);
+ var bw0=parseFloat(b.style.width),bh0=parseFloat(b.style.height),tr=function(x,y,s){return "translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) scale("+s.toFixed(4)+")"};
+ function fin(){b.getAnimations().forEach(function(z){z.cancel()});b.style.top="0px";b.style.width=cw+"px";b.style.height=ch+"px";b.style.setProperty("--bw",cw+"px");b.style.transform=tr(cx-cw/2,cy-ch/2,1)}
+ if(anim&&!still){var a=b.animate([{transform:tr(W/2-bw0/2,ty,1)},{transform:tr(cx-bw0/2,cy-bh0/2,ch/bh0)}],{duration:700,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});a.onfinish=fin}else fin();
+ return {side:side,ch:ch,cw:cw,ah:ah}}
 function goHome(){phase="home";var sh=R$("shop");scrollTo(0,sh.offsetTop-56);rit.classList.add("leave");setTimeout(function(){close();burst.style.opacity=""},580)}
 
 /* ===== 친구 점: 공유 이미지·링크·받은 화면 ===== */
@@ -1167,7 +1206,7 @@ addEventListener("resize",function(){if(diving)dSize()});
 drawShare(R$("frMock"),"지민",17,false).catch(function(){});
 /* 받은 링크로 들어온 경우 */
 (function(){var q=new URLSearchParams(location.search),ci=parseInt(q.get("c"),10);if(isNaN(ci)||ci<0||ci>=CARDS.length)return;var n=cleanName(q.get("to")),isR=q.get("r")==="1",c=CARDS[ci],gift=R$("gift");
- gift.innerHTML='<p class="from">누군가 너를 위해 뽑은 카드</p><h2>'+(n?esc(n)+'님의':'너의')+' 오늘의 카드</h2><div class="gc" id="gc" role="button" tabindex="0" aria-label="카드 뒤집기"><div class="in"><div class="bk">'+(ISPK()?'<img src="'+PK()+'back.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block">':backSVG(DEF).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" '))+'</div><div class="fc"><img src="'+FRONT(ci)+'" alt="'+c.n+'"'+(isR?' class="rev"':'')+'></div></div></div><p class="tap" id="gTap">카드를 눌러서 뒤집어 봐</p><div class="res" id="gRes" hidden><h3>'+c.n+'</h3><p>'+(isR?"역방향":"정방향")+' · '+(isR?c.r:c.a)+'</p><p>'+esc(isR?S1.rev:S1.up)+'</p></div><div class="btns" id="gBtns" hidden><a class="pill gold" href="#friend" id="gBack">나도 친구 뽑아 주기 ✦</a><button class="pill ghost" type="button" id="gMine">내 카드 뽑기</button></div>';
+ gift.innerHTML='<div class="g-top"><div class="gc" id="gc" role="button" tabindex="0" aria-label="카드 뒤집기"><div class="in"><div class="bk">'+(ISPK()?'<img src="'+PK()+'back.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block">':backSVG(DEF).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" '))+'</div><div class="fc"><img src="'+FRONT(ci)+'" alt="'+c.n+'"'+(isR?' class="rev"':'')+'></div></div></div></div><div class="g-pan"><p class="from">누군가 너를 위해 뽑은 카드</p><h2>'+(n?esc(n)+'님의':'너의')+' 오늘의 카드</h2><p class="tap" id="gTap">카드를 눌러서 뒤집어 봐</p><div class="res" id="gRes" hidden><h3>'+c.n+'</h3><p>'+(isR?"역방향":"정방향")+' · '+(isR?c.r:c.a)+'</p><p>'+esc(isR?S1.rev:S1.up)+'</p></div><div class="btns" id="gBtns" hidden><a class="pill gold" href="#friend" id="gBack">나도 친구 뽑아 주기 ✦</a><button class="pill ghost" type="button" id="gMine">내 카드 뽑기</button></div></div>';gift.classList.add("split");
  gift.hidden=false;document.body.classList.add("lock");
  function flip(){var g=R$("gc");if(g.classList.contains("flip"))return;g.classList.add("flip");R$("gTap").hidden=true;setTimeout(function(){R$("gRes").hidden=false;R$("gBtns").hidden=false},700)}
  R$("gc").onclick=flip;R$("gc").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
