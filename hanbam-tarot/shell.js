@@ -72,6 +72,16 @@
       (link ? '<div class="invrow"><input readonly value="' + esc(link) + '" aria-label="내 초대 링크"><button class="btn sm" data-act="invcopy" data-link="' + esc(link) + '">링크 보내기</button></div>' : '<button class="btn line" data-act="login">로그인하고 내 링크 받기</button>') + '</div>';
   }
 
+  /* 2026-12-26 대표님: 글 목록 대신 실제 카드 그림을 눌러서 들어가는 메뉴 */
+  function MI(k) { return "/hanbam-tarot/assets/menu/" + k + ".webp"; }
+  function ct(o) { /* o: {href | read, sit, img, label, badge, dim} */
+    var inner = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="ci"><img src="' + MI(o.img) + '" alt="" loading="lazy" width="240" height="360"></span><b>' + esc(o.label) + '</b>';
+    if (o.read) return '<button type="button" class="ct" data-read="' + o.read + '"' + (o.sit ? ' data-sit="' + o.sit + '"' : "") + ' aria-label="' + esc(o.aria || o.label) + '">' + inner + '</button>';
+    return '<a class="ct' + (o.dim ? " dim" : "") + '" href="' + o.href + '"' + (o.aria ? ' aria-label="' + esc(o.aria) + '"' : "") + '>' + inner + '</a>';
+  }
+  function cgrid(list, cls) { return '<div class="cgrid' + (cls ? " " + cls : "") + '">' + list.map(ct).join("") + '</div>'; }
+  var SITS = [["love", "연애", "c6"], ["money", "돈", "c52"], ["work", "일", "c22"], ["relation", "관계", "c33"]];
+  var MORE = [{ href: "#event", img: "c17", label: "이벤트" }, { href: "#tutorial", img: "c1", label: "튜토리얼" }, { href: "#notice", img: "c5", label: "공지사항" }, { href: "#help", img: "c14", label: "고객센터" }, { href: "#settings", img: "c4", label: "설정" }, { href: "#terms", img: "c11", label: "약관" }];
   function head(kick, title, sub) { return '<p class="kick">' + kick + '</p><h1>' + title + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : ""); }
 
   var pages = {
@@ -86,18 +96,24 @@
         '<p class="fine">유료 달파편으로 리딩을 1회라도 펼친 사용분은 청약철회가 안 돼. 미사용 유료 달파편의 유효기간과 부분환불 기준은 <a href="/hanbam-tarot/terms.html#dal">이용약관</a>에 있어.</p>';
     },
     reading: function () {
-      var R = MT_CATALOG.readings, paid = paidDal();
-      return head("READING", "리딩 고르기", "어느 리딩이든 펼친 만큼 내 달이 차올라.") + balCard() +
-        [[1, "1장 리딩", "한 장으로 바로 답 보기"], [3, "3장 리딩", "지나온 밤부터 다가올 새벽까지"], [7, "7장 리딩", "말굽 모양으로 깊이 보기"]].map(function (g) { var L = R.filter(function (r) { return (r.cards || 1) === g[0]; }); return L.length ? '<div class="rgrp"><h3><span class="rn">' + g[0] + '장</span>' + '리딩' + '<small>' + esc(g[2]) + '</small></h3><div class="reads">' + L.map(function (r) {
-          var can = DS ? DS.canPay(r.id) : false, b;
-          if (r.id === "today") b = '<a class="btn" href="/hanbam-tarot/">오늘의 한 장 뽑기</a>';
-          else if (r.id === "friend") b = '<a class="btn line" href="/hanbam-tarot/#friend">친구 뽑아 주기 · 오늘 ' + (DS ? DS.friendLeft() : 5) + '번 남음</a>';
-          else if (can) b = '<button class="btn" data-read="' + r.id + '">' + moonSvg(0.32, MCOL[2], 18) + ' ' + r.cost + '개로 펼치기</button>';
-          else b = '<a class="btn line" href="#dal">달빛이 모자라요 · 채우러 가기</a>';
-          return '<div class="read' + (r.grows ? " grow" : "") + '"><div class="rh"><div><b>' + esc(r.name) + '</b><small>' + esc(r.desc) + '</small></div><span class="cost">' + (r.cost ? moonSvg(0.32, MCOL[0], 16) + r.cost + '개' : "무료") + '</span></div>' + (r.pos && r.pos.length > 1 ? '<ol class="rpos">' + r.pos.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ol>' : "") + b + '</div>';
-        }).join("") + '</div></div>' : ""; }).join("") +
-        '<a class="btn line" href="/hanbam-tarot/moon.html" style="margin-top:12px">내 달과 밤하늘 보기</a>' +
-        '<p class="fine">무료 한 장 뽑기·친구 뽑아 주기는 달이 자라지 않아. 채우기만 해서는 안 자라고, 펼칠 때 자라.</p>';
+      var paid = paidDal();
+      function paidTile(type, cost, img, label, sit) {
+        var can = DS ? DS.canPay(type) : false, nm = (MT_CATALOG.readings.filter(function (r) { return r.id === type; })[0] || {}).name || "";
+        if (can) return { read: type, sit: sit, img: img, label: label, aria: nm + " · " + label + " · 달 " + cost + "개" };
+        return { href: "#dal", img: img, label: label, badge: "채우기", dim: true, aria: label + " · 달빛이 모자라요, 채우러 가기" };
+      }
+      function row(n, sub, list) { return '<div class="cgrp"><h3><span class="rn">' + n + '장</span><small>' + sub + '</small></h3><div class="crow">' + list.map(ct).join("") + '</div></div>'; }
+      var one = [{ href: "/hanbam-tarot/", img: "c19", label: "오늘의 한 장", badge: "무료" }, paidTile("light", 1, "c9", "질문 하나")]
+        .concat(SITS.map(function (x) { return paidTile("light", 1, x[2], x[1], x[0]); }))
+        .concat([{ href: "/hanbam-tarot/#friend", img: "c17", label: "친구에게", badge: "무료", aria: "친구 뽑아 주기 · 오늘 " + (DS ? DS.friendLeft() : 5) + "번 남음" }]);
+      var three = [paidTile("basic", 3, "c10", "흐름")].concat(SITS.map(function (x) { return paidTile("basic", 3, x[2], x[1], x[0]); }));
+      var seven = [paidTile("deep", 5, "c21", "전체")].concat(SITS.map(function (x) { return paidTile("deep", 5, x[2], x[1], x[0]); }));
+      return head("READING", "리딩 고르기", "카드를 누르면 바로 펼쳐져.") + balCard() +
+        row(1, "질문은 " + moonSvg(0.32, MCOL[0], 14) + "1개", one) +
+        row(3, "지나온 밤 · 지금 · 새벽 &nbsp;" + moonSvg(0.32, MCOL[0], 14) + "3개", three) +
+        row(7, "말굽 일곱 장 &nbsp;" + moonSvg(0.32, MCOL[0], 14) + "5개 · 무료 달빛 OK", seven) +
+        cgrid([{ href: "/hanbam-tarot/moon.html", img: "c18", label: "내 달 보기" }], "one") +
+        '<p class="fine">펼친 만큼 내 달이 차올라. 무료 한 장·친구 뽑아 주기는 달이 자라지 않아.</p>';
     },
     shop: function () {
       var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).filter(function (k) { return k !== "dal"; }).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
@@ -134,12 +150,13 @@
         '<div class="msteps">' + MOON.steps.map(function (s, i) { return '<div class="' + (i <= ms.idx ? "on" : "") + '">' + moonSvg(FR[i], MCOL[cyc], 26) + '<b>' + s[0] + '</b><small>' + s[1] + '칸</small></div>'; }).join("") + '</div>' +
         '<p class="mnote" style="margin-top:8px">보름달(180칸)이 뜨면 고민 노트를 간직할 수 있어. 다음 달은 ' + MOON.colors.join(" → ") + ' 순서로 다시 차올라.</p></div>';
       var myTop = '<a class="btn big" href="#shop">' + moonSvg(1, MCOL[2], 22) + ' 달 채우기</a>' +
-        '<div class="list mylist"><a href="/hanbam-tarot/calendar.html">내 기록</a><a href="/hanbam-tarot/cards.html">카드 78장</a><a href="/hanbam-tarot/deck-dalbit.html">덱 보기 · 달빛하루</a><a href="/hanbam-tarot/deck-hanbam.html">덱 보기 · 한밤타로</a><a href="/hanbam-tarot/deck-mimiel.html">덱 보기 · 미미엘</a><a href="/hanbam-tarot/deck-79.html">덱 보기 · 기본 덱</a><a href="/hanbam-tarot/guide.html">이용 가이드</a></div>';
+        '' + cgrid([{ href: "/hanbam-tarot/calendar.html", img: "c2", label: "내 기록" }, { href: "/hanbam-tarot/cards.html", img: "c0", label: "카드 78장" }, { href: "/hanbam-tarot/guide.html", img: "c9", label: "이용 가이드" }]) +
+        '<h2 class="ch">덱 보기</h2>' + cgrid([{ href: "/hanbam-tarot/deck-dalbit.html", img: "dalbit", label: "달빛하루", aria: "덱 보기 · 달빛하루" }, { href: "/hanbam-tarot/deck-hanbam.html", img: "hanbam", label: "한밤타로", aria: "덱 보기 · 한밤타로" }, { href: "/hanbam-tarot/deck-mimiel.html", img: "mimiel", label: "미미엘", aria: "덱 보기 · 미미엘" }, { href: "/hanbam-tarot/deck-79.html", img: "basic", label: "기본 덱", aria: "덱 보기 · 기본 덱" }], "c4");
       return head("MY", "마이") + myTop + adminCard() + top + moonCard + inviteCard() +
         '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 보유</span></div><div class="stat"><b>' + freeDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 무료</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>' +
         '<h2>소장한 덱·꾸미기</h2><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 없어. <a href="#deco">덱·꾸미기 보기</a></p>') + '</div>' +
         '<h2>결제 내역</h2><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : "이전 상품 (추가 뽑기)") + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험(이 기기)" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>' +
-        '<h2>더 보기</h2><div class="list"><a href="#event">이벤트</a><a href="#tutorial">튜토리얼</a><a href="#notice">공지사항</a><a href="#help">고객센터</a><a href="#settings">설정</a><a href="#terms">약관</a></div>';
+        '<h2>더 보기</h2>' + cgrid(MORE);
     },
     tutorial: function () {
       return head("HOW TO", "튜토리얼", "처음이면 이 순서대로 해 봐.") +
@@ -180,11 +197,12 @@
     },
     terms: function () {
       return head("POLICY", "약관") +
-        '<div class="list"><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></div>' +
+        cgrid([{ href: "/hanbam-tarot/terms.html", img: "c11", label: "이용약관" }, { href: "/hanbam-tarot/privacy.html", img: "c2", label: "개인정보처리방침" }]) +
         '<div class="card soft" style="margin-top:12px"><b>결제·환불 정책 / 사업자 정보</b><p class="sub" style="margin:4px 0 0">통신판매업 신고 뒤 상호·대표자·사업자번호·통신판매업 번호와 환불 기준을 여기 적어야 해. 지금은 비어 있어.</p></div>';
     },
     menu: function () {
-      return HERO + head("MORE", "더보기") + '<div class="list">' + MENU.map(function (m) { return m ? '<a href="' + (m[0] === "moon" ? "/hanbam-tarot/moon.html" : "#" + m[0]) + '">' + m[1] + '</a>' : '<div class="div"></div>'; }).join("") + '</div>';
+      var IMG = { reading: "c21", moon: "c18", shop: "c61", my: "c7" };
+      return HERO + head("MORE", "더보기") + cgrid(MENU.filter(function (m) { return m && IMG[m[0]]; }).map(function (m) { return { href: m[0] === "moon" ? "/hanbam-tarot/moon.html" : "#" + m[0], img: IMG[m[0]], label: m[1].replace(" · 밤하늘", "") }; }).concat(MORE));
     }
   };
 
@@ -243,6 +261,7 @@
     if (t.dataset.read) {
       if (!DS) return;
       if (t.disabled) return; t.disabled = true;
+      try { sessionStorage.setItem("mt.sit", t.dataset.sit || ""); } catch (_) {}
       DS.spendAsync(t.dataset.read).then(function (r) {
         t.disabled = false;
         if (!r || !r.ok) { toast(r && r.error && !r.need ? "지금은 펼칠 수 없어. 잠시 뒤에 다시 해 줘" : "달빛이 모자라요"); if (r && r.need) location.hash = "#dal"; render(); return; }
