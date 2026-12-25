@@ -232,12 +232,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .post.split .sym::before{display:none}
 .post.split .rv-list{margin-top:4px}.post.split .rv-e{margin-top:0;margin-bottom:8px}
 /* 폰: 조작 버튼은 카드 양옆, 풀이는 카드 바로 밑 */
-.ritual.split-m .r-top{padding:6px 6px 0 0}.ritual.split-m #rTopic{visibility:hidden}
-.ritual.split-m .r-dk{left:4px;right:auto;top:8px;flex-direction:column;padding:4px;border-radius:14px;width:calc(var(--sc,60px) - 8px)}.ritual.split-m .r-dk em{display:none}.ritual.split-m .r-dk button{width:100%;padding:0 2px;font-size:10px;height:24px;min-height:0}
-.ritual.split-m .r-xb{left:calc((var(--sc,60px) - 42px)/2);bottom:auto;top:calc(var(--ah,50vh) - 50px)}
-html.split-m .bgm{right:calc((var(--sc,60px) - 42px)/2);bottom:auto;top:calc(var(--ah,50vh) - 50px)}
+.ritual.split-m .r-top{padding:8px 0 0}.ritual.split-m #rTopic{visibility:hidden}
+.ritual.split-m .r-dk{left:3px;right:auto;top:8px;flex-direction:column;padding:3px;border-radius:12px;width:min(calc(var(--sc,44px) - 6px),58px)}.ritual.split-m .r-dk em{display:none}.ritual.split-m .r-dk button{width:100%;padding:0 2px;font-size:10px;height:24px;min-height:0}
+.ritual.split-m .r-top{padding:8px 0 0}.ritual.split-m .r-top .r-x,.ritual.split-m .r-xb{width:min(calc(var(--sc,44px) - 8px),40px);height:56px;border-radius:12px;font-size:16px}
+.ritual.split-m .r-top .r-x{margin-right:4px}
+.ritual.split-m .r-xb{left:4px;bottom:auto;top:calc(var(--ah,50vh) - 64px)}
+html.split-m .bgm{width:min(calc(var(--sc,44px) - 8px),40px);height:56px;border-radius:12px;right:4px;bottom:auto;top:calc(var(--ah,50vh) - 64px)}
 .ritual.split-m .post .rv-next{display:none}
-.rv-side{position:absolute;z-index:11;right:calc((var(--sc,60px) - 52px)/2);top:calc(var(--ah,50vh)/2 - 34px);width:52px;min-height:68px;border-radius:26px;border:0;background:linear-gradient(180deg,#f6e2a8,#d9b25a);color:#1a1236;font-weight:900;font-size:13px;line-height:1.2;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 3px rgba(243,220,154,.25);display:none}
+.rv-side{position:absolute;z-index:11;right:4px;top:calc(var(--ah,50vh)/2 - 50px);width:min(calc(var(--sc,44px) - 8px),40px);min-height:100px;padding:6px 0;border-radius:12px;border:0;background:linear-gradient(180deg,#f6e2a8,#d9b25a);color:#1a1236;font-weight:900;font-size:13px;line-height:1.2;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 3px rgba(243,220,154,.25);display:none}
 .ritual.split-m .rv-side{display:block}.rv-side[hidden]{display:none!important}.rv-side small{display:block;font-size:11px;font-weight:700;opacity:.8}
 .post.split .sym h3{margin-top:2px;font-size:clamp(26px,3.2vw,38px)}
 .post.split .sym .en{display:inline-block;margin:4px 6px 0 0;vertical-align:middle}
@@ -1101,7 +1103,7 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
    R$("rvL").appendChild(e);requestAnimationFrame(function(){e.classList.add("in")});swapBig(x,true);setTimeout(function(){try{po.scrollTo({top:po.scrollTop+e.getBoundingClientRect().top-po.getBoundingClientRect().top-2,behavior:still?"auto":"smooth"})}catch(_){}},60);
    var sd=rit.querySelector(".rv-side");if(sd){if(rk>=spread.length-1)sd.hidden=true;else sd.innerHTML="다음<small>"+(rk+2)+" / "+spread.length+"</small>"}
    if(rk>=spread.length-1){this.hidden=true;R$("rvEnd").hidden=false;po.querySelectorAll(".rv-wait").forEach(function(z){z.classList.remove("rv-wait")})}else this.textContent="다음 카드 열기 · "+(rk+2)+" / "+spread.length}}
- if(SPLIT){po.classList.add("split");rit.classList.add("split-on");SL=splitPlace(b,ty,true);po.classList.toggle("side",SL.side);
+ if(SPLIT){po.classList.add("split");rit.classList.add("split-on");b.__po=po;SL=splitPlace(b,ty,true);po.classList.toggle("side",SL.side);
   var onRs=function(){if(!b.isConnected||!po.isConnected){removeEventListener("resize",onRs);return}SL=splitPlace(b,0,false);po.classList.toggle("side",SL.side)};addEventListener("resize",onRs);
   /* 카드(위) 위에서 끌어도 아래 풀이가 스크롤되게 */
   var ty0=null,vy=0,lt=0,mom=0;rit.addEventListener("touchstart",function(e){if(!po.isConnected||phase!=="reveal"||e.target.closest(".post,button,a,input"))return;cancelAnimationFrame(mom);ty0=e.touches[0].clientY;vy=0;lt=performance.now()},{passive:true});
@@ -1120,7 +1122,8 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  if(SPLIT)return;
  var cue=document.createElement("div");cue.className="p-cue";cue.innerHTML="<span>아래로 내려 봐</span><i></i>";cue.style.top=(ty+bh+18)+"px";rit.appendChild(cue);po.addEventListener("scroll",function(){cue.classList.toggle("off",po.scrollTop>20)},{passive:true})}
 /* 한 장 결과 자리: 폰=위 반(카드 높이 = 위 영역의 96%, 위 여백 8px), 넓은 가로 화면=왼쪽 반(최대 80vh). 카드 비율은 덱 비율(DAR) 그대로 */
-function splitPlace(b,ty,anim){var W=innerWidth,H=innerHeight,side=W>=1024&&W>H,ar=DAR(),aw=side?W/2:W,ah=side?H:H*.5,ch=side?Math.min(H*.8,(aw-64)*ar):Math.min(ah-12,(aw-16)*ar),cw=ch/ar,cx=aw/2,cy=side?H/2:8+ch/2+Math.max(0,(ah-12-ch)/2);
+function splitPlace(b,ty,anim){var W=innerWidth,H=innerHeight,side=W>=1024&&W>H,ar=DAR(),aw=side?W/2:W,SC=44,ch=side?Math.min(H*.8,(aw-64)*ar):Math.min((W-2*SC)*ar,H*.6),cw=ch/ar,cx=aw/2,cy=side?H/2:8+ch/2,ah=side?H:Math.round(8+ch+2);
+ if(!side&&b.__po)b.__po.style.top=ah+"px";else if(b.__po)b.__po.style.top="";
  var de=document.documentElement;de.style.setProperty("--ah",ah+"px");de.style.setProperty("--sc",Math.max(44,(W-cw)/2)+"px");de.classList.toggle("split-m",!side);rit.classList.toggle("split-m",!side);
  var bw0=parseFloat(b.style.width),bh0=parseFloat(b.style.height),tr=function(x,y,s){return "translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) scale("+s.toFixed(4)+")"};
  function fin(){b.getAnimations().forEach(function(z){z.cancel()});b.style.top="0px";b.style.width=cw+"px";b.style.height=ch+"px";b.style.setProperty("--bw",cw+"px");b.style.transform=tr(cx-cw/2,cy-ch/2,1)}
