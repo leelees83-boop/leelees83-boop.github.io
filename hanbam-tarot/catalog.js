@@ -19,6 +19,7 @@
     { id: "frame_neon",   kind: "frame", name: "네온 퍼플 테두리", desc: "빛나는 보라", price: 2000, grant: { frames: ["neon"] } },
     { id: "frame_rainbow",kind: "frame", name: "무지개 테두리", desc: "일곱 빛깔", price: 2500, grant: { frames: ["rainbow"] } },
 
+    { id: "back_hanbam", kind: "back", name: "한밤 보랏빛 뒷면", desc: "보라·은빛 달과 별 (한밤타로 공통 뒷면)", price: 2000, badge: "NEW", img: "/hanbam-tarot/assets/backs/hanbam.webp", grant: { backs: ["hanbam"] } },
     { id: "back_moon", kind: "back", name: "초승달 뒷면", desc: "남색 밤하늘", price: 1500, grant: { backs: ["moon"] } },
     { id: "back_sun",  kind: "back", name: "태양 문양 뒷면", desc: "따뜻한 주황", price: 1500, grant: { backs: ["sun"] } },
     { id: "back_eye",  kind: "back", name: "신비의 눈 뒷면", desc: "보라와 금", price: 2000, grant: { backs: ["eye"] } },

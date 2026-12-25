@@ -730,6 +730,7 @@ var frames=[
 ];
 var backs=[
  {n:"별의 문장",d:"기본 뒷면",p:0,o:{k:"star",a:"#2a1d4a",b:"#0f0b1a"}},
+ {n:"한밤 보랏빛",d:"보라·은빛 달과 별",p:2000,img:"/hanbam-tarot/assets/backs/hanbam.webp",b:"new"},
  {n:"초승달",d:"남색 밤하늘",p:1500,o:{k:"moon",a:"#1d3a72",b:"#0a1530",c:"#f3dc9a"}},
  {n:"태양 문양",d:"따뜻한 주황",p:1500,o:{k:"sun",a:"#d9792b",b:"#6a2c0a",c:"#ffe3a3"},b:"hot"},
  {n:"신비의 눈",d:"보라와 금",p:2000,o:{k:"eye",a:"#5a2a8a",b:"#1a0830",c:"#e8c66b"}},
@@ -744,7 +745,7 @@ function packSVG(k){var s=backSVG({k:k,a:"transparent",b:"transparent",c:"#fff"}
 var H={
  pack:'<a class="it" data-f="pack" href="/hanbam-tarot/deck-dalbit.html"><span class="ph">'+badge("new")+'<span class="dk-one"><img src="'+DK+'back.webp" alt="" loading="lazy"></span></span><span class="t"><span class="k">덱 · 78장 + 뒷면</span><span class="n">달빛하루 덱</span><span class="d">달빛 아래 하루 풍경, 78장 전체 보기</span>'+price(4900)+'</span></a>'+packs.map(function(x){return '<a class="it" data-f="pack" href="#shop"><span class="ph" style="background:linear-gradient(180deg,#fff,#f0ecf8)">'+badge(x.b)+'<span class="pack" style="background:'+x.g+'">'+packSVG(x.ic)+'<span class="cnt">'+x.cnt+'</span><span class="lbl"><small>CARD PACK</small>'+x.n.replace(" 팩","")+'</span></span></span><span class="t"><span class="k">카드팩 · '+x.cnt+'</span><span class="n">'+x.n+'</span><span class="d">'+x.d+'</span>'+price(x.p)+'</span></a>'}).join(""),
  frame:frames.map(function(x){return '<a class="it" data-f="frame" href="#shop"><span class="ph" style="background:linear-gradient(180deg,#fff,#f3f3f3)">'+badge(x.b)+'<span class="frame" style="'+x.css+'"><img src="'+C+x.c+'.webp" alt="" loading="lazy"></span></span><span class="t"><span class="k">테두리</span><span class="n">'+x.n+'</span><span class="d">'+x.d+'</span>'+price(x.p)+'</span></a>'}).join(""),
- back:backs.map(function(x){return '<a class="it" data-f="back" href="#shop"><span class="ph" style="background:linear-gradient(180deg,#fff,#efeff3);perspective:600px">'+badge(x.b)+'<span class="cback">'+backSVG(x.o)+'</span></span><span class="t"><span class="k">카드 뒷면</span><span class="n">'+x.n+'</span><span class="d">'+x.d+'</span>'+price(x.p)+'</span></a>'}).join("")
+ back:backs.map(function(x){return '<a class="it" data-f="back" href="#shop"><span class="ph" style="background:linear-gradient(180deg,#fff,#efeff3);perspective:600px">'+badge(x.b)+'<span class="cback">'+(x.img?'<img src="'+x.img+'" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':backSVG(x.o))+'</span></span><span class="t"><span class="k">카드 뒷면</span><span class="n">'+x.n+'</span><span class="d">'+x.d+'</span>'+price(x.p)+'</span></a>'}).join("")
 };
 var T={pack:["카드팩","새 카드 묶음"],frame:["테두리","카드 바깥 틀"],back:["카드 뒷면","섞을 때 보이는 면"]};
 var G=document.getElementById("groups");

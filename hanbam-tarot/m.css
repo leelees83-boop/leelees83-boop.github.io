@@ -130,3 +130,4 @@ details p{color:#444;margin:8px 0 0}
 .mylist{margin:6px 0 16px}
 .mylist a{min-height:56px;font-size:17px;padding:14px 4px}
 .list a{min-height:52px}
+.it .thumb{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:#1a1236;margin-bottom:4px}
