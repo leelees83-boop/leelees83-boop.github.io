@@ -3,7 +3,7 @@
   "use strict";
   var S = window.SITE || {};
   var CARDS = S.cards || [];
-  var IMG = "/hanbam-tarot/assets/card/";
+  var IMG = "/hanbam-tarot/assets/packs/dalbit/"; /* 달빛하루 덱 (12/25) */
   var grid = document.getElementById("grid");
   var detail = document.getElementById("detail");
   var cnt = document.getElementById("cnt");
@@ -62,7 +62,7 @@
     var link = location.origin + location.pathname + "#" + i;
     detail.innerHTML = [
       '<div class="pdp">',
-        '<div class="pdp-img"><img src="' + IMG + i + '.webp" width="240" height="412" alt="' + esc(c.n) + ' 카드"></div>',
+        '<div class="pdp-img"><img src="' + IMG + i + '.webp" width="640" height="960" alt="' + esc(c.n) + ' 카드"></div>',
         '<div class="pdp-info">',
           '<p class="kick">' + esc(NAMES[items.filter(function (el) { return +el.dataset.i === i; })[0].dataset.s]) + '</p>',
           '<h2>' + esc(c.n) + '</h2>',

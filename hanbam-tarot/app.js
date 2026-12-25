@@ -6,7 +6,7 @@
   var TOP = S.topics || {};
   var ST = window.TarotStore;
   var N = 11;
-  var IMG = "/hanbam-tarot/assets/card/";
+  var IMG = "/hanbam-tarot/assets/packs/dalbit/"; /* 달빛하루 덱 (12/25) */
 
   var stage = document.getElementById("stage");
   var inner = document.getElementById("stageInner");
