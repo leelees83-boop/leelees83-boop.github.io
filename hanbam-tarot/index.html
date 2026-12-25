@@ -208,7 +208,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .post .rv-e small{display:block;font-size:11px;letter-spacing:.06em;color:rgba(243,220,154,.85)}.post .rv-e b{display:block;font-size:17px;margin-top:2px}.post .rv-e em{display:block;font-style:normal;font-size:12px;color:rgba(255,255,255,.6);margin:2px 0 6px}
 .post .rv-e p{margin:6px 0 0;font-size:15px;line-height:1.7;color:rgba(255,255,255,.92)}.post .rv-e .rv-body{font-size:14px;color:rgba(255,255,255,.78)}
 .post .rv-next{margin:16px auto 0;display:block}
-.post .rv-wait{display:none}
+.post .rv-wait{display:none!important}.post .rv-next[hidden]{display:none}.p-cue.off{animation:none;opacity:0}
 .post .mo-o{margin:16px auto 0;max-width:520px;font-size:15px;line-height:1.6;color:#f3dc9a;font-weight:600}.post .mo-o i{display:block;font-style:normal;font-size:11px;letter-spacing:.12em;color:rgba(243,220,154,.6);margin-bottom:4px}
 .post .pos{margin:16px auto 0;max-width:520px;font-size:15px;line-height:1.7;color:rgba(255,255,255,.92);padding:14px 16px;border-radius:14px;background:rgba(243,220,154,.07);border:1px solid rgba(243,220,154,.22);text-align:left}.post .pos small{display:block;font-size:11px;letter-spacing:.08em;color:rgba(243,220,154,.85);margin-bottom:4px}
 .post .mo-c{margin:16px auto 0;max-width:520px;font-size:14px;line-height:1.6;color:rgba(243,220,154,.85);font-style:italic}
@@ -1069,7 +1069,7 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  else{R$("pFr").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("pName").value);if(!n){R$("pName").focus();R$("pName").placeholder="친구 이름을 넣어 줘";return}close();dive("today",n)});
   R$("rAgain").onclick=function(){if(paidR){location.href="/hanbam-tarot/menu.html#reading";return}close();dive(topic,"")}}
  /* 첫 화면: 아래에 뭐가 더 있다는 걸 살짝 보여줌 */
- var cue=document.createElement("div");cue.className="p-cue";cue.innerHTML="<span>아래로 내려 봐</span><i></i>";cue.style.top=(ty+bh+18)+"px";rit.appendChild(cue);po.addEventListener("scroll",function(){cue.style.opacity=po.scrollTop>20?0:""},{passive:true})}
+ var cue=document.createElement("div");cue.className="p-cue";cue.innerHTML="<span>아래로 내려 봐</span><i></i>";cue.style.top=(ty+bh+18)+"px";rit.appendChild(cue);po.addEventListener("scroll",function(){cue.classList.toggle("off",po.scrollTop>20)},{passive:true})}
 function goHome(){phase="home";var sh=R$("shop");scrollTo(0,sh.offsetTop-56);rit.classList.add("leave");setTimeout(function(){close();burst.style.opacity=""},580)}
 
 /* ===== 친구 점: 공유 이미지·링크·받은 화면 ===== */
