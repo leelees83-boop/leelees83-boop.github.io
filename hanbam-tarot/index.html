@@ -190,6 +190,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .post .kws span{padding:7px 14px;border-radius:999px;background:rgba(226,189,98,.08);border:1px solid rgba(226,189,98,.45);color:#f6e2a8;font-size:14px;font-weight:600}
 .post .desc{margin:16px auto 0;font-size:16px;line-height:1.75;color:rgba(255,255,255,.88);max-width:520px}
 .post .one{margin:14px auto 0;font-size:15px;color:var(--gold2);font-weight:600}
+.post .mo-o{margin:16px auto 0;max-width:520px;font-size:15px;line-height:1.6;color:#f3dc9a;font-weight:600}.post .mo-o i{display:block;font-style:normal;font-size:11px;letter-spacing:.12em;color:rgba(243,220,154,.6);margin-bottom:4px}
+.post .pos{margin:16px auto 0;max-width:520px;font-size:15px;line-height:1.7;color:rgba(255,255,255,.92);padding:14px 16px;border-radius:14px;background:rgba(243,220,154,.07);border:1px solid rgba(243,220,154,.22);text-align:left}.post .pos small{display:block;font-size:11px;letter-spacing:.08em;color:rgba(243,220,154,.85);margin-bottom:4px}
+.post .mo-c{margin:16px auto 0;max-width:520px;font-size:14px;line-height:1.6;color:rgba(243,220,154,.85);font-style:italic}
 .post .sym,.post .sns{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(226,189,98,.28);border-radius:24px;padding:28px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,244,214,.08);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);margin:14px auto}
 .post .sym::before,.post .sns::before{content:"";display:block;width:44px;height:2px;margin:0 auto 14px;background:linear-gradient(90deg,transparent,#e2bd62,transparent)}
 .post .sns h4{margin:6px 0 0;font-size:clamp(24px,3.2vw,32px);font-weight:900;letter-spacing:-.03em}
@@ -400,6 +403,7 @@ body.lock{overflow:hidden}
 .spr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .spr-g .sc{display:flex;gap:9px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;text-decoration:none}
 .spr-g .sc.me{border-color:rgba(243,220,154,.6);background:rgba(243,220,154,.1)}
+.spr-g.txt{grid-template-columns:1fr}.spr-g .sc.tx{align-items:flex-start}.spr-g .sc.tx img{width:46px}.spr-g .st{margin:6px 0 0;font-size:13px;line-height:1.6;color:rgba(255,255,255,.86);white-space:normal}
 .spr-g img{width:38px;aspect-ratio:240/412;object-fit:cover;border-radius:4px;flex:none}.spr-g img.rev{transform:rotate(180deg)}
 .spr-g span{display:flex;flex-direction:column;min-width:0}.spr-g small{font-size:11px;color:rgba(243,220,154,.85)}.spr-g b{font-size:13px}.spr-g em{font-style:normal;font-size:11px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r-hub .mv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;border-radius:50%}
@@ -740,7 +744,11 @@ var CARDS=(window.SITE&&SITE.cards)||[],TOP=(window.SITE&&SITE.topics)||{};
 /* 달파편 리딩 (2026-12-25 v2): 리딩 고르기에서 달파편을 쓰고 넘어오면 ?reading=종류 로 바로 펼침 */
 [["light","가벼운 질문"],["basic","기본 리딩"],["deep","심화 리딩"]].forEach(function(x){TOP[x[0]]=TOP[x[0]]||{name:x[1]}});
 var RD=null;(function(){var m=location.search.match(/[?&]reading=(light|basic|deep)/);if(!m)return;try{var p=JSON.parse(sessionStorage.getItem("mt.reading")||"null");if(p&&p.type===m[1]&&Date.now()-p.ts<15*60000)RD=p}catch(_){}history.replaceState(null,"",location.pathname);if(RD)setTimeout(function(){dive(RD.type,"")},700)})();
-var SPREAD={basic:["과거","현재","미래"],deep:["현재 상황","가로막는 것","의식하는 목표","마음 깊은 곳","지나온 일","다가올 일","나의 태도","주변의 흐름","바람과 두려움","결과"]};
+var SPREAD={basic:["지나온 밤","지금의 달","다가올 새벽"],deep:["지금의 달","걸림돌","핵심","뿌리","지나온 밤","다가올 새벽","조언","숨은 변수","기회","최종 흐름"]};
+/* 78장 풀이 (대표님 파일 2026-12-25): readings78.json, 사이트 카드 번호 순서. 뽑기 들어갈 때 미리 받아 둠 */
+var R78=null,R78p=null,PH5=["그믐","초승","상현","차오름","보름"];function r78(){if(!R78p)R78p=fetch("/hanbam-tarot/readings78.json?v=1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(Array.isArray(d)&&d.length===78)R78=d;return R78}).catch(function(){R78p=null;return null});return R78p}
+function moonIdx(){try{if(window.DalStore)return Math.max(0,Math.min(4,DalStore.stage(DalStore.state().cells).idx))}catch(_){}return 0}
+var curSpread=[],curPaid=null,curSeen=false;
 function spreadFor(type,first){var pos=SPREAD[type];if(!pos)return[];var used={},out=[],fi=type==="basic"?1:0;used[first]=1;for(var i=0;i<pos.length;i++){var c;if(i===fi)c=first;else{do{c=Math.floor(Math.random()*78)}while(used[c]);used[c]=1}out.push({p:pos[i],c:c,rev:REV&&i!==fi&&Math.random()<.3})}return out}
 function dMoon(f,sz){var r=17,d=2*r*f,id="dm"+Math.random().toString(36).slice(2,7);return '<svg class="moon" width="'+sz+'" height="'+sz+'" viewBox="0 0 40 40" aria-hidden="true"><defs><mask id="'+id+'"><rect width="40" height="40" fill="#fff"/>'+(f<1?'<circle cx="'+(20-d)+'" cy="20" r="'+r+'" fill="#000"/>':'')+'</mask></defs><circle cx="20" cy="20" r="'+r+'" fill="#2a2440"/><circle cx="20" cy="20" r="'+r+'" fill="#e9e6f5" mask="url(#'+id+')"/></svg>'}
 /* 달파편을 써서 달이 차오르는 순간: 달 차오르는 그림을 지금 단계까지 한 번 재생하고 사라짐 */
@@ -875,7 +883,7 @@ function open(tp,fr){runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textCo
  deck=Array.from({length:N},function(_,i){return i});for(var i=N-1;i>0;i--){var j=Math.random()*(i+1)|0,t=deck[i];deck[i]=deck[j];deck[j]=t}
  els.forEach(function(x){x.style.visibility="";x.classList.remove("lift","pk")});
  R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small>";
- dkUI();rit.hidden=false;if(!preS){bgA=pickSky(-1);bgB=pickSky(bgA)}preS=false;setBg(START,"start");document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();intro()}
+ dkUI();r78();rit.hidden=false;if(!preS){bgA=pickSky(-1);bgB=pickSky(bgA)}preS=false;setBg(START,"start");document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();intro()}
 function close(){clearPlanet();runId++;rit.hidden=true;ring.classList.remove("lay","anim");ritSky.hold(false);document.body.classList.remove("lock");ritSky.stop();gateSky.start();clearBig();phase="idle"}
 function clearBig(){var b=document.querySelector(".big");if(b)b.remove();burst.style.opacity="";var po=R$("rPost");if(po)po.remove();var pc=rit.querySelector(".p-cue");if(pc)pc.remove();rit.classList.remove("leave");burst.classList.remove("on","major");rit.classList.remove("shake");rit.querySelectorAll(".mj-banner").forEach(function(e){e.remove()});rev.hidden=true;wrap.style.opacity="";wrap.style.transition="";wrap.style.transform="";ring.classList.remove("dim","pull")}
 document.addEventListener("click",function(e){var dk=e.target.closest("[data-deck]");if(dk){DECK=dk.dataset.deck==="dalbit"?"dalbit":"basic";}var o=e.target.closest("[data-open]");if(o){e.preventDefault();dive(o.dataset.open,"")}var f=e.target.closest("[data-focus]");if(f){setTimeout(function(){var i=document.getElementById(f.dataset.focus);i&&i.focus({preventScroll:true})},500)}});
@@ -953,10 +961,11 @@ function majorFx(W,ty,bh,c){if(still)return;var cy=ty+bh/2;setTimeout(function()
  var bn=document.createElement("div");bn.className="mj-banner";bn.innerHTML="<small>MAJOR ARCANA · 메이저 카드</small><b>"+esc(c.n||"")+"</b>";rit.appendChild(bn);void bn.offsetWidth;bn.classList.add("on");setTimeout(function(){bn.remove()},2400)}
 function drop(i){phase="reveal";
  var el=els[i],r2=el.getBoundingClientRect(),idx=/[?&]major=1/.test(location.search)?deck[i]%22:deck[i],MJ=idx<22,XB=MJ&&!still?700:0,isRev=REV&&Math.random()<.3,c=CARDS[idx]||{n:"카드 "+idx,e:"",a:"",r:"",d:"",dr:""};
- var paidR=RD&&RD.type===topic&&!friend?RD:null,dres=null,spread=[];
- if(!friend&&window.TarotStore)try{TarotStore.add(topic,idx,isRev,!!paidR)}catch(_){}
+ var paidR=RD&&RD.type===topic&&!friend?RD:null,dres=null,spread=[];curSeen=false;
+ if(!friend&&window.TarotStore)try{curSeen=TarotStore.all().some(function(r){return r&&r.card===idx});TarotStore.add(topic,idx,isRev,!!paidR)}catch(_){}
  if(friend&&window.DalStore)try{DalStore.friendUse();frLeft()}catch(_){}
  if(!friend&&window.DalStore)try{if(paidR)spread=spreadFor(paidR.type,idx);dres=DalStore.record(idx,paidR?paidR.type:"today",paidR,spread.map(function(x){return x.c}))}catch(_){}
+ curSpread=spread;curPaid=paidR;
  if(paidR){RD=null;try{sessionStorage.removeItem("mt.reading")}catch(_){}}
  setTimeout(function(){var q=[];if(paidR)q.push([DalStore.copy.spend(paidR.paid+paidR.free),.3]);if(dres&&dres.full)q.push([DalStore.copy.full,1]);else if(dres&&dres.up)q.push([DalStore.copy.up(dres.stage.name),DalStore.phase(DalStore.state().cells)]);q.forEach(function(x,k){setTimeout(function(){dToast(x[0],x[1])},k*3200)});if(paidR)fillFx()},1600);
  var W=innerWidth,H=innerHeight,bw=Math.min(W*.56,(H*.56)/DAR(),300),bh=bw*DAR();
@@ -991,15 +1000,16 @@ function drop(i){phase="reveal";
   sparks(W/2,ty+bh/2);b.classList.add("glint");shock(W/2,ty+bh/2,2);if(navigator.vibrate)try{navigator.vibrate([20,40,30])}catch(_){}
  },WP+2320+XB);
 
- later(function(){showPost(b,ty,bh,idx,isRev,c)},WP+2810+XB+(MJ?900:0))}
-function showPost(b,ty,bh,idx,isRev,c){
+ later(function(){if(R78)showPost(b,ty,bh,idx,isRev,c);else{var go=false,f=function(){if(go)return;go=true;showPost(b,ty,bh,idx,isRev,c)};var pr=r78();if(pr)pr.then(f,f);setTimeout(f,1500)}},WP+2810+XB+(MJ?900:0))}
+function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR=R78&&R78[idx],mi=moonIdx(),MO=RR?RR.m[mi]:null;
  var tl=b.querySelector(".tl"),gl=b.querySelector(".gl");function tiltTo(x,y){var r=b.getBoundingClientRect(),nx=(x-(r.left+r.width/2))/r.width,ny=(y-(r.top+r.height/2))/r.height;nx=Math.max(-1,Math.min(1,nx));ny=Math.max(-1,Math.min(1,ny));tl.style.transform="rotateY("+(nx*10).toFixed(2)+"deg) rotateX("+(-ny*8).toFixed(2)+"deg)";gl.style.setProperty("--gx",(50-nx*40)+"%");gl.style.setProperty("--gy",(40-ny*40)+"%")}
  if(!still){rit.addEventListener("pointermove",function(e){if(phase==="reveal")tiltTo(e.clientX,e.clientY)});rit.addEventListener("pointerleave",function(){tl.style.transform=""})}var tp=TOP[topic],line=topic!=="today"&&tp&&tp.up?(isRev?tp.rev:tp.up):"",kw=String(isRev?c.r:c.a).split(/,\s*/).filter(Boolean);
  var po=document.createElement("div");po.className="post";po.id="rPost";
  var sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님의 오늘 카드':((tp&&tp.name)||"오늘의 카드"))+' · 카드의 상징</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div><p class="desc">'+esc((isRev?c.dr:c.d)||"")+'</p>'+(line?'<p class="one">'+esc(line)+'</p>':'<p class="one">'+esc(isRev?S1.rev:S1.up)+'</p>')+'</section>';
+ if(RR)sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님의 오늘 카드':((tp&&tp.name)||"오늘의 카드"))+'</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div><p class="mo-o"><i>'+esc(PH5[mi])+'의 달</i>'+esc(MO[0])+'</p><p class="desc">'+esc(RR.b[curSeen?1:0])+'</p>'+(spread.length?'':'<p class="pos"><small>한 장 질문</small>'+esc(RR.p["한 장 질문"])+'</p><p class="mo-c">'+esc(MO[1])+'</p>')+'</section>';
  var sns=friend?'<section class="sns"><p class="k">SHARE</p><h4>'+esc(friend)+'님에게 보내기</h4><p class="s">카드 이미지랑 링크가 같이 가. 받으면 카드를 직접 뒤집어 볼 수 있어.</p><div class="share-row"><button class="pill gold" type="button" id="shGo">친구에게 보내기</button><button class="pill ghost" type="button" id="shSave">이미지 저장</button><button class="pill ghost" type="button" id="shCopy">링크 복사</button></div><p class="nt" id="shMsg">카카오톡·인스타 등 휴대폰 공유창으로 보내져.</p></section>'
   :'<section class="sns"><p class="k">SHARE</p><h4>이번엔 친구 차례</h4><p class="s">친구 이름만 넣으면 대신 한 장 뽑아서 카드 이미지로 보내 줄 수 있어.</p><form class="fr-form" id="pFr" autocomplete="off"><input id="pName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">친구 점 쳐 주기 ✦</button></form><div class="share-row"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button><a class="pill ghost" href="/hanbam-tarot/cards.html#'+idx+'">풀이 자세히</a></div><p class="nt">내 기록에 남았어 · <a href="/hanbam-tarot/calendar.html">기록 보기</a> · <a href="/hanbam-tarot/moon.html">내 달·밤하늘</a></p></section>';
- var spr=spread.length?'<section class="spr"><p class="k">'+esc(TOP[topic].name)+' · 펼친 카드</p><div class="spr-g">'+spread.map(function(x){var cc=CARDS[x.c]||{n:"카드 "+x.c,a:""};return '<a class="sc'+(x.c===idx?" me":"")+'" href="/hanbam-tarot/cards.html#'+x.c+'"><img src="'+FRONT(x.c)+'" alt=""'+(x.rev?' class="rev"':'')+' loading="lazy"><span><small>'+esc(x.p)+'</small><b>'+esc(cc.n)+(x.rev?' · 역':'')+'</b><em>'+esc(String((x.rev?cc.r:cc.a)||"").split(/,\s*/).slice(0,2).join(" · "))+'</em></span></a>'}).join("")+'</div></section>':'';
+ var spr=spread.length?'<section class="spr"><p class="k">'+esc(TOP[topic].name)+' · 펼친 카드</p><div class="spr-g'+(R78?' txt':'')+'">'+spread.map(function(x){var cc=CARDS[x.c]||{n:"카드 "+x.c,a:""};var tx=R78&&R78[x.c]&&R78[x.c].p[x.p];return '<a class="sc'+(x.c===idx?" me":"")+(tx?" tx":"")+'" href="/hanbam-tarot/cards.html#'+x.c+'"><img src="'+FRONT(x.c)+'" alt=""'+(x.rev?' class="rev"':'')+' loading="lazy"><span><small>'+esc(x.p)+'</small><b>'+esc(cc.n)+(x.rev?' · 역':'')+'</b><em>'+esc(String((x.rev?cc.r:cc.a)||"").split(/,\s*/).slice(0,2).join(" · "))+'</em>'+(tx?'<p class="st">'+esc(tx)+'</p>':'')+'</span></a>'}).join("")+'</div>'+(MO?'<p class="mo-c">'+esc(MO[1])+'</p>':'')+'</section>':'';
  po.innerHTML='<div class="sp" style="height:'+(ty+bh+76)+'px"></div>'+sym+spr+sns+'<section class="home in" id="pHome"><span>더 내리면 홈으로</span><i></i></section>';
  rit.appendChild(po);
  var secs=po.querySelectorAll("section");requestAnimationFrame(function(){secs[0].classList.add("in")});

@@ -69,6 +69,9 @@
     if (sel) showDay(sel, false);
   }
 
+  /* 78장 풀이 (readings78.json) 받으면 지금 보는 날 다시 그림 */
+  var R78 = null;
+  try { fetch("/hanbam-tarot/readings78.json?v=1").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (Array.isArray(d) && d.length === 78) { R78 = d; if (sel) showDay(sel, false); } }).catch(function () {}); } catch (_) {}
   function showDay(key, scroll) {
     sel = key;
     var list = ST.byDate(key);
@@ -79,7 +82,7 @@
       var line = r.topic !== "today" && tp.up ? (r.rev ? tp.rev : tp.up) : (r.rev ? S.oneline.rev : S.oneline.up);
       return '<article class="dcard"><img src="' + IMG + r.card + '.webp" width="240" height="412" alt="' + esc(c.n) + ' 카드"' + (r.rev ? ' class="rev"' : "") + ' loading="lazy"><div>' +
         '<p class="kick">' + esc(tp.name) + "</p><h3>" + esc(c.n) + ' <small>' + (r.rev ? "역방향" : "정방향") + "</small></h3>" +
-        '<p class="kw">' + esc(r.rev ? c.r : c.a) + "</p><p>" + esc(r.rev ? c.dr : c.d) + '</p><p class="one">' + esc(line) + "</p></div></article>";
+        '<p class="kw">' + esc(r.rev ? c.r : c.a) + "</p><p>" + esc(R78 && R78[r.card] ? R78[r.card].b[0] : (r.rev ? c.dr : c.d)) + '</p><p class="one">' + esc(R78 && R78[r.card] ? R78[r.card].p["한 장 질문"] : line) + "</p></div></article>";
     }).join("");
     day.hidden = false;
     grid.querySelectorAll(".cell.on").forEach(function (c) { c.classList.remove("on"); });

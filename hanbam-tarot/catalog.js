@@ -30,8 +30,8 @@
     readings: [
       { id: "today",  name: "오늘의 한 장", desc: "하루 1회 무료", cost: 0 },
       { id: "light",  name: "가벼운 질문", desc: "원카드 · 질문 하나에 한 장", cost: 1, grows: true },
-      { id: "basic",  name: "기본 리딩", desc: "쓰리카드 · 과거·현재·미래", cost: 3, grows: true },
-      { id: "deep",   name: "심화 리딩", desc: "켈틱 크로스·궁합 등 · 무료 달빛도 쓸 수 있어", cost: 5, grows: true },
+      { id: "basic",  name: "기본 리딩", desc: "쓰리카드 · 지나온 밤·지금의 달·다가올 새벽", cost: 3, grows: true },
+      { id: "deep",   name: "심화 리딩", desc: "열 장 · 핵심·걸림돌·최종 흐름까지 · 무료 달빛도 쓸 수 있어", cost: 5, grows: true },
       { id: "friend", name: "친구 뽑아 주기", desc: "하루 5번 무료 · 내 달엔 안 들어가", cost: 0 }
     ],
     moon: { steps: [ ["그믐", 1], ["초승달", 10], ["상현달", 40], ["차오름", 90], ["보름달", 180] ], colors: ["은빛 달", "푸른 달", "금빛 달"] },
