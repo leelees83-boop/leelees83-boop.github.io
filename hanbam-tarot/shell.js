@@ -106,7 +106,7 @@
         '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>' +
         '<div class="grid">' + items.map(function (x) {
           var own = owned(x);
-          return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + MTPay.won(x.price) + '</span>' +
+          return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + MTPay.won(x.price) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
             (own ? '<span class="own">보유 중</span>' : '<button class="btn buy" data-buy="' + x.id + '">' + (x.kind === "dal" ? "달 채우기" : "구매") + '</button>') + '</div>';
         }).join("") + '</div>' +
         '<p class="note" style="margin-top:14px">카드 그림은 심사를 거친 작가 덱만 들어와. 확률로 나오는 상품(랜덤 팩)은 팔지 않아.</p>';
@@ -134,7 +134,7 @@
         '<div class="msteps">' + MOON.steps.map(function (s, i) { return '<div class="' + (i <= ms.idx ? "on" : "") + '">' + moonSvg(FR[i], MCOL[cyc], 26) + '<b>' + s[0] + '</b><small>' + s[1] + '칸</small></div>'; }).join("") + '</div>' +
         '<p class="mnote" style="margin-top:8px">보름달(180칸)이 뜨면 고민 노트를 간직할 수 있어. 다음 달은 ' + MOON.colors.join(" → ") + ' 순서로 다시 차올라.</p></div>';
       var myTop = '<a class="btn big" href="#shop">' + moonSvg(1, MCOL[2], 22) + ' 달 채우기</a>' +
-        '<div class="list mylist"><a href="/hanbam-tarot/calendar.html">내 기록</a><a href="/hanbam-tarot/cards.html">카드 78장</a><a href="/hanbam-tarot/deck-dalbit.html">덱 보기 · 달빛하루</a><a href="/hanbam-tarot/deck-79.html">덱 보기 · 기본 덱</a><a href="/hanbam-tarot/guide.html">이용 가이드</a></div>';
+        '<div class="list mylist"><a href="/hanbam-tarot/calendar.html">내 기록</a><a href="/hanbam-tarot/cards.html">카드 78장</a><a href="/hanbam-tarot/deck-dalbit.html">덱 보기 · 달빛하루</a><a href="/hanbam-tarot/deck-hanbam.html">덱 보기 · 한밤타로</a><a href="/hanbam-tarot/deck-mimiel.html">덱 보기 · 미미엘</a><a href="/hanbam-tarot/deck-79.html">덱 보기 · 기본 덱</a><a href="/hanbam-tarot/guide.html">이용 가이드</a></div>';
       return head("MY", "마이") + myTop + adminCard() + top + moonCard + inviteCard() +
         '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 보유</span></div><div class="stat"><b>' + freeDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 무료</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>' +
         '<h2>소장한 덱·꾸미기</h2><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 없어. <a href="#deco">덱·꾸미기 보기</a></p>') + '</div>' +
@@ -171,7 +171,7 @@
       function seg(key, val, opts) { return '<div class="seg" data-key="' + key + '">' + opts.map(function (o) { return '<button data-v="' + o[0] + '" class="' + (o[0] === val ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div>'; }
       return head("SETTINGS", "설정") +
         '<div class="card"><div class="switch"><span>배경음</span>' + seg("mtBgm", bgm ? "on" : "off", [["on", "켜기"], ["off", "끄기"]]) + '</div>' +
-        '<div class="switch"><span>덱</span>' + seg("mtDeck", deck, [["basic", "기본"], ["dalbit", "달빛하루"]]) + '</div>' +
+        '<div class="switch"><span>덱</span>' + seg("mtDeck", deck, [["basic", "기본"], ["dalbit", "달빛하루"], ["hanbam", "한밤타로"], ["mimiel", "미미엘"]]) + '</div>' +
         '<div class="switch"><span>카드팩 연출</span>' + seg("mtPack", pack, [["classic", "클래식"], ["fancy", "화려"]]) + '</div></div>' +
         '<div class="card"><div class="row"><span>계정</span>' + (u ? '<button class="pill" data-act="logout">로그아웃</button>' : '<button class="pill on" data-act="login">로그인</button>') + '</div>' +
         '<div class="row"><span>로그인 방식</span><small>' + (MTAuth.isLive() ? "Firebase" : "시험 로그인") + '</small></div>' +
