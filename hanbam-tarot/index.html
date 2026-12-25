@@ -536,10 +536,7 @@ body.lock{overflow:hidden}
 </head>
 <body>
 
-<header class="nav"><div class="in">
-  <a class="brand" href="/hanbam-tarot/" aria-label="한밤타로 처음으로"><picture><source media="(min-width:720px)" srcset="/hanbam-tarot/assets/brand/bar.webp?v=2"><img src="/hanbam-tarot/assets/brand/logo.webp" alt="한밤타로 HanbamTarot · 한밤에 펼쳐지는 나만의 이야기" width="570" height="180"></picture></a>
-  <nav class="menu"><a href="#" data-open="today">카드 뽑기</a><a href="#friend">친구 점</a><a href="#shop">아이템</a><a href="/hanbam-tarot/cards.html">카드 78장</a><a href="/hanbam-tarot/calendar.html">내 기록</a><a href="/hanbam-tarot/menu.html#shop" class="keep">상점</a><a href="/hanbam-tarot/menu.html#my" class="keep">마이</a></nav>
-</div></header>
+<header class="hn"><div class="in"><a class="hn-logo" href="/hanbam-tarot/" aria-label="한밤타로 처음으로"><img src="/hanbam-tarot/assets/brand/logo.webp" alt="한밤타로" width="570" height="180"></a><nav class="hn-menu" aria-label="주 메뉴"><a href="/hanbam-tarot/" data-t="home">홈</a><a href="/hanbam-tarot/menu.html#reading" data-t="draw">카드 뽑기</a><a href="/hanbam-tarot/#friend" data-t="friend">친구 뽑기</a><a href="/hanbam-tarot/moon.html" data-t="moon">내 달</a><a href="/hanbam-tarot/menu.html#shop" data-t="fill">달 채우기</a><a href="/hanbam-tarot/menu.html#my" data-t="my">마이</a></nav><a class="hn-dal" href="/hanbam-tarot/menu.html#shop" aria-label="보유한 달, 달 채우기로 가기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#2a2440"/><path d="M12 3a9 9 0 1 0 0 18 6.6 9 0 0 1 0-18z" fill="#f3dc9a"/></svg><b data-dal>0</b></a></div></header>
 
 <main>
 <!-- 1. 대문 -->
@@ -552,7 +549,7 @@ body.lock{overflow:hidden}
     <picture class="hero-art"><source media="(min-width:720px)" srcset="/hanbam-tarot/assets/brand/hero-pc-1280.webp 1280w, /hanbam-tarot/assets/brand/hero-pc-1920.webp 1920w" sizes="(min-width:720px) min(100vw, 142svh)"><img src="/hanbam-tarot/assets/brand/hero-m-720.webp" srcset="/hanbam-tarot/assets/brand/hero-m-720.webp 720w, /hanbam-tarot/assets/brand/hero-m-1200.webp 1200w" sizes="100vw" alt="한밤타로 — 후드를 쓴 소녀와 검은 고양이" width="1200" height="800" fetchpriority="high"></picture>
     <h1 class="sr">한밤타로 · 오늘의 운명, 한 장에 담다</h1>
     <div class="enter"><div class="enter-card" id="gEnterCard" aria-hidden="true"></div><button class="pill gold enter-btn" type="button" data-open="today">우주로 들어가기 ✦</button></div>
-    <div class="ctas" hidden><button class="pill gold" type="button" id="gFrBtn">친구 점 쳐 주기 ✦</button><button class="pill ghost" type="button" data-open="today">내 카드 뽑기</button></div>
+    <div class="ctas" hidden><button class="pill gold" type="button" id="gFrBtn">친구 뽑아 주기 ✦</button><button class="pill ghost" type="button" data-open="today">내 카드 뽑기</button></div>
     <form class="gfr" id="gFr" hidden autocomplete="off"><input id="gName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">우주로 들어가기 ✦</button></form>
   </div>
   <div class="scroll-cue" aria-hidden="true"><b>내리면 바로 우주로 들어가</b>SCROLL<i></i></div>
@@ -577,8 +574,8 @@ body.lock{overflow:hidden}
 <!-- 2. 아이템 -->
 <section class="sec shop" id="shop" aria-labelledby="h-shop">
   <div class="wrap">
-    <div class="shop-top"><div><p class="kick">ITEMS · 예시</p><h2 id="h-shop">나만의 덱을<br>꾸며 봐</h2><p>카드팩, 테두리, 카드 뒷면. 뽑을 때마다 내 스타일로. 카드 그림은 심사를 거친 작가 덱만 들어와.</p></div></div>
-    <p class="note">※ 아이템은 준비 중이야. 이름·가격은 예시고, <a href="/hanbam-tarot/menu.html#shop" class="keep">상점</a>에서 시험 결제를 해 볼 수 있어(테스트 모드, 실제 돈 안 나감).</p>
+    <div class="shop-top"><div><p class="kick">DECK · 예시</p><h2 id="h-shop">나만의 덱을<br>꾸며 봐</h2><p>카드팩, 테두리, 카드 뒷면. 뽑을 때마다 내 스타일로. 카드 그림은 심사를 거친 작가 덱만 들어와.</p></div></div>
+    <p class="note">※ 덱·꾸미기는 준비 중이야. 이름·가격은 예시고, <a href="/hanbam-tarot/menu.html#shop" class="keep">달 채우기</a>에서 시험 결제를 해 볼 수 있어(테스트 모드, 실제 돈 안 나감).</p>
     <div class="duo">
       <a class="tile" href="#" data-deck="dalbit" data-open="today"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#2a2350,#0a0818)" id="tilePack"></span><span class="cap"><p>새로 나온 덱 · 78장</p><h3>달빛하루</h3><span class="pl">이 덱으로 뽑기</span></span></a>
       <a class="tile" href="#g-frame"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#3a2d1a,#0d0a06)" id="tileFrame"></span><span class="cap"><p>겨울 한정 테두리</p><h3>눈꽃 · 실버 문</h3><span class="pl">구경하기</span></span></a>
@@ -620,7 +617,7 @@ body.lock{overflow:hidden}
   <div class="reveal" id="reveal" hidden aria-live="polite"></div>
 </div>
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 점"></div>
-<footer class="foot">© 2026 한밤타로 · <a href="/hanbam-tarot/guide.html">이용 안내</a> · <a href="/hanbam-tarot/calendar.html">내 기록</a> · <a href="/hanbam-tarot/terms.html">이용약관</a> · <a href="/hanbam-tarot/privacy.html">개인정보처리방침</a><br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.</footer>
+<footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로<br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.</p></footer>
 
 <script src="/hanbam-tarot/content.js" defer></script><script src="/hanbam-tarot/store.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dalcore.js?v=1" defer></script><script src="/hanbam-tarot/dal.js?v=4" defer></script><script src="/hanbam-tarot/auth.js?v=7" defer></script>
 <script>
@@ -1044,7 +1041,7 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  var sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님의 오늘 카드':((tp&&tp.name)||"오늘의 카드"))+' · 카드의 상징</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div><p class="desc">'+esc((isRev?c.dr:c.d)||"")+'</p>'+(line?'<p class="one">'+esc(line)+'</p>':'<p class="one">'+esc(isRev?S1.rev:S1.up)+'</p>')+'</section>';
  if(RR)sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님의 오늘 카드':((tp&&tp.name)||"오늘의 카드"))+'</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div>'+'<p class="mo-o"><i>'+esc(PH5[mi])+'의 달</i>'+esc(MO[0])+'</p><p class="desc">'+esc(RR.b[curSeen?1:0])+'</p>'+(spread.length?'':'<p class="pos"><small>한 장 질문</small>'+esc(RR.p["한 장 질문"])+'</p><p class="mo-c">'+esc(MO[1])+'</p>')+'</section>';
  var sns=friend?'<section class="sns"><p class="k">SHARE</p><h4>'+esc(friend)+'님에게 보내기</h4><p class="s">카드 이미지랑 링크가 같이 가. 받으면 카드를 직접 뒤집어 볼 수 있어.</p><div class="share-row"><button class="pill gold" type="button" id="shGo">친구에게 보내기</button><button class="pill ghost" type="button" id="shSave">이미지 저장</button><button class="pill ghost" type="button" id="shCopy">링크 복사</button></div><p class="nt" id="shMsg">카카오톡·인스타 등 휴대폰 공유창으로 보내져.</p></section>'
-  :'<section class="sns"><p class="k">SHARE</p><h4>이번엔 친구 차례</h4><p class="s">친구 이름만 넣으면 대신 한 장 뽑아서 카드 이미지로 보내 줄 수 있어.</p><form class="fr-form" id="pFr" autocomplete="off"><input id="pName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">친구 점 쳐 주기 ✦</button></form><div class="share-row"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button><a class="pill ghost" href="/hanbam-tarot/cards.html#'+idx+'">풀이 자세히</a></div><p class="nt">내 기록에 남았어 · <a href="/hanbam-tarot/calendar.html">기록 보기</a> · <a href="/hanbam-tarot/moon.html">내 달·밤하늘</a></p></section>';
+  :'<section class="sns"><p class="k">SHARE</p><h4>이번엔 친구 차례</h4><p class="s">친구 이름만 넣으면 대신 한 장 뽑아서 카드 이미지로 보내 줄 수 있어.</p><form class="fr-form" id="pFr" autocomplete="off"><input id="pName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">친구 뽑아 주기 ✦</button></form><div class="share-row"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button><a class="pill ghost" href="/hanbam-tarot/cards.html#'+idx+'">풀이 자세히</a></div><p class="nt">내 기록에 남았어 · <a href="/hanbam-tarot/calendar.html">기록 보기</a> · <a href="/hanbam-tarot/moon.html">내 달·밤하늘</a></p></section>';
  var spr=spread.length?'<section class="spr"><p class="k">'+esc(TOP[topic].name)+' · 펼친 카드</p><div class="spr-g'+(R78?' txt':'')+'">'+spread.map(function(x){var cc=CARDS[x.c]||{n:"카드 "+x.c,a:""};var tx=R78&&R78[x.c]&&R78[x.c].p[x.p];return '<a class="sc'+(x.c===idx?" me":"")+(tx?" tx":"")+'" href="/hanbam-tarot/cards.html#'+x.c+'"><img src="'+FRONT(x.c)+'" alt=""'+(x.rev?' class="rev"':'')+' loading="lazy"><span><small>'+esc(x.p)+'</small><b>'+esc(cc.n)+(x.rev?' · 역':'')+'</b><em>'+esc(String((x.rev?cc.r:cc.a)||"").split(/,\s*/).slice(0,2).join(" · "))+'</em>'+(tx?'<p class="st">'+esc(tx)+'</p>':'')+'</span></a>'}).join("")+'</div>'+(MO?'<p class="mo-c">'+esc(MO[1])+'</p>':'')+'</section>':'';
  var STEP=!!(RR&&spread.length>1),wait="";
  if(STEP){var s0=spread[0],k0=String((CARDS[s0.c]||{}).a||"").split(/,\s*/).slice(0,3);
@@ -1094,7 +1091,7 @@ function drawShare(cv,name,idx,isRev){var W=cv.width,H=cv.height,k=W/1080,cx=cv.
   var ty=y+ch+110*k;cx.fillStyle="#fff";cx.font="900 "+(76*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText(c.n,W/2,ty);
   cx.fillStyle="#f3dc9a";cx.font="700 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText((isRev?"역방향":"정방향")+" · "+(isRev?c.r:c.a),W/2,ty+66*k);
   cx.fillStyle="rgba(255,255,255,.85)";cx.font="500 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";wrapText(cx,isRev?S1.rev:S1.up,W/2,ty+140*k,860*k,50*k);
-  cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 "+(28*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText("너도 친구 점 쳐 줘 → 한밤타로",W/2,H-80*k);
+  cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 "+(28*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText("너도 친구 뽑아 줘 → 한밤타로",W/2,H-80*k);
  })}
 function shareURL(name,idx,isRev){return location.origin+location.pathname+"?to="+encodeURIComponent(name)+"&c="+idx+"&r="+(isRev?1:0)}
 function wireShare(name,idx,isRev){var cv=document.createElement("canvas");cv.width=1080;cv.height=1920;var url=shareURL(name,idx,isRev),msg=R$("shMsg"),ready=drawShare(cv,name,idx,isRev),blobP=ready.then(function(){return new Promise(function(r){cv.toBlob(r,"image/png")})});
@@ -1123,7 +1120,7 @@ function caps(f){return f?[["숨 한 번 고르고","선을 따라 들어가"],[
 /* 님 테스트용: 주소 끝에 ?free=1 한 번 → 이 기기에서 하루 제한 없음, ?free=0 → 원래대로 (실제 판매 전에 지울 것) */
 (function(){var m=location.search.match(/[?&]free=([01])/);try{if(m){if(m[1]==="1")localStorage.setItem("mt.nolimit","1");else localStorage.removeItem("mt.nolimit")}}catch(_){}})();
 function noLimit(){try{return localStorage.getItem("mt.nolimit")==="1"}catch(_){return false}}
-function limitNote(){var t=document.querySelector(".lim");if(!t){t=document.createElement("div");t.className="lim";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML="오늘의 한 장은 하루 한 번이야. 달을 채우면 더 펼칠 수 있고, 친구 점은 하루 5번 무료야.<br><a href=\"/hanbam-tarot/menu.html#reading\">리딩 고르기</a> · <a href=\"/hanbam-tarot/moon.html\">내 달·밤하늘</a>";t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},8000)}
+function limitNote(){var t=document.querySelector(".lim");if(!t){t=document.createElement("div");t.className="lim";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML="오늘의 한 장은 하루 한 번이야. 달을 채우면 더 펼칠 수 있고, 친구 뽑아 주기는 하루 5번 무료야.<br><a href=\"/hanbam-tarot/menu.html#reading\">리딩 고르기</a> · <a href=\"/hanbam-tarot/moon.html\">내 달·밤하늘</a>";t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},8000)}
 function dive(tp,fr){if(diving)return;if(!rit.hidden)return;if(!fr&&!(RD&&RD.type===tp)&&!noLimit()&&window.TarotStore&&TarotStore.freeLeft()<=0){limitNote();return}preSky();
  if(still){open(tp,fr);return}
  diving=true;dArg=[tp,fr];var g=document.querySelector(".gate");if(scrollY<g.offsetHeight)scrollTo(0,g.offsetHeight);
@@ -1166,7 +1163,7 @@ addEventListener("resize",function(){if(diving)dSize()});
 drawShare(R$("frMock"),"지민",17,false).catch(function(){});
 /* 받은 링크로 들어온 경우 */
 (function(){var q=new URLSearchParams(location.search),ci=parseInt(q.get("c"),10);if(isNaN(ci)||ci<0||ci>=CARDS.length)return;var n=cleanName(q.get("to")),isR=q.get("r")==="1",c=CARDS[ci],gift=R$("gift");
- gift.innerHTML='<p class="from">누군가 너를 위해 뽑은 카드</p><h2>'+(n?esc(n)+'님의':'너의')+' 오늘의 카드</h2><div class="gc" id="gc" role="button" tabindex="0" aria-label="카드 뒤집기"><div class="in"><div class="bk">'+(DECK==="dalbit"?'<img src="'+DK+'back.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block">':backSVG(DEF).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" '))+'</div><div class="fc"><img src="'+FRONT(ci)+'" alt="'+c.n+'"'+(isR?' class="rev"':'')+'></div></div></div><p class="tap" id="gTap">카드를 눌러서 뒤집어 봐</p><div class="res" id="gRes" hidden><h3>'+c.n+'</h3><p>'+(isR?"역방향":"정방향")+' · '+(isR?c.r:c.a)+'</p><p>'+esc(isR?S1.rev:S1.up)+'</p></div><div class="btns" id="gBtns" hidden><a class="pill gold" href="#friend" id="gBack">나도 친구 점 쳐 주기 ✦</a><button class="pill ghost" type="button" id="gMine">내 카드 뽑기</button></div>';
+ gift.innerHTML='<p class="from">누군가 너를 위해 뽑은 카드</p><h2>'+(n?esc(n)+'님의':'너의')+' 오늘의 카드</h2><div class="gc" id="gc" role="button" tabindex="0" aria-label="카드 뒤집기"><div class="in"><div class="bk">'+(DECK==="dalbit"?'<img src="'+DK+'back.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block">':backSVG(DEF).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" '))+'</div><div class="fc"><img src="'+FRONT(ci)+'" alt="'+c.n+'"'+(isR?' class="rev"':'')+'></div></div></div><p class="tap" id="gTap">카드를 눌러서 뒤집어 봐</p><div class="res" id="gRes" hidden><h3>'+c.n+'</h3><p>'+(isR?"역방향":"정방향")+' · '+(isR?c.r:c.a)+'</p><p>'+esc(isR?S1.rev:S1.up)+'</p></div><div class="btns" id="gBtns" hidden><a class="pill gold" href="#friend" id="gBack">나도 친구 뽑아 주기 ✦</a><button class="pill ghost" type="button" id="gMine">내 카드 뽑기</button></div>';
  gift.hidden=false;document.body.classList.add("lock");
  function flip(){var g=R$("gc");if(g.classList.contains("flip"))return;g.classList.add("flip");R$("gTap").hidden=true;setTimeout(function(){R$("gRes").hidden=false;R$("gBtns").hidden=false},700)}
  R$("gc").onclick=flip;R$("gc").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
@@ -1233,7 +1230,7 @@ if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("
  (function f(now){var dt=now-last;last=now;T.push([now,dt]);while(T.length&&now-T[0][0]>1000)T.shift();tot++;if(dt>50)slow++;requestAnimationFrame(f)})(last);
  setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
-<link rel="stylesheet" href="/hanbam-tarot/brand.css?v=1">
-<script src="/hanbam-tarot/tabs.js?v=1" defer></script>
+<link rel="stylesheet" href="/hanbam-tarot/brand.css?v=2">
+<script src="/hanbam-tarot/tabs.js?v=2" defer></script>
 </body>
 </html>

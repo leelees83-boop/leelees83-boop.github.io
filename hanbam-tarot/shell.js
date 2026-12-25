@@ -1,12 +1,12 @@
 /* shell.js — 앱 화면 틀. 주소 뒤 #이름 으로 화면 전환.
-   메뉴 순서(님 결정): 상점 · 이벤트 · 마이페이지 · 튜토리얼 · 공지사항 · 고객센터 | 설정 · 약관 */
+   2026-12-25 메뉴 배치 최적화: 아래 5탭(홈·카드 뽑기·친구 뽑기·내 달·마이)은 tabs.js, #shop = 달 채우기(+덱·꾸미기), #dal 도 같은 화면 */
 (function () {
   "use strict";
   var CFG = window.MT_CONFIG || {};
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var view = $("#view");
   var MENU = [
-    ["reading", "리딩 고르기"], ["moon", "내 달 · 밤하늘"], ["dal", "달 채우기"], ["shop", "상점"], ["event", "이벤트"], ["my", "마이페이지"], ["tutorial", "튜토리얼"], ["notice", "공지사항"], ["help", "고객센터"],
+    ["reading", "카드 뽑기"], ["moon", "내 달 · 밤하늘"], ["shop", "달 채우기"], ["event", "이벤트"], ["my", "마이"], ["tutorial", "튜토리얼"], ["notice", "공지사항"], ["help", "고객센터"],
     null, ["settings", "설정"], ["terms", "약관"]
   ];
   var ownMap = { deck: "decks", frame: "frames", back: "backs" };
@@ -68,7 +68,7 @@
   }
   function inviteCard() {
     var u = window.MTAuth && MTAuth.user(), link = u && DS && DS.invite ? DS.invite.link(u.uid) : "";
-    return '<div class="card invite"><b>친구 초대하고 달파편 받기</b><p class="sub" style="margin:4px 0 10px">내 링크로 친구가 가입하면 친구에게 유료 달파편 ' + (DS ? DS.INVITE_JOIN : 10) + '개, 그 친구가 카드를 처음 뽑으면 나에게 ' + (DS ? DS.INVITE_INVITER : 5) + '개. 같은 친구는 한 번만, 내 계정끼리는 안 돼.</p>' +
+    return '<div class="card invite"><b>친구 초대하고 달 받기</b><p class="sub" style="margin:4px 0 10px">내 링크로 친구가 가입하면 친구에게 ' + moonSvg(0.32, MCOL[0], 14) + (DS ? DS.INVITE_JOIN : 10) + '개, 그 친구가 카드를 처음 뽑으면 나에게 ' + moonSvg(0.32, MCOL[0], 14) + (DS ? DS.INVITE_INVITER : 5) + '개. 같은 친구는 한 번만, 내 계정끼리는 안 돼.</p>' +
       (link ? '<div class="invrow"><input readonly value="' + esc(link) + '" aria-label="내 초대 링크"><button class="btn sm" data-act="invcopy" data-link="' + esc(link) + '">링크 보내기</button></div>' : '<button class="btn line" data-act="login">로그인하고 내 링크 받기</button>') + '</div>';
   }
 
@@ -77,7 +77,7 @@
   var pages = {
     dal: function () {
       var tiers = MT_CATALOG.items.filter(function (x) { return x.kind === "dal"; });
-      return head("MOON SHARD", "달파편 채우기", "1개 = 100원 (부가세 포함). 원카드 1개 · 쓰리카드 3개 · 심화 5개.") + balCard(true) +
+      return head("MOON", "달 채우기", "달파편 1개 = 100원 (부가세 포함). 원카드 1개 · 쓰리카드 3개 · 심화 5개.") + balCard(true) +
         '<p class="note" style="margin:8px 0 14px">심화 리딩은 무료 달파편부터 먼저 빠지고, 모자란 만큼 유료 달파편에서 빠져. 무료 달파편은 2주가 지나면 오래된 것부터 사라지고, 유료로 바꿀 수 없어.</p>' +
         '<div class="tiers">' + tiers.map(function (x) {
           return '<div class="tier">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + moonSvg(1, MCOL[2], 30) + '<div class="tn"><b>' + x.grant.dal + '개</b><small>' + esc(x.desc) + '</small></div><button class="btn sm" data-buy="' + x.id + '">' + MTPay.won(x.price) + '</button></div>';
@@ -100,9 +100,9 @@
         '<p class="fine">무료 한 장 뽑기·친구 뽑아 주기는 달이 자라지 않아. 채우기만 해서는 안 자라고, 펼칠 때 자라.</p>';
     },
     shop: function () {
-      var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
-      var items = MT_CATALOG.items.filter(function (x) { return shopKind === "all" || x.kind === shopKind; });
-      return HERO + head("SHOP", "상점", "달파편, 덱, 테두리, 카드 뒷면. 덱·테두리·뒷면은 한 번 사면 계속 소장이야.") +
+      var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).filter(function (k) { return k !== "dal"; }).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
+      var items = MT_CATALOG.items.filter(function (x) { return x.kind !== "dal" && (shopKind === "all" || x.kind === shopKind); });
+      return pages.dal() + '<h2 id="deco">덱·꾸미기</h2><p class="sub" style="margin:-4px 0 10px">덱, 테두리, 카드 뒷면. 한 번 사면 계속 소장이야.</p>' +
         '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>' +
         '<div class="grid">' + items.map(function (x) {
           var own = owned(x);
@@ -114,7 +114,7 @@
     event: function () {
       return HERO + head("EVENT", "이벤트", "지금 받을 수 있는 혜택이야.") +
         '<div class="card"><b>가입 전 맛보기 ' + (CFG.guestTrial || 1) + '장</b><p class="sub" style="margin:4px 0 0">로그인 없이 한 장 뽑아 보고, 가입하면 그 기록이 계정으로 옮겨져.</p></div>' +
-        '<div class="card"><b>매일 오늘의 한 장 무료 + 무료 달파편 2개</b><p class="sub" style="margin:4px 0 0">한국 시간 자정마다 들어와. 무료 달파편은 2주(28개)까지 쌓이고 심화 리딩에만 써. 친구 뽑아 주기는 하루 5번 무료.</p></div>' +
+        '<div class="card"><b>매일 오늘의 한 장 무료 + 무료 ' + moonSvg(0.32, MCOL[0], 16) + '2개</b><p class="sub" style="margin:4px 0 0">한국 시간 자정마다 들어와. 무료분은 2주(28개)까지 쌓이고 심화 리딩에만 써. 친구 뽑아 주기는 하루 5번 무료.</p></div>' +
         inviteCard();
     },
     my: function () {
@@ -123,7 +123,7 @@
       var top = u
         ? '<div class="card"><div class="row"><div><b>' + esc(u.name || "이름 없음") + '</b><br><small>' + (u.test ? "시험 로그인 (이 기기에만)" : esc(u.email || "구글 로그인")) + '</small></div><button class="pill" data-act="logout">로그아웃</button></div>' +
           (function () { var m = MTAuth.migration(), er = MTAuth.syncError(); return '<div class="row"><small>기기 기록 → 계정</small><span class="' + (er ? "bad" : m ? "ok" : "") + '">' + (er ? "저장 실패 (" + esc(er) + ")" : m ? m.count + "장 저장됨" : "올리는 중") + '</span></div>' + (cloud != null ? '<div class="row"><small>계정에 있는 기록</small><span>' + cloud + '장</span></div>' : ""); })() + '</div>'
-        : '<div class="card"><b>로그인이 필요해</b><p class="sub" style="margin:4px 0 12px">로그인하면 기록과 산 아이템이 계정에 남아.</p><button class="btn" data-act="login">로그인</button></div>';
+        : '<div class="card"><b>로그인이 필요해</b><p class="sub" style="margin:4px 0 12px">로그인하면 기록과 산 덱·꾸미기가 계정에 남아.</p><button class="btn" data-act="login">로그인</button></div>';
       var owns = [];
       MT_CATALOG.items.forEach(function (x) { if (owned(x)) owns.push(x.name); });
       var orders = MTPay.orders().slice(0, 10);
@@ -133,33 +133,34 @@
         '<div class="gauge"><i style="width:' + ms.pct + '%"></i></div><p class="mnote">쓴 만큼 차오르고 줄지 않아 · 보름달 다음엔 새 색의 달</p>' +
         '<div class="msteps">' + MOON.steps.map(function (s, i) { return '<div class="' + (i <= ms.idx ? "on" : "") + '">' + moonSvg(FR[i], MCOL[cyc], 26) + '<b>' + s[0] + '</b><small>' + s[1] + '칸</small></div>'; }).join("") + '</div>' +
         '<p class="mnote" style="margin-top:8px">보름달(180칸)이 뜨면 고민 노트를 간직할 수 있어. 다음 달은 ' + MOON.colors.join(" → ") + ' 순서로 다시 차올라.</p></div>';
-      return HERO + head("MY", "마이페이지") + adminCard() + top + moonCard + inviteCard() +
-        '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>유료 달파편</span></div><div class="stat"><b>' + freeDal() + '</b><span>무료 달파편</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>' +
-        '<a class="btn" href="#dal" style="margin-top:12px">달 채우기</a>' +
-        '<h2>소장 아이템</h2><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 없어. <a href="#shop">상점 가기</a></p>') + '</div>' +
+      var myTop = '<a class="btn big" href="#shop">' + moonSvg(1, MCOL[2], 22) + ' 달 채우기</a>' +
+        '<div class="list mylist"><a href="/hanbam-tarot/calendar.html">내 기록</a><a href="/hanbam-tarot/cards.html">카드 78장</a><a href="/hanbam-tarot/deck-dalbit.html">덱 보기 · 달빛하루</a><a href="/hanbam-tarot/deck-79.html">덱 보기 · 기본 덱</a><a href="/hanbam-tarot/guide.html">이용 가이드</a></div>';
+      return head("MY", "마이") + myTop + adminCard() + top + moonCard + inviteCard() +
+        '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 보유</span></div><div class="stat"><b>' + freeDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 무료</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>' +
+        '<h2>소장한 덱·꾸미기</h2><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 없어. <a href="#deco">덱·꾸미기 보기</a></p>') + '</div>' +
         '<h2>결제 내역</h2><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : "이전 상품 (추가 뽑기)") + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험(이 기기)" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>' +
-        '<a class="btn line" href="/hanbam-tarot/calendar.html" style="margin-top:14px">날짜별 기록 보기</a>';
+        '<h2>더 보기</h2><div class="list"><a href="#event">이벤트</a><a href="#tutorial">튜토리얼</a><a href="#notice">공지사항</a><a href="#help">고객센터</a><a href="#settings">설정</a><a href="#terms">약관</a></div>';
     },
     tutorial: function () {
       return head("HOW TO", "튜토리얼", "처음이면 이 순서대로 해 봐.") +
         '<ol class="steps"><li><div><b>질문 하나 떠올리기</b><br><small>오늘, 연애, 돈, 일, 관계 중 하나를 골라.</small></div></li>' +
         '<li><div><b>카드 펼치기</b><br><small>바퀴처럼 돌려 보다가 끌리는 카드에서 멈춰.</small></div></li>' +
         '<li><div><b>끝까지 당겨서 뽑기</b><br><small>아래로 끝까지 당겨야 뽑혀.</small></div></li>' +
-        '<li><div><b>해석 읽고 친구에게 보내기</b><br><small>친구 점을 쳐서 SNS로 보낼 수 있어.</small></div></li></ol>' +
+        '<li><div><b>해석 읽고 친구에게 보내기</b><br><small>친구 뽑아 주기로 SNS에 보낼 수 있어.</small></div></li></ol>' +
         '<a class="btn" href="/hanbam-tarot/" style="margin-top:16px">지금 뽑아 보기</a>';
     },
     notice: function () {
       return head("NOTICE", "공지사항") +
         '<details open><summary>한밤타로 새 주소 · 2026.12.24</summary><p>주소가 hanbam-tarot 으로 바뀌었어. 결제는 아직 테스트 모드라 실제로 청구되지 않아.</p></details>' +
-        '<details><summary>달빛하루 덱 추가 예정</summary><p>상점에서 소장 덱으로 팔 예정이야. 가격은 정식 오픈 때 확정돼.</p></details>';
+        '<details><summary>달빛하루 덱 추가 예정</summary><p>달 채우기의 덱·꾸미기에서 소장 덱으로 팔 예정이야. 가격은 정식 오픈 때 확정돼.</p></details>';
     },
     help: function () {
       return head("HELP", "고객센터", "자주 묻는 것부터 봐.") +
         '<details><summary>무료로 몇 번 뽑을 수 있어?</summary><p>오늘의 한 장은 하루 ' + (CFG.freePerDay || 1) + '번 무료야. 한국 시간 자정에 다시 채워져. 친구 뽑아 주기는 하루 5번 무료야.</p></details>' +
         '<details><summary>달파편이 뭐야?</summary><p>리딩을 펼칠 때 쓰는 재화야. 1개 = 100원(부가세 포함). 가벼운 질문(원카드) 1개, 기본 리딩(쓰리카드) 3개, 심화 리딩 5개. 매일 0시에 무료 달파편 2개가 들어오고 2주(28개)까지 쌓여. 2주 지난 건 오래된 것부터 사라지고, 무료분은 심화 리딩에만 써.</p></details>' +
         '<details><summary>달은 어떻게 자라?</summary><p>어느 리딩이든 펼칠 때 쓴 만큼 자라. 유료 7개면 1칸, 무료 7개면 2칸이고 소수 칸도 쌓여. 채우기(결제)만으로는 안 자라. 180칸이면 보름달이고, 그다음엔 색이 바뀐 달이 다시 차올라.</p></details>' +
-        '<details><summary>친구 초대는 어떻게 해?</summary><p>마이페이지나 이벤트에서 내 초대 링크를 보내. 친구가 그 링크로 가입하면 친구에게 유료 달파편 10개, 그 친구가 카드를 처음 뽑으면 나에게 5개. 같은 친구는 한 번만이고, 내 계정끼리는 안 돼.</p></details>' +
-        '<details><summary>산 아이템은 어디서 봐?</summary><p>마이페이지 소장 아이템에 있어. 같은 계정으로 로그인하면 다른 기기에서도 보여.</p></details>' +
+        '<details><summary>친구 초대는 어떻게 해?</summary><p>마이나 이벤트에서 내 초대 링크를 보내. 친구가 그 링크로 가입하면 친구에게 유료 달파편 10개, 그 친구가 카드를 처음 뽑으면 나에게 5개. 같은 친구는 한 번만이고, 내 계정끼리는 안 돼.</p></details>' +
+        '<details><summary>산 아이템은 어디서 봐?</summary><p>마이의 소장한 덱·꾸미기에 있어. 같은 계정으로 로그인하면 다른 기기에서도 보여.</p></details>' +
         '<details><summary>환불은 어떻게 해?</summary><p>환불 기준은 정식 오픈 전에 약관에 정해서 올릴게.</p></details>' +
         '<details><summary>기록이 사라졌어</summary><p>로그인 전 기록은 그 기기 브라우저에만 있어. 로그인하면 계정으로 옮겨져.</p></details>' +
         '<div class="card soft" style="margin-top:14px"><b>1:1 문의</b><p class="sub" style="margin:4px 0 0">문의 창구는 정식 오픈 때 열어.</p></div>';
@@ -189,13 +190,13 @@
 
   function render() {
     var k = (location.hash || "#shop").slice(1).split("?")[0];
+    if (k === "dal") k = "shop";
     if (!pages[k]) k = "shop";
     view.style.opacity = "0"; view.style.transform = "translateY(8px)";
     view.innerHTML = pages[k]();
     requestAnimationFrame(function () { view.style.transition = "opacity .22s ease, transform .22s ease"; view.style.opacity = "1"; view.style.transform = "none"; });
-    document.querySelectorAll(".tabs a").forEach(function (a) { a.classList.toggle("on", a.dataset.t === k || (a.dataset.t === "shop" && k === "dal") || (a.dataset.t === "menu" && ["reading", "tutorial", "notice", "help", "settings", "terms", "menu"].indexOf(k) >= 0)); });
-    var chip = $("#dalChip"); if (chip) chip.innerHTML = dalChip();
-    scrollTo(0, 0);
+    if (window.HNav) { HNav.mark(); HNav.dal(); }
+    if (location.hash === "#deco") { var dc = $("#deco"); if (dc) dc.scrollIntoView(); } else scrollTo(0, 0);
   }
   function refresh() {
     return Promise.all([
@@ -214,7 +215,7 @@
     h += '<button class="btn naver" disabled>네이버로 계속하기 (준비 중)</button>';
     if (!live) h += '<button class="btn line" data-login="test">시험 로그인 (이 기기에만)</button>';
     $("#loginBtns").innerHTML = h;
-    $("#loginNote").textContent = live ? "구글 계정으로 들어와. 기록과 산 아이템이 계정에 저장돼." : "실제 로그인은 Firebase 설정 뒤 켜져. 지금은 시험 로그인으로 흐름만 볼 수 있어.";
+    $("#loginNote").textContent = live ? "구글 계정으로 들어와. 기록과 산 덱·꾸미기가 계정에 저장돼." : "실제 로그인은 Firebase 설정 뒤 켜져. 지금은 시험 로그인으로 흐름만 볼 수 있어.";
     sheet.hidden = false;
   }
   function afterLogin() { sheet.hidden = true; toast("로그인됐어"); refresh().then(function () { if (pendingBuy) location.href = "checkout.html?item=" + encodeURIComponent(pendingBuy); }); }
@@ -256,12 +257,11 @@
     var seg = t.closest(".seg"); if (seg && t.dataset.v) { lsSet(seg.dataset.key, t.dataset.v); render(); toast("저장했어"); }
   });
   sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.hidden = true; });
-  $("#openMenu").addEventListener("click", function () { location.hash = "#menu"; });
   if (!MTPay.isTest()) $("#testBar").hidden = true;
   addEventListener("hashchange", render);
   MTAuth.onChange(function () { refresh(); });
   addEventListener("mt:dal-sync", function () { render(); });
-  addEventListener("mt:invite-bonus", function (e) { dalToast("초대 선물로 유료 달파편 " + ((e.detail && e.detail.got) || 10) + "개가 들어왔어", 1); render(); });
+  addEventListener("mt:invite-bonus", function (e) { dalToast("초대 선물로 달 " + ((e.detail && e.detail.got) || 10) + "개가 들어왔어", 1); render(); });
   MTAuth.ready.then(refresh, function () { toast("로그인 모듈을 못 불러왔어"); render(); });
   if (/[?&]login=1/.test(location.search)) MTAuth.ready.then(function () { if (!MTAuth.user()) openLogin(); });
 

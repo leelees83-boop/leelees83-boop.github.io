@@ -12,7 +12,7 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 .ic{width:40px;height:40px;border:0;background:none;border-radius:50%;display:grid;place-items:center}
 .ic:hover{background:var(--soft)}.ic svg{width:22px;height:22px}
 .test{background:#fff7e0;color:#7a5a00;font-size:12px;text-align:center;padding:6px 12px}
-main{max-width:720px;margin:0 auto;padding:18px 16px 110px}
+main{max-width:720px;margin:0 auto;padding:18px 16px 32px}
 h1{font-size:30px;line-height:1.05;letter-spacing:-.04em;font-weight:900;margin:6px 0 6px}
 h2{font-size:18px;letter-spacing:-.02em;margin:26px 0 10px}
 .kick{font-size:12px;font-weight:700;color:var(--grey);letter-spacing:.08em;margin:0}
@@ -125,3 +125,8 @@ details p{color:#444;margin:8px 0 0}
 .btn .moon{vertical-align:-4px}
 
 .mooncard .fmini{width:46px;height:69px;object-fit:contain;flex:none;filter:drop-shadow(0 0 6px rgba(243,210,122,.35))}
+/* 2026-12-25 메뉴 배치 최적화: 마이 맨 위 큰 '달 채우기' 버튼 + 목록, 글씨·누르는 자리 넉넉히 */
+.btn.big{min-height:58px;font-size:19px;margin:4px 0 6px;background:linear-gradient(#2a1f52,#160f30);border:1px solid rgba(243,220,154,.6);color:#f3dc9a}
+.mylist{margin:6px 0 16px}
+.mylist a{min-height:56px;font-size:17px;padding:14px 4px}
+.list a{min-height:52px}

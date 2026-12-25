@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0b0820">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="/hanbam-tarot/brand.css?v=1">
+<link rel="stylesheet" href="/hanbam-tarot/brand.css?v=2">
 <style>
 :root{--gold:#f3d27a;--ink:#0b0820}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -17,8 +17,8 @@ html,body{margin:0;height:100%;background:var(--ink);color:#fff;font:15px/1.5 "A
 a{color:inherit}
 .top{position:fixed;top:0;left:0;right:0;z-index:30;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 10px;padding-top:env(safe-area-inset-top);background:linear-gradient(rgba(11,8,32,.85),rgba(11,8,32,0))}
 .top img{height:38px;width:auto;display:block}
-.top .cnt{font-size:12px;font-weight:700;letter-spacing:.02em;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px}
-.top .cnt b{color:var(--gold)}
+.cnt{position:fixed;top:calc(68px + env(safe-area-inset-top));right:12px;z-index:30;font-size:12px;font-weight:700;letter-spacing:.02em;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px}
+.cnt b{color:var(--gold)}
 .scene{position:fixed;inset:0;overflow:hidden}
 .sky{position:absolute;inset:0;transition:background 2.4s ease}
 .sea{position:absolute;left:0;right:0;bottom:0;height:32%;background:linear-gradient(#141238 0%,#0a0a24 40%,#05051a 100%);border-top:1px solid rgba(200,210,255,.18)}
@@ -88,7 +88,8 @@ a{color:inherit}
 </style>
 </head>
 <body>
-<header class="top"><a href="/hanbam-tarot/" aria-label="한밤타로 처음으로"><img src="/hanbam-tarot/assets/brand/logo.webp" alt="한밤타로" width="570" height="180"></a><span class="cnt" id="cnt">켜진 별 <b>0</b> / 78</span></header>
+<header class="hn over"><div class="in"><a class="hn-logo" href="/hanbam-tarot/" aria-label="한밤타로 처음으로"><img src="/hanbam-tarot/assets/brand/logo.webp" alt="한밤타로" width="570" height="180"></a><nav class="hn-menu" aria-label="주 메뉴"><a href="/hanbam-tarot/" data-t="home">홈</a><a href="/hanbam-tarot/menu.html#reading" data-t="draw">카드 뽑기</a><a href="/hanbam-tarot/#friend" data-t="friend">친구 뽑기</a><a href="/hanbam-tarot/moon.html" data-t="moon">내 달</a><a href="/hanbam-tarot/menu.html#shop" data-t="fill">달 채우기</a><a href="/hanbam-tarot/menu.html#my" data-t="my">마이</a></nav><a class="hn-dal" href="/hanbam-tarot/menu.html#shop" aria-label="보유한 달, 달 채우기로 가기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#2a2440"/><path d="M12 3a9 9 0 1 0 0 18 6.6 9 0 0 1 0-18z" fill="#f3dc9a"/></svg><b data-dal>0</b></a></div></header>
+<span class="cnt" id="cnt">켜진 별 <b>0</b> / 78</span>
 <main class="scene" id="scene" aria-label="내 달과 밤하늘">
   <div class="sky" id="sky"></div>
   <div class="stars" id="stars" role="list" aria-label="카드 78장 별"></div>
@@ -230,6 +231,6 @@ if(q.has("trans"))setTimeout(function(){showTrans(q.get("trans"))},900);
 if(q.has("react"))setTimeout(function(){react(+q.get("react"))},1200);
 })();
 </script>
-<script src="/hanbam-tarot/tabs.js?v=1"></script>
+<script src="/hanbam-tarot/tabs.js?v=2"></script>
 </body>
 </html>

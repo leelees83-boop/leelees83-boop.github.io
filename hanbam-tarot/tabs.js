@@ -1,22 +1,62 @@
-/* tabs.js — 휴대폰 아래 탭(뽑기·상점·이벤트·마이페이지·더보기). 모든 페이지 공통. 메뉴 페이지(menu.html)는 자체 탭이 있어서 안 붙임 */
+/* tabs.js — 한밤타로 공통 메뉴 (2026-12-25 님 작업 지시서 "메뉴 배치 최적화").
+   - 휴대폰(720px 미만) 아래 5탭: 홈 · 카드 뽑기 · 친구 뽑기 · 내 달 · 마이
+   - 위 헤더(.hn)의 PC 메뉴 6개와 달 숫자 배지는 각 페이지 HTML에 있고, 여기서는 지금 위치 표시와 숫자만 채움.
+   - 결제 화면(checkout/success/fail)에는 안 붙음. */
 (function () {
   "use strict";
-  if (document.querySelector(".tabs, .htabs")) return;
-  var B = "/hanbam-tarot/", p = location.pathname, h = location.hash;
+  var B = "/hanbam-tarot/";
   var I = {
+    home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
     draw: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8l1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2z"/>',
-    shop: '<path d="M4 8h16l-1.5 11H5.5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
-    event: '<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/><path d="M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>',
-    my: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>',
-    more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
+    friend: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.4 6-5.4s5.4 1.8 6 5.4"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14.8c1.6.7 2.6 2.4 3 5.2"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    my: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>'
   };
-  var T = [["draw", "뽑기", B], ["shop", "상점", B + "menu.html#shop"], ["event", "이벤트", B + "menu.html#event"], ["my", "마이페이지", B + "menu.html#my"], ["more", "더보기", B + "menu.html#menu"]];
-  var home = p === B || p === B + "index.html";
-  var nav = document.createElement("nav");
-  nav.className = "htabs"; nav.setAttribute("aria-label", "아래 메뉴");
-  nav.innerHTML = '<div class="in">' + T.map(function (t) {
-    return '<a href="' + t[2] + '"' + (t[0] === "draw" && home ? ' class="on"' : "") + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' + I[t[0]] + "</svg>" + t[1] + "</a>";
-  }).join("") + "</div>";
-  document.body.appendChild(nav); document.body.classList.add("has-htabs");
+  var T = [["home", "홈", B], ["draw", "카드 뽑기", B + "menu.html#reading"], ["friend", "친구 뽑기", B + "#friend"], ["moon", "내 달", B + "moon.html"], ["my", "마이", B + "menu.html#my"]];
+
+  /* 지금 어디인지: home · draw · friend · moon · fill(달 채우기) · my */
+  function where() {
+    var p = location.pathname, h = (location.hash || "").slice(1).split("?")[0];
+    if (p === B || p === B + "index.html") return h === "friend" ? "friend" : /[?&]reading=/.test(location.search) ? "draw" : "home";
+    if (p === B + "moon.html") return "moon";
+    if (p === B + "menu.html") {
+      if (h === "reading") return "draw";
+      if (h === "shop" || h === "dal" || h === "deco" || !h) return "fill";
+      if (h === "moon") return "moon";
+      return "my";
+    }
+    if (/\/(calendar|cards|deck-79|deck-dalbit|guide)\.html$/.test(p)) return "my";
+    return "";
+  }
+  function mark() {
+    var w = where();
+    document.querySelectorAll(".htabs a, .hn-menu a").forEach(function (a) {
+      var on = a.dataset.t === w; a.classList.toggle("on", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+  /* 달 숫자: 보유(유료)만. DalStore 가 있으면 그걸, 없으면 이 기기 지갑 */
+  function dal() {
+    var n = 0;
+    try { if (window.DalStore && DalStore.paid) n = DalStore.paid(); else { var s = JSON.parse(localStorage.getItem("mt.dal.v1") || "null"); n = (s && s.paid) || 0; } } catch (e) {}
+    document.querySelectorAll("[data-dal]").forEach(function (b) { b.textContent = n; });
+  }
+
+  if (!document.querySelector(".htabs")) {
+    var nav = document.createElement("nav");
+    nav.className = "htabs"; nav.setAttribute("aria-label", "아래 메뉴");
+    nav.innerHTML = '<div class="in">' + T.map(function (t) {
+      return '<a href="' + t[2] + '" data-t="' + t[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' + I[t[0]] + "</svg><span>" + t[1] + "</span></a>";
+    }).join("") + "</div>";
+    document.body.appendChild(nav); document.body.classList.add("has-htabs");
+  }
+  window.HNav = { mark: mark, dal: dal };
+  mark(); dal();
+  addEventListener("hashchange", mark);
+  addEventListener("mt:dal-sync", dal);
+  addEventListener("pageshow", function () { mark(); dal(); });
+  addEventListener("storage", function (e) { if (!e.key || e.key.indexOf("mt.dal") === 0) dal(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) dal(); });
+  setTimeout(dal, 800);
   if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register(B + "sw.js", { scope: B }).catch(function () {}); });
 })();
