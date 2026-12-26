@@ -10,7 +10,7 @@
   var C = {
     FREE_PER_DAY: 1,            /* 무료 달파편: 매일 0시(한국 시간) 1개 (2026-12-26 대표님 결정) */
     FREE_DAYS: 5,               /* 최대 5일분(5개)까지 쌓이고, 그보다 오래된 건 오래된 것부터 사라짐 (2026-12-26 대표님 결정) */
-    COST: { today: 0, light: 0.5, basic: 1, deep: 5, friend: 0 },   /* 2026-12-26 대표님 결정: 원카드 0.5 · 쓰리카드 1 · 7장 5 */
+    COST: { today: 0, light: 0.3, basic: 1, deep: 5, friend: 0 },   /* 2026-12-26 대표님 결정: 원카드 0.3 · 쓰리카드 1 · 7장 5 (0.3개 = 30원) */
     FREE_OK: { light: true, basic: true, deep: true },   /* 무료 달파편을 모든 리딩에 쓸 수 있음 (2026-12-26) */
     GROW_PAID: 2 / 7,           /* 유료 1개 = 2/7칸 (2026-12-26 대표님 결정: 무료보다 유료가 더 자라게) */
     GROW_FREE: 1 / 7,           /* 무료 1개 = 1/7칸 */
@@ -29,10 +29,10 @@
   function dayNo(ts) { return Math.floor(((ts == null ? Date.now() : ts) + KST) / DAY); }
   function kstDay(ts) { var d = new Date((ts == null ? Date.now() : ts) + KST); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0"); }
   function dayStr(dn) { return kstDay(dn * DAY - KST + 3600 * 1000); }
-  /* 달파편은 0.5처럼 소수도 씀. 계산·저장은 0.1 단위로 다듬어 꼬리(0.30000000000000004)가 안 남게 함 */
+  /* 달파편은 0.3처럼 소수도 씀. 계산·저장은 0.1 단위로 다듬어 꼬리(0.30000000000000004)가 안 남게 함 */
   function r1(x) { return Math.round((+x || 0) * 10) / 10; }
   function t10(x) { return Math.round((+x || 0) * 10); }   /* 0.1 단위 정수로 크기 비교 */
-  function num(x) { var r = r1(x); return r % 1 ? String(r) : String(Math.round(r)); }   /* 화면 표시: 1.0 → "1", 0.5 → "0.5" */
+  function num(x) { var r = r1(x); return r % 1 ? String(r) : String(Math.round(r)); }   /* 화면 표시: 1.0 → "1", 0.3 → "0.3" */
   function snap(x) { var n = Math.round(x); return Math.abs(x - n) < 1e-6 ? n : Math.round(x * 1e9) / 1e9; }   /* 달 칸: 1/7 꼬리는 9자리까지만, 1칸·20칸 문턱은 딱 맞게 */
 
   function blank(now) { var t = dayNo(now); return { paid: 0, freeB: [{ dn: t, n: C.FREE_PER_DAY }], freeLast: t, cells: 0, cycle: 0, friend: { dn: t, n: 0 }, stars: {} }; }

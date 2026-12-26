@@ -4,8 +4,8 @@
 (function (root) {
   "use strict";
   var items = [
-    /* 유료 달파편: 1개 = 100원(부가세 포함). 2026-12-26 대표님 결정: 원카드 0.5 · 기본 리딩 1 · 심화 리딩 5 */
-    { id: "dal10",  kind: "dal", name: "달파편 10개", desc: "가벼운 질문 스무 번", price: 1100, grant: { dal: 10 } },
+    /* 유료 달파편: 1개 = 100원(부가세 포함). 2026-12-26 대표님 결정: 원카드 0.3 · 기본 리딩 1 · 심화 리딩 5 */
+    { id: "dal10",  kind: "dal", name: "달파편 10개", desc: "가벼운 질문 서른세 번", price: 1100, grant: { dal: 10 } },
     { id: "dal30",  kind: "dal", name: "달파편 30개", desc: "심화 리딩 여섯 번", price: 3300, grant: { dal: 30 }, badge: "추천" },
     { id: "dal50",  kind: "dal", name: "달파편 50개", desc: "심화 리딩 열 번", price: 5500, grant: { dal: 50 } },
     { id: "dal100", kind: "dal", name: "달파편 100개", desc: "심화 리딩 스무 번", price: 11000, grant: { dal: 100 } },
@@ -34,7 +34,7 @@
     kinds: { dal: "달파편", deck: "덱", frame: "테두리", back: "카드 뒷면" },
     readings: [
       { id: "today",  name: "오늘의 한 장", desc: "하루 1회 무료", cost: 0, cards: 1, pos: ["한 장 질문"] },
-      { id: "light",  name: "가벼운 질문", desc: "원카드 · 질문 하나에 한 장", cost: 0.5, grows: true, cards: 1, pos: ["한 장 질문"] },
+      { id: "light",  name: "가벼운 질문", desc: "원카드 · 질문 하나에 한 장", cost: 0.3, grows: true, cards: 1, pos: ["한 장 질문"] },
       { id: "basic",  name: "기본 리딩", desc: "쓰리카드 · 흐름을 세 장으로", cost: 1, grows: true, cards: 3, pos: ["지나온 밤", "지금의 달", "다가올 새벽"] },
       { id: "deep",   name: "심화 리딩", desc: "일곱 장 말굽 배열 · 깊은 밤에 어울리는 긴 이야기", cost: 5, grows: true, cards: 7, pos: ["지나온 밤", "지금의 달", "다가올 새벽", "조언", "숨은 변수", "걸림돌", "최종 흐름"] },
       { id: "friend", name: "친구 뽑아 주기", desc: "하루 5번 무료 · 내 달엔 안 들어가", cost: 0, cards: 1 }

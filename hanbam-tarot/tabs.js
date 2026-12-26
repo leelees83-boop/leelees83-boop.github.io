@@ -58,5 +58,19 @@
   addEventListener("storage", function (e) { if (!e.key || e.key.indexOf("mt.dal") === 0) dal(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) dal(); });
   setTimeout(dal, 800);
+  /* 휴대폰에서만 웹앱(설치): PC 크롬 주소창의 '설치' 아이콘을 없애려고 manifest 링크는 휴대폰에서만 붙인다 (2026-12-26 대표님).
+     정적 <link rel="manifest">는 모든 HTML 에서 뺐다. 손가락이 주된 포인터(coarse·hover 없음)이거나 휴대폰 UA 일 때만 붙인다. */
+  (function () {
+    var phone = false;
+    try {
+      phone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+        (window.matchMedia && matchMedia("(pointer: coarse)").matches && matchMedia("(hover: none)").matches);
+    } catch (e) {}
+    if (phone && !document.querySelector('link[rel="manifest"]')) {
+      var ml = document.createElement("link");
+      ml.rel = "manifest"; ml.href = B + "manifest.webmanifest";
+      document.head.appendChild(ml);
+    }
+  })();
   if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register(B + "sw.js", { scope: B }).catch(function () {}); });
 })();
