@@ -39,7 +39,7 @@
       { id: "deep",   name: "심화 리딩", desc: "일곱 장 말굽 배열 · 무료 달빛도 쓸 수 있어", cost: 5, grows: true, cards: 7, pos: ["지나온 밤", "지금의 달", "다가올 새벽", "조언", "숨은 변수", "걸림돌", "최종 흐름"] },
       { id: "friend", name: "친구 뽑아 주기", desc: "하루 5번 무료 · 내 달엔 안 들어가", cost: 0, cards: 1 }
     ],
-    moon: { steps: [ ["그믐", 1], ["초승달", 10], ["상현달", 40], ["차오름", 90], ["보름달", 180] ], colors: ["은빛 달", "푸른 달", "금빛 달"] },
+    moon: { steps: [ ["그믐", 1], ["초승달", 21], ["눈썹달", 41], ["상현달", 61], ["부푼달", 81], ["차오름", 101], ["너른달", 121], ["환한달", 141], ["가득달", 161], ["보름달", 180] ], tiers: [0, 1, 1, 2, 2, 3, 3, 3, 4, 4], colors: ["은빛 달", "푸른 달", "금빛 달"] },
     get: function (id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = C; else root.MT_CATALOG = C;

@@ -670,7 +670,7 @@ body.lock{overflow:hidden}
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 점"></div>
 <footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로<br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.</p></footer>
 
-<script src="/hanbam-tarot/content.js?v=9" defer></script><script src="/hanbam-tarot/store.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dalcore.js?v=1" defer></script><script src="/hanbam-tarot/dal.js?v=5" defer></script><script src="/hanbam-tarot/auth.js?v=7" defer></script>
+<script src="/hanbam-tarot/content.js?v=9" defer></script><script src="/hanbam-tarot/store.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dalcore.js?v=2" defer></script><script src="/hanbam-tarot/dal.js?v=6" defer></script><script src="/hanbam-tarot/auth.js?v=7" defer></script>
 <script>
 addEventListener("DOMContentLoaded",function(){
 var C="/hanbam-tarot/assets/card/";
@@ -825,7 +825,10 @@ function intHTML(sp){if(!INT)return "";var n=sp.length,pos={},maj=0,rv=0,su={wan
  var md=INT.mood[mk]||"";if(rv>0&&rv*2>=n)md+=" "+INT.mood.reversed;var cl=INT.close[moonIdx()]||"";
  return '<div class="rv-int" id="rvInt"><small>통합 리딩</small><p>'+esc(t)+'</p>'+(link?'<p>'+esc(link)+'</p>':'')+'<p>'+esc(md)+'</p>'+(cl?'<p class="rv-cl">'+esc(cl)+'</p>':'')+'</div>'}
 var R78=null,R78p=null,PH5=["그믐","초승","상현","차오름","보름"];function r78(){intLoad();if(!R78p)R78p=fetch("/hanbam-tarot/readings78.json?v=1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(Array.isArray(d)&&d.length===78)R78=d;return R78}).catch(function(){R78p=null;return null});return R78p}
-function moonIdx(){try{if(window.DalStore)return Math.max(0,Math.min(4,DalStore.stage(DalStore.state().cells).idx))}catch(_){}return 0}
+function moonIdx(){try{if(window.DalStore){var s=DalStore.stage(DalStore.state().cells);return Math.min(4,DalStore.TIER[Math.max(0,s.idx)])}}catch(_){}return 0}
+function moonName(){try{if(window.DalStore)return DalStore.stage(DalStore.state().cells).name}catch(_){}return PH5[moonIdx()]}
+/* 달 10단계 → 달 차오름 그림(f00~f11) 장 번호. index.html·shell.js·moon.html 같은 표 */
+var MOON_FILL=[0,2,4,5,6,7,8,9,10,11];
 var curSpread=[],curPaid=null,curSeen=false;
 /* 3장·7장: 한 장씩 끝까지 당기면 아래 자리 칸으로 날아가고, 마지막 장을 당긴 뒤에 워프 */
 var picks=[];function needN(){return (RD&&RD.type===topic&&!friend&&SPREAD[RD.type])?SPREAD[RD.type].length:1}
@@ -835,7 +838,7 @@ function setTray(){var t=R$("rTray");if(t)t.remove();picks=[];var n=needN();if(n
 function spreadFor(type,first){var pos=SPREAD[type];if(!pos)return[];var used={},out=[],fi=Math.max(0,pos.indexOf("지금의 달"));used[first]=1;for(var i=0;i<pos.length;i++){var c;if(i===fi)c=first;else{do{c=Math.floor(Math.random()*78)}while(used[c]);used[c]=1}out.push({p:pos[i],c:c,rev:REV&&i!==fi&&Math.random()<.3})}return out}
 function dMoon(f,sz){var r=17,d=2*r*f,id="dm"+Math.random().toString(36).slice(2,7);return '<svg class="moon" width="'+sz+'" height="'+sz+'" viewBox="0 0 40 40" aria-hidden="true"><defs><mask id="'+id+'"><rect width="40" height="40" fill="#fff"/>'+(f<1?'<circle cx="'+(20-d)+'" cy="20" r="'+r+'" fill="#000"/>':'')+'</mask></defs><circle cx="20" cy="20" r="'+r+'" fill="#2a2440"/><circle cx="20" cy="20" r="'+r+'" fill="#e9e6f5" mask="url(#'+id+')"/></svg>'}
 /* 달파편을 써서 달이 차오르는 순간: 달 차오르는 그림을 지금 단계까지 한 번 재생하고 사라짐 */
-function fillFx(){if(still||!window.DalStore)return;var st=DalStore.state(),idx=DalStore.stage(st.cells).idx,stop=[0,5,7,9,11][Math.max(0,Math.min(4,idx))];if(st.cycle>0)stop=11;
+function fillFx(){if(still||!window.DalStore)return;var st=DalStore.state(),idx=DalStore.stage(st.cells).idx,stop=MOON_FILL[Math.max(0,Math.min(MOON_FILL.length-1,idx))];if(st.cycle>0)stop=11;
  var U=function(i){return "/hanbam-tarot/moon-life/fill/f"+(i<10?"0":"")+i+".webp"},im=document.createElement("img");im.className="fillfx";im.alt="";
  for(var k=0;k<=stop;k++){var p=new Image();p.src=U(k)}
  im.src=U(0);document.body.appendChild(im);var i=0;(function step(){im.src=U(i);if(i<stop){i++;setTimeout(step,130)}else{setTimeout(function(){im.classList.add("out")},900);setTimeout(function(){im.remove()},1600)}})()}
@@ -855,13 +858,13 @@ var friend="",els=[],deck=[],G={},sel=-1,hov=-1,phase="idle",topic="today",ritSk
 var X=new Float32Array(N),Y=new Float32Array(N),A=new Float32Array(N),S=new Float32Array(N).fill(1),O=new Float32Array(N).fill(1),lift=new Float32Array(N),ltg=new Float32Array(N);
 /* 달 시계 무브먼트: 코드로 그린 그림 (사진·상표 없음). 톱니는 바퀴 회전(--rot)에 맞춰 돌고, 밸런스는 혼자 흔들려
    ▣ 대표님 달 시계 원판 4장 (2026-12-25 받음, 배경 따서 webp로):
-     /hanbam-tarot/assets/clock/stage1.webp  그믐·초승 (달 아직 작을 때)
-     /hanbam-tarot/assets/clock/stage2.webp  상현
-     /hanbam-tarot/assets/clock/stage3.webp  차오름
-     /hanbam-tarot/assets/clock/stage4.webp  보름달 (해·달 반반, 12-25 01:56 새 그림으로 교체)
+     /hanbam-tarot/assets/clock/stage1.webp  그믐·초승달·눈썹달 (달 아직 작을 때)
+     /hanbam-tarot/assets/clock/stage2.webp  상현달·부푼달
+     /hanbam-tarot/assets/clock/stage3.webp  차오름·너른달·환한달
+     /hanbam-tarot/assets/clock/stage4.webp  가득달·보름달 (해·달 반반, 12-25 01:56 새 그림으로 교체)
      바꿀 때: 정사각 640×640 webp, 원판 중심이 그림 정중앙, 바깥은 투명. 파일 이름만 맞추면 돼.
      그림을 못 불러오면 코드로 그린 톱니가 대신 나와. */
-var CLOCK_IMG=true,CLOCK_FILE=["stage1","stage1","stage2","stage3","stage4"];
+var CLOCK_IMG=true,CLOCK_FILE=["stage1","stage1","stage1","stage2","stage2","stage3","stage3","stage3","stage4","stage4"]; /* 10단계별 원판 그림 */
 function moonMovement(code){
  var sidx=window.DalStore?DalStore.stage(DalStore.state().cells).idx:0,stf=CLOCK_FILE[Math.max(0,sidx)],gn=0,useImg=CLOCK_IMG&&!code;
  function f(n){return n.toFixed(2)}
@@ -1097,25 +1100,25 @@ function drop(i){phase="reveal";var PKS=(needN()>1&&picks.length===needN())?pick
  },WP+2320+XB);
 
  later(function(){if(R78)showPost(b,ty,bh,idx,isRev,c);else{var go=false,f=function(){if(go)return;go=true;showPost(b,ty,bh,idx,isRev,c)};var pr=r78();if(pr)pr.then(f,f);setTimeout(f,1500)}},WP+2810+XB+(MJ?900:0))}
-function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR=R78&&R78[idx],mi=moonIdx(),MO=RR?RR.m[mi]:null;
+function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR=R78&&R78[idx],mi=moonIdx(),MO=RR?RR.m[mi]:null,mn=moonName(),MLAB=esc(mn)+(/달$/.test(mn)?"":"의 달");
  var tl=b.querySelector(".tl"),gl=b.querySelector(".gl");function tiltTo(x,y){var r=b.getBoundingClientRect(),nx=(x-(r.left+r.width/2))/r.width,ny=(y-(r.top+r.height/2))/r.height;nx=Math.max(-1,Math.min(1,nx));ny=Math.max(-1,Math.min(1,ny));tl.style.transform="rotateY("+(nx*10).toFixed(2)+"deg) rotateX("+(-ny*8).toFixed(2)+"deg)";gl.style.setProperty("--gx",(50-nx*40)+"%");gl.style.setProperty("--gy",(40-ny*40)+"%")}
  if(!still){rit.addEventListener("pointermove",function(e){if(phase==="reveal")tiltTo(e.clientX,e.clientY)});rit.addEventListener("pointerleave",function(){tl.style.transform=""})}var tp=TOP[topic],line=topic!=="today"&&tp&&tp.up?(isRev?tp.rev:tp.up):"",kw=String(isRev?c.r:c.a).split(/,\s*/).filter(Boolean);
  var po=document.createElement("div");po.className="post";po.id="rPost";
  var sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님에게 온 오늘 밤의 카드':((tp&&tp.name)||"오늘 밤의 한 장"))+' · 카드의 상징</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div><p class="desc">'+esc((isRev?c.dr:c.d)||"")+'</p>'+(line?'<p class="one">'+esc(line)+'</p>':'<p class="one">'+esc(isRev?S1.rev:S1.up)+'</p>')+'</section>';
- var ST=paidR&&paidR.sit&&TOP[paidR.sit];if(RR)sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님에게 온 오늘 밤의 카드':((tp&&tp.name)||"오늘 밤의 한 장")+(ST?" · "+ST.name:""))+'</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div>'+(ST?'<p class="sit"><i>'+esc(ST.name)+'</i>'+esc(isRev?ST.rev:ST.up)+'</p>':'')+'<p class="mo-o"><i>'+esc(PH5[mi])+'의 달</i>'+esc(MO[0])+'</p><p class="desc">'+esc(RR.b[curSeen?1:0])+'</p>'+(spread.length?'':'<p class="pos"><small>오늘 밤의 물음</small>'+esc(RR.p["한 장 질문"])+'</p><p class="mo-c">'+esc(MO[1])+'</p>')+'</section>';
+ var ST=paidR&&paidR.sit&&TOP[paidR.sit];if(RR)sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님에게 온 오늘 밤의 카드':((tp&&tp.name)||"오늘 밤의 한 장")+(ST?" · "+ST.name:""))+'</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div>'+(ST?'<p class="sit"><i>'+esc(ST.name)+'</i>'+esc(isRev?ST.rev:ST.up)+'</p>':'')+'<p class="mo-o"><i>'+MLAB+'</i>'+esc(MO[0])+'</p><p class="desc">'+esc(RR.b[curSeen?1:0])+'</p>'+(spread.length?'':'<p class="pos"><small>오늘 밤의 물음</small>'+esc(RR.p["한 장 질문"])+'</p><p class="mo-c">'+esc(MO[1])+'</p>')+'</section>';
  var sns=friend?'<section class="sns"><p class="k">SHARE</p><h4>'+esc(friend)+'님에게 보내기</h4><p class="s">카드 그림과 링크가 함께 가. 받은 사람이 직접 카드를 살며시 뒤집어 보게 돼.</p><div class="share-row"><button class="pill gold" type="button" id="shGo">친구에게 보내기</button><button class="pill ghost" type="button" id="shSave">이미지 저장</button><button class="pill ghost" type="button" id="shCopy">링크 복사</button></div><p class="nt" id="shMsg">카카오톡·인스타 등 휴대폰 공유창으로 보내져.</p></section>'
   :'<section class="sns"><p class="k">SHARE</p><h4>이번엔 네가 별을 건넬 차례</h4><p class="s">떠오르는 이름 하나면, 그 사람 몫의 한 장을 뽑아 카드로 건넬 수 있어.</p><form class="fr-form" id="pFr" autocomplete="off"><input id="pName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">친구에게 별 건네기 ✦</button></form><div class="share-row"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button><a class="pill ghost" href="/hanbam-tarot/cards.html#'+idx+'">풀이 자세히</a></div><p class="nt">오늘 밤이 기록에 남았어 · <a href="/hanbam-tarot/calendar.html">기록 보기</a> · <a href="/hanbam-tarot/moon.html">나의 달, 나의 밤하늘</a></p></section>';
  var spr=spread.length?'<section class="spr"><p class="k">'+esc(TOP[topic].name)+' · 펼친 카드</p><div class="spr-g'+(R78?' txt':'')+'">'+spread.map(function(x){var cc=CARDS[x.c]||{n:"카드 "+x.c,a:""};var tx=R78&&R78[x.c]&&R78[x.c].p[x.p];return '<a class="sc'+(x.c===idx?" me":"")+(tx?" tx":"")+'" href="/hanbam-tarot/cards.html#'+x.c+'"><img src="'+FRONT(x.c)+'" alt=""'+(x.rev?' class="rev"':'')+' loading="lazy"><span><small>'+esc(x.p)+'</small><b>'+esc(cc.n)+(x.rev?' · 역':'')+'</b><em>'+esc(String((x.rev?cc.r:cc.a)||"").split(/,\s*/).slice(0,2).join(" · "))+'</em>'+(tx?'<p class="st">'+esc(tx)+'</p>':'')+'</span></a>'}).join("")+'</div>'+(MO?'<p class="mo-c">'+esc(MO[1])+'</p>':'')+'</section>':'';
  var STEP=!!(RR&&spread.length>1),wait="";
  if(STEP){var s0=spread[0],k0=String((CARDS[s0.c]||{}).a||"").split(/,\s*/).slice(0,3);
-  sym='<section class="sym"><p class="k">'+esc((tp&&tp.name)||"")+(ST?' · '+esc(ST.name):'')+' · '+spread.length+'장</p>'+(ST?'<p class="sit"><i>'+esc(ST.name)+'</i>'+esc(ST.up)+'</p>':'')+'<p class="mo-o"><i>'+esc(PH5[mi])+'의 달</i>'+esc(MO[0])+'</p>'+
+  sym='<section class="sym"><p class="k">'+esc((tp&&tp.name)||"")+(ST?' · '+esc(ST.name):'')+' · '+spread.length+'장</p>'+(ST?'<p class="sit"><i>'+esc(ST.name)+'</i>'+esc(ST.up)+'</p>':'')+'<p class="mo-o"><i>'+MLAB+'</i>'+esc(MO[0])+'</p>'+
    '<div class="rv-row'+(spread.length>5?' n7':'')+'" id="rvR">'+spread.map(function(x,k){return '<span class="rv-c'+(k===0?' open':'')+'"><i class="bk"></i><img src="'+FRONT(x.c)+'" alt="'+esc((CARDS[x.c]||{}).n||"")+'" loading="lazy"><small>'+(k+1)+' '+esc(x.p)+'</small></span>'}).join("")+'</div>'+
    '<div class="rv-list" id="rvL"><div class="rv-e in"><small>1 · '+esc(s0.p)+'</small><b>'+esc(c.n)+'</b><em>'+esc(k0.join(" · "))+'</em><p>'+esc(RR.p[s0.p]||"")+'</p></div></div>'+
    '<button class="pill gold rv-next" type="button" id="rvNext">다음 카드 열기 · 2 / '+spread.length+'</button><p class="mo-c" id="rvEnd" hidden>'+esc(MO[1])+'</p></section>';
   spr="";wait=" rv-wait"}
  if(wait)sns=sns.replace('<section class="sns"','<section class="sns rv-wait"');
  var SPLIT=true,SL=null;
- if(!STEP&&RR&&MO){var moO='<p class="mo-o"><i>'+esc(PH5[mi])+'의 달</i>'+esc(MO[0])+'</p>';if(sym.indexOf(moO)>=0){sym=sym.replace(moO,"");sym=sym.indexOf('<p class="mo-c">')>=0?sym.replace('<p class="mo-c">',moO+'<p class="mo-c">'):sym.replace(/<\/section>$/,moO+'</section>')}}
+ if(!STEP&&RR&&MO){var moO='<p class="mo-o"><i>'+MLAB+'</i>'+esc(MO[0])+'</p>';if(sym.indexOf(moO)>=0){sym=sym.replace(moO,"");sym=sym.indexOf('<p class="mo-c">')>=0?sym.replace('<p class="mo-c">',moO+'<p class="mo-c">'):sym.replace(/<\/section>$/,moO+'</section>')}}
  po.innerHTML='<div class="sp" style="height:'+(ty+bh+76)+'px"></div>'+sym+spr+sns+'<section class="home in'+wait+'" id="pHome"><span>더 내리면 처음 하늘로 돌아가</span><i></i></section>';
  function swapBig(x,fx){var cc=CARDS[x.c]||{n:"",e:""},im=b.querySelector(".art img"),pl=b.querySelector(".plate");function put(){if(im){im.src=FRONT(x.c);im.alt=cc.n;im.classList.toggle("rev",!!x.rev)}if(pl)pl.innerHTML="<b>"+esc(cc.n)+"</b><i>"+esc((cc.e||"").toUpperCase())+(x.rev?" · 역방향":"")+"</i>"}
   if(!fx||still){put();return}var t=b.querySelector(".tl");t.animate([{scale:1},{scale:.86,offset:.45},{scale:1.04,offset:.8},{scale:1}],{duration:440,easing:"ease-in-out"});setTimeout(put,190);var r=b.getBoundingClientRect();setTimeout(function(){flashAt(r.left+r.width/2,r.top+r.height/2);sparks(r.left+r.width/2,r.top+r.height/2)},200)}
@@ -1302,20 +1305,7 @@ drawShare(R$("frMock"),"지민",17,false).catch(function(){});
 .gate .scroll-cue{position:static;transform:none;margin:18px auto 0}
 </style>
 <button class="bgm" id="bgmBtn" type="button" aria-label="배경 음악 끄기" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
-<script>
-/* 배경 음악: 들어올 때 5곡 중 하나 무작위. 브라우저 규칙상 첫 터치/클릭 때 시작. 끝나면 다른 곡. 끄기 상태는 기기에 기억 */
-(function(){var L=["forest-mist-whispers","lullaby-night","meditation","piano-reflections","serene-view"].map(function(n){return "/hanbam-tarot/assets/bgm/"+n+".mp3"}),b=document.getElementById("bgmBtn"),a=null,cur=-1,started=false,
- mute=(function(){try{return localStorage.getItem("mtBgm")==="off"}catch(_){return false}})();
- function pick(){var i;do{i=Math.random()*L.length|0}while(L.length>1&&i===cur);cur=i;return L[i]}
- function ui(){b.classList.toggle("mute",mute);b.classList.toggle("play",!mute&&!!a&&!a.paused);b.setAttribute("aria-pressed",mute?"true":"false");b.setAttribute("aria-label",mute?"배경 음악 켜기":"배경 음악 끄기")}
- function fade(to,ms){if(!a)return;var f=a.volume,t0=performance.now();(function s(now){var k=Math.min(1,(now-t0)/ms);a.volume=f+(to-f)*k;if(k<1)requestAnimationFrame(s);else if(to===0)a.pause()})(t0)}
- function play(){if(mute)return;if(!a){a=new Audio();a.preload="none";a.addEventListener("ended",function(){a.src=pick();a.play().catch(function(){})});a.addEventListener("play",ui);a.addEventListener("pause",ui);a.src=pick()}a.volume=0;var p=a.play();if(p)p.then(function(){fade(.45,1500)}).catch(function(){started=false});ui()}
- function first(e){if(started||e.target.closest&&e.target.closest("#bgmBtn"))return;started=true;play()}
- ["pointerdown","keydown","touchend"].forEach(function(k){addEventListener(k,first,{capture:true,passive:true})});
- b.addEventListener("click",function(){mute=!mute;try{localStorage.setItem("mtBgm",mute?"off":"on")}catch(_){}started=true;if(mute)fade(0,400);else play();ui()});
- document.addEventListener("visibilitychange",function(){if(!a||mute)return;if(document.hidden)a.pause();else if(started)a.play().catch(function(){})});
- ui()})();
-</script>
+<script src="/hanbam-tarot/bgm.js?v=1"></script>
 <script>
 /* 시안 점검용 프레임 측정기: 주소 끝에 ?fps=1 일 때만 */
 if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("div");d.style.cssText="position:fixed;right:8px;top:64px;z-index:999;font:12px/1.35 monospace;color:#0f0;background:rgba(0,0,0,.7);padding:4px 7px;border-radius:6px;pointer-events:none;white-space:pre";document.body.appendChild(d);var T=[],last=performance.now(),worst=0,long=0,tot=0,slow=0;

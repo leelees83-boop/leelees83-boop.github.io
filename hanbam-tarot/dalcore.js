@@ -18,7 +18,10 @@
     INVITE_JOIN: 10,            /* 초대 링크로 새로 가입한 친구 */
     INVITE_INVITER: 5,          /* 그 친구가 처음 카드를 뽑으면 초대한 사람 */
     FULL: 180,
-    STEPS: [["그믐", 1], ["초승달", 10], ["상현달", 40], ["차오름", 90], ["보름달", 180]],
+    /* 달 성장 10단계 (2026-12-25 대표님 결정): 1~180칸을 20칸 안팎으로 고르게 나눔. 마지막 보름달은 180칸 */
+    STEPS: [["그믐", 1], ["초승달", 21], ["눈썹달", 41], ["상현달", 61], ["부푼달", 81], ["차오름", 101], ["너른달", 121], ["환한달", 141], ["가득달", 161], ["보름달", 180]],
+    /* 10단계를 달 그림 5벌(s0~s4)·78장 달 리딩 5묶음에 잇는 표 */
+    TIER: [0, 1, 1, 2, 2, 3, 3, 3, 4, 4],
     COLORS: [["은빛 달", "#e9e6f5"], ["푸른 달", "#9cc7ff"], ["금빛 달", "#f3d27a"]],
     NAME: { today: "오늘의 한 장", light: "가벼운 질문", basic: "기본 리딩", deep: "심화 리딩", friend: "친구 뽑아 주기" }
   };
@@ -49,8 +52,8 @@
     var lo = i >= 0 ? S[i][1] : 0, hi = S[i + 1] ? S[i + 1][1] : C.FULL;
     return { idx: i, name: i >= 0 ? S[i][0] : "아직 달이 뜨지 않았어", next: S[i + 1] ? hi - c : 0, nextName: S[i + 1] ? S[i + 1][0] : "", inStep: hi > lo ? (c - lo) / (hi - lo) : 1, progress: c / C.FULL };
   }
-  var FR = [0.10, 0.28, 0.50, 0.76, 1];
-  function phase(cells) { var st = stage(cells); if (st.idx < 0) return 0.03 + 0.07 * Math.min(1, cells || 0); if (st.idx >= 4) return 1; return FR[st.idx] + (FR[st.idx + 1] - FR[st.idx]) * st.inStep; }
+  var FR = [0.06, 0.16, 0.28, 0.50, 0.62, 0.72, 0.81, 0.89, 0.95, 1];
+  function phase(cells) { var st = stage(cells); if (st.idx < 0) return 0.03 + 0.07 * Math.min(1, cells || 0); var last = C.STEPS.length - 1; if (st.idx >= last) return 1; return FR[st.idx] + (FR[st.idx + 1] - FR[st.idx]) * st.inStep; }
   function fmtCells(c) { var r = Math.round((c || 0) * 10) / 10; return r % 1 ? r.toFixed(1) : String(r); }
   /* 이미 보름달이면 색이 바뀐 다음 달이 그믐부터 (넘친 칸은 이어서) */
   function grow(s, add) { var rolled = false; if (s.cells >= C.FULL) { s.cycle++; s.cells = Math.max(0, s.cells - C.FULL) + add; rolled = true; } else s.cells += add; return rolled; }
@@ -65,8 +68,8 @@
     takeFree(s, f); s.paid -= p;
     var before = stage(s.cells >= C.FULL ? 0 : s.cells), add = p * C.GROW_PAID + f * C.GROW_FREE, rolled = grow(s, add);
     if (rolled) before = stage(0);
-    var after = stage(s.cells);
-    return { ok: true, type: type, paid: p, free: f, n: c, cells: add, ts: now || Date.now(), up: after.idx > before.idx, full: after.idx === 4 && before.idx < 4, rolled: rolled, cycle: s.cycle };
+    var after = stage(s.cells), last = C.STEPS.length - 1;
+    return { ok: true, type: type, paid: p, free: f, n: c, cells: add, ts: now || Date.now(), up: after.idx > before.idx, full: after.idx === last && before.idx < last, rolled: rolled, cycle: s.cycle };
   }
   /* 환불: 남은 건 잔액에서, 이미 쓴 만큼(1개=1/7칸) 달에서 뺌 */
   function refund(s, credited) { var back = Math.min(s.paid, credited), used = credited - back, cut = used * C.GROW_PAID; s.paid -= back; s.cells = Math.max(0, s.cells - cut); return { back: back, used: used, cut: cut }; }

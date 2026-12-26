@@ -21,7 +21,8 @@
   function owned(it) { var f = ownMap[it.kind]; if (!f) return false; var g = (it.grant || {})[f] || []; return g.length && g.every(function (x) { return (ent[f] || []).indexOf(x) >= 0; }); }
   /* 달파편·달 성장 (2026-12-25 작업지시서 v2 + 추가 지시서 01:35). 계산은 dal.js(DalStore).
      '달파편'이라는 말은 결제·충전 화면·약관에서만. 리딩·달 화면은 달 아이콘 + 숫자만. */
-  var MOON = MT_CATALOG.moon, FR = [0.14, 0.32, 0.52, 0.78, 1], MCOL = ["#e9e6f5", "#9cc7ff", "#f3d27a"], mk = 0;
+  /* 달 10단계: FR = 단계별 달 채움 비율, FILL_STOP = 단계별 달 차오름 그림(f00~f11) 장 번호 */
+  var MOON = MT_CATALOG.moon, FR = [0.06, 0.16, 0.28, 0.50, 0.62, 0.72, 0.81, 0.89, 0.95, 1], FILL_STOP = [0, 2, 4, 5, 6, 7, 8, 9, 10, 11], MCOL = ["#e9e6f5", "#9cc7ff", "#f3d27a"], mk = 0;
   var DS = window.DalStore;
   function paidDal() { return DS ? DS.paid() : 0; }
   function freeDal() { return DS ? DS.free() : 2; }
@@ -208,7 +209,7 @@
       var orders = MTPay.orders().slice(0, 10);
       var st = { ready: "결제 안 함", done: "완료", fail: "실패", amount_mismatch: "금액 불일치" };
       var dst = DS ? DS.state() : { cells: 0, cycle: 0 }, cells = dst.cells, ms = moonState(cells), cyc = Math.min(dst.cycle, 2);
-      var moonCard = '<div class="card mooncard"><div class="mrow">' + (dst.cycle === 0 ? '<img class="fmini" alt="" src="/hanbam-tarot/moon-life/fill/f' + ("0" + [0, 5, 7, 9, 11][Math.max(0, ms.idx)]).slice(-2) + '.webp" width="46" height="69">' : moonSvg(ms.idx >= 0 ? FR[ms.idx] : 0.06, MCOL[cyc], 46)) + '<div class="mt"><b>' + (dst.cycle ? (dst.cycle + 1) + "번째 " + MOON.colors[cyc] + " · " : "") + esc(ms.name) + '</b><small>현재 ' + fc(cells) + '칸' + (ms.next ? ' / ' + esc(ms.nextName) + '까지 ' + fc(ms.next) + '칸' : '') + '</small></div><a class="pill sm" href="/hanbam-tarot/moon.html">내 달 보기</a></div>' +
+      var moonCard = '<div class="card mooncard"><div class="mrow">' + (dst.cycle === 0 ? '<img class="fmini" alt="" src="/hanbam-tarot/moon-life/fill/f' + ("0" + FILL_STOP[Math.max(0, Math.min(FILL_STOP.length - 1, ms.idx))]).slice(-2) + '.webp" width="46" height="69">' : moonSvg(ms.idx >= 0 ? FR[ms.idx] : 0.06, MCOL[cyc], 46)) + '<div class="mt"><b>' + (dst.cycle ? (dst.cycle + 1) + "번째 " + MOON.colors[cyc] + " · " : "") + esc(ms.name) + '</b><small>현재 ' + fc(cells) + '칸' + (ms.next ? ' / ' + esc(ms.nextName) + '까지 ' + fc(ms.next) + '칸' : '') + '</small></div><a class="pill sm" href="/hanbam-tarot/moon.html">내 달 보기</a></div>' +
         '<div class="gauge"><i style="width:' + ms.pct + '%"></i></div><p class="mnote">펼친 만큼 차오르고, 줄지 않아 · 보름달 다음엔 새 빛깔의 달</p>' +
         '<div class="msteps">' + MOON.steps.map(function (s, i) { return '<div class="' + (i <= ms.idx ? "on" : "") + '">' + moonSvg(FR[i], MCOL[cyc], 26) + '<b>' + s[0] + '</b><small>' + s[1] + '칸</small></div>'; }).join("") + '</div>' +
         '<p class="mnote" style="margin-top:8px">보름달(180칸)이 뜨면 고민 노트를 간직할 수 있어. 다음 달은 ' + MOON.colors.join(" → ") + ' 순서로 다시 차올라.</p></div>';
