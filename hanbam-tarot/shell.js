@@ -1,12 +1,12 @@
 /* shell.js — 앱 화면 틀. 주소 뒤 #이름 으로 화면 전환.
-   2026-12-25 메뉴 배치 최적화: 아래 5탭(홈·카드 뽑기·친구 뽑기·내 달·마이)은 tabs.js, #shop = 달 채우기(+덱·꾸미기), #dal 도 같은 화면 */
+   2026-12-25 메뉴 배치 최적화: 아래 5탭(홈·카드 뽑기·친구 뽑기·달빛 호수·마이)은 tabs.js, #shop = 달 채우기(+덱·꾸미기), #dal 도 같은 화면 */
 (function () {
   "use strict";
   var CFG = window.MT_CONFIG || {};
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var view = $("#view");
   var MENU = [
-    ["reading", "카드 뽑기"], ["moon", "내 달 · 밤하늘"], ["shop", "달 채우기"], ["event", "이벤트"], ["my", "마이"], ["tutorial", "튜토리얼"], ["notice", "공지사항"], ["help", "고객센터"],
+    ["reading", "카드 뽑기"], ["moon", "달빛 호수"], ["shop", "달 채우기"], ["event", "이벤트"], ["my", "마이"], ["tutorial", "튜토리얼"], ["notice", "공지사항"], ["help", "고객센터"],
     null, ["settings", "설정"], ["terms", "약관"]
   ];
   var ownMap = { deck: "decks", frame: "frames", back: "backs" };
@@ -64,7 +64,7 @@
       '<div class="row"><span>달파편</span><b>' + DS.paid() + '개</b></div><button class="btn sm" data-adm="fill">달파편 10000개로 채우기</button>' +
       '<p class="k2">달 칸 · 지금 ' + fc(cells) + '칸</p><div class="chips">' + steps + '</div><div class="chips">' + nudge + '</div>' +
       '<p class="k2">달 색</p><div class="chips">' + cols + '</div>' +
-      '<div class="chips"><button class="pill" data-adm="seen">승급 연출 다시 안 보게</button><a class="pill" href="/hanbam-tarot/moon.html">내 달 보기</a></div>' +
+      '<div class="chips"><button class="pill" data-adm="seen">승급 연출 다시 안 보게</button><a class="pill" href="/hanbam-tarot/moon-lake.html">달빛 호수 보기</a></div>' +
       '<p class="note" style="margin:8px 0 0">끄기: 주소 끝에 ?free=0. 끄면 이 기기 시험 지갑의 유료 달파편이 0이 돼.</p></div>';
   }
   function inviteCard() {
@@ -176,7 +176,7 @@
         row(1, "질문은 " + moonSvg(0.32, MCOL[0], 14) + "1개", one) +
         row(3, "지나온 밤 · 지금 · 새벽 &nbsp;" + moonSvg(0.32, MCOL[0], 14) + "3개", three) +
         row(7, "말굽 일곱 장 &nbsp;" + moonSvg(0.32, MCOL[0], 14) + "5개 · 무료 달빛 OK", seven) +
-        cgrid([{ href: "/hanbam-tarot/moon.html", k: "mymoon", aria: "내 달 보기" }], "one") +
+        cgrid([{ href: "/hanbam-tarot/moon-lake.html", k: "mymoon", aria: "달빛 호수 보기" }], "one") +
         '<p class="fine">펼친 만큼 나의 달이 차올라. 무료 한 장과 친구에게 건네는 별로는 달이 자라지 않아.</p>';
     },
     shop: function () {
@@ -209,7 +209,7 @@
       var orders = MTPay.orders().slice(0, 10);
       var st = { ready: "결제 안 함", done: "완료", fail: "실패", amount_mismatch: "금액 불일치" };
       var dst = DS ? DS.state() : { cells: 0, cycle: 0 }, cells = dst.cells, ms = moonState(cells), cyc = Math.min(dst.cycle, 2);
-      var moonCard = '<div class="card mooncard"><div class="mrow">' + (dst.cycle === 0 ? '<img class="fmini" alt="" src="/hanbam-tarot/moon-life/fill/f' + ("0" + FILL_STOP[Math.max(0, Math.min(FILL_STOP.length - 1, ms.idx))]).slice(-2) + '.webp" width="46" height="69">' : moonSvg(ms.idx >= 0 ? FR[ms.idx] : 0.06, MCOL[cyc], 46)) + '<div class="mt"><b>' + (dst.cycle ? (dst.cycle + 1) + "번째 " + MOON.colors[cyc] + " · " : "") + esc(ms.name) + '</b><small>현재 ' + fc(cells) + '칸' + (ms.next ? ' / ' + esc(ms.nextName) + '까지 ' + fc(ms.next) + '칸' : '') + '</small></div><a class="pill sm" href="/hanbam-tarot/moon.html">내 달 보기</a></div>' +
+      var moonCard = '<div class="card mooncard"><div class="mrow">' + (dst.cycle === 0 ? '<img class="fmini" alt="" src="/hanbam-tarot/moon-life/fill/f' + ("0" + FILL_STOP[Math.max(0, Math.min(FILL_STOP.length - 1, ms.idx))]).slice(-2) + '.webp" width="46" height="69">' : moonSvg(ms.idx >= 0 ? FR[ms.idx] : 0.06, MCOL[cyc], 46)) + '<div class="mt"><b>' + (dst.cycle ? (dst.cycle + 1) + "번째 " + MOON.colors[cyc] + " · " : "") + esc(ms.name) + '</b><small>현재 ' + fc(cells) + '칸' + (ms.next ? ' / ' + esc(ms.nextName) + '까지 ' + fc(ms.next) + '칸' : '') + '</small></div><a class="pill sm" href="/hanbam-tarot/moon-lake.html">달빛 호수 보기</a></div>' +
         '<div class="gauge"><i style="width:' + ms.pct + '%"></i></div><p class="mnote">펼친 만큼 차오르고, 줄지 않아 · 보름달 다음엔 새 빛깔의 달</p>' +
         '<div class="msteps">' + MOON.steps.map(function (s, i) { return '<div class="' + (i <= ms.idx ? "on" : "") + '">' + moonSvg(FR[i], MCOL[cyc], 26) + '<b>' + s[0] + '</b><small>' + s[1] + '칸</small></div>'; }).join("") + '</div>' +
         '<p class="mnote" style="margin-top:8px">보름달(180칸)이 뜨면 고민 노트를 간직할 수 있어. 다음 달은 ' + MOON.colors.join(" → ") + ' 순서로 다시 차올라.</p></div>';
@@ -266,7 +266,7 @@
     },
     menu: function () {
       var K = { reading: "draw", moon: "mymoon", shop: "fill", my: "me" };
-      return HERO + head("MORE", "더 많은 밤") + cgrid(MENU.filter(function (m) { return m && K[m[0]]; }).map(function (m) { return { href: m[0] === "moon" ? "/hanbam-tarot/moon.html" : "#" + m[0], k: K[m[0]], aria: m[1] }; }).concat(MORE));
+      return HERO + head("MORE", "더 많은 밤") + cgrid(MENU.filter(function (m) { return m && K[m[0]]; }).map(function (m) { return { href: m[0] === "moon" ? "/hanbam-tarot/moon-lake.html" : "#" + m[0], k: K[m[0]], aria: m[1] }; }).concat(MORE));
     }
   };
 

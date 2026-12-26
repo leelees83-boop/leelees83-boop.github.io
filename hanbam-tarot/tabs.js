@@ -1,5 +1,5 @@
 /* tabs.js — 한밤타로 공통 메뉴 (2026-12-25 님 작업 지시서 "메뉴 배치 최적화").
-   - 휴대폰(720px 미만) 아래 5탭: 홈 · 카드 뽑기 · 친구 뽑기 · 내 달 · 마이
+   - 휴대폰(720px 미만) 아래 5탭: 홈 · 카드 뽑기 · 친구 뽑기 · 달빛 호수 · 마이
    - 위 헤더(.hn)의 PC 메뉴 6개와 달 숫자 배지는 각 페이지 HTML에 있고, 여기서는 지금 위치 표시와 숫자만 채움.
    - 결제 화면(checkout/success/fail)에는 안 붙음. */
 (function () {
@@ -12,13 +12,13 @@
     moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
     my: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>'
   };
-  var T = [["home", "홈", B], ["draw", "카드 뽑기", B + "menu.html#reading"], ["friend", "친구 뽑기", B + "#friend"], ["moon", "내 달", B + "moon.html"], ["my", "마이", B + "menu.html#my"]];
+  var T = [["home", "홈", B], ["draw", "카드 뽑기", B + "menu.html#reading"], ["friend", "친구 뽑기", B + "#friend"], ["moon", "달빛 호수", B + "moon-lake.html"], ["my", "마이", B + "menu.html#my"]];
 
   /* 지금 어디인지: home · draw · friend · moon · fill(달 채우기) · my */
   function where() {
     var p = location.pathname, h = (location.hash || "").slice(1).split("?")[0];
     if (p === B || p === B + "index.html") return h === "friend" ? "friend" : /[?&]reading=/.test(location.search) ? "draw" : "home";
-    if (p === B + "moon.html") return "moon";
+    if (p === B + "moon-lake.html") return "moon";
     if (p === B + "menu.html") {
       if (h === "reading") return "draw";
       if (h === "shop" || h === "dal" || h === "deco" || !h) return "fill";
