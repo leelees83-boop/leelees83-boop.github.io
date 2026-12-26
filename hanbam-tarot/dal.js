@@ -50,7 +50,7 @@
   var D = window.DalStore = {
     COST: C.COST, NAME: C.NAME, STEPS: C.STEPS, TIER: C.TIER, FULL: C.FULL, COLORS: C.COLORS, FREE_PER_DAY: C.FREE_PER_DAY, FREE_DAYS: C.FREE_DAYS,
     FRIEND_PER_DAY: C.FRIEND_PER_DAY, INVITE_JOIN: C.INVITE_JOIN, INVITE_INVITER: C.INVITE_INVITER,
-    kstDay: K.kstDay, stage: K.stage, phase: K.phase, fmtCells: K.fmtCells, copy: K.copy,
+    kstDay: K.kstDay, stage: K.stage, phase: K.phase, fmtCells: K.fmtCells, copy: K.copy, num: K.num,
     remote: remote,
     state: function () { var s = get(); save(s); return s; },
     paid: function () { return get().paid; },

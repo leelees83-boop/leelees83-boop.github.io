@@ -8,12 +8,12 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   var C = {
-    FREE_PER_DAY: 2,            /* 무료 달파편: 매일 0시(한국 시간) 2개 */
-    FREE_DAYS: 14,              /* 2주(28개)까지 쌓이고, 2주 지난 건 오래된 것부터 사라짐 */
-    COST: { today: 0, light: 1, basic: 3, deep: 5, friend: 0 },
-    FREE_OK: { deep: true },    /* 무료 달파편을 쓸 수 있는 리딩 */
-    GROW_PAID: 1 / 7,           /* 유료 1개 = 1/7칸 */
-    GROW_FREE: 2 / 7,           /* 무료 1개 = 2/7칸 */
+    FREE_PER_DAY: 1,            /* 무료 달파편: 매일 0시(한국 시간) 1개 (2026-12-26 대표님 결정) */
+    FREE_DAYS: 5,               /* 최대 5일분(5개)까지 쌓이고, 그보다 오래된 건 오래된 것부터 사라짐 (2026-12-26 대표님 결정) */
+    COST: { today: 0, light: 0.5, basic: 1, deep: 5, friend: 0 },   /* 2026-12-26 대표님 결정: 원카드 0.5 · 쓰리카드 1 · 7장 5 */
+    FREE_OK: { light: true, basic: true, deep: true },   /* 무료 달파편을 모든 리딩에 쓸 수 있음 (2026-12-26) */
+    GROW_PAID: 2 / 7,           /* 유료 1개 = 2/7칸 (2026-12-26 대표님 결정: 무료보다 유료가 더 자라게) */
+    GROW_FREE: 1 / 7,           /* 무료 1개 = 1/7칸 */
     FRIEND_PER_DAY: 5,
     INVITE_JOIN: 10,            /* 초대 링크로 새로 가입한 친구 */
     INVITE_INVITER: 5,          /* 그 친구가 처음 카드를 뽑으면 초대한 사람 */
@@ -29,9 +29,14 @@
   function dayNo(ts) { return Math.floor(((ts == null ? Date.now() : ts) + KST) / DAY); }
   function kstDay(ts) { var d = new Date((ts == null ? Date.now() : ts) + KST); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0"); }
   function dayStr(dn) { return kstDay(dn * DAY - KST + 3600 * 1000); }
+  /* 달파편은 0.5처럼 소수도 씀. 계산·저장은 0.1 단위로 다듬어 꼬리(0.30000000000000004)가 안 남게 함 */
+  function r1(x) { return Math.round((+x || 0) * 10) / 10; }
+  function t10(x) { return Math.round((+x || 0) * 10); }   /* 0.1 단위 정수로 크기 비교 */
+  function num(x) { var r = r1(x); return r % 1 ? String(r) : String(Math.round(r)); }   /* 화면 표시: 1.0 → "1", 0.5 → "0.5" */
+  function snap(x) { var n = Math.round(x); return Math.abs(x - n) < 1e-6 ? n : Math.round(x * 1e9) / 1e9; }   /* 달 칸: 1/7 꼬리는 9자리까지만, 1칸·20칸 문턱은 딱 맞게 */
 
   function blank(now) { var t = dayNo(now); return { paid: 0, freeB: [{ dn: t, n: C.FREE_PER_DAY }], freeLast: t, cells: 0, cycle: 0, friend: { dn: t, n: 0 }, stars: {} }; }
-  /* 0시 지급 + 2주 지난 것 소멸. 안 들어온 날도 하루 2개씩 (최대 14일분) */
+  /* 0시 지급 + 5일 지난 것 소멸. 안 들어온 날도 하루 1개씩 (최대 5일분 = 5개) */
   function tick(s, now) {
     var t = dayNo(now), from = Math.max((s.freeLast == null ? t - 1 : s.freeLast) + 1, t - C.FREE_DAYS + 1);
     if (!Array.isArray(s.freeB)) s.freeB = [];
@@ -42,8 +47,8 @@
     if (s.paid == null) s.paid = 0; if (s.cells == null) s.cells = 0; if (s.cycle == null) s.cycle = 0; if (!s.stars || Array.isArray(s.stars)) s.stars = {};
     return s;
   }
-  function freeSum(s) { return (s.freeB || []).reduce(function (a, x) { return a + x.n; }, 0); }
-  function takeFree(s, k) { s.freeB.sort(function (a, b) { return a.dn - b.dn; }); for (var i = 0; i < s.freeB.length && k > 0; i++) { var u = Math.min(k, s.freeB[i].n); s.freeB[i].n -= u; k -= u; } s.freeB = s.freeB.filter(function (x) { return x.n > 0; }); }
+  function freeSum(s) { return r1((s.freeB || []).reduce(function (a, x) { return a + x.n; }, 0)); }
+  function takeFree(s, k) { s.freeB.sort(function (a, b) { return a.dn - b.dn; }); for (var i = 0; i < s.freeB.length && k > 0; i++) { var u = r1(Math.min(k, s.freeB[i].n)); s.freeB[i].n = r1(s.freeB[i].n - u); k = r1(k - u); } s.freeB = s.freeB.filter(function (x) { return x.n > 0; }); }
   function freeExpiring(s) { if (!s.freeB || !s.freeB.length) return null; var o = s.freeB.slice().sort(function (a, b) { return a.dn - b.dn; })[0]; return { n: o.n, lastDay: dayStr(o.dn + C.FREE_DAYS - 1) }; }
 
   function stage(cells) {
@@ -56,23 +61,24 @@
   function phase(cells) { var st = stage(cells); if (st.idx < 0) return 0.03 + 0.07 * Math.min(1, cells || 0); var last = C.STEPS.length - 1; if (st.idx >= last) return 1; return FR[st.idx] + (FR[st.idx + 1] - FR[st.idx]) * st.inStep; }
   function fmtCells(c) { var r = Math.round((c || 0) * 10) / 10; return r % 1 ? r.toFixed(1) : String(r); }
   /* 이미 보름달이면 색이 바뀐 다음 달이 그믐부터 (넘친 칸은 이어서) */
-  function grow(s, add) { var rolled = false; if (s.cells >= C.FULL) { s.cycle++; s.cells = Math.max(0, s.cells - C.FULL) + add; rolled = true; } else s.cells += add; return rolled; }
+  function grow(s, add) { var rolled = false; if (s.cells >= C.FULL) { s.cycle++; s.cells = snap(Math.max(0, s.cells - C.FULL) + add); rolled = true; } else s.cells = snap(s.cells + add); return rolled; }
 
-  function canPay(s, type) { var c = C.COST[type] || 0; if (!c) return true; return (C.FREE_OK[type] ? s.paid + freeSum(s) : s.paid) >= c; }
-  /* 차감: 무료 먼저(심화만) → 부족분 유료. 쓴 만큼 달이 자람 (s 를 바꿈) */
+  function canPay(s, type) { var c = C.COST[type] || 0; if (!c) return true; return t10(C.FREE_OK[type] ? r1(s.paid + freeSum(s)) : s.paid) >= t10(c); }
+  /* 차감: 무료 먼저(모든 리딩) → 부족분 유료. 쓴 만큼 달이 자람 (s 를 바꿈) */
   function spend(s, type, now) {
     var c = C.COST[type]; if (c == null) return { ok: false, error: "bad_type" };
     if (!c) return { ok: true, type: type, paid: 0, free: 0, n: 0, cells: 0 };
-    var f = C.FREE_OK[type] ? Math.min(freeSum(s), c) : 0, p = c - f;
-    if (p > s.paid) return { ok: false, need: p - s.paid };
-    takeFree(s, f); s.paid -= p;
+    var have = C.FREE_OK[type] ? freeSum(s) : 0;
+    var f = r1(Math.min(have, c)), p = r1(c - f);
+    if (t10(p) > t10(s.paid)) return { ok: false, need: r1((t10(p) - t10(s.paid)) / 10) };
+    takeFree(s, f); s.paid = r1(s.paid - p);
     var before = stage(s.cells >= C.FULL ? 0 : s.cells), add = p * C.GROW_PAID + f * C.GROW_FREE, rolled = grow(s, add);
     if (rolled) before = stage(0);
     var after = stage(s.cells), last = C.STEPS.length - 1;
     return { ok: true, type: type, paid: p, free: f, n: c, cells: add, ts: now || Date.now(), up: after.idx > before.idx, full: after.idx === last && before.idx < last, rolled: rolled, cycle: s.cycle };
   }
-  /* 환불: 남은 건 잔액에서, 이미 쓴 만큼(1개=1/7칸) 달에서 뺌 */
-  function refund(s, credited) { var back = Math.min(s.paid, credited), used = credited - back, cut = used * C.GROW_PAID; s.paid -= back; s.cells = Math.max(0, s.cells - cut); return { back: back, used: used, cut: cut }; }
+  /* 환불: 남은 건 잔액에서, 이미 쓴 만큼(유료 1개=2/7칸) 달에서 뺌 */
+  function refund(s, credited) { var back = r1(Math.min(s.paid, credited)), used = r1(credited - back), cut = used * C.GROW_PAID; s.paid = r1(s.paid - back); s.cells = Math.max(0, snap(s.cells - cut)); return { back: back, used: used, cut: cut }; }
   function starIn(s, card, type, now) {
     if (!(card >= 0 && card <= 77)) return;
     var m = s.stars[s.cycle] || (s.stars[s.cycle] = {}), st = m[card] || { n: 0, first: now, last: now, deep: 0 };
@@ -83,9 +89,9 @@
 
   var KO_N = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
   var copy = {
-    spend: function (n) { return (KO_N[n] || n) + " 조각이 밤하늘에 스며들었어요."; },
+    spend: function (n) { n = r1(n); return ((n % 1 === 0 && KO_N[n]) || num(n)) + " 조각이 밤하늘에 스며들었어요."; },
     up: function (name) { return "달이 한 뼘 더 자라 " + name + "이 되었어요."; },
     full: "마침내 보름달이 떴어요. 이제 고민 노트를 간직할 수 있어요."
   };
-  return { C: C, dayNo: dayNo, kstDay: kstDay, blank: blank, tick: tick, freeSum: freeSum, freeExpiring: freeExpiring, stage: stage, phase: phase, fmtCells: fmtCells, grow: grow, canPay: canPay, spend: spend, refund: refund, starIn: starIn, friendLeft: friendLeft, friendUse: friendUse, copy: copy };
+  return { C: C, dayNo: dayNo, kstDay: kstDay, blank: blank, tick: tick, freeSum: freeSum, freeExpiring: freeExpiring, stage: stage, phase: phase, fmtCells: fmtCells, grow: grow, canPay: canPay, spend: spend, refund: refund, starIn: starIn, friendLeft: friendLeft, friendUse: friendUse, copy: copy, r1: r1, t10: t10, num: num };
 });

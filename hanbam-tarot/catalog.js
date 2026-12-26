@@ -4,12 +4,12 @@
 (function (root) {
   "use strict";
   var items = [
-    /* 유료 달파편: 1개 = 100원(부가세 포함). 2026-12-25 작업지시서 */
-    { id: "dal10",  kind: "dal", name: "달파편 10개", desc: "가벼운 질문 두 번", price: 1100, grant: { dal: 10 } },
-    { id: "dal30",  kind: "dal", name: "달파편 30개", desc: "심화 리딩 네 번", price: 3300, grant: { dal: 30 }, badge: "추천" },
-    { id: "dal50",  kind: "dal", name: "달파편 50개", desc: "심화 리딩 일곱 번", price: 5500, grant: { dal: 50 } },
-    { id: "dal100", kind: "dal", name: "달파편 100개", desc: "심화 리딩 열네 번", price: 11000, grant: { dal: 100 } },
-    { id: "dal200", kind: "dal", name: "달파편 200개", desc: "심화 리딩 스물여덟 번", price: 22000, grant: { dal: 200 } },
+    /* 유료 달파편: 1개 = 100원(부가세 포함). 2026-12-26 대표님 결정: 원카드 0.5 · 기본 리딩 1 · 심화 리딩 5 */
+    { id: "dal10",  kind: "dal", name: "달파편 10개", desc: "가벼운 질문 스무 번", price: 1100, grant: { dal: 10 } },
+    { id: "dal30",  kind: "dal", name: "달파편 30개", desc: "심화 리딩 여섯 번", price: 3300, grant: { dal: 30 }, badge: "추천" },
+    { id: "dal50",  kind: "dal", name: "달파편 50개", desc: "심화 리딩 열 번", price: 5500, grant: { dal: 50 } },
+    { id: "dal100", kind: "dal", name: "달파편 100개", desc: "심화 리딩 스무 번", price: 11000, grant: { dal: 100 } },
+    { id: "dal200", kind: "dal", name: "달파편 200개", desc: "심화 리딩 마흔 번", price: 22000, grant: { dal: 200 } },
 
     { id: "deck_dalbit", kind: "deck", name: "달빛하루 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["dalbit"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/dalbit/19.webp", view: "/hanbam-tarot/deck-dalbit.html" },
     /* 추가덱 2026-12-25 (님 드라이브 덱). 가격은 달빛하루 예시가 그대로, 님이 정하면 바꿈 */
@@ -34,9 +34,9 @@
     kinds: { dal: "달파편", deck: "덱", frame: "테두리", back: "카드 뒷면" },
     readings: [
       { id: "today",  name: "오늘의 한 장", desc: "하루 1회 무료", cost: 0, cards: 1, pos: ["한 장 질문"] },
-      { id: "light",  name: "가벼운 질문", desc: "원카드 · 질문 하나에 한 장", cost: 1, grows: true, cards: 1, pos: ["한 장 질문"] },
-      { id: "basic",  name: "기본 리딩", desc: "쓰리카드 · 흐름을 세 장으로", cost: 3, grows: true, cards: 3, pos: ["지나온 밤", "지금의 달", "다가올 새벽"] },
-      { id: "deep",   name: "심화 리딩", desc: "일곱 장 말굽 배열 · 무료 달빛도 쓸 수 있어", cost: 5, grows: true, cards: 7, pos: ["지나온 밤", "지금의 달", "다가올 새벽", "조언", "숨은 변수", "걸림돌", "최종 흐름"] },
+      { id: "light",  name: "가벼운 질문", desc: "원카드 · 질문 하나에 한 장", cost: 0.5, grows: true, cards: 1, pos: ["한 장 질문"] },
+      { id: "basic",  name: "기본 리딩", desc: "쓰리카드 · 흐름을 세 장으로", cost: 1, grows: true, cards: 3, pos: ["지나온 밤", "지금의 달", "다가올 새벽"] },
+      { id: "deep",   name: "심화 리딩", desc: "일곱 장 말굽 배열 · 깊은 밤에 어울리는 긴 이야기", cost: 5, grows: true, cards: 7, pos: ["지나온 밤", "지금의 달", "다가올 새벽", "조언", "숨은 변수", "걸림돌", "최종 흐름"] },
       { id: "friend", name: "친구 뽑아 주기", desc: "하루 5번 무료 · 내 달엔 안 들어가", cost: 0, cards: 1 }
     ],
     moon: { steps: [ ["그믐", 1], ["초승달", 21], ["눈썹달", 41], ["상현달", 61], ["부푼달", 81], ["차오름", 101], ["너른달", 121], ["환한달", 141], ["가득달", 161], ["보름달", 180] ], tiers: [0, 1, 1, 2, 2, 3, 3, 3, 4, 4], colors: ["은빛 달", "푸른 달", "금빛 달"] },
