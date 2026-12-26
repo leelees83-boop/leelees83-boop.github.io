@@ -125,7 +125,7 @@
     love: ["Love", "마음이 닿는 밤", "mind", "love"], money: ["Fortune", "달빛이 모이는 곳", "coin", "money"],
     work: ["Work", "꿈을 짓는 시간", "bars", "work"], relation: ["Bond", "곁에 머무는 사람들", "knot", "rel"],
     friend: ["For a Friend", "너에게 보내는 별", "plane", "friend"], flow: ["Flow", "밤에서 새벽까지", "flow", "gen"],
-    whole: ["Seven Stars", "일곱 별의 긴 이야기", "shoe", "deep"], mymoon: ["My Moon", "나의 달, 나의 밤하늘", "crescent", "moon"],
+    whole: ["Seven Stars", "일곱 별의 긴 이야기", "shoe", "deep"], mymoon: ["Moon Lake", "달빛 호수", "crescent", "moon"],
     diary: ["Diary", "지나온 밤의 기록", "record", "info"], cards: ["78 Cards", "별들의 도감", "spark", "deep"],
     guide: ["Guide", "처음 오는 밤에게", "compass", "free"], event: ["Gifts", "달이 주는 작은 선물", "party", "friend"],
     tutorial: ["How to", "카드와 처음 만나기", "steps", "work"], notice: ["News", "달에서 온 소식", "bell", "info"],
