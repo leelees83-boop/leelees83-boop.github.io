@@ -15,6 +15,7 @@
     /* 추가덱 2026-12-25 (님 드라이브 덱). 가격은 달빛하루 예시가 그대로, 님이 정하면 바꿈 */
     { id: "deck_hanbam", kind: "deck", name: "한밤타로 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["hanbam"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/hanbam/6.webp", view: "/hanbam-tarot/deck-hanbam.html" },
     { id: "deck_mimiel", kind: "deck", name: "미미엘 덱", desc: "아르누보 78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["mimiel"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/mimiel/0.webp", view: "/hanbam-tarot/deck-mimiel.html" },
+    { id: "deck_fantasy", kind: "deck", name: "판타지 캐릭터 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["fantasy"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/fantasy/6.webp", view: "/hanbam-tarot/deck-fantasy.html" },
 
     { id: "frame_gold",   kind: "frame", name: "클래식 골드 테두리", desc: "기본 금테", price: 1500, grant: { frames: ["gold"] } },
     { id: "frame_rose",   kind: "frame", name: "로즈 핑크 테두리", desc: "부드러운 장밋빛", price: 1500, grant: { frames: ["rose"] } },
