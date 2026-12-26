@@ -134,7 +134,7 @@
     terms: ["Terms", "약관", "doc", "soft"], tos: ["Terms of Use", "이용약관", "doc", "soft"], privacy: ["Privacy", "개인정보처리방침", "shield", "soft"],
     draw: ["Draw", "오늘 밤 카드 뽑기", "fan", "deep"], fill: ["Moonlight", "달빛 채우기", "full", "money"], me: ["Me", "나의 밤", "me", "gen"],
     d_dalbit: ["Moonlit Day", "달빛하루", "", "moon", "dalbit"], d_hanbam: ["Hanbam", "한밤타로", "", "gen", "hanbam"],
-    d_mimiel: ["Mimiel", "미미엘", "", "money", "mimiel"], d_fantasy: ["Fantasy", "판타지 캐릭터", "", "love", "fantasy"], d_basic: ["Classic", "기본 덱", "", "soft", "basic"]
+    d_mimiel: ["Mimiel", "미미엘", "", "money", "mimiel"], d_fantasy: ["Fantasy", "판타지 캐릭터", "", "love", "fantasy"], d_purple: ["Violet Silver", "보라실버 광택", "", "deep", "purple"], d_basic: ["Classic", "기본 덱", "", "soft", "basic"]
   };
   /* 2026-12-26 대표님이 드라이브에 올린 메뉴 카드 그림(한밤타로 메뉴 카드 3종 WebP): 글씨가 그림에 들어 있어서 그림만 보여 줌.
      스타일 3종: moonlib(01 달빛서재)·dawn(02 새벽편지)·garden(03 꿈의정원). 바꾸려면 MSTYLE만 바꾸면 됨. */
@@ -229,7 +229,7 @@
         '<p class="mnote" style="margin-top:8px">보름달(180칸)이 뜨면 고민 노트를 간직할 수 있어. 다음 달은 ' + MOON.colors.join(" → ") + ' 순서로 다시 차올라.</p></div>';
       var myTop = '<a class="btn big" href="#shop">' + moonSvg(1, MCOL[2], 22) + ' 달 채우기</a>' +
         cgrid([{ href: "/hanbam-tarot/calendar.html", k: "diary", aria: "내 기록" }, { href: "/hanbam-tarot/cards.html", k: "cards", aria: "카드 78장" }, { href: "/hanbam-tarot/guide.html", k: "guide", aria: "이용 가이드" }]) +
-        '<h2 class="ch">덱 구경하기</h2>' + cgrid([{ href: "/hanbam-tarot/deck-dalbit.html", k: "d_dalbit", aria: "덱 보기 · 달빛하루" }, { href: "/hanbam-tarot/deck-hanbam.html", k: "d_hanbam", aria: "덱 보기 · 한밤타로" }, { href: "/hanbam-tarot/deck-mimiel.html", k: "d_mimiel", aria: "덱 보기 · 미미엘" }, { href: "/hanbam-tarot/deck-fantasy.html", k: "d_fantasy", aria: "덱 보기 · 판타지 캐릭터" }, { href: "/hanbam-tarot/deck-79.html", k: "d_basic", aria: "덱 보기 · 기본 덱" }]);
+        '<h2 class="ch">덱 구경하기</h2>' + cgrid([{ href: "/hanbam-tarot/deck-dalbit.html", k: "d_dalbit", aria: "덱 보기 · 달빛하루" }, { href: "/hanbam-tarot/deck-hanbam.html", k: "d_hanbam", aria: "덱 보기 · 한밤타로" }, { href: "/hanbam-tarot/deck-mimiel.html", k: "d_mimiel", aria: "덱 보기 · 미미엘" }, { href: "/hanbam-tarot/deck-fantasy.html", k: "d_fantasy", aria: "덱 보기 · 판타지 캐릭터" }, { href: "/hanbam-tarot/deck-purple.html", k: "d_purple", aria: "덱 보기 · 보라실버 광택" }, { href: "/hanbam-tarot/deck-79.html", k: "d_basic", aria: "덱 보기 · 기본 덱" }]);
       return head("MY", "나의 밤") + myTop + adminCard() + top + moonCard + inviteCard() +
         '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 보유</span></div><div class="stat"><b>' + freeDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 무료</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>' +
         '<h2>곁에 둔 덱·꾸미기</h2><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 비어 있어. <a href="#deco">나만의 밤 꾸미러 가기</a></p>') + '</div>' +
@@ -266,7 +266,7 @@
       function seg(key, val, opts) { return '<div class="seg" data-key="' + key + '">' + opts.map(function (o) { return '<button data-v="' + o[0] + '" class="' + (o[0] === val ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div>'; }
       return head("SETTINGS", "나만의 밤 맞추기") +
         '<div class="card"><div class="switch"><span>배경음</span>' + seg("mtBgm", bgm ? "on" : "off", [["on", "켜기"], ["off", "끄기"]]) + '</div>' +
-        '<div class="switch"><span>덱</span>' + seg("mtDeck", deck, [["basic", "기본"], ["dalbit", "달빛하루"], ["hanbam", "한밤타로"], ["mimiel", "미미엘"], ["fantasy", "판타지"]]) + '</div>' +
+        '<div class="switch"><span>덱</span>' + seg("mtDeck", deck, [["basic", "기본"], ["dalbit", "달빛하루"], ["hanbam", "한밤타로"], ["mimiel", "미미엘"], ["fantasy", "판타지"], ["purple", "보라실버"]]) + '</div>' +
         '<div class="switch"><span>카드팩 연출</span>' + seg("mtPack", pack, [["classic", "클래식"], ["fancy", "화려"]]) + '</div></div>' +
         '<div class="card"><div class="row"><span>계정</span>' + (u ? '<button class="pill" data-act="logout">로그아웃</button>' : '<button class="pill on" data-act="login">로그인</button>') + '</div>' +
         '<div class="row"><span>로그인 방식</span><small>' + (MTAuth.isLive() ? "Firebase" : "시험 로그인") + '</small></div>' +
