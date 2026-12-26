@@ -136,8 +136,17 @@
     d_dalbit: ["Moonlit Day", "달빛하루", "", "moon", "dalbit"], d_hanbam: ["Hanbam", "한밤타로", "", "gen", "hanbam"],
     d_mimiel: ["Mimiel", "미미엘", "", "money", "mimiel"], d_fantasy: ["Fantasy", "판타지 캐릭터", "", "love", "fantasy"], d_basic: ["Classic", "기본 덱", "", "soft", "basic"]
   };
+  /* 2026-12-26 대표님이 드라이브에 올린 메뉴 카드 그림(한밤타로 메뉴 카드 3종 WebP): 글씨가 그림에 들어 있어서 그림만 보여 줌.
+     스타일 3종: moonlib(01 달빛서재)·dawn(02 새벽편지)·garden(03 꿈의정원). 바꾸려면 MSTYLE만 바꾸면 됨. */
+  var MSTYLE = "moonlib", MIMG = { diary: "diary", cards: "cards", guide: "guide" };
   function ct(o) { /* o: {k, href | read, sit, badge, dim, aria} */
     var m = MC[o.k] || ["", "", "", "gen"], p = PAL[m[3]] || PAL.gen;
+    if (MIMG[o.k]) {
+      var pin = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc pic"><img src="/hanbam-tarot/assets/menu/cards/' + MSTYLE + '-' + MIMG[o.k] + '.webp" alt="' + esc(m[0] + " · " + m[1]) + '" loading="lazy" width="640" height="800"></span>';
+      var pal = ' aria-label="' + esc(o.aria || m[1]) + '"';
+      if (o.read) return '<button type="button" class="ct" data-read="' + o.read + '"' + (o.sit ? ' data-sit="' + o.sit + '"' : "") + pal + '>' + pin + '</button>';
+      return '<a class="ct' + (o.dim ? " dim" : "") + '" href="' + o.href + '"' + pal + '>' + pin + '</a>';
+    }
     var face = m[4] ? '<img src="/hanbam-tarot/assets/menu/' + m[4] + '.webp" alt="" loading="lazy" width="240" height="360"><i class="shade"></i>' : artSvg(m[2]);
     var inner = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc" style="--a:' + p[0] + ';--b:' + p[1] + ';--l:' + p[2] + '">' + face +
       '<span class="mt"><b lang="en">' + esc(m[0]) + '</b><small>' + esc(m[1]) + '</small></span></span>';

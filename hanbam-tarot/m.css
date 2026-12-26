@@ -161,3 +161,7 @@ details p{color:#444;margin:8px 0 0}
 .cgrp h3 small{display:inline-flex;align-items:center;gap:3px;color:var(--grey);font-size:13px;font-weight:600}
 h2.ch{margin-top:6px}
 @media(prefers-reduced-motion:reduce){.mc{transition:none}}
+
+/* 대표님 메뉴 카드 그림 (글씨 포함) */
+.mc.pic{background:none;box-shadow:0 10px 24px rgba(22,18,31,.26)}
+.mc.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

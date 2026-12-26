@@ -3,7 +3,7 @@
    - 화면(HTML)은 늘 인터넷 먼저 → 새로 올린 게 바로 보임. 끊겼을 때만 저장본.
    - 같은 폴더의 js·css·아이콘만 저장. 결제(토스)·로그인(Firebase) 같은 바깥 주소는 절대 저장 안 함.
    고친 걸 올릴 때 VER 숫자만 올리면 옛 저장본이 지워져. */
-var VER = "mt-v43";
+var VER = "mt-v44";
 var CORE = ["m.css?v=5", "config.js?v=5", "catalog.js?v=18", "auth.js?v=8", "pay.js?v=5", "shell.js?v=30", "tabs.js?v=4", "icon-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
