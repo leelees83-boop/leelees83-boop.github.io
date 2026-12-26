@@ -156,6 +156,21 @@
       e.dal = (e.dal || 0) + (g.dal || 0);
       ["decks", "frames", "backs"].forEach(function (f) { (g[f] || []).forEach(function (x) { e[f] = e[f] || []; if (e[f].indexOf(x) < 0) e[f].push(x); }); });
       e.orders.push(orderId); lsSet(k, e); return Promise.resolve(e);
+    },
+    /* 달파편으로 얻은 꾸미기(테두리·카드 뒷면): 이 기기 계정 이용권에 붙임.
+       달파편 지갑이 아직 기기 저장(시험 단계)이라 서버 승인 없이 바로 붙여. dalApi 서버를 붙이면
+       spend_item 이 이용권까지 같이 붙여야 함. orderId 는 같은 지급이 두 번 붙지 않게 하는 열쇠 */
+    grantDalItem: function (item, orderId) {
+      if (!state.user) return Promise.reject(new Error("로그인이 먼저야."));
+      var k = "mt.ent.test." + state.user.uid, e = lsGet(k, { credits: 0, decks: [], frames: [], backs: [], orders: [] });
+      e.orders = e.orders || [];
+      if (orderId && e.orders.indexOf(orderId) >= 0) return Promise.resolve(e);
+      var g = (item && item.grant) || {};
+      e.credits = (e.credits || 0) + (g.credits || 0);
+      e.dal = (e.dal || 0) + (g.dal || 0);
+      ["decks", "frames", "backs"].forEach(function (f) { (g[f] || []).forEach(function (x) { e[f] = e[f] || []; if (e[f].indexOf(x) < 0) e[f].push(x); }); });
+      if (orderId) e.orders.push(orderId);
+      lsSet(k, e); return Promise.resolve(e);
     }
   };
 })();

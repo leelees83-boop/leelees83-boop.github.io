@@ -17,23 +17,25 @@
     { id: "deck_mimiel", kind: "deck", name: "미미엘 덱", desc: "아르누보 78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["mimiel"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/mimiel/0.webp", view: "/hanbam-tarot/deck-mimiel.html" },
     { id: "deck_fantasy", kind: "deck", name: "판타지 캐릭터 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["fantasy"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/fantasy/6.webp", view: "/hanbam-tarot/deck-fantasy.html" },
 
-    { id: "frame_gold",   kind: "frame", name: "클래식 골드 테두리", desc: "기본 금테", price: 1500, grant: { frames: ["gold"] } },
-    { id: "frame_rose",   kind: "frame", name: "로즈 핑크 테두리", desc: "부드러운 장밋빛", price: 1500, grant: { frames: ["rose"] } },
-    { id: "frame_silver", kind: "frame", name: "실버 문 테두리", desc: "은빛 달", price: 1500, grant: { frames: ["silver"] } },
-    { id: "frame_neon",   kind: "frame", name: "네온 퍼플 테두리", desc: "빛나는 보라", price: 2000, grant: { frames: ["neon"] } },
-    { id: "frame_rainbow",kind: "frame", name: "무지개 테두리", desc: "일곱 빛깔", price: 2500, grant: { frames: ["rainbow"] } },
+    /* 테두리·카드 뒷면은 달파편 결제 (2026-12-26 대표님 결정 · 절충안 2).
+       price 는 100원=1개 기준 환산 참고값이고, 실제로 받는 값은 dalPrice(달파편). 덱·달파편 충전은 원화 결제 그대로. */
+    { id: "frame_gold",   kind: "frame", name: "클래식 골드 테두리", desc: "기본 금테", price: 1500, dalPrice: 15, grant: { frames: ["gold"] } },
+    { id: "frame_rose",   kind: "frame", name: "로즈 핑크 테두리", desc: "부드러운 장밋빛", price: 1500, dalPrice: 15, grant: { frames: ["rose"] } },
+    { id: "frame_silver", kind: "frame", name: "실버 문 테두리", desc: "은빛 달", price: 1500, dalPrice: 15, grant: { frames: ["silver"] } },
+    { id: "frame_neon",   kind: "frame", name: "네온 퍼플 테두리", desc: "빛나는 보라", price: 2000, dalPrice: 20, grant: { frames: ["neon"] } },
+    { id: "frame_rainbow",kind: "frame", name: "무지개 테두리", desc: "일곱 빛깔", price: 2500, dalPrice: 25, grant: { frames: ["rainbow"] } },
     /* 유료 꾸미기 2026-12-26 (님 드라이브 "한밤타로 유료 꾸미기 완성본"). 가격은 예시, 님이 정하면 바꿈 */
-    { id: "frame_silverstar", kind: "frame", name: "은빛 별실 테두리", desc: "은실과 별, 초승달", price: 2000, badge: "NEW", img: "/hanbam-tarot/assets/frames/silverstar.webp", under: "/hanbam-tarot/assets/packs/dalbit/17.webp", grant: { frames: ["silverstar"] } },
-    { id: "frame_rubyrose", kind: "frame", name: "루비 장미 테두리", desc: "로즈골드 넝쿨과 루비 장미", price: 2000, badge: "NEW", img: "/hanbam-tarot/assets/frames/rubyrose.webp", under: "/hanbam-tarot/assets/packs/dalbit/6.webp", grant: { frames: ["rubyrose"] } },
-    { id: "frame_aurora", kind: "frame", name: "오로라 수정 테두리", desc: "무지갯빛 실과 수정", price: 2000, badge: "NEW", img: "/hanbam-tarot/assets/frames/aurora.webp", under: "/hanbam-tarot/assets/packs/dalbit/18.webp", grant: { frames: ["aurora"] } },
+    { id: "frame_silverstar", kind: "frame", name: "은빛 별실 테두리", desc: "은실과 별, 초승달", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/frames/silverstar.webp", under: "/hanbam-tarot/assets/packs/dalbit/17.webp", grant: { frames: ["silverstar"] } },
+    { id: "frame_rubyrose", kind: "frame", name: "루비 장미 테두리", desc: "로즈골드 넝쿨과 루비 장미", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/frames/rubyrose.webp", under: "/hanbam-tarot/assets/packs/dalbit/6.webp", grant: { frames: ["rubyrose"] } },
+    { id: "frame_aurora", kind: "frame", name: "오로라 수정 테두리", desc: "무지갯빛 실과 수정", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/frames/aurora.webp", under: "/hanbam-tarot/assets/packs/dalbit/18.webp", grant: { frames: ["aurora"] } },
 
-    { id: "back_hanbam", kind: "back", name: "한밤 보랏빛 뒷면", desc: "보라·은빛 달과 별 (한밤타로 공통 뒷면)", price: 2000, badge: "NEW", img: "/hanbam-tarot/assets/backs/hanbam.webp", grant: { backs: ["hanbam"] } },
-    { id: "back_galaxymoth", kind: "back", name: "은하 나비 뒷면", desc: "보랏빛 은하와 달 나비", price: 2000, badge: "NEW", img: "/hanbam-tarot/assets/backs/galaxymoth.webp", grant: { backs: ["galaxymoth"] } },
-    { id: "back_firstmoon", kind: "back", name: "첫 번째 달의 축제 뒷면", desc: "분홍 리본과 장미, 보름달", price: 2000, badge: "NEW", img: "/hanbam-tarot/assets/backs/firstmoon.webp", grant: { backs: ["firstmoon"] } },
-    { id: "back_moon", kind: "back", name: "초승달 뒷면", desc: "남색 밤하늘", price: 1500, grant: { backs: ["moon"] } },
-    { id: "back_sun",  kind: "back", name: "태양 문양 뒷면", desc: "따뜻한 주황", price: 1500, grant: { backs: ["sun"] } },
-    { id: "back_eye",  kind: "back", name: "신비의 눈 뒷면", desc: "보라와 금", price: 2000, grant: { backs: ["eye"] } },
-    { id: "back_cat",  kind: "back", name: "검은 고양이 뒷면", desc: "귀여운 고양이", price: 2500, grant: { backs: ["cat"] } }
+    { id: "back_hanbam", kind: "back", name: "한밤 보랏빛 뒷면", desc: "보라·은빛 달과 별 (한밤타로 공통 뒷면)", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/backs/hanbam.webp", grant: { backs: ["hanbam"] } },
+    { id: "back_galaxymoth", kind: "back", name: "은하 나비 뒷면", desc: "보랏빛 은하와 달 나비", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/backs/galaxymoth.webp", grant: { backs: ["galaxymoth"] } },
+    { id: "back_firstmoon", kind: "back", name: "첫 번째 달의 축제 뒷면", desc: "분홍 리본과 장미, 보름달", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/backs/firstmoon.webp", grant: { backs: ["firstmoon"] } },
+    { id: "back_moon", kind: "back", name: "초승달 뒷면", desc: "남색 밤하늘", price: 1500, dalPrice: 15, grant: { backs: ["moon"] } },
+    { id: "back_sun",  kind: "back", name: "태양 문양 뒷면", desc: "따뜻한 주황", price: 1500, dalPrice: 15, grant: { backs: ["sun"] } },
+    { id: "back_eye",  kind: "back", name: "신비의 눈 뒷면", desc: "보라와 금", price: 2000, dalPrice: 20, grant: { backs: ["eye"] } },
+    { id: "back_cat",  kind: "back", name: "검은 고양이 뒷면", desc: "귀여운 고양이", price: 2500, dalPrice: 25, grant: { backs: ["cat"] } }
   ];
   var C = {
     items: items,

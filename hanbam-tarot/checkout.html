@@ -24,10 +24,10 @@
 <p class="note" id="msg" style="margin-top:10px"></p>
 </main>
 <script src="config.js?v=6"></script>
-<script src="dalcore.js?v=4"></script><script src="dal.js?v=7"></script>
-<script src="catalog.js?v=17"></script>
+<script src="dalcore.js?v=5"></script><script src="dal.js?v=8"></script>
+<script src="catalog.js?v=18"></script>
 <script src="/hanbam-tarot/store.js?v=2"></script>
-<script src="auth.js?v=7"></script>
+<script src="auth.js?v=8"></script>
 <script src="pay.js?v=5"></script>
 <script>
 (function(){
@@ -35,6 +35,8 @@ var mounted=false,q=new URLSearchParams(location.search),item=MT_CATALOG.get(q.g
 if(!MTPay.isTest())document.getElementById("testBar").hidden=true;
 function say(t){msg.textContent=t}
 if(!item){document.getElementById("sum").innerHTML='<p>없는 상품이야. <a href="menu.html#shop">상점으로</a></p>';return}
+/* 테두리·카드 뒷면은 달파편 결제라 여기(원화 결제)로 들어오면 안 됨: 상점으로 돌려보냄 */
+if(item.dalPrice!=null){location.replace("menu.html#shop");return}
 MTAuth.ready.then(function(){
  if(!MTAuth.user()){location.replace("menu.html?login=1#shop");return}
  var o=MTPay.createOrder(item.id);

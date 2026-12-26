@@ -71,6 +71,23 @@
       if (r.ok && r.n) { s.log.push({ t: r.ts, type: type, paid: r.paid, free: r.free, cells: r.cells }); if (s.log.length > 300) s.log = s.log.slice(-300); }
       save(s); return r;
     },
+    /* 꾸미기 아이템(테두리·카드 뒷면) 달파편 구매: 리딩용 달 성장(cells/cycle)은 안 올라감.
+       서버 모드면 서버가 확인한 결과를, 이 기기 모드면 바로 차감한 결과를 돌려줌 (spend/spendAsync 와 같은 모양) */
+    spendItemAsync: function (dalCost, itemId) {
+      if (!remote()) return Promise.resolve(D.spendItem(dalCost, itemId));
+      return call("spend_item", { n: dalCost, item: itemId || "" }).then(function (j) { return j.result; }, function (e) { return { ok: false, need: (e.data && e.data.need) || 0, error: e.message }; });
+    },
+    /* 이 기기 모드 전용 동기 차감 */
+    spendItem: function (dalCost, itemId) {
+      if (remote()) return { ok: false, error: "use spendItemAsync" };
+      var s = loadLocal(), r = K.spendItem(s, dalCost, Date.now());
+      if (r.ok) {
+        s.log.push({ t: r.ts, type: "item", n: r.n, paid: r.paid, free: r.free, cells: 0, item: itemId || "" });
+        if (s.log.length > 300) s.log = s.log.slice(-300);
+        save(s); fire();
+      }
+      return r;
+    },
     /* 충전: 이 기기 모드(시험 결제)만. 서버 모드에서는 결제 승인 서버가 직접 넣음 → sync() */
     addPaid: function (n, orderId) {
       if (remote()) return D.sync();

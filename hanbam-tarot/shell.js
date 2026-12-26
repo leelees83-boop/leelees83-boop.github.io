@@ -11,7 +11,7 @@
   ];
   var ownMap = { deck: "decks", frame: "frames", back: "backs" };
   var ent = { credits: 0, decks: [], frames: [], backs: [] };
-  var shopKind = "all", cloud = null;
+  var shopKind = "all", cloud = null, confirmDal = null;   /* confirmDal: 달파편으로 얻을 아이템 id (두 번째 누름 = 확인) */
   var HERO = '<picture class="hero"><source media="(min-width:720px)" srcset="/hanbam-tarot/assets/brand/hero-pc-1280.webp"><img src="/hanbam-tarot/assets/brand/hero-m-720.webp" srcset="/hanbam-tarot/assets/brand/hero-m-720.webp 720w, /hanbam-tarot/assets/brand/hero-m-1200.webp 1200w" sizes="100vw" alt="한밤타로" width="1200" height="800"></picture>';
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -185,12 +185,14 @@
     shop: function () {
       var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).filter(function (k) { return k !== "dal"; }).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
       var items = MT_CATALOG.items.filter(function (x) { return x.kind !== "dal" && (shopKind === "all" || x.kind === shopKind); });
-      return pages.dal() + '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:-4px 0 10px">덱, 테두리, 카드 뒷면. 한 번 들이면 계속 곁에 남아.</p>' +
+      return pages.dal() + '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:-4px 0 10px">덱은 원화로, 테두리·카드 뒷면은 달파편으로 얻어. 한 번 들이면 계속 곁에 남아.</p>' +
         '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>' +
         '<div class="grid">' + items.map(function (x) {
-          var own = owned(x);
-          return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img && x.under ? '<span style="position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;background:#1a1236;overflow:hidden;margin-bottom:4px"><img src="' + x.under + '" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:4px"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></span>' : x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + MTPay.won(x.price) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
-            (own ? '<span class="own">보유 중</span>' : '<button class="btn buy" data-buy="' + x.id + '">' + (x.kind === "dal" ? "달 채우기" : "구매") + '</button>') + '</div>';
+          var own = owned(x), useDal = x.dalPrice != null;
+          return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img && x.under ? '<span style="position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;background:#1a1236;overflow:hidden;margin-bottom:4px"><img src="' + x.under + '" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:4px"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></span>' : x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + (useDal ? dn(x.dalPrice) + ' 달파편' : MTPay.won(x.price)) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
+            (own ? '<span class="own">보유 중</span>' : useDal
+              ? '<button class="btn buy" data-buy="' + x.id + '"' + (confirmDal === x.id ? ' data-confirm="1"' : '') + '>' + (confirmDal === x.id ? dn(x.dalPrice) + '개 내고 얻기' : '달파편으로 얻기') + '</button>'
+              : '<button class="btn buy" data-buy="' + x.id + '">' + (x.kind === "dal" ? "달 채우기" : "구매") + '</button>') + '</div>';
         }).join("") + '</div>' +
         '<p class="note" style="margin-top:14px">카드 그림은 심사를 거친 작가 덱만 들어와. 확률로 나오는 상품(랜덤 팩)은 팔지 않아.</p>';
     },
@@ -303,13 +305,48 @@
     $("#loginNote").textContent = live ? "구글 계정으로 들어와. 기록과 산 덱·꾸미기가 계정에 저장돼." : "실제 로그인은 Firebase 설정 뒤 켜져. 지금은 시험 로그인으로 흐름만 볼 수 있어.";
     sheet.hidden = false;
   }
-  function afterLogin() { sheet.hidden = true; toast("로그인됐어"); refresh().then(function () { if (pendingBuy) location.href = "checkout.html?item=" + encodeURIComponent(pendingBuy); }); }
+  function afterLogin() { sheet.hidden = true; toast("로그인됐어"); refresh().then(function () {
+    if (!pendingBuy) return; var it = MT_CATALOG.get(pendingBuy); pendingBuy = null;
+    if (it && it.dalPrice != null) buyClick(it.id);   /* 달파편 결제 아이템은 결제 화면 대신 확인 버튼으로 */
+    else location.href = "checkout.html?item=" + encodeURIComponent(it ? it.id : "");
+  }); }
+  /* 달파편으로 얻는 꾸미기(테두리·카드 뒷면): 두 번 눌러 확인(1차 '달파편으로 얻기' → 2차 'N개 내고 얻기') → 달파편 차감 → 이용권 붙임.
+     화면 결제(checkout)는 거치지 않고 달파편 지갑에서 바로 빠져. 로그인 전에는 이용권을 붙일 계정이 없어 먼저 로그인 받음 */
+  function buyClick(id) {
+    var it = MT_CATALOG.get(id); if (!it) return;
+    if (it.dalPrice == null) { if (!MTAuth.user()) openLogin(id); else location.href = "checkout.html?item=" + encodeURIComponent(id); return; }
+    if (owned(it)) { toast("이미 보유 중이야"); return; }
+    if (!MTAuth.user()) { confirmDal = null; openLogin(id); return; }
+    if (confirmDal !== id) {
+      confirmDal = id;   /* 버튼 글자만 바꿔 자리(스크롤)를 지킴 */
+      var prev = document.querySelector('.btn.buy[data-confirm="1"]'); if (prev && prev.dataset.buy !== id) { prev.removeAttribute("data-confirm"); prev.textContent = "달파편으로 얻기"; }
+      var btn = document.querySelector('.btn.buy[data-buy="' + id + '"]');
+      if (btn) { btn.dataset.confirm = "1"; btn.textContent = dn(it.dalPrice) + "개 내고 얻기"; }
+      return;
+    }
+    buyDalItem(it);
+  }
+  function buyDalItem(it) {
+    confirmDal = null; var y = scrollY;
+    if (!DS || !DS.spendItemAsync) { toast("지금은 얻을 수 없어. 잠시 뒤에 다시 해 줘"); return; }
+    DS.spendItemAsync(it.dalPrice, it.id).then(function (res) {
+      if (!res || !res.ok) {
+        if (res && res.need) { toast("달파편이 " + dn(res.need) + "개 더 필요해"); location.hash = "#dal"; render(); }
+        else { toast("지금은 얻을 수 없어. 잠시 뒤에 다시 해 줘"); render(); }
+        return;
+      }
+      return MTAuth.grantDalItem(it, "dal-" + it.id + "-" + res.ts).then(function () {
+        dalToast(it.name + " · 달파편 " + dn(res.n) + "개로 얻었어", 1);
+        return refresh().then(function () { scrollTo(0, y); });
+      }, function (e) { toast((e && e.message) || "지급에 실패했어"); refresh(); });
+    });
+  }
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest("button,a"); if (!t) return;
     if (t.dataset.close != null || e.target === sheet) { sheet.hidden = true; return; }
     if (t.dataset.kind) { shopKind = t.dataset.kind; render(); return; }
-    if (t.dataset.buy) { if (!MTAuth.user()) openLogin(t.dataset.buy); else location.href = "checkout.html?item=" + encodeURIComponent(t.dataset.buy); return; }
+    if (t.dataset.buy) { buyClick(t.dataset.buy); return; }
     if (t.dataset.act === "login") { openLogin(); return; }
     if (t.dataset.adm && DS && DS.admin) {
       var a = t.dataset.adm, v = t.dataset.v;

@@ -77,6 +77,16 @@
     var after = stage(s.cells), last = C.STEPS.length - 1;
     return { ok: true, type: type, paid: p, free: f, n: c, cells: add, ts: now || Date.now(), up: after.idx > before.idx, full: after.idx === last && before.idx < last, rolled: rolled, cycle: s.cycle };
   }
+  /* 꾸미기 아이템(테두리·카드 뒷면)을 달파편으로 살 때 차감 (2026-12-26 절충안 2).
+     무료 먼저 → 부족분 유료. 리딩 전용인 달 성장(s.cells / s.cycle)은 건드리지 않음.
+     반환: { ok:true, paid, free, n, ts } 또는 { ok:false, need } (또는 bad_cost) */
+  function spendItem(s, dalCost, now) {
+    var c = r1(dalCost); if (!(c > 0)) return { ok: false, error: "bad_cost" };
+    var have = freeSum(s), f = r1(Math.min(have, c)), p = r1(c - f);
+    if (t10(p) > t10(s.paid)) return { ok: false, need: r1((t10(p) - t10(s.paid)) / 10) };
+    takeFree(s, f); s.paid = r1(s.paid - p);
+    return { ok: true, paid: p, free: f, n: c, ts: now || Date.now() };
+  }
   /* 환불: 남은 건 잔액에서, 이미 쓴 만큼(유료 1개=2/7칸) 달에서 뺌 */
   function refund(s, credited) { var back = r1(Math.min(s.paid, credited)), used = r1(credited - back), cut = used * C.GROW_PAID; s.paid = r1(s.paid - back); s.cells = Math.max(0, snap(s.cells - cut)); return { back: back, used: used, cut: cut }; }
   function starIn(s, card, type, now) {
@@ -93,5 +103,5 @@
     up: function (name) { return "달이 한 뼘 더 자라 " + name + "이 되었어요."; },
     full: "마침내 보름달이 떴어요. 이제 고민 노트를 간직할 수 있어요."
   };
-  return { C: C, dayNo: dayNo, kstDay: kstDay, blank: blank, tick: tick, freeSum: freeSum, freeExpiring: freeExpiring, stage: stage, phase: phase, fmtCells: fmtCells, grow: grow, canPay: canPay, spend: spend, refund: refund, starIn: starIn, friendLeft: friendLeft, friendUse: friendUse, copy: copy, r1: r1, t10: t10, num: num };
+  return { C: C, dayNo: dayNo, kstDay: kstDay, blank: blank, tick: tick, freeSum: freeSum, freeExpiring: freeExpiring, stage: stage, phase: phase, fmtCells: fmtCells, grow: grow, canPay: canPay, spend: spend, spendItem: spendItem, refund: refund, starIn: starIn, friendLeft: friendLeft, friendUse: friendUse, copy: copy, r1: r1, t10: t10, num: num };
 });
