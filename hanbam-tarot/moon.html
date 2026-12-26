@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://leelees83-boop.github.io/hanbam-tarot/moon.html">
 <meta name="theme-color" content="#0b0820">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="/hanbam-tarot/brand.css?v=3">
+<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=4">
 <style>
 :root{--gold:#f3d27a;--ink:#0b0820}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -156,7 +156,8 @@ var FILL_STOP=[0,2,4,5,6,7,8,9,10,11],FILL_URL=function(i){return "/hanbam-tarot
 function stopOf(idx){return FILL_STOP[Math.max(0,Math.min(FILL_STOP.length-1,idx))]}
 var FRAME=null;if(LIFE_IMG&&cycle===0){FRAME=document.createElement("img");FRAME.className="fmoon";FRAME.alt="";FRAME.src=FILL_URL(stopOf(sg.idx));FRAME.onerror=function(){FRAME.remove();FRAME=null;document.body.classList.remove("framed")};document.querySelector(".moonwrap").appendChild(FRAME);document.body.classList.add("framed");
  for(var pi=0;pi<12;pi++){var pre=new Image();pre.src=FILL_URL(pi)}}
-function playFill(from,to,done){if(!FRAME){if(done)done();return}var i=from;(function step(){FRAME.src=FILL_URL(i);if(i<to){i++;setTimeout(step,170)}else if(done)setTimeout(done,500)})()}
+/* 깜박임: 프레임을 받기 전에 넘기면 빈 칸이 번쩍였음 → 쓸 프레임을 전부 받아 둔 뒤 넘김 */
+function playFill(from,to,done){if(!FRAME){if(done)done();return}var L=[],n,ok=false;for(var k=from;k<=to;k++)L.push(FILL_URL(k));n=L.length;var t=setTimeout(go,1500);function go(){if(ok)return;ok=true;clearTimeout(t);var i=from;(function step(){FRAME.src=FILL_URL(i);if(i<to){i++;setTimeout(step,170)}else if(done)setTimeout(done,500)})()}L.forEach(function(u){var im=new Image();im.onload=im.onerror=function(){var p=im.decode?im.decode().catch(function(){}):Promise.resolve();p.then(function(){if(--n<=0)go()})};im.src=u})}
 MB.addEventListener("click",function(){var b=$("mBubble");b.textContent=(cycle?(cycle+1)+"번째 "+MAP.name+" · ":"")+"이번 달 "+D.fmtCells(cells)+"칸"+(sg.next?" · "+sg.nextName+"까지 "+D.fmtCells(sg.next)+"칸":" · 보름달")+(D.noteUnlocked()?" · 고민 노트 열림":"");b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("on")},3200)});
 
 /* ── 바다 위 달빛 길 ── */

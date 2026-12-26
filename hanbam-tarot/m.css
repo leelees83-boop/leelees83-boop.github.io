@@ -163,5 +163,8 @@ h2.ch{margin-top:6px}
 @media(prefers-reduced-motion:reduce){.mc{transition:none}}
 
 /* 대표님 메뉴 카드 그림 (글씨 포함) */
-.mc.pic{background:none;box-shadow:0 10px 24px rgba(22,18,31,.26)}
+.mc.pic{background:#2a1f52;box-shadow:0 10px 24px rgba(22,18,31,.26)}
 .mc.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* 2026-12-26 깜박임: 그림이 늦게 오면 흰 칸이 번쩍이던 것 → 카드 자리에 어두운 바탕을 먼저 깔아 둠 */
+.mc img{background:#1a1236}

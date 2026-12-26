@@ -142,7 +142,7 @@
   function ct(o) { /* o: {k, href | read, sit, badge, dim, aria} */
     var m = MC[o.k] || ["", "", "", "gen"], p = PAL[m[3]] || PAL.gen;
     if (MIMG[o.k]) {
-      var pin = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc pic"><img src="/hanbam-tarot/assets/menu/cards/' + MSTYLE + '-' + MIMG[o.k] + '.webp" alt="' + esc(m[0] + " · " + m[1]) + '" loading="lazy" width="640" height="800"></span>';
+      var pin = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc pic"><img src="/hanbam-tarot/assets/menu/cards/' + MSTYLE + '-' + MIMG[o.k] + '.webp" alt="' + esc(m[0] + " · " + m[1]) + '" decoding="async" width="640" height="800"></span>';
       var pal = ' aria-label="' + esc(o.aria || m[1]) + '"';
       if (o.read) return '<button type="button" class="ct" data-read="' + o.read + '"' + (o.sit ? ' data-sit="' + o.sit + '"' : "") + pal + '>' + pin + '</button>';
       return '<a class="ct' + (o.dim ? " dim" : "") + '" href="' + o.href + '"' + pal + '>' + pin + '</a>';
@@ -284,13 +284,24 @@
     }
   };
 
+  var lastKey = null, lastHTML = "";
   function render() {
     var k = (location.hash || "#shop").slice(1).split("?")[0];
     if (k === "dal") k = "shop";
     if (!pages[k]) k = "shop";
-    view.style.opacity = "0"; view.style.transform = "translateY(8px)";
-    view.innerHTML = pages[k]();
-    requestAnimationFrame(function () { view.style.transition = "opacity .22s ease, transform .22s ease"; view.style.opacity = "1"; view.style.transform = "none"; });
+    /* 2026-12-26 깜박임 원인: 로그인 확인·달 동기화·로그인 상태 알림이 올 때마다 화면 전체를 투명→보이게 다시 그려서
+       페이지가 열릴 때 2~3번 깜박이고 맨 위로 튀었음. 이제 화면(#이름)이 바뀔 때만 살짝 나타나고,
+       같은 화면을 다시 그릴 땐 내용이 그대로면 손대지 않고, 바뀐 부분만 그 자리에서 바꿈(스크롤 유지). */
+    var html = pages[k](), same = k === lastKey;
+    if (same) {
+      if (html !== lastHTML) { var y = scrollY; view.innerHTML = html; lastHTML = html; scrollTo(0, y); }
+      if (window.HNav) { HNav.mark(); HNav.dal(); }
+      return;
+    }
+    lastKey = k; lastHTML = html;
+    view.style.transition = "none"; view.style.opacity = "0"; view.style.transform = "translateY(6px)";
+    view.innerHTML = html;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { view.style.transition = "opacity .2s ease, transform .2s ease"; view.style.opacity = "1"; view.style.transform = "none"; }); });
     if (window.HNav) { HNav.mark(); HNav.dal(); }
     if (location.hash === "#deco") { var dc = $("#deco"); if (dc) dc.scrollIntoView(); } else scrollTo(0, 0);
   }

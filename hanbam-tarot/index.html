@@ -678,6 +678,8 @@ var C="/hanbam-tarot/assets/card/";
 /* 덱: 기본 / 달빛하루(님 직접 만든 덱). ?deck=dalbit 또는 상점의 '이 덱으로 뽑기' */
 var DK="/hanbam-tarot/assets/packs/dalbit/",PKS={dalbit:"달빛하루",hanbam:"한밤타로",mimiel:"미미엘",fantasy:"판타지 캐릭터",purple:"보라실버 광택"},PKMISS={},DECK=(function(){var q=(location.search.match(/[?&]deck=(\w+)/)||[])[1];return q==="basic"?"basic":(PKS[q]?q:"dalbit")})(); /* 대표님 결정(12/25 "달빛하루로 바꿔"): 모든 뽑기 = 달빛하루. 옛 기본 덱은 ?deck=basic 으로만 */
 function ISPK(){return DECK!=="basic"}function PK(){return "/hanbam-tarot/assets/packs/"+(ISPK()?DECK:"dalbit")+"/"} /* 추가덱(12/25): 달빛하루·한밤타로·미미엘. PKMISS: 빠진 카드가 있는 덱만 적기(그 카드는 달빛하루 그림으로) */
+/* 2026-12-26 깜박임: 그림을 다 받아 화면에 그릴 준비(decode)가 끝난 뒤에 바꾸도록 하는 도우미 */
+function preImg(urls,cb){var n=urls.length,done=false,t=setTimeout(fin,1500);function fin(){if(done)return;done=true;clearTimeout(t);cb&&cb()}if(!n){fin();return}urls.forEach(function(u){var im=new Image();im.decoding="async";im.onload=im.onerror=function(){var p=im.decode?im.decode().catch(function(){}):Promise.resolve();p.then(function(){if(--n<=0)fin()})};im.src=u})}
 function FRONT(i){if(!ISPK())return C+i+".webp";var m=PKMISS[DECK];return (m&&m.indexOf(i)>=0?DK:PK())+i+".webp"}function DAR(){return ISPK()?1.5:412/240}
 
 function won(n){return n.toLocaleString("ko-KR")+"원"}
@@ -849,8 +851,9 @@ function dMoon(f,sz){var r=17,d=2*r*f,id="dm"+Math.random().toString(36).slice(2
 /* 달파편을 써서 달이 차오르는 순간: 달 차오르는 그림을 지금 단계까지 한 번 재생하고 사라짐 */
 function fillFx(){if(still||!window.DalStore)return;var st=DalStore.state(),idx=DalStore.stage(st.cells).idx,stop=MOON_FILL[Math.max(0,Math.min(MOON_FILL.length-1,idx))];if(st.cycle>0)stop=11;
  var U=function(i){return "/hanbam-tarot/moon-life/fill/f"+(i<10?"0":"")+i+".webp"},im=document.createElement("img");im.className="fillfx";im.alt="";
- for(var k=0;k<=stop;k++){var p=new Image();p.src=U(k)}
- im.src=U(0);document.body.appendChild(im);var i=0;(function step(){im.src=U(i);if(i<stop){i++;setTimeout(step,130)}else{setTimeout(function(){im.classList.add("out")},900);setTimeout(function(){im.remove()},1600)}})()}
+ var L=[];for(var k=0;k<=stop;k++)L.push(U(k));
+ /* 깜박임: 프레임을 받기 전에 넘기면 빈 칸이 번쩍였음 → 전부 받은 뒤 시작 */
+ preImg(L,function(){im.src=U(0);document.body.appendChild(im);var i=0;(function step(){im.src=U(i);if(i<stop){i++;setTimeout(step,130)}else{setTimeout(function(){im.classList.add("out")},900);setTimeout(function(){im.remove()},1600)}})()})}
 function dToast(t,f){var d=document.createElement("div");d.className="dtoast";d.innerHTML=dMoon(f==null?.3:f,22)+"<span>"+esc(t)+"</span>";document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add("on")});setTimeout(function(){d.classList.remove("on");setTimeout(function(){d.remove()},400)},2800)}
 var RB=null,RBbusy=0;function bakeBack(){var d=Math.min(2,devicePixelRatio||1),w=Math.round(G.cw*d),h=Math.round(G.ch*d);if(!w||!h||(RB&&RB.w===w)||RBbusy===w)return;RBbusy=w;var im=new Image();im.onload=function(){try{var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);c.toBlob(function(b){RBbusy=0;if(!b)return;if(RB)URL.revokeObjectURL(RB.u);RB={w:w,u:URL.createObjectURL(b)};if(!ISPK())els.forEach(function(e){e.style.backgroundImage="url('"+RB.u+"')"})},"image/png")}catch(_){RBbusy=0}};im.onerror=function(){RBbusy=0};im.src=backURL.slice(5,-2)}
 var N=78,backURL="url('data:image/svg+xml,"+encodeURIComponent(backHD()).replace(/'/g,"%27")+"')";
@@ -1130,8 +1133,8 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  if(!STEP&&RR&&MO){var moO='<p class="mo-o"><i>'+MLAB+'</i>'+esc(MO[0])+'</p>';if(sym.indexOf(moO)>=0){sym=sym.replace(moO,"");sym=sym.indexOf('<p class="mo-c">')>=0?sym.replace('<p class="mo-c">',moO+'<p class="mo-c">'):sym.replace(/<\/section>$/,moO+'</section>')}}
  po.innerHTML='<div class="sp" style="height:'+(ty+bh+76)+'px"></div>'+sym+spr+sns+'<section class="home in'+wait+'" id="pHome"><span>더 내리면 처음 하늘로 돌아가</span><i></i></section>';
  function swapBig(x,fx){var cc=CARDS[x.c]||{n:"",e:""},im=b.querySelector(".art img"),pl=b.querySelector(".plate");function put(){if(im){im.src=FRONT(x.c);im.alt=cc.n;im.classList.toggle("rev",!!x.rev)}if(pl)pl.innerHTML="<b>"+esc(cc.n)+"</b><i>"+esc((cc.e||"").toUpperCase())+(x.rev?" · 역방향":"")+"</i>"}
-  if(!fx||still){put();return}var t=b.querySelector(".tl");t.animate([{scale:1},{scale:.86,offset:.45},{scale:1.04,offset:.8},{scale:1}],{duration:440,easing:"ease-in-out"});setTimeout(put,190);var r=b.getBoundingClientRect();setTimeout(function(){flashAt(r.left+r.width/2,r.top+r.height/2);sparks(r.left+r.width/2,r.top+r.height/2)},200)}
- if(STEP){var sy=po.querySelector(".sym");["#rvL","#rvNext","#rvR",".mo-o","#rvEnd"].forEach(function(q){var n=sy.querySelector(q);if(n)sy.appendChild(n)});if(spread[0]&&spread[0].c!==idx)swapBig(spread[0],false);
+  var u=FRONT(x.c);if(!fx||still){preImg([u],put);return}preImg([u]);var t=b.querySelector(".tl");t.animate([{scale:1},{scale:.86,offset:.45},{scale:1.04,offset:.8},{scale:1}],{duration:440,easing:"ease-in-out"});setTimeout(put,190);var r=b.getBoundingClientRect();setTimeout(function(){flashAt(r.left+r.width/2,r.top+r.height/2);sparks(r.left+r.width/2,r.top+r.height/2)},200)}
+ if(STEP){preImg(spread.map(function(x){return FRONT(x.c)}));var sy=po.querySelector(".sym");["#rvL","#rvNext","#rvR",".mo-o","#rvEnd"].forEach(function(q){var n=sy.querySelector(q);if(n)sy.appendChild(n)});if(spread[0]&&spread[0].c!==idx)swapBig(spread[0],false);
   var side=document.createElement("button");side.type="button";side.className="rv-side";side.innerHTML="다음<small>2 / "+spread.length+"</small>";side.setAttribute("aria-label","다음 카드 열기");rit.appendChild(side);side.onclick=function(){if(intReady)openInt();else po.querySelector("#rvNext").click()}}
  var intReady=false;function openInt(){var f=rit.querySelector(".int-full");if(!f){var h=intHTML(spread);if(!h)return;f=document.createElement("div");f.className="int-full";f.setAttribute("role","dialog");f.setAttribute("aria-label","통합 리딩");
    f.innerHTML='<button class="if-x" type="button" aria-label="통합 리딩 닫기">✕</button><div class="if-in"><p class="if-cards">'+spread.map(function(x){return esc(x.p)+' '+esc((CARDS[x.c]||{}).n||"")}).join(" · ")+'</p>'+h+'<div class="if-btns"><button class="pill ghost" type="button" data-if="card">카드 다시 보기</button><button class="pill gold" type="button" data-if="go">계속</button></div></div>';
@@ -1321,7 +1324,7 @@ if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("
  (function f(now){var dt=now-last;last=now;T.push([now,dt]);while(T.length&&now-T[0][0]>1000)T.shift();tot++;if(dt>50)slow++;requestAnimationFrame(f)})(last);
  setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
-<link rel="stylesheet" href="/hanbam-tarot/brand.css?v=3">
+<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=4">
 <script src="/hanbam-tarot/tabs.js?v=4" defer></script>
 </body>
 </html>
