@@ -1322,7 +1322,7 @@ if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("
  (function f(now){var dt=now-last;last=now;T.push([now,dt]);while(T.length&&now-T[0][0]>1000)T.shift();tot++;if(dt>50)slow++;requestAnimationFrame(f)})(last);
  setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
-<link rel="stylesheet" href="/hanbam-tarot/brand.css?v=2">
+<link rel="stylesheet" href="/hanbam-tarot/brand.css?v=3">
 <script src="/hanbam-tarot/tabs.js?v=2" defer></script>
 </body>
 </html>
