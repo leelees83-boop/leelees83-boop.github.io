@@ -52,5 +52,12 @@
     moon: { steps: [ ["그믐", 1], ["초승달", 21], ["눈썹달", 41], ["상현달", 61], ["부푼달", 81], ["차오름", 101], ["너른달", 121], ["환한달", 141], ["가득달", 161], ["보름달", 180] ], tiers: [0, 1, 1, 2, 2, 3, 3, 3, 4, 4], colors: ["은빛 달", "푸른 달", "금빛 달"] },
     get: function (id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; }
   };
+  /* 12-27 님 "신규덱이 앞에": 브라우저에선 decks.js 순서(가장 새 덱 먼저)로 덱 상품을 정렬, NEW 표시는 가장 새 덱만 */
+  if (root && root.HB_DECKS) {
+    var DL = root.HB_DECKS.list.map(function (d) { return d.id; }), pos = [], dk = [];
+    items.forEach(function (x, i) { if (x.kind === "deck") { pos.push(i); dk.push(x); } });
+    dk.sort(function (a, b) { return DL.indexOf(a.id.slice(5)) - DL.indexOf(b.id.slice(5)); });
+    pos.forEach(function (p, k) { items[p] = dk[k]; dk[k].badge = dk[k].id.slice(5) === root.HB_DECKS.newest ? "NEW" : ""; });
+  }
   if (typeof module !== "undefined" && module.exports) module.exports = C; else root.MT_CATALOG = C;
 })(this);

@@ -140,14 +140,14 @@
      스타일 3종: moonlib(01 달빛서재)·dawn(02 새벽편지)·garden(03 꿈의정원). 바꾸려면 MSTYLE만 바꾸면 됨. */
   var MSTYLE = "moonlib", MIMG = { diary: "diary", cards: "cards", guide: "guide" };
   function ct(o) { /* o: {k, href | read, sit, badge, dim, aria} */
-    var m = MC[o.k] || ["", "", "", "gen"], p = PAL[m[3]] || PAL.gen;
+    var m = MC[o.k] || [o.en || "", o.ko || "", "", "gen"], p = PAL[m[3]] || PAL.gen;
     if (MIMG[o.k]) {
       var pin = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc pic"><img src="/hanbam-tarot/assets/menu/cards/' + MSTYLE + '-' + MIMG[o.k] + '.webp" alt="' + esc(m[0] + " · " + m[1]) + '" decoding="async" width="640" height="800"></span>';
       var pal = ' aria-label="' + esc(o.aria || m[1]) + '"';
       if (o.read) return '<button type="button" class="ct" data-read="' + o.read + '"' + (o.sit ? ' data-sit="' + o.sit + '"' : "") + pal + '>' + pin + '</button>';
       return '<a class="ct' + (o.dim ? " dim" : "") + '" href="' + o.href + '"' + pal + '>' + pin + '</a>';
     }
-    var face = m[4] ? '<img src="/hanbam-tarot/assets/menu/' + m[4] + '.webp" alt="" decoding="async" width="240" height="360"><i class="shade"></i>' : artSvg(m[2]);
+    var face = o.img ? '<img src="' + o.img + '" alt="" decoding="async" width="240" height="360"><i class="shade"></i>' : m[4] ? '<img src="/hanbam-tarot/assets/menu/' + m[4] + '.webp" alt="" decoding="async" width="240" height="360"><i class="shade"></i>' : artSvg(m[2]);
     var inner = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc" style="--a:' + p[0] + ';--b:' + p[1] + ';--l:' + p[2] + '">' + face +
       '<span class="mt"><b lang="en">' + esc(m[0]) + '</b><small>' + esc(m[1]) + '</small></span></span>';
     var al = ' aria-label="' + esc(o.aria || m[1]) + '"';
@@ -229,7 +229,7 @@
         '<p class="mnote" style="margin-top:8px">보름달(180칸)이 뜨면 고민 노트를 간직할 수 있어. 다음 달은 ' + MOON.colors.join(" → ") + ' 순서로 다시 차올라.</p></div>';
       var myTop = '<a class="btn big" href="#shop">' + moonSvg(1, MCOL[2], 22) + ' 달 채우기</a>' +
         cgrid([{ href: "/hanbam-tarot/calendar.html", k: "diary", aria: "내 기록" }, { href: "/hanbam-tarot/cards.html", k: "cards", aria: "카드 78장" }, { href: "/hanbam-tarot/guide.html", k: "guide", aria: "이용 가이드" }]) +
-        '<h2 class="ch">덱 구경하기</h2>' + cgrid([{ href: "/hanbam-tarot/deck-dalbit.html", k: "d_dalbit", aria: "덱 보기 · 황금 달밤" }, { href: "/hanbam-tarot/deck-hanbam.html", k: "d_hanbam", aria: "덱 보기 · 보랏빛 연서" }, { href: "/hanbam-tarot/deck-mimiel.html", k: "d_mimiel", aria: "덱 보기 · 백합 궁정" }, { href: "/hanbam-tarot/deck-fantasy.html", k: "d_fantasy", aria: "덱 보기 · 별빛 동화" }, { href: "/hanbam-tarot/deck-purple.html", k: "d_purple", aria: "덱 보기 · 자정의 은선" }, { href: "/hanbam-tarot/deck-dark.html", k: "d_dark", aria: "덱 보기 · 그믐 왕국" }]); /* 12-26 님: 클래식(기본) 덱 삭제, 그 자리에 보라실버 광택 */
+        '<h2 class="ch">덱 구경하기</h2>' + cgrid(window.HB_DECKS ? HB_DECKS.list.map(function (d) { return { href: "/hanbam-tarot/deck-" + d.id + ".html", k: "d_" + d.id, aria: "덱 보기 · " + d.name, badge: d.isNew ? "NEW" : "", en: "New Deck", ko: d.name, img: MC["d_" + d.id] ? "" : d.dir + "back.webp" }; }) : []); /* 12-26 님: 클래식(기본) 덱 삭제, 그 자리에 보라실버 광택 */
       return head("MY", "나의 밤") + myTop + adminCard() + top + moonCard + inviteCard() +
         '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 보유</span></div><div class="stat"><b>' + freeDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 무료</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>' +
         '<h2>곁에 둔 덱·꾸미기</h2><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 비어 있어. <a href="#deco">나만의 밤 꾸미러 가기</a></p>') + '</div>' +
@@ -261,12 +261,12 @@
         '<div class="card soft" style="margin-top:14px"><b>1:1 문의</b><p class="sub" style="margin:4px 0 0">문의 창구는 정식 오픈 때 열어.</p></div>';
     },
     settings: function () {
-      var bgm = lsGet("mtBgm", "on") !== "off", deck = lsGet("mtDeck", "dalbit"), pack = lsGet("mtPack", "fancy");
+      var bgm = lsGet("mtBgm", "on") !== "off", deck = window.HB_DECKS ? HB_DECKS.current() : lsGet("mtDeck", "dalbit"), pack = lsGet("mtPack", "fancy");
       var u = MTAuth.user();
       function seg(key, val, opts) { return '<div class="seg" data-key="' + key + '">' + opts.map(function (o) { return '<button data-v="' + o[0] + '" class="' + (o[0] === val ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div>'; }
       return head("SETTINGS", "나만의 밤 맞추기") +
         '<div class="card"><div class="switch"><span>배경음</span>' + seg("mtBgm", bgm ? "on" : "off", [["on", "켜기"], ["off", "끄기"]]) + '</div>' +
-        '<div class="switch"><span>덱</span>' + seg("mtDeck", deck, [["dalbit", "황금 달밤"], ["hanbam", "보랏빛 연서"], ["mimiel", "백합 궁정"], ["fantasy", "별빛 동화"], ["purple", "자정의 은선"], ["dark", "그믐 왕국"]]) + '</div>' +
+        '<div class="switch"><span>덱</span>' + seg("mtDeck", deck, window.HB_DECKS ? HB_DECKS.list.map(function (d) { return [d.id, d.name]; }) : []) + '</div>' +
         '<div class="switch"><span>카드팩 연출</span>' + seg("mtPack", pack, [["classic", "클래식"], ["fancy", "화려"]]) + '</div></div>' +
         '<div class="card"><div class="row"><span>계정</span>' + (u ? '<button class="pill" data-act="logout">로그아웃</button>' : '<button class="pill on" data-act="login">로그인</button>') + '</div>' +
         '<div class="row"><span>로그인 방식</span><small>' + (MTAuth.isLive() ? "Firebase" : "시험 로그인") + '</small></div>' +
@@ -411,7 +411,7 @@
     if (t.dataset.act === "logout") { MTAuth.signOut().then(function () { ent = { credits: 0, decks: [], frames: [], backs: [] }; toast("로그아웃했어"); render(); }); return; }
     if (t.dataset.login === "google") { MTAuth.signInGoogle().then(afterLogin).catch(function (er) { toast(er.message || "로그인 실패"); }); return; }
     if (t.dataset.login === "test") { MTAuth.signInTest().then(afterLogin); return; }
-    var seg = t.closest(".seg"); if (seg && t.dataset.v) { lsSet(seg.dataset.key, t.dataset.v); render(); toast("저장했어"); }
+    var seg = t.closest(".seg"); if (seg && t.dataset.v) { if (seg.dataset.key === "mtDeck" && window.HB_DECKS) HB_DECKS.choose(t.dataset.v); else lsSet(seg.dataset.key, t.dataset.v); render(); toast("저장했어"); }
   });
   sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.hidden = true; });
   if (!MTPay.isTest()) $("#testBar").hidden = true;
