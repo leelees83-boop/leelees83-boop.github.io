@@ -10,17 +10,19 @@
     draw: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8l1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2z"/>',
     friend: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.4 6-5.4s5.4 1.8 6 5.4"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14.8c1.6.7 2.6 2.4 3 5.2"/>',
     moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    event: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z"/>',
     my: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>'
   };
-  var T = [["home", "홈", B], ["draw", "카드 뽑기", B + "menu.html#reading"], ["friend", "친구 뽑기", B + "#friend"], ["moon", "달빛 호수", B + "moon-lake.html"], ["my", "마이", B + "menu.html#my"]];
+  var T = [["home", "홈", B], ["draw", "카드 뽑기", B + "menu.html#reading"], ["event", "이벤트", B + "menu.html#event"], ["moon", "달빛 호수", B + "moon-lake.html"], ["my", "마이", B + "menu.html#my"]];
 
   /* 지금 어디인지: home · draw · friend · moon · fill(달 채우기) · my */
   function where() {
     var p = location.pathname, h = (location.hash || "").slice(1).split("?")[0];
-    if (p === B || p === B + "index.html") return h === "friend" ? "friend" : /[?&]reading=/.test(location.search) ? "draw" : "home";
+    if (p === B || p === B + "index.html") return h === "friend" ? "draw" : /[?&]reading=/.test(location.search) ? "draw" : "home";
     if (p === B + "moon-lake.html") return "moon";
     if (p === B + "menu.html") {
       if (h === "reading") return "draw";
+      if (h === "event") return "event";
       if (h === "shop" || h === "dal" || h === "deco" || !h) return "fill";
       if (h === "moon") return "moon";
       return "my";

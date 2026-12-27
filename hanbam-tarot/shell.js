@@ -232,12 +232,14 @@
       function row(n, sub, list) { return '<div class="cgrp"><h3><span class="rn">' + n + '장</span><small>' + sub + '</small></h3>' + cgrid(list) + '</div>'; }
       function rc(id) { var r = MT_CATALOG.readings.filter(function (x) { return x.id === id; })[0]; return r ? r.cost : 0; }
       var cL = rc("light"), cB = rc("basic"), cD = rc("deep");
-      var one = [{ href: "/hanbam-tarot/", k: "today", badge: "무료", aria: "오늘의 한 장 · 무료" }, paidTile("light", cL, "ask", "질문 하나")]
-        .concat(SITS.map(function (x) { return paidTile("light", cL, x[0], x[1], x[0]); }))
-        .concat([{ href: "/hanbam-tarot/#friend", k: "friend", badge: "무료", aria: "친구 뽑아 주기 · 오늘 " + (DS ? DS.friendLeft() : 5) + "번 남음" }]);
+      /* 12-28 님 "친구뽑기메뉴 카드뽑기 안으로": 맨 위에 나에게(오늘의 한 장) · 친구에게(친구 뽑기) 무료 두 장 */
+      var free2 = [{ href: "/hanbam-tarot/", k: "today", badge: "무료", aria: "오늘의 한 장 · 무료" }, { href: "/hanbam-tarot/#friend", k: "friend", badge: "무료", aria: "친구 뽑아 주기 · 오늘 " + (DS ? DS.friendLeft() : 5) + "번 남음" }];
+      var one = [paidTile("light", cL, "ask", "질문 하나")]
+        .concat(SITS.map(function (x) { return paidTile("light", cL, x[0], x[1], x[0]); }));
       var three = [paidTile("basic", cB, "flow", "흐름")].concat(SITS.map(function (x) { return paidTile("basic", cB, x[0], x[1], x[0]); }));
       var seven = [paidTile("deep", cD, "whole", "전체")].concat(SITS.map(function (x) { return paidTile("deep", cD, x[0], x[1], x[0]); }));
       return head("READING", "어떤 밤을 펼칠까", "마음 가는 카드를 누르면 바로 펼쳐져.") + balCard() +
+        '<div class="cgrp"><h3><span class="rn">무료</span><small>나에게 · 친구에게</small></h3>' + cgrid(free2) + '</div>' +
         row(1, "질문은 " + moonSvg(0.32, MCOL[0], 14) + dn(cL) + "개", one) +
         row(3, "지나온 밤 · 지금 · 새벽 &nbsp;" + moonSvg(0.32, MCOL[0], 14) + dn(cB) + "개", three) +
         row(7, "말굽 일곱 장 &nbsp;" + moonSvg(0.32, MCOL[0], 14) + dn(cD) + "개", seven) +
