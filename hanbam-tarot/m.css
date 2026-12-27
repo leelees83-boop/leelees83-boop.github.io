@@ -252,3 +252,15 @@ h2.ch{margin-top:6px}
 @media(hover:hover){.mnt:hover{transform:translateY(-3px)}}
 .mnt:focus-visible,.seal:focus-visible,.rib:focus-visible{outline:3px solid #8a6fd1;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.pg.tn,.pg.tp{animation:none}.mnt,.seal span{transition:none}}
+/* 그림 없는 테두리·뒷면도 코드로 그린 미리보기 */
+.mnt .ph.cf::after{content:"";position:absolute;inset:0;pointer-events:none;border:6px solid var(--fc,#d4af37);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 10px rgba(0,0,0,.35)}
+.mnt .ph.cf[data-f="gold"]{--fc:#d4af37}.mnt .ph.cf[data-f="rose"]{--fc:#e9a3b8}.mnt .ph.cf[data-f="silver"]{--fc:#c9d1df}
+.mnt .ph.cf[data-f="neon"]{--fc:#b26bff}.mnt .ph.cf[data-f="neon"]::after{box-shadow:inset 0 0 12px #b26bff,0 0 0 1px #e3c8ff}
+.mnt .ph.cf[data-f="rainbow"]::after{border:6px solid transparent;border-image:linear-gradient(160deg,#ff5f6d,#ffc371,#7cf29a,#5fb4ff,#b26bff) 1}
+.mnt .ph.cb{display:grid;place-items:center;background:linear-gradient(160deg,#2b2f6e,#141838)}
+.mnt .ph.cb::after{content:"";position:absolute;inset:7%;border:1px solid rgba(243,220,154,.6);border-radius:4px;pointer-events:none}
+.mnt .ph.cb i{font-style:normal;font-size:30px;color:#f3dc9a;text-shadow:0 0 10px rgba(243,220,154,.5)}
+.mnt .ph.cb[data-b="sun"]{background:linear-gradient(160deg,#c9692a,#6e2a12)}.mnt .ph.cb[data-b="eye"]{background:linear-gradient(160deg,#4a2a7a,#1e1036)}.mnt .ph.cb[data-b="cat"]{background:linear-gradient(160deg,#2a2a34,#0f0f16)}
+/* 달 카드 글자는 제자리에 (메뉴 카드 .mt와 이름이 겹쳐 떠 있던 것 바로잡음) */
+.mooncard .mt{position:static;padding:0;text-align:left;align-items:flex-start;gap:2px}
+.mooncard .mt b{font:800 16px/1.2 inherit;color:#fff;text-shadow:none}
