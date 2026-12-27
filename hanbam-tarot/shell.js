@@ -285,6 +285,17 @@
   };
 
   var lastKey = null, lastHTML = "";
+  /* 2026-12-27 버벅임: 로그인 확인이 끝나면 화면 전체를 통째로 다시 그려서, 그 순간 누른 카드가 안 눌리고 화면이 멈칫했음.
+     → 바뀐 덩어리만 그 자리에서 바꿈 */
+  function patch(el, html) {
+    var t = document.createElement("template"); t.innerHTML = html;
+    var nw = t.content.childNodes, old = el.childNodes;
+    if (nw.length !== old.length) { el.innerHTML = html; return; }
+    for (var i = nw.length - 1; i >= 0; i--) {
+      var a = old[i], b = nw[i];
+      if (a.nodeType !== b.nodeType || (a.nodeType === 1 ? a.outerHTML !== b.outerHTML : a.nodeValue !== b.nodeValue)) el.replaceChild(b, a);
+    }
+  }
   function render() {
     var k = (location.hash || "#shop").slice(1).split("?")[0];
     if (k === "dal") k = "shop";
@@ -294,7 +305,7 @@
        같은 화면을 다시 그릴 땐 내용이 그대로면 손대지 않고, 바뀐 부분만 그 자리에서 바꿈(스크롤 유지). */
     var html = pages[k](), same = k === lastKey;
     if (same) {
-      if (html !== lastHTML) { var y = scrollY; view.innerHTML = html; lastHTML = html; scrollTo(0, y); }
+      if (html !== lastHTML) { var y = scrollY; patch(view, html); lastHTML = html; scrollTo(0, y); }
       if (window.HNav) { HNav.mark(); HNav.dal(); }
       return;
     }
