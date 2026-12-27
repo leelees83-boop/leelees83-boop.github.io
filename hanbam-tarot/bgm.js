@@ -14,7 +14,7 @@
   var b = document.getElementById("bgmBtn");
   if (!b) {
     var st = document.createElement("style");
-    st.textContent = ".bgm{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:200;width:42px;height:42px;border-radius:50%;border:1px solid rgba(243,220,154,.55);background:rgba(13,9,32,.72);color:#f3dc9a;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}@media(min-width:720px){.bgm{bottom:20px}}.bgm svg{width:20px;height:20px}.bgm .off{display:none}.bgm.mute .on{display:none}.bgm.mute .off{display:block}.bgm.play .on{animation:bgmP 2.4s ease-in-out infinite}@keyframes bgmP{50%{opacity:.55}}";
+    st.textContent = ".bgm{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:200;width:42px;height:42px;border-radius:50%;border:1px solid rgba(243,220,154,.55);background:rgba(13,9,32,.72);color:#f3dc9a;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 10px rgba(0,0,0,.35)}@media(min-width:720px){.bgm{bottom:20px}}.bgm svg{width:20px;height:20px}.bgm .off{display:none}.bgm.mute .on{display:none}.bgm.mute .off{display:block}.bgm.play .on{animation:bgmP 2.4s ease-in-out infinite}@keyframes bgmP{50%{opacity:.55}}";
     document.head.appendChild(st);
     b = document.createElement("button");
     b.className = "bgm mute"; b.id = "bgmBtn"; b.type = "button";
@@ -45,7 +45,7 @@
   function ensure() {
     if (au) return au;
     au = new Audio();
-    au.preload = pos ? "auto" : "none";
+    au.preload = pos ? "metadata" : "none";
     var lastSave = 0;
     au.addEventListener("timeupdate", function () { var n = Date.now(); if (playing && n - lastSave > 1500) { lastSave = n; savePos(); } });
     au.volume = 0;
@@ -130,7 +130,12 @@
     if (au && au.currentTime > 0) savePos();   /* 아직 못 틀었으면 받아 둔 자리를 그대로 둠 */
   });
   /* 켜 둔 상태로 다른 페이지에 오면 바로 이어 재생을 시도(막히면 첫 터치 때 first()가 이어 줌) */
-  if (pref === "on" && pos) { started = true; play(true); }
+  /* 화면을 다 그린 뒤에 이어 틀기(음악 받기가 그림 받기를 늦추지 않게) */
+  if (pref === "on" && pos) {
+    started = true;
+    var resume = function () { setTimeout(function () { if (!mute) play(true); }, 150); };
+    if (document.readyState === "complete") resume(); else addEventListener("load", resume, { once: true });
+  }
 
   document.addEventListener("visibilitychange", function () {
     if (!au || mute) return;

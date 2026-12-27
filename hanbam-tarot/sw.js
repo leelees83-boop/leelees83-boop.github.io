@@ -3,8 +3,8 @@
    - 화면(HTML)은 늘 인터넷 먼저 → 새로 올린 게 바로 보임. 끊겼을 때만 저장본.
    - 같은 폴더의 js·css·아이콘만 저장. 결제(토스)·로그인(Firebase) 같은 바깥 주소는 절대 저장 안 함.
    고친 걸 올릴 때 VER 숫자만 올리면 옛 저장본이 지워져. */
-var VER = "mt-v70";
-var CORE = ["m.css?v=20", "config.js?v=6", "catalog.js?v=21", "auth.js?v=8", "pay.js?v=5", "shell.js?v=38", "tabs.js?v=5", "icon-192.png"];
+var VER = "mt-v71";
+var CORE = ["m.css?v=20", "config.js?v=6", "catalog.js?v=21", "auth.js?v=9", "pay.js?v=5", "shell.js?v=38", "tabs.js?v=6", "icon-192.png"];
 /* 2026-12-27 최적화: 그림·글꼴은 한 번 받으면 기기에 저장(IMG 저장함, 판 올려도 안 지움) → 두 번째부터 바로 뜸.
    저장본을 먼저 보여 주고 뒤에서 새로 받아 바꿔 둠(그림을 같은 이름으로 바꿔 올려도 다음 방문엔 새 그림). 600장 넘으면 오래된 것부터 지움. */
 var IMG = "mt-img-1";
@@ -23,12 +23,15 @@ self.addEventListener("fetch", function (e) {
   if (/\/hanbam-tarot\/(assets|moon-life)\/.*\.(webp|png|jpe?g|svg|woff2)$/.test(u.pathname)) {
     e.respondWith(caches.open(IMG).then(function (c) {
       return c.match(e.request).then(function (hit) {
+        /* 2026-12-27 버벅임: 저장본이 있어도 매번 다시 받아 다시 저장해서 폰이 바빴음 → 저장한 지 하루 지난 것만 다시 받음 */
+        var age = hit ? Date.now() - Date.parse(hit.headers.get("date") || 0) : Infinity;
+        if (hit && age < 864e5) return hit;
         var net = fetch(e.request).then(function (r) {
           if (r.ok && r.type === "basic") { c.put(e.request, r.clone()).then(function () { trim(c); }); }
           return r;
         });
         if (hit) { net.catch(function () {}); return hit; }
-        return net;
+        return hit || net;
       });
     }));
     return;

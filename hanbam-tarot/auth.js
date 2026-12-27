@@ -27,18 +27,32 @@
     return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   }
 
+  var FB_BASE = "https://www.gstatic.com/firebasejs/" + FB_VER + "/";
+  /* 저장소(Firestore)는 쓸 때만 받음 */
+  function dbReady() {
+    if (state.fb && state.fb.db) return Promise.resolve(state.fb.db);
+    if (!state.dbP) state.dbP = loadScript(FB_BASE + "firebase-firestore-compat.js").then(function () { state.fb.db = firebase.firestore(); return state.fb.db; });
+    return state.dbP;
+  }
   var ready = (function () {
     if (!hasFirebase()) {
       state.user = lsGet(K_TEST_USER, null);
       return Promise.resolve();
     }
     state.live = true;
-    var base = "https://www.gstatic.com/firebasejs/" + FB_VER + "/";
-    return loadScript(base + "firebase-app-compat.js")
-      .then(function () { return Promise.all([loadScript(base + "firebase-auth-compat.js"), loadScript(base + "firebase-firestore-compat.js")]); })
+    /* 2026-12-27 버벅임 원인: 페이지마다 구글 로그인 프로그램 약 512KB(앱 31KB + 로그인 140KB + 저장소 341KB)를
+       화면을 그리는 동시에 받아 실행해서, 폰에서 메뉴를 넘길 때 화면이 멈칫했음.
+       → 화면을 다 그린 뒤 한가할 때 받기(결제 화면은 바로), 저장소(341KB)는 로그인한 사람일 때만 받기. */
+    var pay = /checkout|success|fail/.test(location.pathname);
+    var idle = pay ? Promise.resolve() : new Promise(function (ok) {
+      var go = function () { if (window.requestIdleCallback) requestIdleCallback(function () { ok(); }, { timeout: 1200 }); else setTimeout(ok, 300); };
+      if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
+    });
+    return idle.then(function () { return loadScript(FB_BASE + "firebase-app-compat.js"); })
+      .then(function () { return loadScript(FB_BASE + "firebase-auth-compat.js"); })
       .then(function () {
         var app = firebase.initializeApp(CFG.firebase);
-        state.fb = { auth: firebase.auth(), db: firebase.firestore() };
+        state.fb = { auth: firebase.auth(), db: null };
         state.fb.auth.getRedirectResult().catch(function (e) { state.authError = authMsg(e); });
         return new Promise(function (done) {
           var first = true;
@@ -64,7 +78,10 @@
     var done = lsGet(doneK, []), set = {};
     done.forEach(function (id) { set[id] = 1; });
     var todo = rs.filter(function (x) { return !set[String(x.id)]; });
-    var db = state.fb.db, uref = db.collection("users").doc(user.uid);
+    return dbReady().then(function (db) { return migrateDb(user, db, flag, doneK, todo, done); }).catch(function () { return null; });
+  }
+  function migrateDb(user, db, flag, doneK, todo, done) {
+    var uref = db.collection("users").doc(user.uid);
     var first = lsGet(flag, null) ? Promise.resolve() :
       uref.set({ name: user.name || "", createdAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(function () {});
     var chunks = [];
@@ -87,7 +104,7 @@
   /* 계정에 저장된 기록 수 (다른 기기에서 뽑은 것 포함) */
   function cloudCount() {
     if (!state.live || !state.user) return Promise.resolve(null);
-    return state.fb.db.collection("users").doc(state.user.uid).collection("readings").get()
+    return dbReady().then(function (db) { return db.collection("users").doc(state.user.uid).collection("readings").get(); })
       .then(function (s) { return s.size; }).catch(function () { return null; });
   }
 
@@ -99,6 +116,7 @@
     providers: function () { return CFG.providers || { google: true }; },
     signInGoogle: function () {
       if (!state.live) return Promise.reject(new Error("Firebase 설정 전이라 구글 로그인은 아직 안 돼. 시험 로그인을 써 봐."));
+      if (!state.fb) return ready.then(function () { return A.signInGoogle(); });
       var p = new firebase.auth.GoogleAuthProvider();
       p.setCustomParameters({ prompt: "select_account" });
       return state.fb.auth.signInWithPopup(p).catch(function (e) {
@@ -113,11 +131,11 @@
       lsSet(K_TEST_USER, u); state.user = u; migrate(u); emit(); return Promise.resolve(u);
     },
     signOut: function () {
-      if (state.live) return state.fb.auth.signOut();
+      if (state.live) return ready.then(function () { return state.fb.auth.signOut(); });
       try { localStorage.removeItem(K_TEST_USER); } catch (e) {}
       state.user = null; emit(); return Promise.resolve();
     },
-    idToken: function () { return state.live && state.fb.auth.currentUser ? state.fb.auth.currentUser.getIdToken() : Promise.resolve(null); },
+    idToken: function () { return state.live && state.fb && state.fb.auth.currentUser ? state.fb.auth.currentUser.getIdToken() : Promise.resolve(null); },
     migration: function () { return state.user ? lsGet("mt.migrated." + state.user.uid, null) : null; },
     syncError: function () { return state.syncError || null; },
     cloudCount: cloudCount,
@@ -136,7 +154,7 @@
       if (!state.user) return Promise.resolve(empty);
       var t = lsGet("mt.ent.test." + state.user.uid, empty);
       if (!state.live) return Promise.resolve(t);
-      return state.fb.db.collection("entitlements").doc(state.user.uid).get()
+      return dbReady().then(function (db) { return db.collection("entitlements").doc(state.user.uid).get(); })
         .then(function (d) { return d.exists ? d.data() : {}; }, function () { return {}; })
         .then(function (v) {
           /* 승인 서버가 생기기 전 토스 테스트 결제분은 이 기기 '시험' 이용권으로 더해서 보여 줌 */
