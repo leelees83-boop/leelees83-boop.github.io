@@ -620,10 +620,10 @@ body.lock{overflow:hidden}
 @keyframes arrive{0%{transform:scale(1.28) translateY(-4%)}100%{transform:scale(1.02) translateY(0)}}
 /* 2026-12-28 님 "연출시 길쭉한 이미지 전부 빼고 느낌대로 자연스러운 무한공간으로, 해상도도 영향 안받게":
    뽑기 배경 사진(시작·마지막) 대신 코드로 그린 성운. 그라디언트라 어떤 화면·해상도에서도 늘어나거나 흐려지지 않음. 받을 그림 없음(깜박임 없음) */
-.ritual .rbg.space{inset:-12%;background-color:#07050f;
+.dive .photo.spacebg,.ritual .rbg.space{inset:-12%;background-color:#07050f;
  background-image:radial-gradient(42vmax 30vmax at 22% 30%,rgba(122,84,230,.38),transparent 70%),radial-gradient(48vmax 34vmax at 80% 68%,rgba(46,98,210,.30),transparent 70%),radial-gradient(36vmax 26vmax at 62% 18%,rgba(214,92,190,.20),transparent 70%),radial-gradient(70vmax 60vmax at 50% 50%,#1a1238 0%,#0c0820 55%,#05030b 100%);
  animation:spaceDrift 70s ease-in-out infinite alternate}
-.ritual .rbg.space::after{background:radial-gradient(75% 65% at 50% 50%,rgba(7,5,13,0),rgba(7,5,13,.35) 85%,rgba(7,5,13,.7))}
+.dive .photo.spacebg::after,.ritual .rbg.space::after{background:radial-gradient(75% 65% at 50% 50%,rgba(7,5,13,0),rgba(7,5,13,.35) 85%,rgba(7,5,13,.7))}
 @keyframes spaceDrift{0%{transform:scale(1) rotate(0deg)}100%{transform:scale(1.12) rotate(8deg)}}
 /* 시작: 위(달 시계 자리)에 은은한 금빛 */
 .ritual .rbg.space.start{background-image:radial-gradient(34vmin 26vmin at 50% 12%,rgba(243,210,122,.20),transparent 70%),radial-gradient(42vmax 30vmax at 22% 30%,rgba(122,84,230,.38),transparent 70%),radial-gradient(48vmax 34vmax at 80% 68%,rgba(46,98,210,.30),transparent 70%),radial-gradient(36vmax 26vmax at 62% 18%,rgba(214,92,190,.20),transparent 70%),radial-gradient(70vmax 60vmax at 50% 50%,#1a1238 0%,#0c0820 55%,#05030b 100%)}
@@ -796,7 +796,6 @@ body.lock{overflow:hidden}
 <main>
 <!-- 1. 대문 -->
 <section class="gate" aria-label="대문">
-  <div class="photo" data-src="https://images-assets.nasa.gov/image/PIA24579/PIA24579~large.jpg" aria-hidden="true"></div>
   <canvas id="sky" aria-hidden="true"></canvas>
   <div class="halo" aria-hidden="true"></div>
   <div class="ring" aria-hidden="true"></div>
@@ -845,7 +844,7 @@ body.lock{overflow:hidden}
 </main>
 
 <div class="dive" id="dive" hidden aria-hidden="true">
-  <div class="photo" data-src="https://images-assets.nasa.gov/image/PIA24579/PIA24579~large.jpg"></div>
+  <div class="photo on spacebg"></div>
   <canvas id="diveCv"></canvas>
   <svg class="d-lines" id="dLines" viewBox="0 0 1000 1000" preserveAspectRatio="none">
     <path pathLength="1000" d="M500 -40C360 160 650 300 505 500S340 840 520 1060" stroke="#f3dc9a" style="color:#f3dc9a"/>
@@ -856,7 +855,6 @@ body.lock{overflow:hidden}
   <div class="d-steps" id="dSteps"><i></i><i></i><i></i><i></i></div>
   <div class="d-flash" id="dFlash"></div>
   <button class="d-skip" type="button" id="dSkip">건너뛰기</button>
-  <span class="credit">배경: NASA/JPL-Caltech</span>
 </div>
 <div class="ritual" id="ritual" hidden aria-label="카드 뽑기" role="dialog" aria-modal="true">
   <div class="photo rbg" aria-hidden="true"></div><div class="photo rbg" aria-hidden="true"></div>
@@ -872,7 +870,7 @@ body.lock{overflow:hidden}
   <div class="reveal" id="reveal" hidden aria-live="polite"></div>
 </div>
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 점"></div>
-<footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로<br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.<br>배경 음악: Scott Buckley (CC-BY 4.0) · Universfield via Pixabay · <a href="/hanbam-tarot/about.html">자세히</a></p></footer>
+<footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로<br>배경 음악: Scott Buckley (CC-BY 4.0) · Universfield via Pixabay · <a href="/hanbam-tarot/about.html">자세히</a></p></footer>
 
 <script src="/hanbam-tarot/content.js?v=9" defer></script><script src="/hanbam-tarot/store.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dalcore.js?v=5" defer></script><script src="/hanbam-tarot/dal.js?v=8" defer></script><script src="/hanbam-tarot/auth.js?v=9" defer></script>
 <script src="/hanbam-tarot/decks.js?v=3"></script>
@@ -906,7 +904,7 @@ function Sky(cv,dense,deep){var cx=cv.getContext("2d"),st=[],W,H,dpr=Math.min(de
  addEventListener("resize",size);
  return{start:function(){size();if(!on){on=true;frame()}},stop:function(){on=false},hold:function(h){held=h}}}
 var gateSky=Sky(document.getElementById("sky"),9000);gateSky.start();
-function loadPhoto(el){if(!el||el.dataset.ok)return;var im=new Image();im.onload=function(){el.style.backgroundImage="url('"+el.dataset.src+"')";el.classList.add("on")};im.src=el.dataset.src;el.dataset.ok=1}
+function loadPhoto(el){if(!el||el.dataset.ok||!el.dataset.src)return;var im=new Image();im.onload=function(){el.style.backgroundImage="url('"+el.dataset.src+"')";el.classList.add("on")};im.src=el.dataset.src;el.dataset.ok=1}
 /* 대문 NASA 사진은 한밤타로 그림으로 바뀌어서 안 불러옴 */
 if(!still&&matchMedia("(pointer:fine)").matches){addEventListener("pointermove",function(e){var x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);document.querySelectorAll(".photo").forEach(function(p){p.style.translate=(x*-18)+"px "+(y*-12)+"px"})},{passive:true})}
 
