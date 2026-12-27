@@ -1130,10 +1130,10 @@ var seal=document.createElement("div");seal.className="r-seal";seal.innerHTML="<
 function cl1(x){return x<0?0:x>1?1:x}
 function eio(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function esn(t){return -(Math.cos(Math.PI*t)-1)/2}
-function geo(){var W=innerWidth,H=innerHeight,m=W<720;G.m=m;G.W=W;G.H=H;
+function geo(){var W=innerWidth,H=innerHeight,m=W<720||H/W>1.25,tall=Math.max(0,Math.min(.06,(H/W-1.95)*.15)); /* 12-28 님 "세로모드 어이없는 비율": 폭 대신 화면 비율로 판단(데스크톱 사이트 보기·넓은 폰·세로 태블릿도 폰 배치), 키 큰 폰은 부채를 조금 아래로 */G.m=m;G.W=W;G.H=H;
  G.ch=m?Math.min(H*.29,W*.56):Math.min(H*.28,W*.14);G.cw=G.ch/DAR();G.cx=W/2;G.cy=H*.4;G.step=360/N;
  /* 360도 원: 화면엔 아래쪽 약 90도만, 위쪽에 원 가운데가 살짝 보이게. 카드 바깥 끝 간격이 손가락으로 찍을 만큼 */
- G.R=m?Math.max(W*.86,N*30/(2*Math.PI)):Math.min(Math.max(W*.36,H*.5),H*.62);G.wx=W/2;G.wy=Math.min(H*.12,H*.5-G.R*.25);G.wy=H*(m?.47:.56)-G.R;G.R0=Math.min(W,H)*(m?.32:.26);G.zz=G.ch*.075;
+ G.R=m?Math.max(W*.86,N*30/(2*Math.PI)):Math.min(Math.max(W*.36,H*.5),H*.62);G.wx=W/2;G.wy=Math.min(H*.12,H*.5-G.R*.25);G.wy=H*(m?.47+tall:.56)-G.R;G.R0=Math.min(W,H)*(m?.32:.26);G.zz=G.ch*.075;
  var bgU=ISPK()?"url('"+PK()+"back-ring.webp')":(RB?"url('"+RB.u+"')":backURL);bakeBack();
  for(var i=0;i<N;i++){var s=els[i].style;s.backgroundImage=bgU;s.backgroundSize=ISPK()?"cover":"";s.width=G.cw+"px";s.height=G.ch+"px";s.left="0";s.top="0";s.setProperty("--rr",(G.cw*.065).toFixed(1)+"px")}
  var g=G.ch*2.6;glow.style.width=g+"px";glow.style.height=g+"px";
