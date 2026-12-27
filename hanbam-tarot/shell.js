@@ -51,6 +51,8 @@
     return '<div class="bal"><div><span>' + (formal ? "유료 달파편" : moonSvg(0.32, MCOL[0], 14) + " 보유") + '</span><b>' + dn(paidDal()) + '<small>개</small></b></div><div><span>' + (formal ? "무료 달파편" : moonSvg(0.32, MCOL[0], 14) + " 무료") + '</span><b>' + dn(freeDal()) + '<small>개</small></b><em>' + em + '</em></div></div>';
   }
 
+  /* 12-28 님 "상점메뉴,뽑기메뉴 글씨를 전부다 카드안으로": 카드 밖 글씨는 이 상자 안에. old = 고서 양피지(메뉴), new = 신식(상점) */
+  function xcard(cls, inner) { return '<div class="xcard ' + cls + '">' + inner + '</div>'; }
   function fc(c) { return DS && DS.fmtCells ? DS.fmtCells(c) : String(Math.round(c)); }
   /* 친구 초대: 링크로 가입한 친구 +10, 그 친구가 처음 뽑으면 나 +5 (서버 확인 붙기 전까지는 기록만 쌓임) */
   /* 관리자(님) 모드: ?free=1 로 켠 기기에서만 보임. 이 기기 지갑만 바꿈 */
@@ -221,13 +223,13 @@
   var pages = {
     dal: function () {
       var tiers = MT_CATALOG.items.filter(function (x) { return x.kind === "dal"; });
-      return head("MOON", "달빛 채우기", "달파편 1개 = 100원 (부가세 포함). 원카드 0.3개(30원) · 쓰리카드 1개(100원) · 심화 5개(500원).") + balCard(true) +
-        '<p class="note" style="margin:8px 0 14px">모든 리딩은 무료 달파편부터 먼저 빠지고, 모자란 만큼 유료 달파편에서 빠져. 무료 달파편은 매일 0시에 1개씩 들어오고(1개로 가벼운 질문 하루 세 번 · 잔돈 0.1개) 5일까지만 쌓여(최대 5개), 그보다 오래된 것부터 사라지고, 유료로 바꿀 수 없어.</p>' +
+      return xcard("new", head("MOON", "달빛 채우기", "달파편 1개 = 100원 (부가세 포함). 원카드 0.3개(30원) · 쓰리카드 1개(100원) · 심화 5개(500원).") + balCard(true) +
+        '<p class="note" style="margin:10px 0 0">모든 리딩은 무료 달파편부터 먼저 빠지고, 모자란 만큼 유료 달파편에서 빠져. 무료 달파편은 매일 0시에 1개씩 들어오고(1개로 가벼운 질문 하루 세 번 · 잔돈 0.1개) 5일까지만 쌓여(최대 5개), 그보다 오래된 것부터 사라지고, 유료로 바꿀 수 없어.</p>') +
         '<div class="tiers">' + tiers.map(function (x) {
           return '<div class="tier">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + moonSvg(1, MCOL[2], 30) + '<div class="tn"><b>' + x.grant.dal + '개</b><small>' + esc(x.desc) + '</small></div><button class="btn sm" data-buy="' + x.id + '">' + MTPay.won(x.price) + '</button></div>';
         }).join("") + '</div>' +
-        '<p class="fine">' + DAL_NOTE + '</p>' +
-        '<p class="fine">유료 달파편으로 리딩을 1회라도 펼친 사용분은 청약철회가 안 돼. 미사용 유료 달파편의 유효기간과 부분환불 기준은 <a href="/hanbam-tarot/terms.html#dal">이용약관</a>에 있어.</p>';
+        xcard("new fn", '<p class="fine">' + DAL_NOTE + '</p>' +
+        '<p class="fine">유료 달파편으로 리딩을 1회라도 펼친 사용분은 청약철회가 안 돼. 미사용 유료 달파편의 유효기간과 부분환불 기준은 <a href="/hanbam-tarot/terms.html#dal">이용약관</a>에 있어.</p>');
     },
     reading: function () {
       function paidTile(type, cost, k, label, sit) {
@@ -235,7 +237,7 @@
         if (can) return { read: type, sit: sit, k: k, aria: nm + " · " + label + " · 달 " + dn(cost) + "개" };
         return { href: "#dal", k: k, badge: "채우기", dim: true, aria: nm + " · " + label + " · 달빛이 모자라요, 채우러 가기" };
       }
-      function row(n, sub, list) { return '<div class="cgrp"><h3><span class="rn">' + n + '장</span><small>' + sub + '</small></h3>' + cgrid(list) + '</div>'; }
+      function row(n, sub, list) { return xcard("old cgrp", '<h3><span class="rn">' + n + (/^\d+$/.test(String(n)) ? "장" : "") + '</span><small>' + sub + '</small></h3>' + cgrid(list)); }
       function rc(id) { var r = MT_CATALOG.readings.filter(function (x) { return x.id === id; })[0]; return r ? r.cost : 0; }
       var cL = rc("light"), cB = rc("basic"), cD = rc("deep");
       /* 12-28 님 "친구뽑기메뉴 카드뽑기 안으로": 맨 위에 나에게(오늘의 한 장) · 친구에게(친구 뽑기) 무료 두 장 */
@@ -244,19 +246,19 @@
         .concat(SITS.map(function (x) { return paidTile("light", cL, x[0], x[1], x[0]); }));
       var three = [paidTile("basic", cB, "flow", "흐름")].concat(SITS.map(function (x) { return paidTile("basic", cB, x[0], x[1], x[0]); }));
       var seven = [paidTile("deep", cD, "whole", "전체")].concat(SITS.map(function (x) { return paidTile("deep", cD, x[0], x[1], x[0]); }));
-      return head("READING", "어떤 밤을 펼칠까", "마음 가는 카드를 누르면 바로 펼쳐져.") + balCard() +
-        '<div class="cgrp"><h3><span class="rn">무료</span><small>나에게 · 친구에게</small></h3>' + cgrid(free2) + '</div>' +
+      return xcard("old", head("READING", "어떤 밤을 펼칠까", "마음 가는 카드를 누르면 바로 펼쳐져.") + balCard()) +
+        row("무료", "나에게 · 친구에게", free2) +
         row(1, "질문은 " + moonSvg(0.32, MCOL[0], 14) + dn(cL) + "개", one) +
         row(3, "지나온 밤 · 지금 · 새벽 &nbsp;" + moonSvg(0.32, MCOL[0], 14) + dn(cB) + "개", three) +
         row(7, "말굽 일곱 장 &nbsp;" + moonSvg(0.32, MCOL[0], 14) + dn(cD) + "개", seven) +
-        cgrid([{ href: "/hanbam-tarot/moon-lake.html", k: "mymoon", aria: "달빛 호수 보기" }], "one") +
-        '<p class="fine">펼친 만큼 나의 달이 차올라. 무료 한 장과 친구에게 건네는 별로는 달이 자라지 않아.</p>';
+        xcard("old", cgrid([{ href: "/hanbam-tarot/moon-lake.html", k: "mymoon", aria: "달빛 호수 보기" }], "one") +
+        '<p class="fine" style="margin:4px 0 0;text-align:center">펼친 만큼 나의 달이 차올라. 무료 한 장과 친구에게 건네는 별로는 달이 자라지 않아.</p>');
     },
     shop: function () {
       var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).filter(function (k) { return k !== "dal"; }).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
       var items = MT_CATALOG.items.filter(function (x) { return x.kind !== "dal" && (shopKind === "all" || x.kind === shopKind); });
-      return pages.dal() + '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:-4px 0 10px">덱은 원화로, 테두리·카드 뒷면은 달파편으로 얻어. 한 번 들이면 계속 곁에 남아.</p>' +
-        '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>' +
+      return pages.dal() + xcard("new", '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:2px 0 10px">덱은 원화로, 테두리·카드 뒷면은 달파편으로 얻어. 한 번 들이면 계속 곁에 남아.</p>' +
+        '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>') +
         '<div class="grid">' + items.map(function (x) {
           var own = owned(x), useDal = x.dalPrice != null;
           return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img && x.under ? '<span style="position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;background:#1a1236;overflow:hidden;margin-bottom:4px"><img src="' + x.under + '" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:4px"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></span>' : x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + (useDal ? dn(x.dalPrice) + ' 달파편' : MTPay.won(x.price)) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
@@ -264,7 +266,7 @@
               ? '<button class="btn buy" data-buy="' + x.id + '"' + (confirmDal === x.id ? ' data-confirm="1"' : '') + '>' + (confirmDal === x.id ? dn(x.dalPrice) + '개 내고 얻기' : '달파편으로 얻기') + '</button>'
               : '<button class="btn buy" data-buy="' + x.id + '">' + (x.kind === "dal" ? "달 채우기" : "구매") + '</button>') + '</div>';
         }).join("") + '</div>' +
-        '<p class="note" style="margin-top:14px">카드 그림은 심사를 거친 작가 덱만 들어와. 확률로 나오는 상품(랜덤 팩)은 팔지 않아.</p>';
+        xcard("new fn", '<p class="note" style="margin:0">카드 그림은 심사를 거친 작가 덱만 들어와. 확률로 나오는 상품(랜덤 팩)은 팔지 않아.</p>');
     },
     event: function () { /* 12-28 님 "그림 카드로 바꿔": 이벤트 세 개 = 그림 카드, 글은 카드 안 한 줄 */
       var u = window.MTAuth && MTAuth.user(), link = u && DS && DS.invite ? DS.invite.link(u.uid) : "";

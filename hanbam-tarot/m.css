@@ -299,3 +299,20 @@ h2.ch{margin-top:6px}
 .cgrp h3 small{color:#7a5a32}
 .ev3 .mc .mt b{font-size:clamp(14px,3.9vw,20px);white-space:nowrap}
 .ev3 .mc .mt small{font-size:clamp(10px,2.6vw,12px)}
+/* 12-28 카드 밖 글씨를 카드 안으로: 메뉴는 고서 양피지 상자, 상점은 신식 상자 */
+.xcard{position:relative;margin:0 0 16px;padding:16px 14px 14px;border-radius:14px}
+.xcard>.kick:first-child{margin-top:0}
+.xcard.old{color:#3a2614;border-radius:6px;background:radial-gradient(130% 90% at 50% 30%,#f8efd6 0%,#efe0ba 60%,#ddc591 100%);
+ box-shadow:inset 0 0 0 1px rgba(120,80,30,.35),inset 0 0 30px rgba(140,95,40,.3),0 0 0 3px #f3e6c4,0 0 0 4px #b08a3c,0 8px 18px rgba(70,40,15,.18)}
+.xcard.old::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(135deg,#a67c34 0 10px,transparent 10.5px) top left/20px 20px no-repeat,linear-gradient(225deg,#a67c34 0 10px,transparent 10.5px) top right/20px 20px no-repeat,linear-gradient(45deg,#a67c34 0 10px,transparent 10.5px) bottom left/20px 20px no-repeat,linear-gradient(315deg,#a67c34 0 10px,transparent 10.5px) bottom right/20px 20px no-repeat}
+.xcard.old .kick{color:#9a7a42}.xcard.old h1{color:#3a2210;font-family:"Nanum Myeongjo","Noto Serif KR",Georgia,serif}.xcard.old .sub,.xcard.old .fine{color:#6a4a28}
+.xcard.old .bal>div{background:rgba(255,250,235,.7);color:#3a2614;box-shadow:inset 0 0 0 1px rgba(120,80,30,.3)}
+.xcard.old .bal span,.xcard.old .bal b small{color:#7a5a32}.xcard.old .bal em{color:#8a6a3a}
+.xcard.old.cgrp{margin-top:0}.xcard.old.cgrp h3{margin:0 0 12px}
+.xcard.old .cgrid{margin-bottom:4px}
+.xcard.new{background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px rgba(22,18,31,.06)}
+.xcard.new.fn{padding:12px 14px;background:#faf9fc}.xcard.new.fn .fine:first-child{margin-top:0}
+.xcard.new h2{margin:0}
+.tiers{margin:0 0 16px}.grid{margin-bottom:16px}
+@media(min-width:1100px){.xcard{padding:22px 22px 18px}}
