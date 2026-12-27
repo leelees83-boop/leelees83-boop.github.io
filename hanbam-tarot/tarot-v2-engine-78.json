@@ -3874,19 +3874,11 @@
         "closing": 0.8,
         "fillers": 1.0
       },
-      "method": "부분집합 합 DP 로 조립문 총 길이(마크다운 제외)를 목표 구간에 맞춘다.",
-      "seven_story_window": [
-        1000,
-        1100
-      ],
-      "seven_story_hard": [
-        900,
-        1200
-      ]
+      "method": "부분집합 합 DP 로 조립문 총 길이(마크다운 제외)를 목표 구간에 맞춘다."
     },
     "seven_story": {
-      "version": 6,
-      "name": "한밤타로 7장 질문자 상황 비유 · 판 유형별 전환·결론 4단 리딩 데이터 (v6)",
+      "version": 7,
+      "name": "한밤타로 7장 질문자 상황 비유 · 판 유형별 전환·결론 4단 리딩 데이터 (v7)",
       "default_topic": "today",
       "topics": [
         "today",
@@ -3895,7 +3887,7 @@
         "work",
         "relation"
       ],
-      "usage": "7장 전용 엔진(tarot-seven-engine.js v6) 전용. 길이 맞춤 선택 조각(optional)·DP 를 없앴다 — 문장은 카드와 판 유형이 고르는 그대로의 자연 분량이다. 맨 위 '한 줄 답'(topic lead + 판 유형·열림/막힘 꼬리) 뒤에 4단 서사: ① 공감(주제 질문 + life[W] + 주제 장면 비유 + empathy + 주제 stake) → ② 속사정(겉 life[X] vs 속 life[Y] + p2 + between) → ③ 전환(판 유형별 turnLead → [stay] → K1 → [turnMid] → K2 → turnEnd + 주제 bridge) → ④ 결론(판 유형 × 열림/막힘 conclusion{open,blocked}[{t,form,level}] + life[D]·life[C] + hint + 마무리). 슬롯 7개(W·X·Y·K1·K2·C·D)는 서로 다른 7장에 1대1 배정 — 슬롯 중복 0. keywords[카드][up|rev] = 카드별 키워드 2~3개(접기 cardLines·카드 표시 전용, 본문 비노출). opts={seed, topic(today|love|money|work|relation)}. 판 유형(pattern)은 8종(내부 분기)이며 본문에 카드명·수트·직급·장수 세기·분석 문구를 쓰지 않는다. length_governor.seven_story_window=[1000,1100] 는 참고 목표 구간, seven_story_hard=[900,1200] 는 상한 안전장치다 — 엔진은 문장을 더하거나 잘라 맞추지 않고, 결과 길이가 이 상한을 넘지 않는지만 확인한다.",
+      "usage": "7장 전용 엔진(tarot-seven-engine.js v7) 전용. 길이 맞춤 선택 조각(optional)·DP 를 없앴다 — 문장은 카드와 판 유형이 고르는 그대로의 자연 분량이다. 맨 위 '한 줄 답'(topic lead + 판 유형·열림/막힘 꼬리) 뒤에 4단 서사: ① 공감(주제 질문 + life[W] + 주제 장면 비유 + empathy + 주제 stake) → ② 속사정(겉 life[X] vs 속 life[Y] + p2 + between) → ③ 전환(판 유형별 turnLead → [stay] → K1 → [turnMid] → K2 → turnEnd + 주제 bridge) → ④ 결론(판 유형 × 열림/막힘 conclusion{open,blocked}[{t,form,level}] + life[D]·life[C] + hint + 마무리). 슬롯 7개(W·X·Y·K1·K2·C·D)는 서로 다른 7장에 1대1 배정 — 슬롯 중복 0. keywords[카드][up|rev] = 카드별 키워드 2~3개(접기 cardLines·카드 표시 전용, 본문 비노출). opts={seed, topic(today|love|money|work|relation)}. 판 유형(pattern)은 8종(내부 분기)이며 본문에 카드명·수트·직급·장수 세기·분석 문구를 쓰지 않는다. v7: 길이 제한(seven_story_window·seven_story_hard)을 없앴다 — 글자 수 상한·목표 구간·길이 판정 필드가 없고, 문장은 카드와 판 유형이 고르는 그대로의 자연 분량이다. 엔진의 최종 조립 단계에서 문어체(합니다체)를 고어체로 바꾸는 toArchaic(text) 변환기 하나를 한 줄 답과 본문 4문단에 한 번 적용한다(cardLines·cardKeywords·키워드·측정값은 변환 대상 아님).",
       "pattern_rules": {
         "element_surge": "한 원소가 4장 이상 쏠림 → 한쪽으로 기운 마음(불·물·바람·흙 변형)의 공감과 균형 결론",
         "heavy_turn": "메이저 3장 이상 → 오래 붙잡은 큰 틀이 기울어 자리와 역할이 바뀌는 판",

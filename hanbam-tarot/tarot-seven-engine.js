@@ -1,8 +1,11 @@
-/* tarot-seven-engine.js — 한밤타로 7장 「질문자 상황 비유 · 판 유형별 전환·결론」 4단 리딩 엔진 (v6)
+/* tarot-seven-engine.js — 한밤타로 7장 「질문자 상황 비유 · 판 유형별 전환·결론」 4단 리딩 엔진 (v7)
    데이터: tarot-v2-engine-78.json → assembly.seven_story(life·keywords·shared·patterns·topic_variants)
-   v6: 길이 맞춤용 선택 조각(optional) 풀과 부분집합 DP 를 없앴다. 문장은 카드와 판 유형이 고르는 그대로의
-       자연 분량이고, length_governor 는 상한(seven_story_hard[1])을 넘지 않는지 확인하는 안전장치로만 쓴다
-       (seven_story_window 는 참고 목표 구간 — windowHit 는 측정값일 뿐 문장을 더하거나 잘라 맞추지 않는다).
+   v7: (1) 길이 제한을 완전히 없앴다 — length_governor.seven_story_window/seven_story_hard 를 읽지 않고
+           windowHit·hardOk·lengthRange 같은 길이 판정 필드도 내보내지 않는다. plainLength 는 통계용 측정값일 뿐,
+           문장을 더하거나 잘라 길이를 맞추는 장치가 없다(자연 분량).
+       (2) 문어체(합니다체) → 고어체 변환기 toArchaic(text) 하나를 최종 조립 단계에서 한 번 적용한다.
+           대상은 한 줄 답(leadLine) + 본문 text(그래서 html 도 변환된 본문으로 만든다).
+           cardLines·cardKeywords·트렌드 측정값·키워드 목록은 변환하지 않는다. HBSeven.toArchaic 로도 노출한다.
    구조 (머리말 '한 줄 답' 1줄 + 4문단 · 장 번호 없음 · 본문에 카드명/타로 용어/장수 세기 0건 · 사물 배치 묘사 0):
      0. 한 줄 답 — 주제 머리말(tv.lead) + 판 유형·열림/막힘별 꼬리(P.lead[open|blocked]) · 볼드 없음
      ① 1단 공감 — 주제 질문(tv.open) + 지금 상황 비유(W) + 주제 장면 비유(tv.scene) + 판 유형 empathy + 주제 stake
@@ -108,6 +111,89 @@
         var words = core.split(" ");
         words[words.length - 1] = politeWord(words[words.length - 1]);
         core = words.join(" ");
+      }
+      return lead + core + tail + (punc || "");
+    });
+  }
+
+  /* ---------- 문어체(합니다체) → 고어체 변환기 ----------
+     문장 종결 어미만 바꾼다(시제·조사·어간 유지, 문장 중간은 건드리지 않음 · **굵게**와 빈 줄 보존).
+       ~입니다 → ~이로다 (상태입니다 → 상태이로다) · ~아닙니다 → ~아니로다
+       ~습니다 → ~느니라 (왔습니다 → 왔느니라 · 있습니다 → 있느니라 · 하겠습니다 → 하겠느니라)
+       ~ㅂ니다(받침 ㅂ) → 받침 ㅂ을 떼고 ~느니라 (됩니다 → 되느니라 · 보입니다 → 보이느니라)
+                          단 어간이 '하'로 끝나면 ~하노라 (합니다 → 하노라 · 원합니다 → 원하노라)
+       ~하십시오 / ~십시오 → ~하라 / ~라 (보십시오 → 보라 · 해 보십시오 → 해 보라 · 챙기십시오 → 챙기라)
+       ~하세요 / ~세요     → ~하라 / ~라 (보세요 → 보라 · 해 보세요 → 해 보라 · 지켜보세요 → 지켜보라)
+                          (십시오 계열과 같은 '~라' 계열로 일관 — '~거라' 계열은 쓰지 않는다)
+       의문형 ~나요? → ~느냐? (있지 않나요? → 있지 않느냐?) · ~인가요? → ~인가? · ~까요?/~가요? → ~까?/~가?
+       그 밖의 ~요 종결·~니다 종결은 아래 예비 규칙으로 보완한다. */
+  /* '~입니다' 로 끝나지만 서술어(이다 동사)인 것 — 받침 ㅂ을 떼고 '~이느니라'
+     (보이다→보이느니라 · 녹이다→녹이느니라 · 트이다→트이느니라 · 쌓이다→쌓이느니라 ·
+      움직이다→움직이느니라 · 내려놓이다→내려놓이느니라). 나머지 '~입니다' 는 계사라 '~이로다'. */
+  var ARCHAIC_IDA_VERBS = ["보입니다", "녹입니다", "트입니다", "쌓입니다", "움직입니다", "내려놓입니다"];
+  function archaicWord(w) {
+    if (!w) return w;
+    if (/아닙니다$/.test(w)) return w.slice(0, -4) + "아니로다";
+    for (var vi = 0; vi < ARCHAIC_IDA_VERBS.length; vi++) {
+      var vw = ARCHAIC_IDA_VERBS[vi];
+      if (w.length >= vw.length && w.slice(w.length - vw.length) === vw) return w.slice(0, -3) + "이느니라";
+    }
+    if (/입니다$/.test(w) && w.length > 3) return w.slice(0, -3) + "이로다";
+    if (/습니다$/.test(w) && w.length > 3) return w.slice(0, -3) + "느니라";
+    if (/니다$/.test(w) && w.length > 2) {
+      var base = w.slice(0, -2);
+      var k = base.charAt(base.length - 1);
+      if (isHangulChar(k) && ((k.charCodeAt(0) - H0) % 28) === T_BIEUP) {
+        var stem = base.slice(0, -1) + String.fromCharCode(k.charCodeAt(0) - T_BIEUP);
+        if (stem.charAt(stem.length - 1) === "하") return stem.slice(0, -1) + "하노라";
+        return stem + "느니라";
+      }
+      return w;
+    }
+    if (/습니까$/.test(w)) return w.slice(0, -3) + "느냐";
+    if (/니까$/.test(w) && w.length > 2) {
+      var bk = w.slice(0, -2), kk = bk.charAt(bk.length - 1);
+      if (isHangulChar(kk) && ((kk.charCodeAt(0) - H0) % 28) === T_BIEUP) {
+        return bk.slice(0, -1) + String.fromCharCode(kk.charCodeAt(0) - T_BIEUP) + "느냐";
+      }
+      return w;
+    }
+    if (/십시오$/.test(w) && w.length > 3) {
+      var s1 = w.slice(0, -3);
+      return s1.slice(-1) === "하" ? s1.slice(0, -1) + "하라" : s1 + "라";
+    }
+    if (/세요$/.test(w) && w.length > 2) {
+      var s2 = w.slice(0, -2);
+      return s2.slice(-1) === "하" ? s2.slice(0, -1) + "하라" : s2 + "라";
+    }
+    if (/나요$/.test(w) && w.length > 2) return w.slice(0, -2) + "느냐";
+    if (/인가요$/.test(w) && w.length > 3) return w.slice(0, -2) + "가";
+    if (/까요$/.test(w) && w.length > 2) return w.slice(0, -1);
+    if (/가요$/.test(w) && w.length > 2) return w.slice(0, -1);
+    if (/해요$/.test(w) && w.length > 2) return w.slice(0, -2) + "하노라";
+    if (/이에요$/.test(w) && w.length > 3) return w.slice(0, -3) + "이로다";
+    if (/예요$/.test(w) && w.length > 2) return w.slice(0, -2) + "이라네";
+    if (/는군요$/.test(w)) return w.slice(0, -3) + "는구나";
+    if (/군요$/.test(w)) return w.slice(0, -2) + "구나";
+    if (/지요$/.test(w) && w.length > 2) return w.slice(0, -1);
+    if (/네요$/.test(w) && w.length > 2) return w.slice(0, -2) + "도다";
+    if (/아요$/.test(w) && w.length > 2) return w.slice(0, -2) + "도다";
+    if (/어요$/.test(w) && w.length > 2) return w.slice(0, -2) + "도다";
+    if (/요$/.test(w) && w.length > 1) return w.slice(0, -1) + "라";
+    if (/읍시다$/.test(w) && w.length > 3) return w.slice(0, -3) + "자";
+    if (/십시다$/.test(w) && w.length > 3) return w.slice(0, -2) + "라";
+    return w;
+  }
+  function toArchaic(text) {
+    if (!text) return text;
+    return String(text).replace(/([^.?!\n]+)([.?!]+|\n|$)/g, function (whole, seg, punc) {
+      var lead = /^\s*/.exec(seg)[0], tail = /\s*$/.exec(seg)[0];
+      var core = seg.slice(lead.length, seg.length - tail.length);
+      if (core) {
+        var words = core.split(" ");
+        var lastW = words[words.length - 1];
+        var conv = archaicWord(lastW);
+        if (conv !== lastW) { words[words.length - 1] = conv; core = words.join(" "); }
       }
       return lead + core + tail + (punc || "");
     });
@@ -424,10 +510,6 @@
       if (!LIFE[cards[i].name]) return null;
       items.push({ name: cards[i].name, rev: !!cards[i].reversed, d: cd, i: i });
     }
-    var GOV = data.assembly.length_governor || {};
-    var win = GOV.seven_story_window || [1000, 1100];
-    var hard = GOV.seven_story_hard || [900, 1200];
-
     var cl = classify(items);
     var met = cl.met, g = cl.g, rel = cl.relation, pattern = cl.pattern;
     var P = patternData(ST.patterns, pattern, cl.surge);
@@ -560,12 +642,14 @@
       var t = emit(seqs[q]);
       if (t) blocks.push(t);
     }
+    /* v7: 최종 조립 단계에서 문어체 → 고어체 변환기를 한 번 적용 (한 줄 답 + 본문 4문단 전체) */
+    var leadLineArchaic = toArchaic(leadLine);
+    blocks[0] = leadLineArchaic;
+    for (var q2 = 1; q2 < blocks.length; q2++) blocks[q2] = toArchaic(blocks[q2]);
     var text = blocks.join("\n\n");
     var html = toHtml(text);
     var plen = plainLength(text);
     var coreParaLengths = blocks.map(function (x) { return plainLength(x); });
-    var windowHit = plen >= win[0] && plen <= win[1];
-    var hardOk = plen <= hard[1];
 
     /* ---------- 카드별 키워드 (카드 표시·접기 전용 · 본문 비노출) ---------- */
     var cardKeywords = [];
@@ -595,14 +679,14 @@
     var sig = pairOf(data, X.name, Y.name);
 
     return {
-      kind: "seven_story_v6",
+      kind: "seven_story_v7",
       topic: topic,
       relation: rel,
       pattern: pattern,
       surgeElement: cl.surge || null,
       signaturePair: sig ? sig.id : null,
       signaturePairNames: sig ? sig.pair.slice() : null,
-      leadLine: leadLine,
+      leadLine: leadLineArchaic,
       leadState: openState,
       conclusionForm: concl.form || "",
       conclusionLevel: concl.level || 0,
@@ -611,9 +695,6 @@
       plainLength: plen,
       coreLength: plen,
       coreParaLengths: coreParaLengths,
-      windowHit: windowHit,
-      hardOk: hardOk,
-      lengthRange: { window: win.slice(), hard: hard.slice() },
       cardLines: cardLines,
       cardKeywords: cardKeywords,
       highlightKeywords: hk,
@@ -666,6 +747,7 @@
     toHtml: toHtml,
     plainLength: plainLength,
     toPolite: toPolite,
+    toArchaic: toArchaic,
     keywordFor: keywordFor,
     _tokens: { fillTpl: fillTpl, josaFor: josaFor, lifeFor: lifeFor, keywordFor: keywordFor },
     topics: function (data) {
