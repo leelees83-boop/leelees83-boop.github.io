@@ -31,8 +31,8 @@ html:not(.sp-skip):not(.sp-done){background:#000}html.sp-done #hbSplash,html.sp-
   --sans:"Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;background:#07051a}html.rd-go body::after{content:"";position:fixed;inset:0;z-index:79;background:radial-gradient(120% 90% at 50% 60%,#2b1d52 0%,#140e26 55%,#07050d 100%);pointer-events:none}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{scroll-behavior:smooth;background:#090616}html.rd-go body::after{content:"";position:fixed;inset:0;z-index:79;background:radial-gradient(120% 90% at 50% 60%,#2b1d52 0%,#140e26 55%,#07050d 100%);pointer-events:none}
+body{margin:0;background:#090616;color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -402,7 +402,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  .post .rv-key{font-size:clamp(17px,4.6vw,22px);bottom:5%}
 }
 /* 통합 리딩 전체화면: 카드 없이 글만, 큰 글씨 */
-.int-full{position:fixed;inset:0;z-index:260;isolation:isolate;will-change:opacity;contain:paint;transform:translateZ(0);backface-visibility:hidden;background:rgba(8,6,18,.9);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;opacity:0;pointer-events:none;transition:opacity .28s ease}
+.int-full{position:fixed;inset:0;z-index:260;isolation:isolate;will-change:opacity;contain:paint;transform:translateZ(0);backface-visibility:hidden;background:#090616;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;opacity:0;pointer-events:none;transition:opacity .28s ease}
 .int-full.on{opacity:1;pointer-events:auto}.int-full .if-in{transform:translateY(16px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}.int-full.on .if-in{transform:none}
 .ritual.int-on .post .sym,.ritual.int-on .post .sns{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.int-m .bgm{opacity:0;pointer-events:none;transition:opacity .2s}
@@ -484,7 +484,7 @@ html.split-m .bgm{width:min(calc(var(--sc,44px) - 8px),40px);height:56px;border-
 .d-steps{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;gap:8px}
 .d-steps i{width:22px;height:3px;border-radius:3px;background:rgba(255,255,255,.2);transition:background .3s,width .3s}
 .d-steps i.on{background:var(--gold2);width:34px}
-.d-flash{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 58%,#fff 0,#fff3cf 18%,rgba(243,220,154,.55) 38%,rgba(120,90,200,0) 70%);opacity:0}
+.d-flash{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 58%,#f3dc9a 0,rgba(243,220,154,.8) 22%,rgba(200,170,255,.25) 45%,rgba(120,90,200,0) 70%);opacity:0}
 .d-skip{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));z-index:5;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font:inherit;font-size:13px}
 .dive .credit{z-index:5}
 .gfr{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:460px;margin:16px auto 0}
@@ -493,7 +493,7 @@ html.split-m .bgm{width:min(calc(var(--sc,44px) - 8px),40px);height:56px;border-
 .gfr input::placeholder{color:rgba(255,255,255,.5)}
 .gate .scroll-cue b{display:block;font-size:11px;font-weight:600;letter-spacing:.02em;margin-bottom:6px;color:rgba(255,255,255,.75)}
 body.lock{overflow:hidden}
-.ritual{position:fixed;inset:0;z-index:80;background:radial-gradient(120% 90% at 50% 60%,#2b1d52 0%,#140e26 55%,#07050d 100%);color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.ritual{position:fixed;inset:0;z-index:80;background:#090616;color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .ritual[hidden]{display:none}
 .ritual canvas{position:absolute;inset:0;width:100%;height:100%}
 .nebula{position:absolute;inset:-20%;background:radial-gradient(40% 30% at 30% 30%,rgba(155,107,255,.22),transparent 70%),radial-gradient(35% 28% at 72% 62%,rgba(217,182,92,.16),transparent 70%),radial-gradient(30% 25% at 50% 85%,rgba(255,90,160,.12),transparent 70%);animation:neb 16s ease-in-out infinite alternate;pointer-events:none}
@@ -550,9 +550,9 @@ body.lock{overflow:hidden}
 .r-pk button.on{background:var(--gold2);color:#1a1236}
 .r-dk{position:absolute;right:var(--pad);top:64px;z-index:5}.r-dk button{height:26px;font-size:11px}
 .r-glow{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle,rgba(255,246,216,.85),rgba(243,220,154,.32) 28%,rgba(155,107,255,.16) 52%,transparent 70%);opacity:0;pointer-events:none}
-.flash{position:absolute;inset:0;z-index:7;pointer-events:none;will-change:opacity;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#fff 0,rgba(255,246,216,.9) 12%,rgba(243,220,154,.3) 35%,transparent 60%);opacity:0}
+.flash{position:absolute;inset:0;z-index:7;pointer-events:none;will-change:opacity;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#f3dc9a 0,rgba(243,220,154,.75) 14%,rgba(243,220,154,.25) 35%,transparent 60%);opacity:0}
 .flash.go{animation:flash .9s ease-out}
-@keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+@keyframes flash{0%{opacity:0}12%{opacity:.35}100%{opacity:0}}
 .burst{position:fixed;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;z-index:7;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(243,220,154,.1) 0 3deg,transparent 3deg 15deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);opacity:0;transition:opacity .6s}
 .burst.on{opacity:1;animation:rays 24s linear infinite}
 @keyframes rays{to{transform:rotate(360deg)}}
@@ -786,6 +786,22 @@ body.lock{overflow:hidden}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
+<style>/* 12-28 님 지시서 "뽑기 연출 중 깜박임을 구조적으로 불가능하게": 
+ 1) 바닥은 불투명 밤색 하나(#090616) 2) 우주 배경은 뽑기 화면 맨 뒤에 한 장, 끝까지 안 바꿈 3) 흰 섬광 없음, 빛은 달빛·금빛 0.35 이하 4) 앞면 그림은 미리 풀어 둔 뒤 뒤집기 */
+.ritual::before{content:"";position:absolute;inset:-12%;z-index:0;pointer-events:none;
+ background:radial-gradient(42vmax 30vmax at 22% 30%,rgba(122,84,230,.38),transparent 70%),radial-gradient(48vmax 34vmax at 80% 68%,rgba(46,98,210,.30),transparent 70%),radial-gradient(36vmax 26vmax at 62% 18%,rgba(214,92,190,.20),transparent 70%),radial-gradient(70vmax 60vmax at 50% 50%,#1a1238 0%,#0c0820 55%,#090616 100%);
+ animation:spaceDrift 70s ease-in-out infinite alternate}
+.ritual::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+ background:radial-gradient(34vmin 26vmin at 50% 12%,rgba(243,210,122,.9),transparent 70%)}
+.ritual[data-scene="start"]::after{opacity:.2}
+.ritual[data-scene="finale"]::after{opacity:.35;background:radial-gradient(circle at 50% 44%,transparent 0 calc(min(30vh,40vw) - 3px),rgba(243,210,122,.9) calc(min(30vh,40vw) - 1px),rgba(243,210,122,.2) calc(min(30vh,40vw) + 10px),transparent calc(min(30vh,40vw) + 34px)),radial-gradient(circle at 50% 44%,rgba(243,220,154,.5),transparent min(44vh,60vw))}
+.ritual .rbg{display:none!important}
+.dive{background:#090616;opacity:1!important;transition:opacity .45s ease!important}
+.dive.out{opacity:0!important}
+.dive>*{transition:opacity .5s ease}.dive:not(.on)>*:not(.d-skip){opacity:0}
+.dive .photo.spacebg{opacity:1}
+@media (prefers-reduced-motion:reduce){.ritual::before{animation:none}}
+</style>
 </head>
 <body>
 <div id="hbSplash" aria-hidden="true"><video id="hbSpV" src="/hanbam-tarot/assets/brand/hisscat.mp4" poster="/hanbam-tarot/assets/brand/hisscat-poster.webp" width="640" height="402" muted autoplay playsinline preload="auto" disablepictureinpicture></video><i></i></div>
@@ -874,6 +890,7 @@ body.lock{overflow:hidden}
 
 <script src="/hanbam-tarot/content.js?v=9" defer></script><script src="/hanbam-tarot/store.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dalcore.js?v=5" defer></script><script src="/hanbam-tarot/dal.js?v=8" defer></script><script src="/hanbam-tarot/auth.js?v=9" defer></script>
 <script src="/hanbam-tarot/decks.js?v=3"></script>
+<script>/* 12-28 히스캣 첫 로딩 동안 뽑기 장면 그림 미리 받기: 장착 덱 뒷면 3종 + 달 시계 원판 */(function(){try{var D=window.HB_DECKS,c=D&&D.by[D.current()],d=c?c.dir:"/hanbam-tarot/assets/packs/dalbit/",L=[d+"back-ring.webp",d+"back.webp",d+"t/back.webp","/hanbam-tarot/assets/clock/stage1.webp?v=2","/hanbam-tarot/assets/clock/stage2.webp?v=2","/hanbam-tarot/assets/clock/stage3.webp?v=2","/hanbam-tarot/assets/clock/stage4.webp?v=2"];window.__hbPre=L.map(function(u){var i=new Image();i.decoding="async";i.src=u;if(i.decode)i.decode().catch(function(){});return i})}catch(_){}})()</script>
 <script src="/hanbam-tarot/tarot-v2-engine.js?v=1" defer></script>
 <script src="/hanbam-tarot/tarot-seven-engine.js?v=7" defer></script>
 <script>
@@ -1073,7 +1090,7 @@ var START="",FINALE=""; /* 12-28: 사진 배경 없앰, 코드로 그린 우주 
 var SKY=[1,2,3,4].map(function(n){return "/hanbam-tarot/assets/skyhd/sky"+n+".webp"}),TRAIL=["/hanbam-tarot/assets/skyhd/trail1.webp","/hanbam-tarot/assets/skyhd/trail2.webp"],bgA=0,bgB=1,bgL=0;
 function pickSky(not){var i;do{i=Math.random()*SKY.length|0}while(i===not);return i}
 var preS=false;function preSky(){bgA=pickSky(-1);bgB=pickSky(bgA);preS=true;}
-function setBg(url,cls){var L=rit.querySelectorAll(".rbg"),nx=L[bgL^1],cur=L[bgL];nx.className="photo rbg space"+(cls?" "+cls:"");nx.style.backgroundImage="";void nx.offsetWidth;nx.classList.add("on");cur.classList.remove("on");bgL^=1}
+function setBg(url,cls){rit.dataset.scene=cls||"" /* 12-28: 배경은 그대로, 장면 표시만 */}
 var PACK=(location.search.match(/[?&]pack=(classic|fancy)/)||[])[1]||"fancy"; /* 카드팩: 1 클래식 / 2 화려(기본) */ /* 역방향 옵션: 기본 꺼짐 (정방향만). ?rev=1 로만 켬 */
 var friend="",els=[],deck=[],G={},sel=-1,hov=-1,phase="idle",topic="today",ritSky=Sky(R$("rsky"),2600,true),runId=0,drag=false,liftOn=false;
 var X=new Float32Array(N),Y=new Float32Array(N),A=new Float32Array(N),S=new Float32Array(N).fill(1),O=new Float32Array(N).fill(1),lift=new Float32Array(N),ltg=new Float32Array(N);
@@ -1146,7 +1163,7 @@ function nang(a){a%=360;if(a>180)a-=360;if(a<-180)a+=360;return a}
 function put(i){var t="translate3d("+(X[i]-G.cw/2).toFixed(1)+"px,"+(Y[i]-G.ch/2).toFixed(1)+"px,0) rotate("+A[i].toFixed(2)+"deg)";if(S[i]!==1)t+=" scale("+S[i].toFixed(3)+")";if(lift[i])t+=" translateY("+(-lift[i]).toFixed(1)+"px)";if(R2[i])t+=" rotate("+R2[i].toFixed(2)+"deg)";els[i].style.transform=t;els[i].style.opacity=O[i]<1?O[i].toFixed(2):""}
 function tween(ms,fn,done){var id=runId,t0=performance.now();if(still)ms=1;(function f(now){if(id!==runId)return;var t=Math.min(1,(now-t0)/ms);fn(t);if(t<1)requestAnimationFrame(f);else if(done)done()})(t0)}
 function later(fn,ms){var id=runId;setTimeout(function(){if(id===runId)fn()},still?1:ms)}
-function flashAt(x,y){flash.style.setProperty("--fx",x+"px");flash.style.setProperty("--fy",y+"px");if(still)return;flash.animate([{opacity:0},{opacity:.55,offset:.22},{opacity:0}],{duration:1000,easing:"cubic-bezier(.3,.6,.3,1)"})}
+function flashAt(x,y){flash.style.setProperty("--fx",x+"px");flash.style.setProperty("--fy",y+"px");if(still)return;flash.animate([{opacity:0},{opacity:.35,offset:.22},{opacity:0}],{duration:1000,easing:"cubic-bezier(.3,.6,.3,1)"})}
 function shock(x,y,n){if(still)return;for(var k=0;k<(n||1);k++)(function(dl){var sk=document.createElement("i");sk.className="shock";rit.appendChild(sk);sk.animate([{transform:"translate("+x+"px,"+y+"px) scale(.4)",opacity:1},{transform:"translate("+x+"px,"+y+"px) scale("+(Math.max(innerWidth,innerHeight)/40)+")",opacity:0}],{duration:900,delay:dl,easing:"cubic-bezier(.1,.6,.2,1)",fill:"forwards"}).onfinish=function(){sk.remove()}})(k*140)}
 /* 1) 우주에 흩어진 78장이 한 점으로 모임 */
 function intro(){clearPlanet();phase="intro";ring.classList.add("anim","lay");ritSky.hold(true);seal.classList.toggle("cl",PACK==="classic");seal.innerHTML=PACK!=="classic"?"<b>TAROT</b><i>78</i>":"<b>TAROT</b><i>· 78</i>";if(CLOCK_IMG)hub.innerHTML=moonMovement();var gi=hub.querySelector("img");if(gi&&gi.decode)gi.decode().catch(function(){});ring.style.transform="";hub.classList.remove("on","used","grab");grip.classList.remove("on","used");rot=0;guide.classList.add("off");hov=-1;sel=-1;drag=false;grab=-1;lift.fill(0);ltg.fill(0);lv.fill(0);R2.fill(0);els.forEach(function(x){x.style.removeProperty("--g")});
@@ -1281,7 +1298,7 @@ function majorFx(W,ty,bh,c){if(still)return;var cy=ty+bh/2;setTimeout(function()
  var bn=document.createElement("div");bn.className="mj-banner";bn.innerHTML="<small>MAJOR ARCANA · 메이저 카드</small><b>"+esc(c.n||"")+"</b>";rit.appendChild(bn);void bn.offsetWidth;bn.classList.add("on");setTimeout(function(){bn.remove()},2400)}
 function drop(i){phase="reveal";var PKS=(needN()>1&&picks.length===needN())?picks.slice():null;
  var el=els[i],r2=el.getBoundingClientRect(),idx=PKS?PKS[0]:/[?&]major=1/.test(location.search)?deck[i]%22:deck[i],MJ=idx<22,XB=MJ&&!still?700:0,isRev=REV&&Math.random()<.3,c=CARDS[idx]||{n:"카드 "+idx,e:"",a:"",r:"",d:"",dr:""};
- var paidR=RD&&RD.type===topic&&!friend?RD:null,dres=null,spread=[];curSeen=false;
+ var paidR=RD&&RD.type===topic&&!friend?RD:null,dres=null,spread=[];curSeen=false;try{loadImg(FRONT(idx)).then(function(im){return im.decode&&im.decode()}).catch(function(){})}catch(_){} /* 12-28: 뒤집기 전 앞면 그림 미리 풀어 둠 */
  if(!friend&&window.TarotStore)try{curSeen=TarotStore.all().some(function(r){return r&&r.card===idx});TarotStore.add(topic,idx,isRev,!!paidR)}catch(_){}
  if(friend&&window.DalStore)try{DalStore.friendUse();frLeft()}catch(_){}
  if(!friend&&window.DalStore)try{if(paidR)spread=PKS?SPREAD[paidR.type].map(function(p,k){return {p:p,c:PKS[k],rev:false}}):spreadFor(paidR.type,idx);dres=DalStore.record(idx,paidR?paidR.type:"today",paidR,spread.map(function(x){return x.c}))}catch(_){}
@@ -1587,7 +1604,7 @@ function dive(tp,fr){if(diving)return;if(!rit.hidden)return;if(!fr&&!(RD&&RD.typ
  diving=true;dArg=[tp,fr];var g=document.querySelector(".gate");if(scrollY<g.offsetHeight)scrollTo(0,g.offsetHeight);
  document.body.classList.add("lock");dv.hidden=false;loadPhoto(dPh);gateSky.stop();dSize();
  dPaths.forEach(function(p){p.style.strokeDashoffset=1000});dL.style.transform="";dL.style.opacity=1;dFl.style.opacity=0;dCap.className="d-cap";dCapI=-1;for(var i=0;i<dSt.length;i++)dSt[i].className="";
- dv._c=caps(fr);diveLen();void dv.offsetWidth;dv.classList.add("on");setTimeout(function(){document.documentElement.classList.remove("rd-go")},1100);dT0=performance.now()-(dv._seen?dDur*.75:0);dLast=performance.now();requestAnimationFrame(dFrame)}
+ dv._c=caps(fr);diveLen();dv.classList.remove("out");void dv.offsetWidth;dv.classList.add("on");setTimeout(function(){document.documentElement.classList.remove("rd-go")},1100);dT0=performance.now()-(dv._seen?dDur*.75:0);dLast=performance.now();requestAnimationFrame(dFrame)}
 function dFrame(now){if(!diving)return;var t=cl((now-dT0)/dDur),dt=Math.max(0,Math.min(50,now-dLast))/1000;dLast=now;
  /* 1) 선 세 줄이 차례로 그려짐 */
  for(var i=0;i<3;i++)dPaths[i].style.strokeDashoffset=1000*(1-ez((t-.03-i*.07)/.3));
@@ -1607,8 +1624,8 @@ function dFrame(now){if(!diving)return;var t=cl((now-dT0)/dDur),dt=Math.max(0,Ma
  var ci=t<.05?-1:t<.27?0:t<.48?1:t<.68?2:t<.88?3:-2;
  if(ci!==dCapI){dCapI=ci;dCap.classList.remove("in");if(ci>=0)(function(c){setTimeout(function(){if(dCapI!==ci)return;dCap.innerHTML=c[0]+(c[1]?"<small>"+c[1]+"</small>":"");dCap.classList.add("in")},ci===0?0:220)})(dv._c[ci]);for(var q=0;q<dSt.length;q++)dSt[q].className=q<=ci||ci===-2?"on":""}
  /* 4) 빛이 터지면서 카드 원으로 */
- dFl.style.opacity=cl((t-.86)/.12);
- if(t>=1){diving=false;open(dArg[0],dArg[1]);setTimeout(function(){dv.classList.remove("on");setTimeout(function(){dv.hidden=true},460)},120);return}
+ dFl.style.opacity=(cl((t-.86)/.12)*.35).toFixed(3);
+ if(t>=1){diving=false;open(dArg[0],dArg[1]);setTimeout(function(){dv.classList.add("out");setTimeout(function(){dv.hidden=true;dv.classList.remove("on","out")},460)},120);return}
  requestAnimationFrame(dFrame)}
 R$("dSkip").onclick=function(){dT0=performance.now()-dDur*.9};
 /* 12-28 님 "내려가는연출 하루한번만" → "그렇게 넣어": 아래로 내려가는 연출은 그날(한국 시간 자정 기준) 첫 뽑기만 길게(4.8초), 두 번째부터는 1.2초로 짧게 */

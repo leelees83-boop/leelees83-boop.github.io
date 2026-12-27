@@ -316,3 +316,4 @@ h2.ch{margin-top:6px}
 .xcard.new h2{margin:0}
 .tiers{margin:0 0 16px}.grid{margin-bottom:16px}
 @media(min-width:1100px){.xcard{padding:22px 22px 18px}}
+body[data-pg="reading"]{background:#090616}
