@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<style>
+.mo{animation:fill 1.2s .1s cubic-bezier(.4,0,.2,1) both}
+.sh{animation:wax 1.2s .1s cubic-bezier(.4,0,.2,1) both}
+.tl{transform-origin:122px 160px;animation:sway 1.6s ease-in-out infinite alternate}
+.ey{transform-origin:100px 97px;animation:blink 3.2s 1.1s infinite}
+.gl{animation:glow 2.4s ease-in-out infinite alternate}
+.st{animation:tw 1.8s ease-in-out infinite alternate}
+@keyframes wax{from{transform:translateX(0)}to{transform:translateX(-120px)}}
+@keyframes fill{from{opacity:.75}to{opacity:1}}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes glow{from{opacity:.10}to{opacity:.22}}
+@keyframes tw{from{opacity:.2}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.sh{transform:translateX(-120px)}}
+</style>
+<defs>
+<radialGradient id="g" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#fff6d6"/><stop offset=".65" stop-color="#f3dc9a"/><stop offset="1" stop-color="#cfa955"/></radialGradient>
+<mask id="m"><rect width="200" height="200" fill="#fff"/><circle class="sh" cx="80" cy="84" r="58" fill="#000"/></mask>
+</defs>
+<circle class="gl" cx="100" cy="88" r="80" fill="#f3dc9a"/>
+<g mask="url(#m)"><circle class="mo" cx="100" cy="88" r="60" fill="url(#g)"/></g>
+<g fill="#f3dc9a"><circle class="st" cx="34" cy="40" r="1.6"/><circle class="st" cx="168" cy="30" r="1.2" style="animation-delay:.6s"/><circle class="st" cx="176" cy="120" r="1.4" style="animation-delay:1.1s"/><circle class="st" cx="22" cy="132" r="1.1" style="animation-delay:.3s"/></g>
+<g fill="#0a0718">
+<path class="tl" d="M122 160c18 4 34-4 34-19 0-9-6-14-12-12" fill="none" stroke="#0a0718" stroke-width="8" stroke-linecap="round"/>
+<path d="M100 79c-6 0-11 2-14 5l-12-13 1 22c-3 5-4 10-3 15 1 7 5 12 10 15-12 7-19 22-18 43h72c1-21-6-36-18-43 5-3 9-8 10-15 1-5 0-10-3-15l1-22-12 13c-3-3-8-5-14-5z"/>
+<rect x="62" y="164" width="76" height="5" rx="2.5"/>
+</g>
+<g class="ey" fill="#f3dc9a"><ellipse cx="92" cy="97" rx="3" ry="4.2"/><ellipse cx="108" cy="97" rx="3" ry="4.2"/></g>
+<path d="M97 105l3 2.4 3-2.4" fill="none" stroke="#f3dc9a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+</svg>
