@@ -176,3 +176,20 @@ h2.ch{margin-top:6px}
   .cgrid{gap:22px 20px}
 }
 @media(min-width:1500px){main{zoom:1.34}}
+/* 2026-12-27 카드 장착 (마이): 덱 뒷면 그림 + 랜덤·로테이션 카드. 그림 자리 크기를 먼저 잡아 둬서 안 밀림 */
+.eqg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 10px;margin:10px 0 20px}
+@media(min-width:620px){.eqg{grid-template-columns:repeat(8,1fr)}}
+.eqc{position:relative;display:block;border:0;background:none;padding:0;margin:0;cursor:pointer;text-align:center;font:inherit;color:inherit}
+.eqc .ph{position:relative;display:block;aspect-ratio:2/3;border-radius:9px;overflow:hidden;background:#1a1236;box-shadow:0 0 0 1px rgba(26,18,54,.18),0 6px 14px rgba(22,18,31,.22);transition:transform .15s ease,box-shadow .15s ease}
+.eqc .ph>img{width:100%;height:100%;object-fit:cover;display:block}
+.eqc small{display:block;margin-top:6px;font-size:12px;font-weight:800;letter-spacing:-.03em;line-height:1.25;word-break:keep-all}
+.eqc.on .ph{box-shadow:0 0 0 3px #e2bd62,0 10px 20px rgba(226,189,98,.4);transform:translateY(-3px)}
+.eqc.nx .ph{box-shadow:0 0 0 2px rgba(226,189,98,.7),0 6px 14px rgba(22,18,31,.22)}
+.eqc em{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:2;background:#1a1236;color:#f3dc9a;font-style:normal;font-size:10.5px;font-weight:800;line-height:1;border-radius:999px;padding:4px 8px;white-space:nowrap}
+.eqc em.new{background:#fff;color:#1a1236;box-shadow:0 0 0 1px rgba(26,18,54,.2)}
+.eqc .ph.mix{background:radial-gradient(90% 70% at 50% 40%,#2e2160,#0d0920)}
+.eqc .mix img{position:absolute;left:21%;top:12%;width:58%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px rgba(243,220,154,.5),0 4px 10px rgba(0,0,0,.5);transform:rotate(var(--r,0deg));transform-origin:50% 90%}
+.eqc .mix i{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:30%;aspect-ratio:1;border-radius:50%;background:#f3dc9a;color:#1a1236;display:grid;place-items:center;box-shadow:0 0 0 2px #0d0920}
+.eqc .mix i svg{width:62%;height:62%}
+@media(hover:hover){.eqc:hover .ph{transform:translateY(-3px)}}
+.eqc:focus-visible{outline:none}.eqc:focus-visible .ph{outline:3px solid #8a6fd1;outline-offset:3px}

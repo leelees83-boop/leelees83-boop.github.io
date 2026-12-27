@@ -139,6 +139,18 @@
   /* 2026-12-26 대표님이 드라이브에 올린 메뉴 카드 그림(한밤타로 메뉴 카드 3종 WebP): 글씨가 그림에 들어 있어서 그림만 보여 줌.
      스타일 3종: moonlib(01 달빛서재)·dawn(02 새벽편지)·garden(03 꿈의정원). 바꾸려면 MSTYLE만 바꾸면 됨. */
   var MSTYLE = "moonlib", MIMG = { diary: "diary", cards: "cards", guide: "guide" };
+  /* 2026-12-27 님 "카드장착은 내메뉴에서 선택한거 랜덤 /로테이션": 카드 장착 — 덱 뒷면 그림을 눌러 고르고, 랜덤·로테이션 카드도 함께. 장착한 카드는 위쪽 달 옆에 뒤집히며 보임 */
+  function eqHTML() {
+    if (!window.HB_DECKS) return "";
+    var D = HB_DECKS, m = D.mode(), cur = D.current(), L = D.list;
+    var fan = function (ids) { return ids.map(function (id, i) { return '<img src="' + D.by[id].dir + 't/back.webp" alt="" width="320" height="480" decoding="async" style="--r:' + (i - 1) * 14 + 'deg">'; }).join(""); };
+    var ico = { random: '<path d="M4 7h3.5c2 0 3 1 4.5 3.5S14.5 17 16.5 17H20M4 17h3.5c1.2 0 2-.4 2.8-1.2M14.2 8.2C15 7.4 15.8 7 17 7h3M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/>', rotate: '<path d="M19 12a7 7 0 1 1-2-4.9M19 4v4h-4"/>' };
+    var opt = function (k, name) { var on = m === k; return '<button type="button" class="eqc' + (on ? " on" : "") + '" data-eqm="' + k + '" aria-pressed="' + on + '" aria-label="' + name + ' 장착"><span class="ph mix">' + fan([L[1 % L.length].id, L[0].id, L[2 % L.length].id]) + '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ico[k] + '</svg></i></span><small>' + name + '</small>' + (on ? "<em>장착</em>" : "") + '</button>'; };
+    return '<h2 class="ch" id="equip">카드 장착</h2><div class="eqg">' + L.map(function (d) {
+      var on = m === "pick" && cur === d.id, nx = m !== "pick" && cur === d.id;
+      return '<button type="button" class="eqc' + (on ? " on" : nx ? " nx" : "") + '" data-eq="' + d.id + '" aria-pressed="' + on + '" aria-label="' + esc(d.name) + ' 장착"><span class="ph"><img src="' + d.dir + 't/back.webp" alt="" width="320" height="480" decoding="async"></span><small>' + esc(d.name) + '</small>' + (on ? "<em>장착</em>" : nx ? "<em>다음</em>" : d.isNew ? '<em class="new">NEW</em>' : "") + '</button>';
+    }).join("") + opt("random", "랜덤") + opt("rotate", "로테이션") + '</div>';
+  }
   function ct(o) { /* o: {k, href | read, sit, badge, dim, aria} */
     var m = MC[o.k] || [o.en || "", o.ko || "", "", "gen"], p = PAL[m[3]] || PAL.gen;
     if (MIMG[o.k]) {
@@ -228,6 +240,7 @@
         '<div class="msteps">' + MOON.steps.map(function (s, i) { return '<div class="' + (i <= ms.idx ? "on" : "") + '">' + moonSvg(FR[i], MCOL[cyc], 26) + '<b>' + s[0] + '</b><small>' + s[1] + '칸</small></div>'; }).join("") + '</div>' +
         '<p class="mnote" style="margin-top:8px">보름달(180칸)이 뜨면 고민 노트를 간직할 수 있어. 다음 달은 ' + MOON.colors.join(" → ") + ' 순서로 다시 차올라.</p></div>';
       var myTop = '<a class="btn big" href="#shop">' + moonSvg(1, MCOL[2], 22) + ' 달 채우기</a>' +
+        eqHTML() +
         cgrid([{ href: "/hanbam-tarot/calendar.html", k: "diary", aria: "내 기록" }, { href: "/hanbam-tarot/cards.html", k: "cards", aria: "카드 78장" }, { href: "/hanbam-tarot/guide.html", k: "guide", aria: "이용 가이드" }]) +
         '<h2 class="ch">덱 구경하기</h2>' + cgrid(window.HB_DECKS ? HB_DECKS.list.map(function (d) { return { href: "/hanbam-tarot/deck-" + d.id + ".html", k: "d_" + d.id, aria: "덱 보기 · " + d.name, badge: d.isNew ? "NEW" : "", en: "New Deck", ko: d.name, img: MC["d_" + d.id] ? "" : d.dir + "back.webp" }; }) : []); /* 12-26 님: 클래식(기본) 덱 삭제, 그 자리에 보라실버 광택 */
       return head("MY", "나의 밤") + myTop + adminCard() + top + moonCard + inviteCard() +
@@ -378,6 +391,8 @@
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest("button,a"); if (!t) return;
+    if (t.dataset.eq && window.HB_DECKS) { HB_DECKS.choose(t.dataset.eq); render(); toast((HB_DECKS.by[t.dataset.eq] || {}).name + " 장착했어"); return; }
+    if (t.dataset.eqm && window.HB_DECKS) { HB_DECKS.setMode(t.dataset.eqm); render(); toast(t.dataset.eqm === "random" ? "랜덤 장착 · 뽑을 때마다 다른 덱" : "로테이션 장착 · 뽑을 때마다 다음 덱"); return; }
     if (t.dataset.close != null || e.target === sheet) { sheet.hidden = true; return; }
     if (t.dataset.kind) { shopKind = t.dataset.kind; render(); return; }
     if (t.dataset.buy) { buyClick(t.dataset.buy); return; }

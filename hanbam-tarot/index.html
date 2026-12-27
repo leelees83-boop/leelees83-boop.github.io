@@ -872,7 +872,7 @@ body.lock{overflow:hidden}
 <footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로<br>배경 사진: NASA/JPL-Caltech (Spitzer 우주망원경, PIA24579). NASA가 이 사이트를 보증하거나 후원하지 않아.<br>배경 음악: Scott Buckley (CC-BY 4.0) · Universfield via Pixabay · <a href="/hanbam-tarot/about.html">자세히</a></p></footer>
 
 <script src="/hanbam-tarot/content.js?v=9" defer></script><script src="/hanbam-tarot/store.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dalcore.js?v=5" defer></script><script src="/hanbam-tarot/dal.js?v=8" defer></script><script src="/hanbam-tarot/auth.js?v=9" defer></script>
-<script src="/hanbam-tarot/decks.js?v=1"></script>
+<script src="/hanbam-tarot/decks.js?v=2"></script>
 <script src="/hanbam-tarot/tarot-v2-engine.js?v=1" defer></script>
 <script src="/hanbam-tarot/tarot-seven-engine.js?v=7" defer></script>
 <script>
@@ -1180,7 +1180,7 @@ function coast(){if(spinOn)return;spinOn=true;var id=runId,last=performance.now(
  if(!settle){var a=(FR+DRAG*Math.abs(vel))*dt;if(Math.abs(vel)<=a+.35){settle=true}else vel-=Math.sign(vel)*a}
  if(settle){var tg=Math.round(rot/G.step)*G.step,df=tg-rot;vel+=df*.06*dt;vel*=Math.pow(.8,dt);if(Math.abs(df)<.03&&Math.abs(vel)<.02){rot=tg;spin();spinOn=false;return}}
  rot+=vel*dt;spin();tickCheck();requestAnimationFrame(f)})(last)}
-function open(tp,fr){document.documentElement.classList.remove("rd-go");runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textContent=friend?friend+"님을 떠올리며 뽑는 중":((TOP[topic]&&TOP[topic].name)||"오늘의 카드")+(RD&&RD.type===topic&&RD.sit?" · "+TOP[RD.sit].name:"");
+function open(tp,fr){document.documentElement.classList.remove("rd-go");runId++;try{if(window.HB_DECKS&&DECK!=="basic"&&!/[?&]deck=/.test(location.search)){DECK=HB_DECKS.current();HB_DECKS.used(DECK);var nx=HB_DECKS.by[HB_DECKS.current()];if(nx&&nx.id!==DECK)preImg([nx.dir+"back.webp"])}}catch(_){} /* 12-27 장착 방식(고른 덱·랜덤·로테이션): 뽑기 시작할 때 이번 덱을 정하고 다음 덱을 미리 정함 */topic=tp||"today";friend=fr||"";R$("rTopic").textContent=friend?friend+"님을 떠올리며 뽑는 중":((TOP[topic]&&TOP[topic].name)||"오늘의 카드")+(RD&&RD.type===topic&&RD.sit?" · "+TOP[RD.sit].name:"");
  deck=Array.from({length:N},function(_,i){return i});for(var i=N-1;i>0;i--){var j=Math.random()*(i+1)|0,t=deck[i];deck[i]=deck[j];deck[j]=t}
  els.forEach(function(x){x.style.visibility="";x.classList.remove("lift","pk");delete x.dataset.used});
  R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small>";
@@ -1672,7 +1672,7 @@ if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("
  (function f(now){var dt=now-last;last=now;T.push([now,dt]);while(T.length&&now-T[0][0]>1000)T.shift();tot++;if(dt>50)slow++;requestAnimationFrame(f)})(last);
  setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
-<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=5">
-<script src="/hanbam-tarot/tabs.js?v=7" defer></script>
+<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=6">
+<script src="/hanbam-tarot/tabs.js?v=8" defer></script>
 </body>
 </html>
