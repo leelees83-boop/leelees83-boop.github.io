@@ -168,3 +168,11 @@ h2.ch{margin-top:6px}
 
 /* 2026-12-26 깜박임: 그림이 늦게 오면 흰 칸이 번쩍이던 것 → 카드 자리에 어두운 바탕을 먼저 깔아 둠 */
 .mc img{background:#1a1236}
+/* 2026-12-27 님 "모바일 최적화, 웹은 뻥 시원하게": 넓은 화면에서만 본문 전체를 키움(글씨·카드·버튼 같은 비율). 폰은 그대로 */
+@media(min-width:1100px){
+  main,.sheet .pn{max-width:1000px}
+  main{zoom:1.22;padding-top:26px}
+  .test{font-size:14px;padding:8px 12px}
+  .cgrid{gap:22px 20px}
+}
+@media(min-width:1500px){main{zoom:1.34}}

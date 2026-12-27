@@ -64,3 +64,20 @@ html .mt b{font-family:var(--en);font-style:italic;font-weight:600;font-size:cla
 @media(min-width:620px){html .mt b{font-size:26px}}
 html .kick,html .eyebrow,html .mj-banner small,html .sns .k{font-family:var(--en);font-weight:600;font-size:14px;letter-spacing:.18em}
 html .en{font-family:var(--en);font-style:italic;font-weight:500;font-size:17px;letter-spacing:.02em}
+/* 2026-12-27 님 "우리는 모바일 최적화이고 웹으로 하면 뻥하는 시원한 글·메뉴 사이즈": 넓은 화면(1100px+)에서만 머리 메뉴·아래 정보 크게. 폰은 그대로 */
+@media(min-width:1100px){
+  .hn .in{max-width:1360px;height:80px;padding:0 28px 0 16px;gap:16px}
+  .hn-logo img{height:60px}
+  .hn-menu{gap:6px}
+  .hn-menu a{min-height:50px;padding:0 18px;font-size:19px}
+  .hn-dal{min-height:50px;padding:0 20px 0 14px;font-size:19px}
+  .hn-dal svg{width:26px;height:26px}
+  .hf{padding:34px 24px 40px;font-size:16px}
+  .hf-links a{font-size:17px;padding:0 16px}
+  .hf-c{font-size:14px}
+}
+@media(min-width:1500px){
+  .hn .in{max-width:1480px;height:88px}
+  .hn-logo img{height:66px}
+  .hn-menu a{font-size:20px;padding:0 20px}
+}
