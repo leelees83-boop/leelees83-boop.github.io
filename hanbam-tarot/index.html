@@ -1283,7 +1283,7 @@ var RV_LAY={1:[[0.0,1.0,-12],[1.22,0.45,-8],[2.44,0.12,-4],[3.66,0,0],[4.88,0.12
  5:[[0,1.9,-8],[1.17,1.1,-5],[2.4,.6,-2],[3.67,.2,0],[5.3,0,3],[6.5,1.9,6],[4.17,2.2,2]],
  n3:[[0,.25,-5],[1.3,0,0],[2.6,.25,5]]};
 function rvLayout(mapEl,po,lay,lines){if(!mapEl||!lay)return;var bd=mapEl.querySelector(".rv-bd");if(!bd)return;
- var W=mapEl.clientWidth;if(!W)return;var phone=document.documentElement.classList.contains("split-m");
+ mapEl.classList.add("lay");var W=mapEl.clientWidth;if(!W)return;var phone=document.documentElement.classList.contains("split-m");
  /* 좌우로 긴 직사각형: 높이는 폭의 72%까지(폰은 카드 밑 칸 안), 카드가 다 들어가면 그만큼만 */
  var H=Math.min(W*.72,phone&&po?Math.max(180,po.clientHeight-14):innerHeight*.72);
  var pad=10,keyH=Math.max(34,Math.min(46,H*.11)),Wb=W-pad*2,Hb=H-pad*2-keyH;
@@ -1373,7 +1373,7 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
   var seq=function(k){if(skip||boardDone)return;if(k>=cells.length){finish();return}
    if(k>0||spread[0].c!==idx)swapBig(spread[k],k>0);
    setTimeout(function(){if(skip||boardDone)return;flyTo(k,function(){landOne(k,true);setTimeout(function(){seq(k+1)},REST)})},k===0&&spread[0].c===idx?HOLD*.6:HOLD)};
-  var runBoard=function(){if(RM){finish();return}preImg(spread.map(function(x){return FRONT(x.c)}),function(){seq(0)})};
+  var runBoard=function(){if(RM){doLay();finish();return}preImg(spread.map(function(x){return FRONT(x.c)}),function(){doLay();seq(0)})};
   rvRow.addEventListener("click",function(){if(!boardDone&&!skip){skip=true;document.querySelectorAll(".fly-c").forEach(function(e){e.remove()});finish()}},true);
   /* 큰 카드 좌우로 넘기기(손가락·마우스)·화살표 키: 펼친 카드를 차례로 다시 크게 */
   var curK=function(){var r=R$("rvR"),i=-1;if(r)[].forEach.call(r.children,function(z,j){if(z.classList.contains("cur"))i=j});return i},
