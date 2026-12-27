@@ -17,6 +17,7 @@
 html.sp-done #hbSplash,html.sp-skip #hbSplash{opacity:0;visibility:hidden;pointer-events:none}html.sp-skip #hbSplash{display:none}
 @keyframes hbSpIn{to{opacity:1;transform:none}}@keyframes hbSpBar{0%,100%{transform:scaleX(.4);opacity:.3}50%{transform:scaleX(1.4);opacity:.9}}
 </style>
+<script>/* 2026-12-27 메뉴에서 리딩 카드를 누르고 오면 첫 화면(소녀 그림)이 잠깐 보였다 넘어갔음: 처음부터 어두운 밤하늘로 덮어 둠 */try{if(/[?&]reading=/.test(location.search))document.documentElement.classList.add("rd-go")}catch(e){}</script>
 <script>try{if(sessionStorage.getItem("hbSp"))document.documentElement.classList.add("sp-skip");else sessionStorage.setItem("hbSp","1")}catch(e){}</script>
 <link rel="apple-touch-icon" href="/hanbam-tarot/icon-192.png">
 <meta name="theme-color" content="#0f0b1a">
@@ -30,7 +31,7 @@ html.sp-done #hbSplash,html.sp-skip #hbSplash{opacity:0;visibility:hidden;pointe
   --sans:"Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;background:#07051a}
+html{scroll-behavior:smooth;background:#07051a}html.rd-go body::after{content:"";position:fixed;inset:0;z-index:79;background:radial-gradient(120% 90% at 50% 60%,#2b1d52 0%,#140e26 55%,#07050d 100%);pointer-events:none}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
@@ -418,7 +419,7 @@ html.int-m .bgm{opacity:0;pointer-events:none;transition:opacity .2s}
 .post.split .rv-list{margin-top:4px}.post.split .rv-e{margin-top:0;margin-bottom:8px}
 /* 폰: 조작 버튼은 카드 양옆, 풀이는 카드 바로 밑 */
 .ritual.split-m .r-top{padding:8px 0 0}.ritual.split-m #rTopic{visibility:hidden}
-.ritual.split-m .r-dk{left:3px;right:auto;top:8px;flex-direction:column;padding:3px;border-radius:12px;width:min(calc(var(--sc,44px) - 6px),58px)}.ritual.split-m .r-dk em{display:none}.ritual.split-m .r-dk button{width:100%;padding:0 2px;font-size:10px;height:24px;min-height:0}
+.ritual.split-m .r-dk{left:3px;right:auto;top:8px;flex-direction:column;padding:3px;border-radius:12px;width:min(calc(var(--sc,44px) - 6px),58px)}.ritual.split-m .r-dk em{display:none}.ritual.split-m .r-dk button{width:100%;padding:0 2px;font-size:9px;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;height:24px;min-height:0}
 .ritual.split-m .r-top{padding:8px 0 0}.ritual.split-m .r-top .r-x,.ritual.split-m .r-xb{width:min(calc(var(--sc,44px) - 8px),40px);height:56px;border-radius:12px;font-size:16px}
 .ritual.split-m .r-top .r-x{margin-right:4px}
 .ritual.split-m .r-xb{left:4px;bottom:auto;top:calc(var(--ah,50vh) - 64px)}
@@ -993,7 +994,7 @@ var rit=R$("ritual"),wrap=R$("ringWrap"),ring=R$("ring3"),guide=R$("rGuide"),fla
 var CARDS=(window.SITE&&SITE.cards)||[],TOP=(window.SITE&&SITE.topics)||{};
 /* 달파편 리딩 (2026-12-25 v2): 리딩 고르기에서 달파편을 쓰고 넘어오면 ?reading=종류 로 바로 펼침 */
 [["light","마음속 물음 하나"],["basic","밤에서 새벽까지"],["deep","일곱 별의 긴 이야기"]].forEach(function(x){TOP[x[0]]=TOP[x[0]]||{name:x[1]}});
-var RD=null;(function(){var m=location.search.match(/[?&]reading=(light|basic|deep)/);if(!m)return;try{var p=JSON.parse(sessionStorage.getItem("mt.reading")||"null");if(p&&p.type===m[1]&&Date.now()-p.ts<15*60000){RD=p;var q=sessionStorage.getItem("mt.sit");if(q&&q!=="today"&&TOP[q]&&TOP[q].up)RD.sit=q}sessionStorage.removeItem("mt.sit")}catch(_){}history.replaceState(null,"",location.pathname);if(RD)setTimeout(function(){dive(RD.type,"")},700)})();
+var RD=null;(function(){var m=location.search.match(/[?&]reading=(light|basic|deep)/);if(!m)return;try{var p=JSON.parse(sessionStorage.getItem("mt.reading")||"null");if(p&&p.type===m[1]&&Date.now()-p.ts<15*60000){RD=p;var q=sessionStorage.getItem("mt.sit");if(q&&q!=="today"&&TOP[q]&&TOP[q].up)RD.sit=q}sessionStorage.removeItem("mt.sit")}catch(_){}history.replaceState(null,"",location.pathname);var rdOff=function(){document.documentElement.classList.remove("rd-go")};if(RD)setTimeout(function(){dive(RD.type,"")},350);setTimeout(rdOff,RD?4000:0)})();
 var SPREAD={basic:["지나온 밤","지금의 달","다가올 새벽"],deep:["지나온 밤","지금의 달","다가올 새벽","조언","숨은 변수","걸림돌","최종 흐름"]};
 /* 78장 풀이 (대표님 파일 2026-12-25): readings78.json, 사이트 카드 번호 순서. 뽑기 들어갈 때 미리 받아 둠 */
 /* 통합 리딩 (대표님 파일 2026-12-25): integrated78.json = 카드별 [지나온·지금·다가올] 한 줄 + 분위기 7 + 달 마무리 5 + 7장 연결 5 */
@@ -1150,7 +1151,7 @@ function coast(){if(spinOn)return;spinOn=true;var id=runId,last=performance.now(
  if(!settle){var a=(FR+DRAG*Math.abs(vel))*dt;if(Math.abs(vel)<=a+.35){settle=true}else vel-=Math.sign(vel)*a}
  if(settle){var tg=Math.round(rot/G.step)*G.step,df=tg-rot;vel+=df*.06*dt;vel*=Math.pow(.8,dt);if(Math.abs(df)<.03&&Math.abs(vel)<.02){rot=tg;spin();spinOn=false;return}}
  rot+=vel*dt;spin();tickCheck();requestAnimationFrame(f)})(last)}
-function open(tp,fr){runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textContent=friend?friend+"님을 떠올리며 뽑는 중":((TOP[topic]&&TOP[topic].name)||"오늘의 카드")+(RD&&RD.type===topic&&RD.sit?" · "+TOP[RD.sit].name:"");
+function open(tp,fr){document.documentElement.classList.remove("rd-go");runId++;topic=tp||"today";friend=fr||"";R$("rTopic").textContent=friend?friend+"님을 떠올리며 뽑는 중":((TOP[topic]&&TOP[topic].name)||"오늘의 카드")+(RD&&RD.type===topic&&RD.sit?" · "+TOP[RD.sit].name:"");
  deck=Array.from({length:N},function(_,i){return i});for(var i=N-1;i>0;i--){var j=Math.random()*(i+1)|0,t=deck[i];deck[i]=deck[j];deck[j]=t}
  els.forEach(function(x){x.style.visibility="";x.classList.remove("lift","pk");delete x.dataset.used});
  R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small>";
@@ -1541,7 +1542,7 @@ function dive(tp,fr){if(diving)return;if(!rit.hidden)return;if(!fr&&!(RD&&RD.typ
  diving=true;dArg=[tp,fr];var g=document.querySelector(".gate");if(scrollY<g.offsetHeight)scrollTo(0,g.offsetHeight);
  document.body.classList.add("lock");dv.hidden=false;loadPhoto(dPh);gateSky.stop();dSize();
  dPaths.forEach(function(p){p.style.strokeDashoffset=1000});dL.style.transform="";dL.style.opacity=1;dFl.style.opacity=0;dCap.className="d-cap";dCapI=-1;for(var i=0;i<dSt.length;i++)dSt[i].className="";
- dv._c=caps(fr);void dv.offsetWidth;dv.classList.add("on");dT0=performance.now();dLast=dT0;requestAnimationFrame(dFrame)}
+ dv._c=caps(fr);void dv.offsetWidth;dv.classList.add("on");setTimeout(function(){document.documentElement.classList.remove("rd-go")},1100);dT0=performance.now();dLast=dT0;requestAnimationFrame(dFrame)}
 function dFrame(now){if(!diving)return;var t=cl((now-dT0)/dDur),dt=Math.max(0,Math.min(50,now-dLast))/1000;dLast=now;
  /* 1) 선 세 줄이 차례로 그려짐 */
  for(var i=0;i<3;i++)dPaths[i].style.strokeDashoffset=1000*(1-ez((t-.03-i*.07)/.3));

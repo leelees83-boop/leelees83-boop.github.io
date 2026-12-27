@@ -147,7 +147,7 @@
       if (o.read) return '<button type="button" class="ct" data-read="' + o.read + '"' + (o.sit ? ' data-sit="' + o.sit + '"' : "") + pal + '>' + pin + '</button>';
       return '<a class="ct' + (o.dim ? " dim" : "") + '" href="' + o.href + '"' + pal + '>' + pin + '</a>';
     }
-    var face = m[4] ? '<img src="/hanbam-tarot/assets/menu/' + m[4] + '.webp" alt="" loading="lazy" width="240" height="360"><i class="shade"></i>' : artSvg(m[2]);
+    var face = m[4] ? '<img src="/hanbam-tarot/assets/menu/' + m[4] + '.webp" alt="" decoding="async" width="240" height="360"><i class="shade"></i>' : artSvg(m[2]);
     var inner = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc" style="--a:' + p[0] + ';--b:' + p[1] + ';--l:' + p[2] + '">' + face +
       '<span class="mt"><b lang="en">' + esc(m[0]) + '</b><small>' + esc(m[1]) + '</small></span></span>';
     var al = ' aria-label="' + esc(o.aria || m[1]) + '"';
@@ -406,6 +406,9 @@
   MTAuth.onChange(function () { refresh(); });
   addEventListener("mt:dal-sync", function () { render(); });
   addEventListener("mt:invite-bonus", function (e) { dalToast("초대 선물로 달 " + ((e.detail && e.detail.got) || 10) + "개가 들어왔어", 1); render(); });
+  /* 2026-12-27 깜박임: 로그인 모듈(파이어베이스)을 기다리는 동안 빈 흰 화면이 보였다가 카드가 확 나타났음.
+     이제 기기에 있는 정보로 바로 그리고, 로그인 확인이 끝나면 바뀐 부분만 그 자리에서 바꿈 */
+  try { render(); } catch (e) { lastKey = null; }
   MTAuth.ready.then(refresh, function () { toast("로그인 모듈을 못 불러왔어"); render(); });
   if (/[?&]login=1/.test(location.search)) MTAuth.ready.then(function () { if (!MTAuth.user()) openLogin(); });
 
