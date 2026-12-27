@@ -289,13 +289,13 @@
       var orders = MTPay.orders().slice(0, 10);
       var st = { ready: "결제 안 함", done: "완료", fail: "실패", amount_mismatch: "금액 불일치" };
       var dst = DS ? DS.state() : { cells: 0, cycle: 0 }, cells = dst.cells, ms = moonState(cells), cyc = Math.min(dst.cycle, 2);
-      var moonCard = '<div class="card mooncard"><div class="mrow">' + (dst.cycle === 0 ? '<img class="fmini" alt="" src="/hanbam-tarot/moon-life/fill/f' + ("0" + FILL_STOP[Math.max(0, Math.min(FILL_STOP.length - 1, ms.idx))]).slice(-2) + '.webp" width="46" height="69">' : moonSvg(ms.idx >= 0 ? FR[ms.idx] : 0.06, MCOL[cyc], 46)) + '<div class="mt"><b>' + (dst.cycle ? (dst.cycle + 1) + "번째 " + MOON.colors[cyc] + " · " : "") + esc(ms.name) + '</b><small>현재 ' + fc(cells) + '칸' + (ms.next ? ' / ' + esc(ms.nextName) + '까지 ' + fc(ms.next) + '칸' : '') + '</small></div></div>' +
+      var moonCard = '<div class="card mooncard"><div class="mrow">' + (dst.cycle === 0 ? '<img class="fmini" alt="" src="/hanbam-tarot/moon-life/fill/f' + ("0" + FILL_STOP[Math.max(0, Math.min(FILL_STOP.length - 1, ms.idx))]).slice(-2) + '.webp" width="46" height="69">' : moonSvg(ms.idx >= 0 ? FR[ms.idx] : 0.06, MCOL[cyc], 46)) + '<div class="mt"><b>' + (dst.cycle ? (dst.cycle + 1) + "번째 " + MOON.colors[cyc] + " · " : "") + esc(ms.name) + '</b><small>현재 ' + fc(cells) + '칸' + (ms.next ? ' / ' + esc(ms.nextName) + '까지 ' + fc(ms.next) + '칸' : '') + '</small></div><a class="pill sm" href="/hanbam-tarot/moon-lake.html">달빛 호수 보기</a></div>' +
         '<div class="gauge"><i style="width:' + ms.pct + '%"></i></div><p class="mnote">펼친 만큼 차오르고, 줄지 않아 · 보름달 다음엔 새 빛깔의 달</p>' +
         '<div class="msteps">' + MOON.steps.map(function (s, i) { return '<div class="' + (i <= ms.idx ? "on" : "") + '">' + moonSvg(FR[i], MCOL[cyc], 26) + '<b>' + s[0] + '</b><small>' + s[1] + '칸</small></div>'; }).join("") + '</div>' +
         '<p class="mnote" style="margin-top:8px">보름달(180칸)이 뜨면 고민 노트를 간직할 수 있어. 다음 달은 ' + MOON.colors.join(" → ") + ' 순서로 다시 차올라.</p></div>';
       /* 12-28 님 "마이 메뉴 책안으로 전부 이동" + "카드보디 삭제"(덱 구경하기 줄은 뺌, 덱마다 78장 보기는 덱 장에 있음): 마이 = 한밤 수집책 하나 */
       var pgT = function (t, sub) { return '<div class="pgh"><i>✦</i><b>' + t + '</b><i>✦</i></div>' + (sub ? '<p class="pgs">' + sub + '</p>' : ""); };
-      var pMoon = pgT("나의 달", fc(cells) + "칸") + '<a class="btn big" href="#shop">' + moonSvg(1, MCOL[2], 22) + ' 달 채우기</a>' + moonCard +
+      var pMoon = pgT("나의 달", fc(cells) + "칸") + moonCard +
         '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 보유</span></div><div class="stat"><b>' + freeDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 무료</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>';
       var pLog = pgT("기록", "지나온 밤 " + rs.length + "장") + cgrid([{ href: "/hanbam-tarot/calendar.html", k: "diary", aria: "내 기록" }, { href: "/hanbam-tarot/guide.html", k: "guide", aria: "이용 가이드" }]);
       var pMe = pgT("나", u ? esc(u.name || "") : "로그인 전") + top + inviteCard() +
@@ -304,7 +304,7 @@
       var pMore = pgT("더 많은 밤") + cgrid(MORE);
       var adm = adminCard();
       var book = eqHTML([["달", "#a07a1e", pMoon], ["기록", "#2c6b8e", pLog], ["나", "#8e3f5c", pMe], ["더보기", "#4a4a6a", pMore], ["관리", "#555", adm ? pgT("관리자") + adm : ""]]);
-      return head("MY", "나의 밤") + (book || ('<a class="btn big" href="#shop">' + moonSvg(1, MCOL[2], 22) + ' 달 채우기</a>' + adm + top + moonCard + inviteCard() + cgrid(MORE)));
+      return head("MY", "나의 밤") + (book || (adm + top + moonCard + inviteCard() + cgrid(MORE)));
     },
     tutorial: function () {
       return head("HOW TO", "카드와 처음 만나기", "처음이라면 이 순서로 천천히.") +

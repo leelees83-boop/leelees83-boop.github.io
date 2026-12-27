@@ -13,7 +13,7 @@
     event: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z"/>',
     my: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>'
   };
-  var T = [["home", "홈", B], ["draw", "카드 뽑기", B + "menu.html#reading"], ["event", "이벤트", B + "menu.html#event"], ["my", "마이", B + "menu.html#my"]];
+  var T = [["home", "홈", B], ["draw", "카드 뽑기", B + "menu.html#reading"], ["event", "이벤트", B + "menu.html#event"], ["moon", "달빛 호수", B + "moon-lake.html"], ["my", "마이", B + "menu.html#my"]];
 
   /* 지금 어디인지: home · draw · friend · moon · fill(달 채우기) · my */
   function where() {
