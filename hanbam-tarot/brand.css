@@ -34,12 +34,14 @@ body.lock .hn{visibility:hidden}
 }
 @media(min-width:720px) and (max-width:900px){.hn-menu a{padding:0 9px;font-size:16px}.hn-logo img{height:44px}}
 
-/* 휴대폰 아래 5탭 — 2026-12-28 대표님 "하단 한밤타로 메뉴 5개 가로 카드로": 옛 RPG 안내창 결(금테 + 명조 글씨)을 가로 카드 하나씩(아이콘 왼쪽·글씨 오른쪽)으로 */
-.htabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#120c26;background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),linear-gradient(180deg,#1e1440,#100a20);border-top:2px solid #e8c97a;box-shadow:inset 0 1px 0 rgba(255,230,163,.32),inset 0 4px 0 rgba(232,201,122,.12),0 -8px 16px rgba(0,0,0,.45);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+/* 휴대폰 아래 5탭 — 2026-12-28 대표님 "하단 한밤타로 메뉴 5개 가로 카드로" + "32비트 느낌 메뉴":
+   가로 카드 한 장씩(아이콘 왼쪽·글씨 오른쪽), 모서리 각지고 두께 있는 베벨(32비트 게임기 버튼), 고른 칸은 금색 반전 */
+.htabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#1b1140;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 4px),linear-gradient(180deg,#2c1d66,#150d33);border-top:0;box-shadow:inset 0 2px 0 #e8c97a,inset 0 4px 0 #0a0618,0 -6px 0 rgba(0,0,0,.45);padding:8px 6px calc(7px + env(safe-area-inset-bottom))}
 .htabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.htabs a{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;min-height:46px;padding:5px 2px;border-radius:7px;background:linear-gradient(180deg,#2b1e57,#171030);box-shadow:inset 0 0 0 1px rgba(232,201,122,.55),inset 0 1px 0 rgba(255,230,163,.22),0 2px 0 rgba(0,0,0,.35);font-size:11.5px;font-weight:800;line-height:1.1;letter-spacing:-.3px;text-decoration:none;color:#cbb6f0;font-family:"Nanum Myeongjo","Noto Serif KR","Batang","바탕",serif;white-space:nowrap;position:relative;text-shadow:0 1px 0 #0a0618}
-.htabs a svg{width:17px;height:17px;flex:0 0 auto;filter:drop-shadow(0 1px 0 #0a0618)}
-.htabs a.on{color:#ffe6a7;text-shadow:0 0 7px rgba(255,214,120,.5),0 1px 0 #0a0618;background:linear-gradient(180deg,#5a3f1e,#2a1b16);box-shadow:inset 0 0 0 1px #ffe6a3,inset 0 0 0 2px rgba(21,14,44,.9),0 0 10px rgba(255,214,120,.28)}
+.htabs a{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:4px 2px;border-radius:2px;border:0;background:linear-gradient(180deg,#5b43b8 0%,#46329a 48%,#34237c 52%,#2a1b66 100%);box-shadow:inset 2px 2px 0 rgba(255,255,255,.34),inset -2px -2px 0 rgba(0,0,0,.55),2px 2px 0 #0a0618;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;font-size:11.5px;font-weight:800;line-height:1.1;letter-spacing:-.3px;text-decoration:none;color:#efe4ff;white-space:nowrap;position:relative;text-shadow:1px 1px 0 #150c33}
+.htabs a svg{width:17px;height:17px;flex:0 0 auto;filter:none}
+.htabs a.on{color:#2a1600;background:linear-gradient(180deg,#ffe791 0%,#f7cf62 48%,#e0a52c 52%,#c98f1e 100%);box-shadow:inset 2px 2px 0 rgba(255,255,255,.75),inset -2px -2px 0 rgba(120,70,0,.55),2px 2px 0 #0a0618;text-shadow:1px 1px 0 rgba(255,255,255,.45)}
+.htabs a.on svg{filter:drop-shadow(1px 1px 0 rgba(255,255,255,.4))}
 @media(max-width:400px){.htabs a{font-size:10.5px;gap:3px}.htabs a svg{width:15px;height:15px}}
 @media(max-width:719px){body.has-htabs{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
 @media(max-width:340px){.htabs a{font-size:12.5px}}
