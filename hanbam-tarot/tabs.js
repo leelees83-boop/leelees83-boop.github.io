@@ -67,7 +67,7 @@
     function put() { if (++n < 2 || a.dataset.k !== key) return; a.innerHTML = '<i><img src="' + f + '" alt="" width="64" height="96"><img class="b" src="' + b + '" alt="" width="64" height="96"></i>' + (EQI[m] ? '<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + EQI[m] + "</svg></b>" : ""); }
     [f, b].forEach(function (u) { var im = new Image(); im.onload = im.onerror = function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(put); }; im.src = u; });
   }
-  if (window.HB_DECKS) eq(); else if (document.querySelector(".hn .hn-dal")) { var dk = document.createElement("script"); dk.src = B + "decks.js?v=2"; dk.onload = eq; document.head.appendChild(dk); }
+  if (window.HB_DECKS) eq(); else if (document.querySelector(".hn .hn-dal")) { var dk = document.createElement("script"); dk.src = B + "decks.js?v=3"; dk.onload = eq; document.head.appendChild(dk); }
   addEventListener("hb:deck", eq);
   addEventListener("storage", function (e) { if (e.key && e.key.indexOf("mtDeck") === 0) eq(); });
   window.HNav = { mark: mark, dal: dal, eq: eq };
