@@ -1,7 +1,7 @@
 /* bgm.js — 한밤타로 배경 음악 (2026-12-27 교체: 합성 오르골 → 사용자가 고른 MP3 5곡).
    곡·허락: assets/bgm/ — Scott Buckley 4곡(CC BY 4.0, 출처 표기 필수), Universfield 1곡(Pixabay Content License).
    출처는 서비스 소개(about.html)와 index 바닥글에 적었다.
-   - 들어올 때 5곡 중 하나 무작위, 한 곡이 끝나면 다른 곡. 브라우저 규칙상 첫 터치/클릭 때 시작.
+   - 처음엔 꺼짐, 뽑기 카드 펼침을 처음 만질 때 5곡 중 하나 무작위, 한 곡이 끝나면 다른 곡. 브라우저 규칙상 첫 터치/클릭 때 시작.
    - 파일은 재생할 때만 받는다(preload none) → 첫 화면 그리기를 막지 않음.
    - 끄기 상태는 기기에 기억(mtBgm). 버튼 모양·aria·볼륨(0.45)·페이드는 이전과 같다. */
 (function () {
@@ -10,7 +10,10 @@
   if (!b) return;
   var VOL = 0.45, BASE = "/hanbam-tarot/assets/bgm/";
   var TRACKS = ["undertow.mp3", "snowfall.mp3", "there-is-a-place.mp3", "the-long-dark.mp3", "mystical-piano.mp3"];
-  var mute = (function () { try { return localStorage.getItem("mtBgm") === "off"; } catch (_) { return false; } })();
+  /* 2026-12-27 대표님: 처음엔 꺼진 채로 → 뽑기에서 카드 펼침을 손으로 처음 만질 때 켜짐(hbBgmKick).
+     한 번 버튼으로 켜거나 끄면 그 선택을 기억(mtBgm on/off). 켜 둔 사람은 다음부터 첫 터치에 바로 켜짐. */
+  var pref = (function () { try { return localStorage.getItem("mtBgm"); } catch (_) { return null; } })();
+  var mute = pref !== "on";
   var au = null, cur = -1, playing = false, started = false, fadeT = null;
 
   function pick() {
@@ -76,15 +79,22 @@
   }
 
   function first(e) {
-    if (started || (e.target.closest && e.target.closest("#bgmBtn"))) return;
+    if (started || pref !== "on" || (e.target.closest && e.target.closest("#bgmBtn"))) return;
     started = true;
     play();
   }
+  window.hbBgmKick = function () {
+    if (pref === "off" || (playing && !mute)) return;
+    if (pref === null) mute = false;
+    started = true;
+    play();
+  };
   ["pointerdown", "keydown", "touchend"].forEach(function (k) { addEventListener(k, first, { capture: true, passive: true }); });
 
   b.addEventListener("click", function () {
     mute = !mute;
-    try { localStorage.setItem("mtBgm", mute ? "off" : "on"); } catch (_) {}
+    pref = mute ? "off" : "on";
+    try { localStorage.setItem("mtBgm", pref); } catch (_) {}
     started = true;
     if (mute) { playing = false; fade(0, 400, function () { if (mute && au) { try { au.pause(); } catch (_) {} } }); }
     else play();
