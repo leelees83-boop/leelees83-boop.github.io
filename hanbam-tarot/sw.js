@@ -3,11 +3,11 @@
    - 화면(HTML)은 늘 인터넷 먼저 → 새로 올린 게 바로 보임. 끊겼을 때만 저장본.
    - 같은 폴더의 js·css·아이콘만 저장. 결제(토스)·로그인(Firebase) 같은 바깥 주소는 절대 저장 안 함.
    고친 걸 올릴 때 VER 숫자만 올리면 옛 저장본이 지워져. */
-var VER = "mt-v79";
+var VER = "mt-v80";
 var CORE = ["m.css?v=21", "config.js?v=6", "catalog.js?v=22", "auth.js?v=9", "pay.js?v=5", "shell.js?v=41", "decks.js?v=1", "tabs.js?v=7", "icon-192.png"];
 /* 2026-12-27 최적화: 그림·글꼴은 한 번 받으면 기기에 저장(IMG 저장함, 판 올려도 안 지움) → 두 번째부터 바로 뜸.
    저장본을 먼저 보여 주고 뒤에서 새로 받아 바꿔 둠(그림을 같은 이름으로 바꿔 올려도 다음 방문엔 새 그림). 600장 넘으면 오래된 것부터 지움. */
-var IMG = "mt-img-2";
+var IMG = "mt-img-3";
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
 });
