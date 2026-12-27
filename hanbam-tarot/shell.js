@@ -299,9 +299,10 @@
       return;
     }
     lastKey = k; lastHTML = html;
-    view.style.transition = "none"; view.style.opacity = "0"; view.style.transform = "translateY(6px)";
+    /* 2026-12-27 대표님 "전 화면 깜박임": 투명→보이게(흰 바탕에 하얗게 번짐)를 빼고, 내용은 바로 보이게 + 살짝 올라오기만 */
+    view.style.transition = "none"; view.style.opacity = ""; view.style.transform = "translateY(4px)";
     view.innerHTML = html;
-    requestAnimationFrame(function () { requestAnimationFrame(function () { view.style.transition = "opacity .2s ease, transform .2s ease"; view.style.opacity = "1"; view.style.transform = "none"; }); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { view.style.transition = "transform .18s ease-out"; view.style.transform = "none"; }); });
     if (window.HNav) { HNav.mark(); HNav.dal(); }
     if (location.hash === "#deco") { var dc = $("#deco"); if (dc) dc.scrollIntoView(); } else scrollTo(0, 0);
   }
