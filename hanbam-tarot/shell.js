@@ -115,7 +115,11 @@
     shield: function () { return P("M60 22l28 10v20c0 18-12 30-28 36c-16-6-28-18-28-36V32z") + C(60, 50, 6) + P("M60 56v12"); },
     crescent: function () { return P("M70 24a32 32 0 1 0 0 60a26 26 0 1 1 0-60z") + star(88, 34, 5) + star(92, 66, 3); },
     full: function () { return C(60, 54, 28) + P("M36 64h48M34 54h52M38 44h44") + star(92, 26, 5); },
-    me: function () { return C(60, 42, 14) + P("M30 88q2-26 30-26t30 26") + star(88, 28, 4); }
+    me: function () { return C(60, 42, 14) + P("M30 88q2-26 30-26t30 26") + star(88, 28, 4); },
+    /* 12-28 이벤트 그림 카드 */
+    gift: function () { return '<rect x="30" y="50" width="60" height="38" rx="3"/><rect x="26" y="40" width="68" height="12" rx="3"/>' + P("M60 40v48") + P("M60 40c-6-14-22-16-22-6s16 6 22 6zM60 40c6-14 22-16 22-6s-16 6-22 6z") + star(92, 24, 5) + star(28, 26, 3); },
+    nightly: function () { return P("M74 22a30 30 0 1 0 0 56a24 24 0 1 1 0-56z") + '<rect x="58" y="58" width="26" height="36" rx="3" transform="rotate(10 71 76)"/>' + star(71, 76, 5) + star(30, 30, 3) + star(96, 40, 3); },
+    invite: function () { return C(42, 46, 10) + C(78, 46, 10) + P("M22 86q2-20 20-20t20 20M58 86q2-20 20-20t20 20") + P("M48 30q12-12 24 0") + star(60, 22, 5); }
   };
   function artSvg(k) {
     return '<svg class="mart" viewBox="0 0 120 150" aria-hidden="true"><g class="fr"><rect x="5" y="5" width="110" height="140" rx="9"/><rect x="9" y="9" width="102" height="132" rx="7"/></g>' +
@@ -128,7 +132,8 @@
     friend: ["For a Friend", "너에게 보내는 별", "plane", "friend"], flow: ["Flow", "밤에서 새벽까지", "flow", "gen"],
     whole: ["Seven Stars", "일곱 별의 긴 이야기", "shoe", "deep"], mymoon: ["Moon Lake", "달빛 호수", "crescent", "moon"],
     diary: ["Diary", "지나온 밤의 기록", "record", "info"], cards: ["78 Cards", "별들의 도감", "spark", "deep"],
-    guide: ["Guide", "처음 오는 밤에게", "compass", "free"], event: ["Gifts", "달이 주는 작은 선물", "party", "friend"],
+    guide: ["Guide", "처음 오는 밤에게", "compass", "free"],
+    ev_trial: ["First Night", "가입 전 맛보기 1장", "gift", "free"], ev_daily: ["Every Night", "매일 한 장 + 달 1개", "nightly", "moon"], ev_invite: ["Invite", "친구 초대 · 달 받기", "invite", "friend"], event: ["Gifts", "달이 주는 작은 선물", "party", "friend"],
     tutorial: ["How to", "카드와 처음 만나기", "steps", "work"], notice: ["News", "달에서 온 소식", "bell", "info"],
     help: ["Help", "무엇이든 물어봐", "talk", "rel"], settings: ["Settings", "나만의 밤 맞추기", "gear", "soft"],
     terms: ["Terms", "약관", "doc", "soft"], tos: ["Terms of Use", "이용약관", "doc", "soft"], privacy: ["Privacy", "개인정보처리방침", "shield", "soft"],
@@ -204,6 +209,7 @@
     var inner = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc" style="--a:' + p[0] + ';--b:' + p[1] + ';--l:' + p[2] + '">' + face +
       '<span class="mt"><b lang="en">' + esc(m[0]) + '</b><small>' + esc(m[1]) + '</small></span></span>';
     var al = ' aria-label="' + esc(o.aria || m[1]) + '"';
+    if (o.act) return '<button type="button" class="ct" data-act="' + o.act + '"' + (o.link ? ' data-link="' + esc(o.link) + '"' : "") + al + '>' + inner + '</button>';
     if (o.read) return '<button type="button" class="ct" data-read="' + o.read + '"' + (o.sit ? ' data-sit="' + o.sit + '"' : "") + al + '>' + inner + '</button>';
     return '<a class="ct' + (o.dim ? " dim" : "") + '" href="' + o.href + '"' + al + '>' + inner + '</a>';
   }
@@ -260,11 +266,14 @@
         }).join("") + '</div>' +
         '<p class="note" style="margin-top:14px">카드 그림은 심사를 거친 작가 덱만 들어와. 확률로 나오는 상품(랜덤 팩)은 팔지 않아.</p>';
     },
-    event: function () {
-      return HERO + head("EVENT", "달이 주는 작은 선물", "지금 받을 수 있는 것들을 모아 뒀어.") +
-        '<div class="card"><b>가입 전 맛보기 ' + (CFG.guestTrial || 1) + '장</b><p class="sub" style="margin:4px 0 0">로그인 없이 한 장 뽑아 보고, 가입하면 그 기록이 계정으로 옮겨져.</p></div>' +
-        '<div class="card"><b>매일 오늘의 한 장 무료 + 무료 ' + moonSvg(0.32, MCOL[0], 16) + '1개</b><p class="sub" style="margin:4px 0 0">한국 시간 자정마다 들어와. 무료분은 최대 5개까지 쌓이고 어느 리딩에나 써. 친구 뽑아 주기는 하루 5번 무료.</p></div>' +
-        inviteCard();
+    event: function () { /* 12-28 님 "그림 카드로 바꿔": 이벤트 세 개 = 그림 카드, 글은 카드 안 한 줄 */
+      var u = window.MTAuth && MTAuth.user(), link = u && DS && DS.invite ? DS.invite.link(u.uid) : "";
+      var J = DS ? DS.INVITE_JOIN : 10, I = DS ? DS.INVITE_INVITER : 5;
+      return HERO + head("EVENT", "달이 주는 작은 선물") +
+        cgrid([{ href: "/hanbam-tarot/", k: "ev_trial", badge: "무료", aria: "가입 전 맛보기 " + (CFG.guestTrial || 1) + "장 · 로그인 없이 뽑아 보기" },
+          { href: "#reading", k: "ev_daily", badge: "매일", aria: "매일 오늘의 한 장 무료와 무료 달 1개 · 카드 뽑기로" },
+          link ? { act: "invcopy", link: link, k: "ev_invite", badge: "+" + J + " · +" + I, aria: "친구 초대 링크 보내기 · 친구 " + J + "개, 나 " + I + "개" } : { act: "login", k: "ev_invite", badge: "+" + J + " · +" + I, aria: "로그인하고 친구 초대 링크 받기 · 친구 " + J + "개, 나 " + I + "개" }], "ev3") +
+        '<p class="evn">' + moonSvg(0.32, MCOL[0], 14) + ' 무료 달은 매일 0시 1개 · 최대 5개 · 친구 초대는 친구 ' + J + '개 + 나 ' + I + '개</p>';
     },
     my: function () {
       var u = MTAuth.user();
