@@ -1587,7 +1587,7 @@ function dive(tp,fr){if(diving)return;if(!rit.hidden)return;if(!fr&&!(RD&&RD.typ
  diving=true;dArg=[tp,fr];var g=document.querySelector(".gate");if(scrollY<g.offsetHeight)scrollTo(0,g.offsetHeight);
  document.body.classList.add("lock");dv.hidden=false;loadPhoto(dPh);gateSky.stop();dSize();
  dPaths.forEach(function(p){p.style.strokeDashoffset=1000});dL.style.transform="";dL.style.opacity=1;dFl.style.opacity=0;dCap.className="d-cap";dCapI=-1;for(var i=0;i<dSt.length;i++)dSt[i].className="";
- dv._c=caps(fr);void dv.offsetWidth;dv.classList.add("on");setTimeout(function(){document.documentElement.classList.remove("rd-go")},1100);dT0=performance.now();diveLen();dLast=performance.now();requestAnimationFrame(dFrame)}
+ dv._c=caps(fr);diveLen();void dv.offsetWidth;dv.classList.add("on");setTimeout(function(){document.documentElement.classList.remove("rd-go")},1100);dT0=performance.now()-(dv._seen?dDur*.75:0);dLast=performance.now();requestAnimationFrame(dFrame)}
 function dFrame(now){if(!diving)return;var t=cl((now-dT0)/dDur),dt=Math.max(0,Math.min(50,now-dLast))/1000;dLast=now;
  /* 1) 선 세 줄이 차례로 그려짐 */
  for(var i=0;i<3;i++)dPaths[i].style.strokeDashoffset=1000*(1-ez((t-.03-i*.07)/.3));
@@ -1613,7 +1613,7 @@ function dFrame(now){if(!diving)return;var t=cl((now-dT0)/dDur),dt=Math.max(0,Ma
 R$("dSkip").onclick=function(){dT0=performance.now()-dDur*.9};
 /* 12-28 님 "내려가는연출 하루한번만" → "그렇게 넣어": 아래로 내려가는 연출은 그날(한국 시간 자정 기준) 첫 뽑기만 길게(4.8초), 두 번째부터는 1.2초로 짧게 */
 function diveLen(){var d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),k="hbDiveDay",seen;try{seen=localStorage.getItem(k)===d;localStorage.setItem(k,d)}catch(_){seen=false}
- dDur=4800;if(seen)dT0=performance.now()-dDur*.75}
+ dDur=4800;dv.style.transition=seen?"opacity .18s ease":"";dv._seen=seen}
 /* 대문에서 아래로 내리면 자동으로 들어가기 */
 var armed=scrollY<40,gateEl=document.querySelector(".gate"),lastY=scrollY;
 var jumpT=0;function jumpHold(){jumpT=Date.now()+1600}if(location.hash.length>1)jumpHold();addEventListener("hashchange",jumpHold);document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&a.getAttribute("href").length>1)jumpHold()},true);
