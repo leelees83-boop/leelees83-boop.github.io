@@ -34,13 +34,15 @@ body.lock .hn{visibility:hidden}
 }
 @media(min-width:720px) and (max-width:900px){.hn-menu a{padding:0 9px;font-size:16px}.hn-logo img{height:44px}}
 
-/* 휴대폰 아래 5탭 */
-.htabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#0f0b1f;border-top:1px solid rgba(110,92,140,.7);padding-bottom:env(safe-area-inset-bottom)}
+/* 휴대폰 아래 5탭 — 2026-12-28 대표님 "하단메뉴도 레트로": 옛 RPG 안내창 결(금테 두 줄 + 명조 글씨 + 고른 칸 금빛 창) */
+.htabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#120c26;background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),linear-gradient(180deg,#1e1440,#100a20);border-top:2px solid #e8c97a;box-shadow:inset 0 1px 0 rgba(255,230,163,.32),inset 0 4px 0 rgba(232,201,122,.12),0 -8px 16px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom)}
 .htabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-.htabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:6px 0 7px;font-size:14px;font-weight:700;line-height:1.15;text-decoration:none;color:rgba(255,255,255,.72);font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;position:relative}
-.htabs a svg{width:25px;height:25px}
-.htabs a.on{color:#f3dc9a}
-.htabs a.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:#f3dc9a}
+.htabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:6px 0 7px;font-size:15px;font-weight:800;line-height:1.15;text-decoration:none;color:#bfa8e8;font-family:"Nanum Myeongjo","Noto Serif KR","Batang","바탕",serif;letter-spacing:0;white-space:nowrap;position:relative;text-shadow:0 1px 0 #0a0618}
+.htabs a+a{box-shadow:-1px 0 0 rgba(232,201,122,.18)}
+.htabs a svg{width:24px;height:24px;filter:drop-shadow(0 1px 0 #0a0618)}
+.htabs a.on{color:#ffe6a7;text-shadow:0 0 7px rgba(255,214,120,.5),0 1px 0 #0a0618;box-shadow:inset 0 0 0 1px rgba(255,230,163,.62),inset 0 0 0 3px #150e2c,inset 0 0 0 4px rgba(255,230,163,.22);background:linear-gradient(180deg,rgba(243,220,154,.14),rgba(243,220,154,0))}
+.htabs a.on::before{content:"";position:absolute;top:2px;left:50%;margin-left:-4px;width:8px;height:4px;background:#ffe6a3;box-shadow:0 0 6px rgba(255,230,163,.8)}
+
 @media(max-width:719px){body.has-htabs{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}
 @media(max-width:340px){.htabs a{font-size:12.5px}}
 @media(min-width:720px){.htabs{display:none}}
