@@ -16,6 +16,7 @@
     { id: "deck_hanbam", kind: "deck", name: "보랏빛 연서 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["hanbam"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/hanbam/6.webp", view: "/hanbam-tarot/deck-hanbam.html" },
     { id: "deck_mimiel", kind: "deck", name: "백합 궁정 덱", desc: "아르누보 78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["mimiel"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/mimiel/0.webp", view: "/hanbam-tarot/deck-mimiel.html" },
     { id: "deck_fantasy", kind: "deck", name: "별빛 동화 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["fantasy"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/fantasy/6.webp", view: "/hanbam-tarot/deck-fantasy.html" },
+    { id: "deck_dark", kind: "deck", name: "그믐 왕국 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["dark"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/dark/6.webp", view: "/hanbam-tarot/deck-dark.html" },
     { id: "deck_purple", kind: "deck", name: "자정의 은선 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["purple"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/purple/6.webp", view: "/hanbam-tarot/deck-purple.html" },
 
     /* 테두리·카드 뒷면은 달파편 결제 (2026-12-26 대표님 결정 · 절충안 2).
