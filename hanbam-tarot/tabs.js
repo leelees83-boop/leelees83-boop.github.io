@@ -97,4 +97,8 @@
   if (!window.__hbBgm && !document.querySelector('script[src*="bgm.js"]')) {
     var bs = document.createElement("script"); bs.src = B + "bgm.js?v=5"; bs.async = true; document.body.appendChild(bs);
   }
+  /* 2026-12-28 폰 가로 덮개(brand.css)가 글자 입력 중 키보드 때문에 잘못 뜨지 않게 */
+  (function () { var R = document.documentElement, t = function (e) { return e && e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || (e && e.target && e.target.isContentEditable); };
+    document.addEventListener("focusin", function (e) { if (t(e)) R.classList.add("hb-kb"); });
+    document.addEventListener("focusout", function (e) { if (t(e)) setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) R.classList.remove("hb-kb"); }, 300); }); })();
 })();
