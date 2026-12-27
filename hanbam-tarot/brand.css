@@ -1,6 +1,18 @@
 /* brand.css — 한밤타로 공통: 어두운 상단바 + 로고, 휴대폰 아래 탭, 푸터. 모든 페이지가 같이 씀
    2026-12-25 메뉴 배치 최적화(님 작업 지시서): 위 = 로고 + 달 숫자 배지(PC는 메뉴 6개), 아래 = 5탭.
-   50대 이상도 읽기 쉽게 글씨·누르는 자리를 넉넉히. */
+   50대 이상도 읽기 쉽게 글씨·누르는 자리를 넉넉히.
+   2026-12-28 한밤타로 본체 디자인 통일(가이드 v1): 본체 전체 = 밤하늘 + 명조(점술) + 이중 금테 + 달 위상(☾ ✦ ☽).
+   흰 바탕 금지. 달빛 호수(moon-lake.html)는 이 파일을 연결하지 않아 32비트 도트 그대로. */
+:root{
+  --hb-bg-0:#0b0817;--hb-bg-1:#1a1236;--hb-bg-2:#2a1d4a;
+  --hb-gold:#f3dc9a;--hb-gold-2:#d9b65c;--hb-ink:#f2ecdc;--hb-dim:#a79dc9;
+  --hb-line:rgba(243,220,154,.45);--hb-line-soft:rgba(243,220,154,.22);
+  --hb-serif:"Gowun Batang","Nanum Myeongjo","Noto Serif KR","Batang",serif;
+  --hb-en:"Cormorant Garamond",serif;
+  --hb-ring:inset 0 0 0 3px var(--hb-bg-1),inset 0 0 0 4px var(--hb-line-soft),inset 0 2px 8px rgba(0,0,0,.25);
+}
+/* 2026-12-28 깜박임 차단: 본체 기본 바탕을 밤하늘 최하단 색으로 고정 */
+html,body{background:#0b0817}
 .nav{background:linear-gradient(#0f0b1f,#0b0817)!important;border-bottom:1px solid rgba(110,92,140,.7);color:#fff}
 .nav .brand img{display:block;height:44px;width:auto}
 .nav .menu a,.nav .icon{color:#fff}
@@ -9,51 +21,56 @@
 .nav .search{background:rgba(255,255,255,.1)}.nav .search input{color:#fff}.nav .search input::placeholder{color:rgba(255,255,255,.6)}
 .nav .search button{color:#fff}
 .util{background:#0b0817;color:rgba(255,255,255,.75)}.util nav i{background:#fff}.util-date{color:rgba(255,255,255,.55)}
-.promo{background:#1a1236;color:#fff}.promo small{color:#f3dc9a}
+.promo{background:#1a1236;color:var(--hb-ink);border-bottom:1px solid var(--hb-line-soft);font-family:var(--hb-serif)}.promo small{color:var(--hb-gold-2)}
 
-/* 위 헤더 */
-.hn{position:sticky;top:0;z-index:40;background:linear-gradient(#0f0b1f,#0b0817);border-bottom:1px solid rgba(110,92,140,.7);color:#fff;padding-top:env(safe-area-inset-top);font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+/* 위 헤더 — 밤하늘 + 이중 금테 + 명조 */
+.hn{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,#0d0a1d 12%,#080612 88%);border-bottom:1px solid var(--hb-line);box-shadow:0 6px 18px rgba(5,3,12,.45);color:var(--hb-ink);padding-top:env(safe-area-inset-top);font-family:var(--hb-serif)}
+.hn::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:1px;background:var(--hb-line-soft);pointer-events:none}
 .hn .in{max-width:1200px;margin:0 auto;height:60px;display:flex;align-items:center;gap:8px;padding:0 12px 0 6px;box-sizing:border-box}
 .hn-logo{display:flex;align-items:center;flex:none;min-height:48px}
 .hn-logo img{display:block;height:44px;width:auto}
 .hn-menu{display:none}
-.hn-dal{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 16px 0 12px;border-radius:999px;background:rgba(243,220,154,.12);box-shadow:inset 0 0 0 1px rgba(243,220,154,.55);color:#fff;text-decoration:none;font-size:18px;font-weight:800;line-height:1;box-sizing:border-box;flex:none}
+.hn-dal{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 16px 0 12px;border-radius:999px;background:rgba(243,220,154,.08);box-shadow:inset 0 0 0 1px var(--hb-line),inset 0 0 0 3px rgba(11,8,23,.85),inset 0 0 0 4px var(--hb-line-soft);color:var(--hb-gold);text-decoration:none;font-size:18px;font-weight:700;line-height:1;box-sizing:border-box;flex:none;font-family:var(--hb-serif)}
 .hn-dal svg{width:22px;height:22px;flex:none}
-.hn-dal b{font-weight:800;font-variant-numeric:tabular-nums}
-.hn-dal:hover{background:rgba(243,220,154,.2)}
+.hn-dal b{font-weight:700;font-variant-numeric:tabular-nums}
+.hn-dal:hover{background:rgba(243,220,154,.16)}
 .hn.over{position:fixed;left:0;right:0;background:linear-gradient(rgba(11,8,32,.92),rgba(11,8,32,.55));border-bottom-color:transparent}
+.hn.over::after{display:none}
 body.lock .hn{visibility:hidden}
 @media(min-width:720px){
   .hn .in{height:68px;padding:0 20px 0 12px;gap:12px}
   .hn-logo img{height:52px}
   .hn-menu{display:flex;align-items:center;gap:2px;margin-left:auto;white-space:nowrap}
-  .hn-menu a{display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border-radius:999px;color:rgba(255,255,255,.85);text-decoration:none;font-size:17px;font-weight:700}
-  .hn-menu a:hover{background:rgba(255,255,255,.1);color:#fff}
-  .hn-menu a.on{color:#f3dc9a;background:rgba(243,220,154,.12)}
+  .hn-menu a{display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border-radius:999px;color:var(--hb-ink);text-decoration:none;font-size:17px;font-weight:700;font-family:var(--hb-serif);opacity:.86}
+  .hn-menu a:hover{background:rgba(243,220,154,.08);color:var(--hb-gold);opacity:1}
+  .hn-menu a.on{color:var(--hb-gold);background:rgba(243,220,154,.1);opacity:1;box-shadow:inset 0 0 0 1px var(--hb-line-soft)}
   .hn-dal{margin-left:8px}
 }
 @media(min-width:720px) and (max-width:900px){.hn-menu a{padding:0 9px;font-size:16px}.hn-logo img{height:44px}}
 
-/* 휴대폰 아래 5탭 — 2026-12-28 대표님 "하단메뉴도 레트로": 옛 RPG 안내창 결(금테 두 줄 + 명조 글씨 + 고른 칸 금빛 창) */
-.htabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#120c26;background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),linear-gradient(180deg,#1e1440,#100a20);border-top:2px solid #e8c97a;box-shadow:inset 0 1px 0 rgba(255,230,163,.32),inset 0 4px 0 rgba(232,201,122,.12),0 -8px 16px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom)}
+/* 휴대폰 아래 5탭 — 밤하늘 + 이중 금테(1px 금선 + 3px 아래 안쪽 1px 금선) + 명조 글씨 + 고른 칸 달빛 금색(✦) */
+.htabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:linear-gradient(180deg,#1a1236,#0f0a20);border-top:1px solid var(--hb-line);box-shadow:0 -8px 18px rgba(5,3,12,.5);padding-bottom:env(safe-area-inset-bottom)}
+.htabs::before{content:"";position:absolute;left:0;right:0;top:3px;height:1px;background:var(--hb-line-soft);pointer-events:none}
 .htabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-.htabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:6px 0 7px;font-size:15px;font-weight:800;line-height:1.15;text-decoration:none;color:#bfa8e8;font-family:"Nanum Myeongjo","Noto Serif KR","Batang","바탕",serif;letter-spacing:0;white-space:nowrap;position:relative;text-shadow:0 1px 0 #0a0618}
-.htabs a+a{box-shadow:-1px 0 0 rgba(232,201,122,.18)}
+.htabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:8px 0 7px;font-size:15px;font-weight:700;line-height:1.15;text-decoration:none;color:var(--hb-dim);font-family:var(--hb-serif);letter-spacing:0;white-space:nowrap;position:relative;text-shadow:0 1px 0 #0a0618}
+.htabs a+a{box-shadow:-1px 0 0 var(--hb-line-soft)}
 .htabs a svg{width:24px;height:24px;filter:drop-shadow(0 1px 0 #0a0618)}
-.htabs a.on{color:#ffe6a7;text-shadow:0 0 7px rgba(255,214,120,.5),0 1px 0 #0a0618;box-shadow:inset 0 0 0 1px rgba(255,230,163,.62),inset 0 0 0 3px #150e2c,inset 0 0 0 4px rgba(255,230,163,.22);background:linear-gradient(180deg,rgba(243,220,154,.14),rgba(243,220,154,0))}
-.htabs a.on::before{content:"";position:absolute;top:2px;left:50%;margin-left:-4px;width:8px;height:4px;background:#ffe6a3;box-shadow:0 0 6px rgba(255,230,163,.8)}
+.htabs a.on{color:var(--hb-gold);text-shadow:0 0 8px rgba(243,220,154,.45),0 1px 0 #0a0618;box-shadow:inset 0 0 0 1px var(--hb-line),inset 0 0 0 3px #120c28,inset 0 0 0 4px var(--hb-line-soft);background:linear-gradient(180deg,rgba(243,220,154,.14),rgba(243,220,154,0))}
+.htabs a.on::before{content:"✦";position:absolute;top:1px;left:50%;transform:translateX(-50%);font-size:9px;line-height:1;color:var(--hb-gold);text-shadow:0 0 6px rgba(243,220,154,.8)}
 
 @media(max-width:719px){body.has-htabs{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}
 @media(max-width:340px){.htabs a{font-size:12.5px}}
 @media(min-width:720px){.htabs{display:none}}
 body.lock .htabs{display:none}
 
-/* 푸터: 서비스 소개 · 이용약관 · 개인정보처리방침 */
-.hf{background:#0b0817;color:rgba(255,255,255,.7);padding:22px 16px 26px;text-align:center;font-size:14px;line-height:1.6}
+/* 푸터: 서비스 소개 · 이용약관 · 개인정보처리방침 — 밤하늘 + ✦ 구분선 + 명조 */
+.hf{position:relative;background:var(--hb-bg-0);color:var(--hb-dim);padding:24px 16px 28px;text-align:center;font-size:14px;line-height:1.6;font-family:var(--hb-serif);border-top:1px solid var(--hb-line-soft)}
+.hf::before{content:"✦";position:absolute;top:-.78em;left:50%;transform:translateX(-50%);background:var(--hb-bg-0);padding:0 12px;color:var(--hb-gold-2);font-size:12px;line-height:1.5}
 .hf-links{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 6px;margin:0 0 8px}
-.hf-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:#fff;text-decoration:none;font-size:15px;font-weight:700}
-.hf-links a:hover{color:#f3dc9a}
-.hf-c{margin:0;font-size:13px;color:rgba(255,255,255,.55)}
+.hf-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--hb-ink);text-decoration:none;font-size:15px;font-weight:700;font-family:var(--hb-serif)}
+.hf-links a:hover{color:var(--hb-gold)}
+.hf-c{margin:0;font-size:13px;color:var(--hb-dim)}
+.hf-c a{color:var(--hb-gold-2)}
 #friend,#shop{scroll-margin-top:72px}
 
 /* 깜박임: 글꼴이 늦게 와서 글씨가 바뀌며 번쩍이던 것 → optional + 페이지 머리에서 미리 받기(preload). 늦으면 그 화면은 기본 글꼴 그대로, 다음 화면부터 감성 글꼴. */

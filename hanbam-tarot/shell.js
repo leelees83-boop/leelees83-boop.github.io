@@ -52,7 +52,7 @@
   }
 
   /* 12-28 님 "상점메뉴,뽑기메뉴 글씨를 전부다 카드안으로": 카드 밖 글씨는 이 상자 안에. old = 고서 양피지(메뉴), new = 신식(상점) */
-  function xcard(cls, inner) { return '<div class="xcard ' + cls + '">' + inner + '</div>'; }
+  function xcard(cls, inner, attr) { return '<div class="xcard ' + cls + '"' + (attr || "") + '>' + inner + '</div>'; }
   function fc(c) { return DS && DS.fmtCells ? DS.fmtCells(c) : String(Math.round(c)); }
   /* 친구 초대: 링크로 가입한 친구 +10, 그 친구가 처음 뽑으면 나 +5 (서버 확인 붙기 전까지는 기록만 쌓임) */
   /* 관리자(님) 모드: ?free=1 로 켠 기기에서만 보임. 이 기기 지갑만 바꿈 */
@@ -76,13 +76,20 @@
       (link ? '<div class="invrow"><input readonly value="' + esc(link) + '" aria-label="내 초대 링크"><button class="btn sm" data-act="invcopy" data-link="' + esc(link) + '">링크 보내기</button></div>' : '<button class="btn line" data-act="login">로그인하고 내 링크 받기</button>') + '</div>';
   }
 
-  /* 2026-12-26 대표님: 메뉴마다 색감 + 추상 라인으로 새로 그린 카드, 글씨는 카드 안 (코드로 그림, 바깥 그림 없음) */
+  /* 2026-12-28 본체 통일: 메뉴 카드 색을 채도 낮은 밤하늘+금테 톤으로 정리(주제 구분만 은은하게 유지) */
   var PAL = {
-    love: ["#ff9ec4", "#4f1744", "#ffe0ec"], money: ["#f6d98a", "#4a3209", "#fff3cc"], work: ["#6fe0c0", "#0c3a38", "#d8fff2"],
-    rel: ["#a8c8ff", "#22296a", "#e6eeff"], gen: ["#b9a6ff", "#241759", "#eee8ff"], free: ["#ffc07a", "#5e230e", "#fff1dc"],
-    deep: ["#d7a6ff", "#1a0c38", "#f3dc9a"], friend: ["#ff9f8a", "#541a26", "#ffe3db"], info: ["#9fe3ff", "#10324d", "#e2f7ff"],
-    soft: ["#c9cbe0", "#262838", "#f4f5ff"], moon: ["#e9e6f5", "#171236", "#f3dc9a"]
+    love: ["#e6a8bd", "#2a1630", "#f6dbe4"], money: ["#e8d29a", "#2a2210", "#f8ecc8"], work: ["#a8d6c8", "#14282a", "#dcf1ea"],
+    rel: ["#a9bfe6", "#1a2140", "#e2eaf8"], gen: ["#bdb0e6", "#1e1a3e", "#ece7fa"], free: ["#e6c39a", "#2a1a10", "#f8e8d6"],
+    deep: ["#c9a8e6", "#1a1030", "#f3dc9a"], friend: ["#e6a89a", "#2a1416", "#f8dfd8"], info: ["#9fcfe6", "#122433", "#e0f2fa"],
+    soft: ["#c2c4d8", "#1c1c2c", "#f1f2fa"], moon: ["#e9e6f5", "#171236", "#f3dc9a"]
   };
+  /* 2026-12-28 대표님 "몇장뽑기인줄 카드보고 바로알게": 뽑기 타일 위 왼쪽 장수 배지(1장·3장·7장) + 미니 그림(1장=카드 1장 · 3장=겹친 카드 3장 · 7장=점 7개) */
+  var CNT_SVG = {
+    1: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5.6" y="2.4" width="8.8" height="15.2" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 6.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor"/></svg>',
+    3: '<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2.2" y="4.6" width="6.6" height="11.2" rx="1.5" transform="rotate(-14 5.5 10.2)"/><rect x="11.2" y="4.6" width="6.6" height="11.2" rx="1.5" transform="rotate(14 14.5 10.2)"/><rect x="6.7" y="3" width="6.6" height="13.6" rx="1.5" fill="currentColor" fill-opacity=".28"/></g></svg>',
+    7: '<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><circle cx="3.4" cy="6.2" r="1.7"/><circle cx="7.8" cy="6.2" r="1.7"/><circle cx="12.2" cy="6.2" r="1.7"/><circle cx="16.6" cy="6.2" r="1.7"/><circle cx="5.6" cy="12.2" r="1.7"/><circle cx="10" cy="12.2" r="1.7"/><circle cx="14.4" cy="12.2" r="1.7"/></g></svg>'
+  };
+  function cntBadge(n) { return '<span class="cntb c' + n + '" aria-hidden="true">' + (CNT_SVG[n] || "") + '<b>' + n + '장</b></span>'; }
   function C(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>'; }
   function P(d) { return '<path d="' + d + '"/>'; }
   function star(x, y, s) { return '<path class="f" d="M' + x + ' ' + (y - s) + 'Q' + x + ' ' + y + ' ' + (x + s) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + s) + 'Q' + x + ' ' + y + ' ' + (x - s) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - s) + 'z"/>'; }
@@ -199,16 +206,17 @@
     var d = dir || (p > was ? 1 : -1);
     book.querySelectorAll(".pg").forEach(function (g) { var k = +g.dataset.k, vis = wide ? (k === p || k === p + 1) : k === p; g.classList.remove("tn", "tp"); g.classList.toggle("vis", vis); if (vis && !matchMedia("(prefers-reduced-motion:reduce)").matches) { void g.offsetWidth; g.classList.add(d > 0 ? "tn" : "tp"); } });
   }
-  function ct(o) { /* o: {k, href | read, sit, badge, dim, aria} */
+  function ct(o) { /* o: {k, href | read, sit, badge, cnt, dim, aria} */
     var m = MC[o.k] || [o.en || "", o.ko || "", "", "gen"], p = PAL[m[3]] || PAL.gen;
+    var cnt = o.cnt ? cntBadge(o.cnt) : "";
     if (MIMG[o.k]) {
-      var pin = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc pic"><img src="/hanbam-tarot/assets/menu/cards/' + MSTYLE + '-' + MIMG[o.k] + '.webp" alt="' + esc(m[0] + " · " + m[1]) + '" decoding="async" width="640" height="800"></span>';
+      var pin = cnt + (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc pic"><img src="/hanbam-tarot/assets/menu/cards/' + MSTYLE + '-' + MIMG[o.k] + '.webp" alt="' + esc(m[0] + " · " + m[1]) + '" decoding="async" width="640" height="800"></span>';
       var pal = ' aria-label="' + esc(o.aria || m[1]) + '"';
       if (o.read) return '<button type="button" class="ct" data-read="' + o.read + '"' + (o.sit ? ' data-sit="' + o.sit + '"' : "") + pal + '>' + pin + '</button>';
       return '<a class="ct' + (o.dim ? " dim" : "") + '" href="' + o.href + '"' + pal + '>' + pin + '</a>';
     }
     var face = o.img ? '<img src="' + o.img + '" alt="" decoding="async" width="240" height="360"><i class="shade"></i>' : m[4] ? '<img src="/hanbam-tarot/assets/menu/' + m[4] + '.webp" alt="" decoding="async" width="240" height="360"><i class="shade"></i>' : artSvg(m[2]);
-    var inner = (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc" style="--a:' + p[0] + ';--b:' + p[1] + ';--l:' + p[2] + '">' + face +
+    var inner = cnt + (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc" style="--a:' + p[0] + ';--b:' + p[1] + ';--l:' + p[2] + '">' + face +
       '<span class="mt"><b lang="en">' + esc(m[0]) + '</b><small>' + esc(m[1]) + '</small></span></span>';
     var al = ' aria-label="' + esc(o.aria || m[1]) + '"';
     if (o.act) return '<button type="button" class="ct" data-act="' + o.act + '"' + (o.link ? ' data-link="' + esc(o.link) + '"' : "") + al + '>' + inner + '</button>';
@@ -234,14 +242,15 @@
     reading: function () {
       function paidTile(type, cost, k, label, sit) {
         var can = DS ? DS.canPay(type) : false, nm = (MT_CATALOG.readings.filter(function (r) { return r.id === type; })[0] || {}).name || "";
-        if (can) return { read: type, sit: sit, k: k, aria: nm + " · " + label + " · 달 " + dn(cost) + "개" };
-        return { href: "#dal", k: k, badge: "채우기", dim: true, aria: nm + " · " + label + " · 달빛이 모자라요, 채우러 가기" };
+        var n = type === "light" ? 1 : type === "basic" ? 3 : 7;
+        if (can) return { read: type, sit: sit, k: k, cnt: n, aria: nm + " · " + label + " · " + n + "장 · 달 " + dn(cost) + "개" };
+        return { href: "#dal", k: k, cnt: n, badge: "채우기", dim: true, aria: nm + " · " + label + " · " + n + "장 · 달빛이 모자라요, 채우러 가기" };
       }
-      function row(n, sub, list) { return xcard("old cgrp", '<h3><span class="rn">' + n + (/^\d+$/.test(String(n)) ? "장" : "") + '</span><small>' + sub + '</small></h3>' + cgrid(list)); }
+      function row(n, sub, list) { return xcard("old cgrp", '<h3><span class="rn">' + n + (/^\d+$/.test(String(n)) ? "장" : "") + '</span><small>' + sub + '</small></h3>' + cgrid(list), ' data-cnt="' + esc(String(n)) + '"'); }
       function rc(id) { var r = MT_CATALOG.readings.filter(function (x) { return x.id === id; })[0]; return r ? r.cost : 0; }
       var cL = rc("light"), cB = rc("basic"), cD = rc("deep");
       /* 12-28 님 "친구뽑기메뉴 카드뽑기 안으로": 맨 위에 나에게(오늘의 한 장) · 친구에게(친구 뽑기) 무료 두 장 */
-      var free2 = [{ href: "/hanbam-tarot/", k: "today", badge: "무료", aria: "오늘의 한 장 · 무료" }, { href: "/hanbam-tarot/#friend", k: "friend", badge: "무료", aria: "친구 뽑아 주기 · 오늘 " + (DS ? DS.friendLeft() : 5) + "번 남음" }];
+      var free2 = [{ href: "/hanbam-tarot/", k: "today", badge: "무료", cnt: 1, aria: "오늘의 한 장 · 1장 · 무료" }, { href: "/hanbam-tarot/#friend", k: "friend", badge: "무료", cnt: 1, aria: "친구 뽑아 주기 · 1장 · 오늘 " + (DS ? DS.friendLeft() : 5) + "번 남음" }];
       var one = [paidTile("light", cL, "ask", "질문 하나")]
         .concat(SITS.map(function (x) { return paidTile("light", cL, x[0], x[1], x[0]); }));
       var three = [paidTile("basic", cB, "flow", "흐름")].concat(SITS.map(function (x) { return paidTile("basic", cB, x[0], x[1], x[0]); }));

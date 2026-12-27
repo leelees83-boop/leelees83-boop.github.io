@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
 <link rel="canonical" href="https://leelees83-boop.github.io/hanbam-tarot/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>한밤타로 · 오늘 밤, 나에게 온 한 장</title>
@@ -801,6 +802,40 @@ body.lock{overflow:hidden}
 .dive>*{transition:opacity .5s ease}.dive:not(.on)>*:not(.d-skip){opacity:0}
 .dive .photo.spacebg{opacity:1}
 @media (prefers-reduced-motion:reduce){.ritual::before{animation:none}}
+</style>
+<style id="hb-unify">
+/* 2026-12-28 한밤타로 본체 디자인 통일(가이드 v1): 첫 화면 아이템 섹션 흰 바탕 → 밤하늘 + 명조 + 이중 금테 */
+:root{--ink:#f2ecdc;--grey:#a79dc9;--line:rgba(243,220,154,.45);--soft:#15102c;--hb-ink:#f2ecdc;--hb-gold:#f3dc9a;--hb-gold-2:#d9b65c;--hb-dim:#a79dc9;--hb-line:rgba(243,220,154,.45);--hb-line-soft:rgba(243,220,154,.22);--hb-serif:"Gowun Batang","Nanum Myeongjo","Noto Serif KR","Batang",serif}
+body{background:#0b0817;color:var(--hb-ink);font-family:var(--hb-serif)}
+.ticker{background:linear-gradient(180deg,#1a1236,#120c28);color:var(--hb-gold);border-top:1px solid var(--hb-line-soft);border-bottom:1px solid var(--hb-line-soft);font-family:var(--hb-serif);font-weight:700}
+.pill.dark{background:linear-gradient(180deg,#f3dc9a,#d9b65c);color:#1a1205}
+.kick{color:var(--hb-gold-2)}
+.sec .lead{color:var(--grey)}
+.shop{background:radial-gradient(120% 70% at 50% 0%,#1a1236 0%,#0f0a20 45%,#0b0817 100%);border-top:1px solid var(--hb-line-soft);padding-top:clamp(40px,6vw,72px)}
+.shop-top h2{color:var(--hb-ink);font-weight:700!important}
+.shop-top p,.shop .note{color:var(--grey)}
+.shop .note a{color:var(--hb-gold-2)}
+.tile{background:linear-gradient(160deg,#2a1d4a,#120c28);border:1px solid var(--hb-line);box-shadow:inset 0 0 0 3px #1a1236,inset 0 0 0 4px var(--hb-line-soft),0 12px 28px rgba(5,3,12,.5)}
+.pl{background:linear-gradient(180deg,#f3dc9a,#d9b65c);color:#1a1205;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.sec-h h3,.group h3{color:var(--hb-gold)}
+.arrows a{color:var(--hb-gold-2)}
+.arrow{background:var(--soft);border:1px solid var(--hb-line-soft);color:var(--hb-gold)}
+.arrow:hover{background:#2a1d4a}
+.it .ph{background:linear-gradient(180deg,#1a1236,#120c28)!important}
+.it .badge{background:#241646;color:var(--hb-gold);border:1px solid var(--hb-line);border-radius:999px;box-shadow:0 2px 7px rgba(0,0,0,.45);font-weight:700}
+.it .badge.new{background:linear-gradient(180deg,#f3dc9a,#d9b65c);color:#1a1205;border-color:transparent}
+.it .badge.hot{background:#a8323f;color:#ffe9e4;border-color:rgba(255,160,150,.5)}
+.it .k{color:var(--hb-gold-2)}
+.it .n{color:var(--hb-ink)}
+.it .d{color:var(--grey)}
+.it .p{color:var(--hb-gold)}
+.it .p small{color:var(--hb-dim)}
+.bundle{background:linear-gradient(110deg,#1a1236,#2a1d4a 70%,#33245c);border:1px solid var(--hb-line);box-shadow:inset 0 0 0 3px #1a1236,inset 0 0 0 4px var(--hb-line-soft)}
+.bundle h3{color:var(--hb-gold)}
+.bundle p{color:var(--grey)}
+#tileFrame{background:radial-gradient(70% 70% at 50% 40%,#2a2350,#0d0a1d)!important}
+.friend{background:linear-gradient(180deg,#0f0a20 0%,#1a1236 100%);border-top:1px solid var(--hb-line-soft);border-bottom:1px solid var(--hb-line-soft)}
+.friend h2{color:var(--hb-ink)}
 </style>
 </head>
 <body>
@@ -1698,7 +1733,7 @@ if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("
  (function f(now){var dt=now-last;last=now;T.push([now,dt]);while(T.length&&now-T[0][0]>1000)T.shift();tot++;if(dt>50)slow++;requestAnimationFrame(f)})(last);
  setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
-<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=13">
+<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=14">
 <script src="/hanbam-tarot/tabs.js?v=13" defer></script>
 </body>
 </html>
