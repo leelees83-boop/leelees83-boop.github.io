@@ -45,7 +45,7 @@
       var main = list.filter(function (r) { return r.topic === "today"; })[0] || list[0];
       var cls = "cell" + (key === today ? " now" : "") + (key === sel ? " on" : "") + (main ? " has" : "");
       html += main
-        ? '<button type="button" class="' + cls + '" data-d="' + key + '" aria-label="' + d + "일 " + esc(CARDS[main.card].n) + '"><i>' + d + '</i><img src="' + IMG + main.card + '.webp" width="640" height="960" alt="" loading="lazy" decoding="async"' + (main.rev ? ' class="rev"' : "") + ">" + (list.length > 1 ? '<em>+' + (list.length - 1) + "</em>" : "") + "</button>"
+        ? '<button type="button" class="' + cls + '" data-d="' + key + '" aria-label="' + d + "일 " + esc(CARDS[main.card].n) + '"><i>' + d + '</i><img src="' + IMG + 't/' + main.card + '.webp" width="640" height="960" alt="" loading="lazy" decoding="async"' + (main.rev ? ' class="rev"' : "") + ">" + (list.length > 1 ? '<em>+' + (list.length - 1) + "</em>" : "") + "</button>"
         : '<span class="' + cls + '"><i>' + d + "</i></span>";
     }
     grid.innerHTML = html;
@@ -80,7 +80,7 @@
     day.innerHTML = '<h2>' + dd.replace(/ 0/, " ") + '</h2>' + list.map(function (r) {
       var c = CARDS[r.card], tp = TOP[r.topic] || { name: r.topic };
       var line = r.topic !== "today" && tp.up ? (r.rev ? tp.rev : tp.up) : (r.rev ? S.oneline.rev : S.oneline.up);
-      return '<article class="dcard"><img src="' + IMG + r.card + '.webp" width="640" height="960" alt="' + esc(c.n) + ' 카드"' + (r.rev ? ' class="rev"' : "") + ' loading="lazy"><div>' +
+      return '<article class="dcard"><img src="' + IMG + 't/' + r.card + '.webp" width="640" height="960" alt="' + esc(c.n) + ' 카드"' + (r.rev ? ' class="rev"' : "") + ' loading="lazy"><div>' +
         '<p class="kick">' + esc(tp.name) + "</p><h3>" + esc(c.n) + ' <small>' + (r.rev ? "역방향" : "정방향") + "</small></h3>" +
         '<p class="kw">' + esc(r.rev ? c.r : c.a) + "</p><p>" + esc(R78 && R78[r.card] ? R78[r.card].b[0] : (r.rev ? c.dr : c.d)) + '</p><p class="one">' + esc(R78 && R78[r.card] ? R78[r.card].p["한 장 질문"] : line) + "</p></div></article>";
     }).join("");

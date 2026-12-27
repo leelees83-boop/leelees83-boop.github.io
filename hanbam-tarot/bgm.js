@@ -4,10 +4,26 @@
    - 처음엔 꺼짐, 뽑기 카드 펼침을 처음 만질 때 5곡 중 하나 무작위, 한 곡이 끝나면 다른 곡. 브라우저 규칙상 첫 터치/클릭 때 시작.
    - 파일은 재생할 때만 받는다(preload none) → 첫 화면 그리기를 막지 않음.
    - 끄기 상태는 기기에 기억(mtBgm). 버튼 모양·aria·볼륨(0.45)·페이드는 이전과 같다. */
+/* 2026-12-27 대표님 "음악 한번 켜지면 수동 끄기 전까지 홈피 어딜 가도 음악 나오게":
+   - 모든 페이지에 붙음(tabs.js가 이 파일을 불러 줌, 버튼이 없는 페이지엔 같은 모양 버튼을 만들어 붙임).
+   - 듣던 곡과 위치를 이 탭에 기억(sessionStorage mtBgmPos) → 다른 페이지로 가도 그 곡 그 자리부터 이어서.
+   - 새 페이지에서 브라우저가 소리 자동 재생을 막으면, 화면 어디든 처음 만질 때 바로 이어짐. */
 (function () {
   "use strict";
+  if (window.__hbBgm) return; window.__hbBgm = 1;
   var b = document.getElementById("bgmBtn");
-  if (!b) return;
+  if (!b) {
+    var st = document.createElement("style");
+    st.textContent = ".bgm{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:200;width:42px;height:42px;border-radius:50%;border:1px solid rgba(243,220,154,.55);background:rgba(13,9,32,.72);color:#f3dc9a;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}@media(min-width:720px){.bgm{bottom:20px}}.bgm svg{width:20px;height:20px}.bgm .off{display:none}.bgm.mute .on{display:none}.bgm.mute .off{display:block}.bgm.play .on{animation:bgmP 2.4s ease-in-out infinite}@keyframes bgmP{50%{opacity:.55}}";
+    document.head.appendChild(st);
+    b = document.createElement("button");
+    b.className = "bgm mute"; b.id = "bgmBtn"; b.type = "button";
+    b.setAttribute("aria-label", "배경 음악 켜기"); b.setAttribute("aria-pressed", "true");
+    b.innerHTML = '<svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+    document.body.appendChild(b);
+  }
+  var POSK = "mtBgmPos";
+  var pos = (function () { try { return JSON.parse(sessionStorage.getItem(POSK) || "null"); } catch (_) { return null; } })();
   var VOL = 0.45, BASE = "/hanbam-tarot/assets/bgm/";
   var TRACKS = ["undertow.mp3", "snowfall.mp3", "there-is-a-place.mp3", "the-long-dark.mp3", "mystical-piano.mp3"];
   /* 2026-12-27 대표님: 처음엔 꺼진 채로 → 뽑기에서 카드 펼침을 손으로 처음 만질 때 켜짐(hbBgmKick).
@@ -22,20 +38,28 @@
     cur = i; return BASE + TRACKS[i];
   }
 
+  function savePos() {
+    if (!au || cur < 0) return;
+    try { sessionStorage.setItem(POSK, JSON.stringify({ i: cur, t: Math.floor(au.currentTime || 0) })); } catch (_) {}
+  }
   function ensure() {
     if (au) return au;
     au = new Audio();
-    au.preload = "none";
+    au.preload = pos ? "auto" : "none";
+    var lastSave = 0;
+    au.addEventListener("timeupdate", function () { var n = Date.now(); if (playing && n - lastSave > 1500) { lastSave = n; savePos(); } });
     au.volume = 0;
     au.addEventListener("ended", function () {           /* 곡 끝 → 잠깐 쉬고 다른 곡 */
       if (!playing) return;
-      setTimeout(function () { if (playing && !mute) { au.src = pick(); go(); } }, 1800);
+      setTimeout(function () { if (playing && !mute) { au.src = pick(); savePos(); go(); } }, 1800);
     });
     au.addEventListener("error", function () {           /* 한 곡이 안 열리면 다른 곡으로 한 번 */
       if (playing && !mute && !au.__retry) { au.__retry = 1; au.src = pick(); go(); }
     });
     au.addEventListener("playing", function () { au.__retry = 0; });
-    au.src = pick();
+    if (pos && pos.i >= 0 && pos.i < TRACKS.length) { cur = pos.i; au.src = BASE + TRACKS[cur] + (pos.t > 1 ? "#t=" + pos.t : ""); }
+    else au.src = pick();
+    pos = null;
     return au;
   }
 
@@ -63,12 +87,12 @@
     if (p && p.catch) p.catch(function () { playing = false; started = false; ui(); });
   }
 
-  function play() {
+  function play(quick) {
     if (mute) return;
     ensure();
     playing = true;
     go();
-    fade(VOL, 1500);
+    fade(VOL, quick ? 700 : 1500);
     ui();
   }
 
@@ -85,7 +109,7 @@
   }
   window.hbBgmKick = function () {
     if (pref === "off" || (playing && !mute)) return;
-    if (pref === null) mute = false;
+    if (pref === null) { mute = false; pref = "on"; try { localStorage.setItem("mtBgm", "on"); } catch (_) {} }
     started = true;
     play();
   };
@@ -100,6 +124,13 @@
     else play();
     ui();
   });
+
+  addEventListener("pagehide", function () {
+    if (mute) { try { sessionStorage.removeItem(POSK); } catch (_) {} return; }
+    if (au && au.currentTime > 0) savePos();   /* 아직 못 틀었으면 받아 둔 자리를 그대로 둠 */
+  });
+  /* 켜 둔 상태로 다른 페이지에 오면 바로 이어 재생을 시도(막히면 첫 터치 때 first()가 이어 줌) */
+  if (pref === "on" && pos) { started = true; play(true); }
 
   document.addEventListener("visibilitychange", function () {
     if (!au || mute) return;
