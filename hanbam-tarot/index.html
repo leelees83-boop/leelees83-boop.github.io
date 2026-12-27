@@ -322,8 +322,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .post .rv-map .rv-line line{stroke:#e6c883;stroke-width:1.7;stroke-dasharray:6 7}
 .post .rv-bd{position:relative;z-index:2;width:100%;aspect-ratio:4/5}
 .post .rv-bd .rv-c{position:absolute;display:block;width:10%;max-width:none;flex:none;transform:translate(-50%,-50%) rotate(var(--rot,0deg));transform-origin:50% 50%}
-.post .rv-bd .rv-c i.bk{opacity:.5}
-.post .rv-bd .rv-c.open i.bk{opacity:1}
+.post .rv-bd .rv-c i.bk{opacity:1;filter:brightness(.42) saturate(.6)} /* 12-28: 아직 안 놓인 자리 뒷면도 비치지 않게(반투명 대신 어둡게) */
+.post .rv-bd .rv-c.open i.bk{opacity:1;filter:none}
 .post .rv-bd .rv-c.land img{animation:rvDrop .52s cubic-bezier(.2,.8,.25,1) both}
 /* 2026-12-27 깜박임: 뒤집기(rotateY)·그림자 움직임·화면 전체 흰 번쩍임을 빼고, 위치·크기·투명도만 움직임 */
 @keyframes rvDrop{0%{transform:translateY(-18px) scale(1.08);opacity:0}60%{transform:translateY(1px) scale(.98);opacity:1}100%{transform:none;opacity:1}}
