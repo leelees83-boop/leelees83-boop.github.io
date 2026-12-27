@@ -42,11 +42,15 @@
     document.querySelectorAll("[data-dal]").forEach(function (b) { b.textContent = n; });
   }
 
+  /* 4번째 칸(달빛 호수)은 토글: 달빛 호수에서는 '한밤타로'(홈으로) · 다른 화면에서는 '달빛 호수'(호수로) — 2026-12-27 대표님 */
+  var onLake = location.pathname === B + "moon-lake.html";
   if (!document.querySelector(".htabs")) {
     var nav = document.createElement("nav");
     nav.className = "htabs"; nav.setAttribute("aria-label", "아래 메뉴");
     nav.innerHTML = '<div class="in">' + T.map(function (t) {
-      return '<a href="' + t[2] + '" data-t="' + t[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' + I[t[0]] + "</svg><span>" + t[1] + "</span></a>";
+      var lab = t[1], href = t[2];
+      if (t[0] === "moon" && onLake) { lab = "한밤타로"; href = B; }
+      return '<a href="' + href + '" data-t="' + t[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' + I[t[0]] + "</svg><span>" + lab + "</span></a>";
     }).join("") + "</div>";
     document.body.appendChild(nav); document.body.classList.add("has-htabs");
   }
