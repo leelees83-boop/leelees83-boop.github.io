@@ -1,10 +1,13 @@
-/* tarot-seven-engine.js — 한밤타로 7장 「질문자 상황 비유 · 판 유형별 전환·결론」 4단 리딩 엔진 (v5)
+/* tarot-seven-engine.js — 한밤타로 7장 「질문자 상황 비유 · 판 유형별 전환·결론」 4단 리딩 엔진 (v6)
    데이터: tarot-v2-engine-78.json → assembly.seven_story(life·keywords·shared·patterns·topic_variants)
+   v6: 길이 맞춤용 선택 조각(optional) 풀과 부분집합 DP 를 없앴다. 문장은 카드와 판 유형이 고르는 그대로의
+       자연 분량이고, length_governor 는 상한(seven_story_hard[1])을 넘지 않는지 확인하는 안전장치로만 쓴다
+       (seven_story_window 는 참고 목표 구간 — windowHit 는 측정값일 뿐 문장을 더하거나 잘라 맞추지 않는다).
    구조 (머리말 '한 줄 답' 1줄 + 4문단 · 장 번호 없음 · 본문에 카드명/타로 용어/장수 세기 0건 · 사물 배치 묘사 0):
      0. 한 줄 답 — 주제 머리말(tv.lead) + 판 유형·열림/막힘별 꼬리(P.lead[open|blocked]) · 볼드 없음
-     ① 1단 공감 — 주제 질문(tv.open) + 지금 상황 비유(W) + 주제 장면 비유(tv.scene) + 판 유형 empathy
+     ① 1단 공감 — 주제 질문(tv.open) + 지금 상황 비유(W) + 주제 장면 비유(tv.scene) + 판 유형 empathy + 주제 stake
      ② 2단 속사정 — p2Lead + 겉(X) vs 속(Y) + 판 유형 p2 + between (순서는 seed 로 뒤바뀐다)
-     ③ 3단 전환 — 판 유형별 turnLead → [stay] → K1 → [turnMid] → K2 → turnEnd
+     ③ 3단 전환 — 판 유형별 turnLead → [stay] → K1 → [turnMid] → K2 → turnEnd + 주제 bridge
                   (판마다 midAfter('k1'|'k2')·useStay 가 달라 전개 순서가 다르다 · '두 갈래 길' 고정 도입 없음)
      ④ 4단 결론 — 판 유형 × 열림/막힘 결론(볼드 1문장 · 문형·확신 level) + D + C(순서 seed 로 바뀜) + 오늘의 한 걸음(hint) + 여운(closing)
    슬롯 7개(W·X·Y·K1·K2·C·D)는 assignSeven 이 배정한 서로 다른 7장을 1대1로 쓴다 → 슬롯 중복 0.
@@ -389,69 +392,6 @@
     return null;
   }
 
-  /* ---------- 7) 길이 조절: 선택 조각 부분집합 DP ---------- */
-  function chooseItems(opt, baseLen, win, hard, rand) {
-    var n = opt.length;
-    var sel = new Uint8Array(n);
-    if (!n) return { sel: sel, hit: baseLen >= win[0] && baseLen <= win[1] };
-    var maxSum = 0, i;
-    for (i = 0; i < n; i++) maxSum += opt[i].len;
-    var W = maxSum + 1, INF = 1e18;
-    var order = [];
-    for (i = 0; i < n; i++) order.push(i);
-    order = shuffle(order, rand);
-    var cost = new Float64Array((n + 1) * W);
-    for (i = 0; i < cost.length; i++) cost[i] = INF;
-    cost[0] = 0;
-    for (var k = 1; k <= n; k++) {
-      var it = opt[order[k - 1]], L = it.len, c = it.cost;
-      var prev = (k - 1) * W, cur = k * W;
-      for (var s = 0; s < W; s++) {
-        var v = cost[prev + s];
-        if (s >= L) {
-          var w = cost[prev + s - L];
-          if (w < INF) { var nc = w + c; if (nc < v - 1e-12) v = nc; }
-        }
-        cost[cur + s] = v;
-      }
-    }
-    var last = n * W;
-    function bestIn(lo, hi) {
-      lo = Math.max(0, Math.ceil(lo)); hi = Math.min(maxSum, Math.floor(hi));
-      var bs = -1, bc = INF;
-      for (var x = lo; x <= hi; x++) {
-        if (cost[last + x] < bc - 1e-12) { bc = cost[last + x]; bs = x; }
-      }
-      return bs;
-    }
-    var nLo = win[0] - baseLen, nHi = win[1] - baseLen;
-    var s = bestIn(nLo, nHi), hit = s >= 0;
-    if (s < 0) s = bestIn(hard[0] - baseLen, hard[1] - baseLen);
-    if (s < 0) {
-      var bd = Infinity, bs2 = 0;
-      for (var t = 0; t <= maxSum; t++) {
-        if (cost[last + t] >= INF) continue;
-        var d = t < nLo ? nLo - t : (t > nHi ? t - nHi : 0);
-        if (d < bd) { bd = d; bs2 = t; }
-      }
-      s = bs2;
-    }
-    var ss = s;
-    for (k = n; k >= 1; k--) {
-      var it2 = opt[order[k - 1]], L2 = it2.len;
-      var curC = cost[k * W + ss];
-      var skipC = cost[(k - 1) * W + ss];
-      if (ss >= L2) {
-        var takePrev = cost[(k - 1) * W + ss - L2];
-        if (takePrev < INF) {
-          var takeC = takePrev + it2.cost;
-          if (takeC < skipC - 1e-12 && Math.abs(curC - takeC) < 1e-9) { sel[order[k - 1]] = 1; ss -= L2; }
-        }
-      }
-    }
-    return { sel: sel, hit: hit };
-  }
-
   /* ---------- 주제 결정 ---------- */
   function resolveTopic(ST, t) {
     var def = ST.default_topic || "today";
@@ -485,8 +425,8 @@
       items.push({ name: cards[i].name, rev: !!cards[i].reversed, d: cd, i: i });
     }
     var GOV = data.assembly.length_governor || {};
-    var win = GOV.seven_story_window || [1210, 1290];
-    var hard = GOV.seven_story_hard || [1200, 1320];
+    var win = GOV.seven_story_window || [1000, 1100];
+    var hard = GOV.seven_story_hard || [900, 1200];
 
     var cl = classify(items);
     var met = cl.met, g = cl.g, rel = cl.relation, pattern = cl.pattern;
@@ -545,121 +485,87 @@
     };
 
     function pool(name) { return (P[name] && P[name].length) ? P[name] : []; }
-    function opool(key) { return (P.optional && P.optional[key] && P.optional[key].length) ? P.optional[key] : []; }
-
-    /* 선택 조각(길이 조절용) 목록 — life 가 든 틀은 fixed, 여기에는 서사/주제 조각만 */
-    var opt = [];
-    function addOpt(para, text, cost) {
-      if (text == null) return -1;
-      text = String(text).replace(/\s+/g, " ").trim();
-      if (!text) return -1;
-      opt.push({ para: para, text: text, len: plainLength(text) + 1, cost: cost + rand() * 0.03 });
-      return opt.length - 1;
-    }
-    function addO(seq, para, text, cost) {
-      var k = addOpt(para, text, cost);
-      if (k >= 0) seq.push({ t: "o", i: k });
-    }
 
     /* ---------- ① 1단: 공감 · 지금 상황 비유 (W) ---------- */
     var p1 = [];
     var oi = pickI(tv.open); style.open = oi;
-    p1.push({ t: "f", text: oi >= 0 ? tv.open[oi] : "" });
+    if (oi >= 0) p1.push(tv.open[oi]);
     var wi = pickI(shared.p1W); style.p1W = wi;
     var p1WText = fillTpl(shared.p1W[wi] || "", env);
     var sceneArr = tv.scene || [];
     var sci = pickI(sceneArr); style.scene = sci;
     var p1Scene = sci >= 0 ? sceneArr[sci] : "";
-    if (rand() < 0.5) { if (p1Scene) p1.push({ t: "f", text: p1Scene }); p1.push({ t: "f", text: p1WText }); }
-    else { p1.push({ t: "f", text: p1WText }); if (p1Scene) p1.push({ t: "f", text: p1Scene }); }
+    if (rand() < 0.5) { if (p1Scene) p1.push(p1Scene); p1.push(p1WText); }
+    else { p1.push(p1WText); if (p1Scene) p1.push(p1Scene); }
     var empArr = pool("empathy");
     var emi = pickI(empArr); style.empathy = emi;
-    p1.push({ t: "f", text: emi >= 0 ? empArr[emi] : "" });
-    var o1 = shuffle(opool("p1").slice(), rand);
-    addO(p1, 1, pickAt(tv.stake), 0.24);
-    for (var a1 = 0; a1 < o1.length; a1++) addO(p1, 1, o1[a1], 0.20 + 0.01 * a1);
+    if (emi >= 0) p1.push(empArr[emi]);
+    var stkArr = tv.stake || []; var ski = pickI(stkArr); style.stake = ski;
+    if (ski >= 0) p1.push(stkArr[ski]);
 
     /* ---------- ② 2단: 속사정 — 겉(X) vs 속(Y) ---------- */
     var p2 = [];
     var p2li = pickI(shared.p2Lead); style.p2Lead = p2li;
-    p2.push({ t: "f", text: p2li >= 0 ? shared.p2Lead[p2li] : "" });
+    if (p2li >= 0) p2.push(shared.p2Lead[p2li]);
     var p2xi = pickI(shared.p2X); style.p2X = p2xi;
-    p2.push({ t: "f", text: fillTpl(shared.p2X[p2xi] || "", env) });
+    p2.push(fillTpl(shared.p2X[p2xi] || "", env));
     var p2yi = pickI(shared.p2Y); style.p2Y = p2yi;
-    p2.push({ t: "f", text: fillTpl(shared.p2Y[p2yi] || "", env) });
+    p2.push(fillTpl(shared.p2Y[p2yi] || "", env));
     var p2Arr = pool("p2"); var p2ci = pickI(p2Arr); style.p2 = p2ci;
     var p2Core = p2ci >= 0 ? p2Arr[p2ci] : "";
     var betArr = shared.between; var beti = pickI(betArr); style.between = beti;
     var p2Bet = beti >= 0 ? betArr[beti] : "";
-    if (rand() < 0.5) { p2.push({ t: "f", text: p2Bet }); p2.push({ t: "f", text: p2Core }); }
-    else { p2.push({ t: "f", text: p2Core }); p2.push({ t: "f", text: p2Bet }); }
-    var o2 = shuffle(opool("p2").slice(), rand);
-    for (var a2 = 0; a2 < o2.length; a2++) addO(p2, 2, o2[a2], 0.16 + 0.01 * a2);
+    if (rand() < 0.5) { if (p2Bet) p2.push(p2Bet); if (p2Core) p2.push(p2Core); }
+    else { if (p2Core) p2.push(p2Core); if (p2Bet) p2.push(p2Bet); }
 
-    /* ---------- ③ 3단: 판 유형별 전환 (turnLead → [stay] → K1 → [turnMid] → K2 → turnEnd) ---------- */
+    /* ---------- ③ 3단: 판 유형별 전환 (turnLead → [stay] → K1 → [turnMid] → K2 → turnEnd + bridge) ---------- */
     var p3 = [];
     var tlArr = P.turnLead || []; var tli = pickI(tlArr); style.turnLead = tli;
-    p3.push({ t: "f", text: tli >= 0 ? tlArr[tli] : "" });
-    if (P.stay && P.stay.length) { var sti = pickI(P.stay); style.stay = sti; p3.push({ t: "f", text: P.stay[sti] }); }
+    if (tli >= 0) p3.push(tlArr[tli]);
+    if (P.stay && P.stay.length) { var sti = pickI(P.stay); style.stay = sti; if (sti >= 0) p3.push(P.stay[sti]); }
     var k1i = pickI(fK1); style.p3Turn = k1i;
-    p3.push({ t: "f", text: fillTpl(fK1[k1i] || "", env) });
+    p3.push(fillTpl(fK1[k1i] || "", env));
     var tmArr = P.turnMid || []; var tmi = pickI(tmArr); style.turnMid = tmi;
     var tmText = tmi >= 0 ? tmArr[tmi] : "";
-    if (P.midAfter === "k1" && tmText) p3.push({ t: "f", text: tmText });
+    if (P.midAfter === "k1" && tmText) p3.push(tmText);
     var k2i = pickI(fK2); style.p3K2 = k2i;
-    p3.push({ t: "f", text: fillTpl(fK2[k2i] || "", env) });
-    if (P.midAfter !== "k1" && tmText) p3.push({ t: "f", text: tmText });
+    p3.push(fillTpl(fK2[k2i] || "", env));
+    if (P.midAfter !== "k1" && tmText) p3.push(tmText);
     var teArr = P.turnEnd || []; var tei = pickI(teArr); style.turnEnd = tei;
-    p3.push({ t: "f", text: tei >= 0 ? teArr[tei] : "" });
-    var o3 = shuffle(opool("p3").slice(), rand);
-    for (var a3 = 0; a3 < o3.length; a3++) addO(p3, 3, o3[a3], 0.14 + 0.01 * a3);
-    addO(p3, 3, pickAt(tv.bridge), 0.22);
+    if (tei >= 0) p3.push(teArr[tei]);
+    var brArr = tv.bridge || []; var bri = pickI(brArr); style.bridge = bri;
+    if (bri >= 0) p3.push(brArr[bri]);
 
-    /* ---------- ④ 4단: 결론(판 유형 × 열림/막힘) + D·C + 오늘의 한 걸음 ---------- */
+    /* ---------- ④ 4단: 결론(판 유형 × 열림/막힘) + D·C + 오늘의 한 걸음 + 여운 ---------- */
     var p4 = [];
-    p4.push({ t: "f", text: conclText });
+    if (conclText) p4.push(conclText);
     var di = pickI(fD); style.p4D = di; var dT = fillTpl(fD[di] || "", env);
     var ci = pickI(fC); style.p4C = ci; var cT = fillTpl(fC[ci] || "", env);
-    if (rand() < 0.5) { p4.push({ t: "f", text: dT }); p4.push({ t: "f", text: cT }); }
-    else { p4.push({ t: "f", text: cT }); p4.push({ t: "f", text: dT }); }
+    if (rand() < 0.5) { if (dT) p4.push(dT); if (cT) p4.push(cT); }
+    else { if (cT) p4.push(cT); if (dT) p4.push(dT); }
     var hints = shuffle((tv.hints || []).slice(), rand);
     var hli = pickI(tv.hintLead); style.hintLead = hli;
-    p4.push({ t: "f", text: (tv.hintLead[hli] || "") + " " + (hints[0] || "") });
-    addO(p4, 4, hints[1], 0.18);
-    var o4 = shuffle(opool("p4").slice(), rand);
-    for (var a4 = 0; a4 < o4.length; a4++) addO(p4, 4, o4[a4], 0.12 + 0.01 * a4);
-    var lli = pickI(shared.lastLight); style.lastLight = lli;
-    addO(p4, 4, shared.lastLight[lli], 0.26);
+    p4.push((tv.hintLead[hli] || "") + " " + (hints[0] || ""));
     var cli = pickI(tv.closing); style.closing = cli;
-    p4.push({ t: "f", text: tv.closing[cli] || "" });
+    if (cli >= 0) p4.push(tv.closing[cli] || "");
 
     var seqs = [p1, p2, p3, p4];
-
-    function emit(seq, sel) {
+    function emit(seq) {
       var out = [];
-      for (var x = 0; x < seq.length; x++) {
-        var s = seq[x];
-        if (s.t === "f") { if (s.text) out.push(s.text); }
-        else if (sel[s.i]) out.push(opt[s.i].text);
-      }
+      for (var x = 0; x < seq.length; x++) if (seq[x]) out.push(seq[x]);
       return out.join(" ");
     }
-    function buildText(sel) {
-      var blocks = [leadLine];
-      for (var q = 0; q < seqs.length; q++) {
-        var t = emit(seqs[q], sel);
-        if (t) blocks.push(t);
-      }
-      return blocks.join("\n\n");
+    var blocks = [leadLine];
+    for (var q = 0; q < seqs.length; q++) {
+      var t = emit(seqs[q]);
+      if (t) blocks.push(t);
     }
-
-    var zero = new Uint8Array(opt.length);
-    var zeroText = buildText(zero);
-    var baseLen = plainLength(zeroText);
-    var coreParaLengths = zeroText.split("\n\n").map(function (x) { return plainLength(x); });
-    var ch = chooseItems(opt, baseLen, win, hard, rand);
-    var text = buildText(ch.sel);
+    var text = blocks.join("\n\n");
     var html = toHtml(text);
+    var plen = plainLength(text);
+    var coreParaLengths = blocks.map(function (x) { return plainLength(x); });
+    var windowHit = plen >= win[0] && plen <= win[1];
+    var hardOk = plen <= hard[1];
 
     /* ---------- 카드별 키워드 (카드 표시·접기 전용 · 본문 비노출) ---------- */
     var cardKeywords = [];
@@ -689,7 +595,7 @@
     var sig = pairOf(data, X.name, Y.name);
 
     return {
-      kind: "seven_story_v5",
+      kind: "seven_story_v6",
       topic: topic,
       relation: rel,
       pattern: pattern,
@@ -702,10 +608,12 @@
       conclusionLevel: concl.level || 0,
       text: text,
       html: html,
-      plainLength: plainLength(text),
-      coreLength: baseLen,
+      plainLength: plen,
+      coreLength: plen,
       coreParaLengths: coreParaLengths,
-      windowHit: !!ch.hit,
+      windowHit: windowHit,
+      hardOk: hardOk,
+      lengthRange: { window: win.slice(), hard: hard.slice() },
       cardLines: cardLines,
       cardKeywords: cardKeywords,
       highlightKeywords: hk,

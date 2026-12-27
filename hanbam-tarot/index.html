@@ -844,7 +844,7 @@ body.lock{overflow:hidden}
 
 <script src="/hanbam-tarot/content.js?v=9" defer></script><script src="/hanbam-tarot/store.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dalcore.js?v=5" defer></script><script src="/hanbam-tarot/dal.js?v=8" defer></script><script src="/hanbam-tarot/auth.js?v=8" defer></script>
 <script src="/hanbam-tarot/tarot-v2-engine.js?v=1"></script>
-<script src="/hanbam-tarot/tarot-seven-engine.js?v=5"></script>
+<script src="/hanbam-tarot/tarot-seven-engine.js?v=6"></script>
 <script>
 addEventListener("DOMContentLoaded",function(){
 var C="/hanbam-tarot/assets/card/";
@@ -997,7 +997,7 @@ var RD=null;(function(){var m=location.search.match(/[?&]reading=(light|basic|de
 var SPREAD={basic:["지나온 밤","지금의 달","다가올 새벽"],deep:["지나온 밤","지금의 달","다가올 새벽","조언","숨은 변수","걸림돌","최종 흐름"]};
 /* 78장 풀이 (대표님 파일 2026-12-25): readings78.json, 사이트 카드 번호 순서. 뽑기 들어갈 때 미리 받아 둠 */
 /* 통합 리딩 (대표님 파일 2026-12-25): integrated78.json = 카드별 [지나온·지금·다가올] 한 줄 + 분위기 7 + 달 마무리 5 + 7장 연결 5 */
-var ENG=null,ENGp=null;function engLoad(){if(!ENGp)ENGp=fetch("/hanbam-tarot/tarot-v2-engine-78.json?v=5").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d.meta&&d.meta.schema==="hanbam-tarot-engine-v2"&&d.cards&&d.card_order&&d.card_order.length===78)ENG=d;return ENG}).catch(function(){ENGp=null;return null});return ENGp}
+var ENG=null,ENGp=null;function engLoad(){if(!ENGp)ENGp=fetch("/hanbam-tarot/tarot-v2-engine-78.json?v=6").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d.meta&&d.meta.schema==="hanbam-tarot-engine-v2"&&d.cards&&d.card_order&&d.card_order.length===78)ENG=d;return ENG}).catch(function(){ENGp=null;return null});return ENGp}
 var INT=null,INTp=null;function intLoad(){engLoad();if(!INTp)INTp=fetch("/hanbam-tarot/integrated78.json?v=1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d.c&&d.c.length===78)INT=d;return INT}).catch(function(){INTp=null;return null});return INTp}
 var INTMEM=null;
 function intHTML(sp){if(window.HBTarotV2&&ENG){try{var _tp=(curPaid&&curPaid.sit)||"today";var _k=sp.length+":"+_tp+":"+sp.map(function(x){return x.c+(x.rev?"r":"")}).join(",");if(INTMEM&&INTMEM.k===_k){window.__HBSevenOut=INTMEM.o||null;return INTMEM.h;}var _cs=sp.map(function(x){return {name:ENG.card_order[x.c],reversed:!!x.rev}});var _o=null;if(sp.length===7&&window.HBSeven){try{_o=window.HBSeven.assemble(ENG,_cs,{seed:Math.floor(Math.random()*1e9),topic:_tp})}catch(_){_o=null}}if(!_o)_o=window.HBTarotV2.assemble(ENG,_cs,{seed:Math.floor(Math.random()*1e9)});if(_o&&_o.html){var _cl="";if(_o.cardLines&&_o.cardLines.length){_cl='<details class="rv-cl-d"><summary>뽑힌 7장 한 줄 역할 보기</summary><ol>'+_o.cardLines.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+"</ol></details>"}var _h='<div class="rv-int" id="rvInt"><small>통합 리딩</small>'+String(_o.html).replace(/<h4 class="rv-h">[^<]*\d\s*장[^<]*<\/h4>/g,'<i class="rv-gap"></i>').replace(/^(<i class="rv-gap"><\/i>)+/,"")+_cl+"</div>";INTMEM={k:_k,h:_h,o:_o};window.__HBSevenOut=_o;return _h}}catch(_){}}
