@@ -219,7 +219,118 @@ button{font:inherit;color:inherit;cursor:pointer}
 .post .rv-int{margin:6px 0 10px;padding:16px;border-radius:14px;background:linear-gradient(180deg,rgba(243,220,154,.15),rgba(243,220,154,.05));border:1px solid rgba(243,220,154,.5);text-align:left;opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s}.post .rv-int.in{opacity:1;transform:none}
 .post .rv-int small{display:block;font-size:12px;letter-spacing:.12em;color:#f3dc9a;font-weight:800}
 .post .rv-int p{margin:8px 0 0;font-size:15px;line-height:1.75;color:rgba(255,255,255,.92)}.post .rv-int .rv-cl{color:#f3dc9a;font-style:italic;font-size:14px}
+.post .rv-int details.rv-cl-d{margin:14px 0 2px;border-top:1px solid rgba(243,220,154,.32);padding-top:10px}
+.post .rv-int details.rv-cl-d summary{cursor:pointer;list-style:none;color:#f3dc9a;font-size:13px;font-weight:800;letter-spacing:.04em;display:flex;align-items:center;gap:6px;padding:4px 0;-webkit-tap-highlight-color:transparent}
+.post .rv-int details.rv-cl-d summary::-webkit-details-marker{display:none}
+.post .rv-int details.rv-cl-d summary::before{content:"▸";font-size:12px;display:inline-block;transition:transform .2s}
+.post .rv-int details.rv-cl-d[open] summary::before{transform:rotate(90deg)}
+.post .rv-int details.rv-cl-d ol{margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.7;color:rgba(255,255,255,.86)}
+.post .rv-int details.rv-cl-d li{margin:4px 0;word-break:keep-all}
+.int-full .rv-int details.rv-cl-d summary{font-size:15px;padding:8px 0}
+.int-full .rv-int details.rv-cl-d ol{font-size:clamp(14px,3.6vw,16px);line-height:1.8;color:rgba(255,255,255,.9)}
 .post .rv-intb{display:block;margin:6px auto 12px;min-height:52px;padding:0 22px;font-size:16px}
+/* v5 7장 맵 — 5개 맵(전용 배경) 위에 빈 자리 7칸 → 카드 낙하 → 키워드 → 판 아래 글로우 */
+.post .rv-map{position:relative;margin:14px auto 2px;max-width:520px;border-radius:16px;overflow:hidden;border:1px solid rgba(198,166,98,.45);background:#070b16;box-shadow:0 14px 34px rgba(0,0,0,.5);isolation:isolate}
+.post .rv-map::after{content:"";position:absolute;inset:8px;border:1px solid rgba(198,166,98,.2);border-radius:10px;pointer-events:none;z-index:4}
+.post .rv-map .rv-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.post .rv-map .rv-bg::before,.post .rv-map .rv-bg::after{content:"";position:absolute}
+.post .rv-map .rv-bg i.st{position:absolute;inset:0;opacity:.85;background-image:
+ radial-gradient(1.3px 1.3px at 8% 10%,#fff,transparent),
+ radial-gradient(1px 1px at 22% 6%,#cfd9f2,transparent),
+ radial-gradient(1.5px 1.5px at 72% 8%,#fff,transparent),
+ radial-gradient(1px 1px at 90% 16%,#d9e2f8,transparent),
+ radial-gradient(1.2px 1.2px at 15% 32%,#fff,transparent),
+ radial-gradient(1px 1px at 94% 42%,#cbd6ef,transparent),
+ radial-gradient(1.4px 1.4px at 6% 58%,#fff,transparent),
+ radial-gradient(1px 1px at 84% 68%,#dfe7fa,transparent),
+ radial-gradient(1.2px 1.2px at 28% 86%,#fff,transparent),
+ radial-gradient(1px 1px at 70% 92%,#cfd9f2,transparent),
+ radial-gradient(1px 1px at 44% 14%,#e6ecff,transparent),
+ radial-gradient(1.1px 1.1px at 58% 24%,#fff,transparent)}
+/* 1 말굽 호 — 금빛 보름달·달무리가 상단 아치를 감싸는 밤하늘 */
+.post .rv-map.m1 .rv-bg{background:
+ radial-gradient(ellipse 78% 46% at 50% 22%,rgba(92,116,168,.30),transparent 64%),
+ radial-gradient(ellipse 96% 52% at 50% 104%,rgba(30,44,86,.55),transparent 72%),
+ linear-gradient(180deg,#0a1020 0%,#0d1528 46%,#060912 100%)}
+.post .rv-map.m1 .rv-bg::before{left:50%;top:0;width:24%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
+ background:radial-gradient(circle at 44% 40%,#fffbe8 0,#f4e2a8 36%,#dcb765 66%,rgba(210,170,90,.3) 84%,transparent 100%);
+ box-shadow:0 0 44px 14px rgba(243,220,154,.42),0 0 130px 54px rgba(243,220,154,.2);opacity:.95}
+.post .rv-map.m1 .rv-bg::after{inset:0;background:radial-gradient(ellipse 64% 26% at 50% 16%,transparent 60%,rgba(8,12,24,.5) 100%)}
+/* 2 십자와 기둥 — 고딕 아치 실루엣·차가운 은청 성운·촛불 기운 */
+.post .rv-map.m2 .rv-bg{background:
+ radial-gradient(ellipse 52% 42% at 24% 28%,rgba(120,162,205,.26),transparent 70%),
+ radial-gradient(ellipse 48% 42% at 78% 64%,rgba(84,134,178,.22),transparent 72%),
+ linear-gradient(180deg,#060a14 0%,#0a1524 52%,#05080f 100%)}
+.post .rv-map.m2 .rv-bg::before{left:50%;top:2%;width:64%;height:92%;transform:translateX(-50%);
+ background:linear-gradient(180deg,rgba(150,184,226,.18),rgba(18,30,52,.3) 48%,rgba(6,12,22,.05));
+ clip-path:polygon(50% 0,55% 5%,64% 12%,73% 21%,80% 32%,85% 45%,87% 100%,13% 100%,15% 45%,20% 32%,27% 21%,36% 12%,45% 5%)}
+.post .rv-map.m2 .rv-bg::after{inset:0;background:
+ radial-gradient(circle at 8% 96%,rgba(255,196,110,.42),transparent 22%),
+ radial-gradient(circle at 92% 96%,rgba(255,196,110,.34),transparent 20%),
+ radial-gradient(ellipse 60% 20% at 50% 100%,rgba(40,70,110,.35),transparent 70%)}
+/* 3 말굽 일곱 — 깊은 바다색 밤하늘·수면 반사·V자 달빛 물결 */
+.post .rv-map.m3 .rv-bg{background:
+ radial-gradient(ellipse 74% 26% at 50% 6%,rgba(46,92,132,.38),transparent 70%),
+ linear-gradient(180deg,#04101c 0%,#08192a 42%,#0b2637 58%,#05121d 100%)}
+.post .rv-map.m3 .rv-bg::before{left:0;right:0;top:56%;bottom:0;background:
+ linear-gradient(180deg,rgba(130,196,232,.18),transparent 26%),
+ repeating-linear-gradient(180deg,rgba(176,218,255,.07) 0 1.5px,transparent 1.5px 9px)}
+.post .rv-map.m3 .rv-bg::after{left:50%;top:56%;width:60%;height:40%;transform:translateX(-50%);
+ background:linear-gradient(180deg,rgba(205,234,255,.34),rgba(140,200,240,.06) 70%,transparent);
+ clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);filter:blur(1px);opacity:.85}
+/* 4 쌓인 층 — 어두운 제단·계단식 그림자·꼭대기 후광·금가루 */
+.post .rv-map.m4 .rv-bg{background:
+ radial-gradient(ellipse 56% 46% at 50% 16%,rgba(214,184,118,.26),transparent 64%),
+ linear-gradient(180deg,#0a0a14 0%,#12101c 52%,#07070c 100%)}
+.post .rv-map.m4 .rv-bg::before{left:50%;top:5%;width:34%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
+ background:radial-gradient(circle,rgba(246,226,168,.62),rgba(246,226,168,.18) 42%,transparent 70%)}
+.post .rv-map.m4 .rv-bg::after{left:0;right:0;bottom:0;height:64%;background:
+ linear-gradient(180deg,transparent 0 20%,rgba(206,176,116,.16) 20% 22.5%,transparent 22.5% 44%,rgba(206,176,116,.18) 44% 47%,transparent 47% 68%,rgba(206,176,116,.2) 68% 72%,rgba(0,0,0,.42) 72% 100%),
+ radial-gradient(1.6px 1.6px at 16% 24%,rgba(246,226,168,.9),transparent),
+ radial-gradient(1.3px 1.3px at 34% 40%,rgba(246,226,168,.75),transparent),
+ radial-gradient(1.5px 1.5px at 68% 30%,rgba(246,226,168,.85),transparent),
+ radial-gradient(1.2px 1.2px at 84% 52%,rgba(246,226,168,.7),transparent),
+ radial-gradient(1.4px 1.4px at 24% 62%,rgba(246,226,168,.75),transparent),
+ radial-gradient(1.3px 1.3px at 76% 70%,rgba(246,226,168,.8),transparent)}
+/* 5 북두칠성 — 맑고 깊은 별자리 밤하늘·은하수 띠·금색 점선 연결 */
+.post .rv-map.m5 .rv-bg{background:
+ linear-gradient(118deg,transparent 18%,rgba(96,128,196,.16) 40%,rgba(196,214,255,.22) 50%,rgba(110,140,208,.15) 60%,transparent 84%),
+ radial-gradient(ellipse 64% 54% at 24% 18%,rgba(52,74,140,.42),transparent 72%),
+ radial-gradient(ellipse 46% 40% at 82% 88%,rgba(44,64,116,.36),transparent 72%),
+ linear-gradient(180deg,#04070f 0%,#0a1024 55%,#05070f 100%)}
+.post .rv-map.m5 .rv-bg::after{inset:0;opacity:.9;background-image:
+ radial-gradient(1px 1px at 31% 28%,#fff,transparent),
+ radial-gradient(1.2px 1.2px at 48% 16%,#fff,transparent),
+ radial-gradient(1px 1px at 66% 42%,#dfe7fa,transparent),
+ radial-gradient(1.3px 1.3px at 82% 22%,#fff,transparent),
+ radial-gradient(1px 1px at 12% 74%,#cfd9f2,transparent),
+ radial-gradient(1.2px 1.2px at 58% 68%,#fff,transparent),
+ radial-gradient(1px 1px at 92% 62%,#d9e2f8,transparent),
+ radial-gradient(1.1px 1.1px at 40% 54%,#fff,transparent),
+ radial-gradient(1px 1px at 70% 82%,#cfd9f2,transparent)}
+.post .rv-map .rv-line{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.5}
+.post .rv-map .rv-line line{stroke:#e6c883;stroke-width:1.7;stroke-dasharray:6 7}
+.post .rv-bd{position:relative;z-index:2;width:100%;aspect-ratio:4/5}
+.post .rv-bd .rv-c{position:absolute;display:block;width:10%;max-width:none;flex:none;transform:translate(-50%,-50%) rotate(var(--rot,0deg));transform-origin:50% 50%}
+.post .rv-bd .rv-c i.bk{opacity:.5}
+.post .rv-bd .rv-c.open i.bk{opacity:1}
+.post .rv-bd .rv-c.land img{animation:rvDrop .52s cubic-bezier(.2,.8,.25,1) both}
+@keyframes rvDrop{0%{transform:translateY(-26px) scale(1.14) rotateY(180deg);opacity:.15;box-shadow:0 0 0 rgba(243,220,154,0)}55%{transform:translateY(2px) scale(.97) rotateY(0deg);opacity:1;box-shadow:0 0 26px 7px rgba(243,220,154,.6)}100%{transform:none;opacity:1;box-shadow:0 6px 14px rgba(0,0,0,.4)}}
+.post .rv-bd .rv-c small.kw{position:absolute;left:-45%;right:-45%;top:calc(100% + 3px);min-height:0;font-size:clamp(8.5px,1.9vw,10.5px);line-height:1.25;letter-spacing:-.02em;text-align:center;color:rgba(243,220,154,.95);white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;opacity:0;transition:opacity .45s;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.post .rv-bd .rv-c.land small.kw{opacity:1}
+.post .rv-key{position:absolute;left:0;right:0;bottom:6%;z-index:3;margin:0;text-align:center;font-size:clamp(20px,5.4vw,27px);font-weight:900;letter-spacing:.06em;color:#f6e2a8;text-shadow:0 0 10px rgba(243,220,154,.7),0 0 26px rgba(243,220,154,.45);opacity:0;transition:opacity .8s;word-break:keep-all}
+.post .rv-key.on{opacity:1;animation:rvKeyGlow 3.8s ease-in-out infinite}
+.post .rv-key span{margin:0 .28em}
+@keyframes rvKeyGlow{0%,100%{text-shadow:0 0 8px rgba(243,220,154,.5),0 0 22px rgba(243,220,154,.3)}50%{text-shadow:0 0 16px rgba(243,220,154,.95),0 0 40px rgba(243,220,154,.6)}}
+.post .rv-int p:first-of-type{color:#f3dc9a;font-weight:800;font-size:16px;padding-bottom:8px;border-bottom:1px dashed rgba(243,220,154,.35)}
+.int-full .rv-int p:first-of-type{font-size:clamp(20px,5vw,24px);color:#f3dc9a}
+@media (min-width:1024px) and (orientation:landscape){
+ .post.split .rv-map{max-width:430px}
+}
+@media (max-width:719px){
+ .post .rv-map{max-width:100%;border-radius:14px}
+ .post .rv-bd .rv-c small.kw{font-size:8.5px;left:-55%;right:-55%}
+}
 /* 통합 리딩 전체화면: 카드 없이 글만, 큰 글씨 */
 .int-full{position:absolute;inset:0;z-index:40;background:radial-gradient(120% 90% at 50% 15%,#2b1d52,#0c0818 72%);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;opacity:0;pointer-events:none;transition:opacity .45s}
 .int-full.on{opacity:1;pointer-events:auto}
@@ -681,6 +792,7 @@ body.lock{overflow:hidden}
 
 <script src="/hanbam-tarot/content.js?v=9" defer></script><script src="/hanbam-tarot/store.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dalcore.js?v=5" defer></script><script src="/hanbam-tarot/dal.js?v=8" defer></script><script src="/hanbam-tarot/auth.js?v=8" defer></script>
 <script src="/hanbam-tarot/tarot-v2-engine.js?v=1"></script>
+<script src="/hanbam-tarot/tarot-seven-engine.js?v=5"></script>
 <script>
 addEventListener("DOMContentLoaded",function(){
 var C="/hanbam-tarot/assets/card/";
@@ -833,10 +945,10 @@ var RD=null;(function(){var m=location.search.match(/[?&]reading=(light|basic|de
 var SPREAD={basic:["지나온 밤","지금의 달","다가올 새벽"],deep:["지나온 밤","지금의 달","다가올 새벽","조언","숨은 변수","걸림돌","최종 흐름"]};
 /* 78장 풀이 (대표님 파일 2026-12-25): readings78.json, 사이트 카드 번호 순서. 뽑기 들어갈 때 미리 받아 둠 */
 /* 통합 리딩 (대표님 파일 2026-12-25): integrated78.json = 카드별 [지나온·지금·다가올] 한 줄 + 분위기 7 + 달 마무리 5 + 7장 연결 5 */
-var ENG=null,ENGp=null;function engLoad(){if(!ENGp)ENGp=fetch("/hanbam-tarot/tarot-v2-engine-78.json?v=1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d.meta&&d.meta.schema==="hanbam-tarot-engine-v2"&&d.cards&&d.card_order&&d.card_order.length===78)ENG=d;return ENG}).catch(function(){ENGp=null;return null});return ENGp}
+var ENG=null,ENGp=null;function engLoad(){if(!ENGp)ENGp=fetch("/hanbam-tarot/tarot-v2-engine-78.json?v=5").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d.meta&&d.meta.schema==="hanbam-tarot-engine-v2"&&d.cards&&d.card_order&&d.card_order.length===78)ENG=d;return ENG}).catch(function(){ENGp=null;return null});return ENGp}
 var INT=null,INTp=null;function intLoad(){engLoad();if(!INTp)INTp=fetch("/hanbam-tarot/integrated78.json?v=1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d.c&&d.c.length===78)INT=d;return INT}).catch(function(){INTp=null;return null});return INTp}
 var INTMEM=null;
-function intHTML(sp){if(window.HBTarotV2&&ENG){try{var _k=sp.map(function(x){return x.c+(x.rev?"r":"")}).join(",");if(INTMEM&&INTMEM.k===_k)return INTMEM.h;var _cs=sp.map(function(x){return {name:ENG.card_order[x.c],reversed:!!x.rev}});var _o=window.HBTarotV2.assemble(ENG,_cs,{seed:Math.floor(Math.random()*1e9)});if(_o&&_o.html){var _h='<div class="rv-int" id="rvInt"><small>통합 리딩</small>'+_o.html+"</div>";INTMEM={k:_k,h:_h};return _h}}catch(_){}}
+function intHTML(sp){if(window.HBTarotV2&&ENG){try{var _tp=(curPaid&&curPaid.sit)||"today";var _k=sp.length+":"+_tp+":"+sp.map(function(x){return x.c+(x.rev?"r":"")}).join(",");if(INTMEM&&INTMEM.k===_k){window.__HBSevenOut=INTMEM.o||null;return INTMEM.h;}var _cs=sp.map(function(x){return {name:ENG.card_order[x.c],reversed:!!x.rev}});var _o=null;if(sp.length===7&&window.HBSeven){try{_o=window.HBSeven.assemble(ENG,_cs,{seed:Math.floor(Math.random()*1e9),topic:_tp})}catch(_){_o=null}}if(!_o)_o=window.HBTarotV2.assemble(ENG,_cs,{seed:Math.floor(Math.random()*1e9)});if(_o&&_o.html){var _cl="";if(_o.cardLines&&_o.cardLines.length){_cl='<details class="rv-cl-d"><summary>뽑힌 7장 한 줄 역할 보기</summary><ol>'+_o.cardLines.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+"</ol></details>"}var _h='<div class="rv-int" id="rvInt"><small>통합 리딩</small>'+_o.html+_cl+"</div>";INTMEM={k:_k,h:_h,o:_o};window.__HBSevenOut=_o;return _h}}catch(_){}}
  if(!INT)return "";var n=sp.length,pos={},maj=0,rv=0,su={wand:0,cup:0,sword:0,pentacle:0},SU=["wand","cup","sword","pentacle"];
  sp.forEach(function(x){pos[x.p]=x;var c=x.c;if(c<22)maj++;else su[SU[c<62?Math.floor((c-22)/10):Math.floor((c-62)/4)]]++;if(x.rev)rv++});
  var t=[["지나온 밤",0],["지금의 달",1],["다가올 새벽",2]].map(function(q){var x=pos[q[0]];return x&&INT.c[x.c]?INT.c[x.c][q[1]]:""}).filter(Boolean).join(" ");
@@ -1121,6 +1233,15 @@ function drop(i){phase="reveal";var PKS=(needN()>1&&picks.length===needN())?pick
  },WP+2320+XB);
 
  later(function(){if(R78)showPost(b,ty,bh,idx,isRev,c);else{var go=false,f=function(){if(go)return;go=true;showPost(b,ty,bh,idx,isRev,c)};var pr=r78();if(pr)pr.then(f,f);setTimeout(f,1500)}},WP+2810+XB+(MJ?900:0))}
+/* v5 7장 맵 5종 — 좌표는 1080×1350 기준(x,y,기울기 deg). 카드 낙하·키워드·글로우·종합 해설 흐름은 5개 모두 같다 */
+var RV_MAPS=[
+ {id:1,name:"말굽 호",p:[[130,470,-12],[266,395,-8],[403,350,-4],[540,334,0],[677,350,4],[814,395,8],[950,470,12]]},
+ {id:2,name:"십자와 기둥",p:[[420,505,0],[420,275,0],[420,735,0],[220,505,0],[620,505,0],[865,380,0],[865,630,0]]},
+ {id:3,name:"말굽 일곱",p:[[130,345,-12],[266,440,-8],[403,530,-4],[540,595,0],[677,530,4],[814,440,8],[950,345,12]]},
+ {id:4,name:"쌓인 층",p:[[165,725,-4],[415,725,-1],[665,725,1],[915,725,4],[290,500,-2],[790,500,2],[540,275,0]]},
+ {id:5,name:"북두칠성",p:[[120,590,-8],[260,495,-5],[405,435,-2],[560,385,0],[755,360,3],[900,585,6],[620,625,2]],line:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]}
+];
+function rvMapPick(spread){var k=spread.map(function(x){return x.c+(x.rev?"r":"")}).join(",");var st=window.__rvMapPick;if(st&&st.k===k&&st.i>=0&&st.i<RV_MAPS.length)return st.i;var i=Math.floor(Math.random()*RV_MAPS.length);window.__rvMapPick={k:k,i:i};return i}
 function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR=R78&&R78[idx],mi=moonIdx(),MO=RR?RR.m[mi]:null,mn=moonName(),MLAB=esc(mn)+(/달$/.test(mn)?"":"의 달");
  var tl=b.querySelector(".tl"),gl=b.querySelector(".gl");function tiltTo(x,y){var r=b.getBoundingClientRect(),nx=(x-(r.left+r.width/2))/r.width,ny=(y-(r.top+r.height/2))/r.height;nx=Math.max(-1,Math.min(1,nx));ny=Math.max(-1,Math.min(1,ny));tl.style.transform="rotateY("+(nx*10).toFixed(2)+"deg) rotateX("+(-ny*8).toFixed(2)+"deg)";gl.style.setProperty("--gx",(50-nx*40)+"%");gl.style.setProperty("--gy",(40-ny*40)+"%")}
  if(!still){rit.addEventListener("pointermove",function(e){if(phase==="reveal")tiltTo(e.clientX,e.clientY)});rit.addEventListener("pointerleave",function(){tl.style.transform=""})}var tp=TOP[topic],line=topic!=="today"&&tp&&tp.up?(isRev?tp.rev:tp.up):"",kw=String(isRev?c.r:c.a).split(/,\s*/).filter(Boolean);
@@ -1135,11 +1256,13 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
    '<div class="share-row stp-more"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button><a class="pill ghost" href="/hanbam-tarot/cards.html#'+idx+'">풀이 자세히</a><a class="pill ghost" href="/hanbam-tarot/moon-lake.html">달빛 호수</a></div></section>';
  var spr=spread.length?'<section class="spr"><p class="k">'+esc(TOP[topic].name)+' · 펼친 카드</p><div class="spr-g'+(R78?' txt':'')+'">'+spread.map(function(x){var cc=CARDS[x.c]||{n:"카드 "+x.c,a:""};var tx=R78&&R78[x.c]&&R78[x.c].p[x.p];return '<a class="sc'+(x.c===idx?" me":"")+(tx?" tx":"")+'" href="/hanbam-tarot/cards.html#'+x.c+'"><img src="'+FRONT(x.c)+'" alt=""'+(x.rev?' class="rev"':'')+' loading="lazy"><span><small>'+esc(x.p)+'</small><b>'+esc(cc.n)+(x.rev?' · 역':'')+'</b><em>'+esc(String((x.rev?cc.r:cc.a)||"").split(/,\s*/).slice(0,2).join(" · "))+'</em>'+(tx?'<p class="st">'+esc(tx)+'</p>':'')+'</span></a>'}).join("")+'</div>'+(MO?'<p class="mo-c">'+esc(MO[1])+'</p>':'')+'</section>':'';
  var STEP=!!(RR&&spread.length>1),wait="";
- if(STEP){var s0=spread[0],k0=String((CARDS[s0.c]||{}).a||"").split(/,\s*/).slice(0,3);
-  sym='<section class="sym"><p class="k">'+esc((tp&&tp.name)||"")+(ST?' · '+esc(ST.name):'')+' · '+spread.length+'장</p>'+(ST?'<p class="sit"><i>'+esc(ST.name)+'</i>'+esc(ST.up)+'</p>':'')+'<p class="mo-o"><i>'+MLAB+'</i>'+esc(MO[0])+'</p>'+
-   '<div class="rv-row'+(spread.length>5?' n7':'')+'" id="rvR">'+spread.map(function(x,k){return '<span class="rv-c'+(k===0?' open cur':'')+'" data-k="'+k+'"'+(k===0?' role="button" tabindex="0"':'')+'><i class="bk"></i><img src="'+FRONT(x.c)+'" alt="'+esc((CARDS[x.c]||{}).n||"")+'" decoding="async" width="200" height="300"><small>'+esc(x.p)+'</small></span>'}).join("")+'</div><p class="rv-hint" id="rvHint">연 카드를 누르면 위에서 다시 크게 볼 수 있어</p>'+
-   '<div class="rv-list" id="rvL"><div class="rv-e in"><small>1 · '+esc(s0.p)+'</small><b>'+esc(c.n)+'</b><em>'+esc(k0.join(" · "))+'</em><p>'+esc(RR.p[s0.p]||"")+'</p></div></div>'+
-   '<button class="pill gold rv-next" type="button" id="rvNext">다음 카드 열기 · 2 / '+spread.length+'</button><p class="mo-c" id="rvEnd" hidden>'+esc(MO[1])+'</p></section>';
+ if(STEP){var mi=rvMapPick(spread),MP=RV_MAPS[mi];
+  var rvCells=MP.p.map(function(q,k){return '<span class="rv-c" data-k="'+k+'" style="left:'+(q[0]/10.8).toFixed(2)+'%;top:'+(q[1]/13.5).toFixed(2)+'%;--rot:'+q[2]+'deg"><i class="bk"></i><img src="'+FRONT(spread[k].c)+'" alt="" decoding="async" width="200" height="300"><small class="kw" data-k="'+k+'"></small></span>'}).join("");
+  var rvLine="";if(MP.line){rvLine='<svg class="rv-line" viewBox="0 0 1080 1350" preserveAspectRatio="none" aria-hidden="true">'+MP.line.map(function(e){var a=MP.p[e[0]],b2=MP.p[e[1]];return '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b2[0]+'" y2="'+b2[1]+'"/>'}).join("")+'</svg>'}
+  sym='<section class="sym"><p class="k">'+esc((tp&&tp.name)||"")+(ST?' · '+esc(ST.name):'')+' · '+spread.length+'장</p>'+(ST?'<p class="sit"><i>'+esc(ST.name)+'</i>'+esc(ST.up)+'</p>':'')+(MO?'<p class="mo-o"><i>'+MLAB+'</i>'+esc(MO[0])+'</p>':'')+
+   '<div class="rv-map m'+MP.id+'" id="rvMap" data-map="'+MP.id+'"><div class="rv-bg" aria-hidden="true"><i class="st"></i></div>'+rvLine+'<div class="rv-bd" id="rvR">'+rvCells+'</div><p class="rv-key" id="rvKey" aria-live="polite"></p></div>'+
+   '<p class="rv-hint" id="rvHint">카드가 차례로 놓이고, 이어서 종합 해설이 펼쳐집니다</p>'+
+   '<p class="mo-c" id="rvEnd" hidden>'+esc(MO?MO[1]:"")+'</p></section>';
   spr="";wait=" rv-wait"}
  if(wait)sns=sns.replace('<section class="sns"','<section class="sns rv-wait"');
  var SPLIT=true,SL=null;
@@ -1147,24 +1270,36 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  po.innerHTML='<div class="sp" style="height:'+(ty+bh+76)+'px"></div>'+sym+spr+sns+'<section class="home in'+wait+'" id="pHome"><span>더 내리면 처음 하늘로 돌아가</span><i></i></section>';
  function swapBig(x,fx){var cc=CARDS[x.c]||{n:"",e:""},im=b.querySelector(".art img"),pl=b.querySelector(".plate");function put(){if(im){im.src=FRONT(x.c);im.alt=cc.n;im.classList.toggle("rev",!!x.rev)}if(pl)pl.innerHTML="<b>"+esc(cc.n)+"</b><i>"+esc((cc.e||"").toUpperCase())+(x.rev?" · 역방향":"")+"</i>"}
   var u=FRONT(x.c);if(!fx||still){preImg([u],put);return}preImg([u]);var t=b.querySelector(".tl");t.animate([{scale:1},{scale:.86,offset:.45},{scale:1.04,offset:.8},{scale:1}],{duration:440,easing:"ease-in-out"});setTimeout(put,190);var r=b.getBoundingClientRect();setTimeout(function(){flashAt(r.left+r.width/2,r.top+r.height/2);sparks(r.left+r.width/2,r.top+r.height/2)},200)}
- if(STEP){preImg(spread.map(function(x){return FRONT(x.c)}));var sy=po.querySelector(".sym");["#rvL","#rvNext","#rvR","#rvHint",".mo-o","#rvEnd"].forEach(function(q){var n=sy.querySelector(q);if(n)sy.appendChild(n)});if(spread[0]&&spread[0].c!==idx)swapBig(spread[0],false);
-  var side=document.createElement("button");side.type="button";side.className="rv-side";side.innerHTML="다음<small>2 / "+spread.length+"</small>";side.setAttribute("aria-label","다음 카드 열기");rit.appendChild(side);side.onclick=function(){if(intReady)openInt();else po.querySelector("#rvNext").click()}}
+ if(STEP){preImg(spread.map(function(x){return FRONT(x.c)}));if(spread[0]&&spread[0].c!==idx)swapBig(spread[0],false)}
+
  var intReady=false;function openInt(){var f=rit.querySelector(".int-full");if(!f){var h=intHTML(spread);if(!h)return;f=document.createElement("div");f.className="int-full";f.setAttribute("role","dialog");f.setAttribute("aria-label","통합 리딩");
    f.innerHTML='<button class="if-x" type="button" aria-label="통합 리딩 닫기">✕</button><div class="if-in"><p class="if-cards">'+spread.map(function(x){return esc(x.p)+' '+esc((CARDS[x.c]||{}).n||"")}).join(" · ")+'</p>'+h+'<div class="if-btns"><button class="pill ghost" type="button" data-if="card">카드 다시 보기</button><button class="pill gold" type="button" data-if="go">계속</button></div></div>';
    rit.appendChild(f);f.addEventListener("click",function(e){var t=e.target.closest(".if-x,[data-if]");if(!t)return;f.classList.remove("on");if(t.dataset.if==="card"){var rr2=R$("rvR");if(rr2)setTimeout(function(){try{po.scrollTo({top:po.scrollTop+rr2.getBoundingClientRect().top-po.getBoundingClientRect().top-12,behavior:still?"auto":"smooth"})}catch(_){}},80)}if(t.dataset.if==="go"){var sn=po.querySelector(".sns");if(sn)setTimeout(function(){try{po.scrollTo({top:po.scrollTop+sn.getBoundingClientRect().top-po.getBoundingClientRect().top-4,behavior:still?"auto":"smooth"})}catch(_){}},80)}})}
   f.scrollTop=0;requestAnimationFrame(function(){f.classList.add("on")})}
- function showInt(){var go=function(){if(intReady)return;var h=intHTML(spread);if(!h){R$("rvEnd").hidden=false;return}intReady=true;var bt=document.createElement("button");bt.type="button";bt.className="pill gold rv-intb";bt.id="rvIntB";bt.textContent="통합 리딩 전체화면으로 보기 ✦";bt.onclick=openInt;var L=R$("rvHint")||R$("rvL");L.parentNode.insertBefore(bt,L.nextSibling);
-   var sd=rit.querySelector(".rv-side");if(sd){sd.hidden=false;sd.innerHTML="통합<small>리딩</small>";sd.setAttribute("aria-label","통합 리딩 전체화면으로 보기")}};if(INT||ENG)go();else intLoad().then(go,go)}
+ function showInt(){var go=function(){if(intReady)return;var h=intHTML(spread);if(!h){var re0=R$("rvEnd");if(re0)re0.hidden=false;return}intReady=true;
+   var box=document.createElement("div");box.innerHTML=h;var el=box.firstElementChild;if(!el)return;
+   var L=R$("rvHint")||R$("rvR");L.parentNode.insertBefore(el,L.nextSibling);
+   fillBoardKw();fillKeyGlow();
+   requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add("in")})});
+   var re=R$("rvEnd");if(re)re.hidden=false;
+   var bt=document.createElement("button");bt.type="button";bt.className="pill ghost rv-intb";bt.id="rvIntB";bt.textContent="통합 리딩 크게 보기 ✦";bt.onclick=openInt;
+   el.parentNode.insertBefore(bt,el.nextSibling);
+   po.querySelectorAll(".rv-wait").forEach(function(z){z.classList.remove("rv-wait")})};
+  if(INT||ENG)go();else intLoad().then(go,go)}
+ function fillBoardKw(){try{var K=ENG&&ENG.assembly&&ENG.assembly.seven_story&&ENG.assembly.seven_story.keywords;if(!K)return;var rv=R$("rvR");if(!rv)return;[].forEach.call(rv.children,function(sl,k){var x=spread[k];if(!x)return;var nm=ENG.card_order[x.c],o=K[nm]||{},kw=(x.rev?o.rev:o.up)||o.up||"";var ws=String(kw).split(/\s*,\s*/).filter(Boolean).slice(0,2);var q=sl.querySelector("small.kw");if(q&&ws.length)q.textContent=ws.join(" · ")})}catch(_){}}
+ function fillKeyGlow(){try{var kq=R$("rvKey");if(!kq)return;var o=window.__HBSevenOut,hk=(o&&o.highlightKeywords)||[];if(!hk.length)return;kq.innerHTML=hk.slice(0,2).map(function(w){return "<span>"+esc(w)+"</span>"}).join("");requestAnimationFrame(function(){kq.classList.add("on")})}catch(_){}}
  function markCur(k){var r=R$("rvR");if(!r)return;[].forEach.call(r.children,function(z,i){z.classList.toggle("cur",i===k)})}
- /* 뽑은 카드 줄에서 연 카드를 누르면: 위 큰 카드를 그 카드로 바꾸고, 그 카드 풀이로 이동 */
- if(STEP){var pick=function(t){var sl=t&&t.closest(".rv-c.open");if(!sl)return;var k=+sl.dataset.k,x=spread[k];if(!x)return;markCur(k);swapBig(x,true);buzz(12);var e=R$("rvL").children[k];if(e){e.classList.add("hl");setTimeout(function(){e.classList.remove("hl")},1400);setTimeout(function(){try{po.scrollTo({top:po.scrollTop+e.getBoundingClientRect().top-po.getBoundingClientRect().top-2,behavior:still?"auto":"smooth"})}catch(_){}},60)}};
-  var rvRow=po.querySelector("#rvR");rvRow.addEventListener("click",function(ev){pick(ev.target)});rvRow.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();pick(ev.target)}})}
- if(STEP){var rk=0;po.querySelector("#rvNext").onclick=function(){if(rk>=spread.length-1)return;rk++;var x=spread[rk],cc=CARDS[x.c]||{n:"카드 "+x.c,a:""},R1=R78[x.c]||{p:{},b:["",""]},sl=R$("rvR").children[rk];
-   sl.classList.add("open");markCur(rk);sl.setAttribute("role","button");sl.tabIndex=0;var sr=sl.getBoundingClientRect();if(!still){flashAt(sr.left+sr.width/2,sr.top+sr.height/2);sparks(sr.left+sr.width/2,sr.top+sr.height/2)}buzz([16,30,16]);
-   var e=document.createElement("div");e.className="rv-e";e.innerHTML='<small>'+(rk+1)+' · '+esc(x.p)+'</small><b>'+esc(cc.n)+'</b><em>'+esc(String(cc.a||"").split(/,\s*/).slice(0,3).join(" · "))+'</em><p>'+esc(R1.p[x.p]||"")+'</p>'+(x.p==="지금의 달"&&R1.b[0]?'<p class="rv-body">'+esc(R1.b[0])+'</p>':'');
-   R$("rvL").appendChild(e);requestAnimationFrame(function(){e.classList.add("in")});swapBig(x,true);setTimeout(function(){try{po.scrollTo({top:po.scrollTop+e.getBoundingClientRect().top-po.getBoundingClientRect().top-2,behavior:still?"auto":"smooth"})}catch(_){}},60);
-   var sd=rit.querySelector(".rv-side");if(sd){if(rk>=spread.length-1){if(!intReady)sd.hidden=true}else sd.innerHTML="다음<small>"+(rk+2)+" / "+spread.length+"</small>"}
-   if(rk>=spread.length-1){this.hidden=true;showInt();po.querySelectorAll(".rv-wait").forEach(function(z){z.classList.remove("rv-wait")})}else this.textContent="다음 카드 열기 · "+(rk+2)+" / "+spread.length}}
+ /* v5: 빈 자리 7칸 맵 보드에 카드가 한 장씩 내려앉고(전체 1.2~2초), 다 놓이면 개별 해석 없이 종합 해설이 바로 이어 붙는다 */
+ if(STEP){var pick=function(t){var sl=t&&t.closest(".rv-c.open");if(!sl)return;var k=+sl.dataset.k,x=spread[k];if(!x)return;markCur(k);swapBig(x,true);buzz(12)};
+  var rvRow=po.querySelector("#rvR");rvRow.addEventListener("click",function(ev){pick(ev.target)});rvRow.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();pick(ev.target)}});
+  var RM=false;try{RM=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(_){}
+  var STAG=RM?0:150,DROP=RM?0:520;
+  var cells=[].slice.call(rvRow.children);
+  var landOne=function(k){var sl=cells[k];if(!sl||sl.classList.contains("open"))return;sl.classList.add("open","land");sl.setAttribute("role","button");sl.tabIndex=0;if(!still&&k>0&&!RM){try{var sr=sl.getBoundingClientRect();flashAt(sr.left+sr.width/2,sr.top+sr.height/2);sparks(sr.left+sr.width/2,sr.top+sr.height/2)}catch(_){}}};
+  var runBoard=function(){if(RM){for(var q=0;q<cells.length;q++)landOne(q);markCur(cells.length-1);showInt();return}
+   for(var q=0;q<cells.length;q++){(function(k){setTimeout(function(){landOne(k);if(k===cells.length-1){setTimeout(function(){markCur(k);showInt()},DROP+40)}},380+k*STAG)})(q)}};
+  setTimeout(runBoard,120);
+  if(ENG)fillBoardKw();else engLoad().then(fillBoardKw,fillBoardKw)}
  if(SPLIT){po.classList.add("split");rit.classList.add("split-on");b.__po=po;SL=splitPlace(b,ty,true);po.classList.toggle("side",SL.side);
   var onRs=function(){if(!b.isConnected||!po.isConnected){removeEventListener("resize",onRs);return}SL=splitPlace(b,0,false);po.classList.toggle("side",SL.side)};addEventListener("resize",onRs);
   /* 카드(위) 위에서 끌어도 아래 풀이가 스크롤되게 */
