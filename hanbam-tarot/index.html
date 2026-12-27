@@ -402,8 +402,8 @@ button{font:inherit;color:inherit;cursor:pointer}
  .post .rv-key{font-size:clamp(17px,4.6vw,22px);bottom:5%}
 }
 /* 통합 리딩 전체화면: 카드 없이 글만, 큰 글씨 */
-.int-full{position:fixed;inset:0;z-index:260;isolation:isolate;will-change:opacity;contain:paint;transform:translateZ(0);backface-visibility:hidden;background:#090616;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;opacity:0;pointer-events:none;transition:opacity .28s ease}
-.int-full.on{opacity:1;pointer-events:auto}.int-full .if-in{transform:translateY(16px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}.int-full.on .if-in{transform:none}
+.int-full{position:fixed;inset:0;z-index:260;isolation:isolate;will-change:opacity;contain:paint;transform:translateZ(0);backface-visibility:hidden;background:#090616;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;opacity:1;visibility:hidden;pointer-events:none;transform:translate3d(0,100%,0);transition:transform .42s cubic-bezier(.2,.8,.2,1),visibility 0s linear .42s} /* 12-28: 비침 없이 불투명한 채로 아래에서 올라옴 */
+.int-full.on{visibility:visible;pointer-events:auto;transform:translate3d(0,0,0);transition:transform .42s cubic-bezier(.2,.8,.2,1),visibility 0s}.int-full .if-in{transform:translateY(16px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}.int-full.on .if-in{transform:none}
 .ritual.int-on .post .sym,.ritual.int-on .post .sns{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.int-m .bgm{opacity:0;pointer-events:none;transition:opacity .2s}
 .ritual.int-on .big,.ritual.int-on .post,.ritual.int-on .rv-side,.ritual.int-on .rv-key{animation-play-state:paused!important}
