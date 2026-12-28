@@ -127,8 +127,10 @@
     function show(i, force) { if (i === cur && !force) return; cur = i; var cs = cardsOf(i); segs.forEach(function (s, j) { s.classList.toggle("on", j === i); }); lay(cs); clearTimeout(sw); bi.style.opacity = "0"; sw = setTimeout(function () { place(cs); bi.style.opacity = "1"; }, 460); }
     show(0, true);
     addEventListener("resize", function () { var c = cur; cur = -1; show(c, true); });
-    segs.forEach(function (s, i) { s.addEventListener("click", function () { hold = Date.now(); show(i); }); });
-    if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function (es) { if (Date.now() - hold < 900) return; es.forEach(function (e) { if (e.isIntersecting) show(+e.target.getAttribute("data-i")); }); }, { rootMargin: "-55% 0px -40% 0px" }); segs.forEach(function (s) { io.observe(s); }); }
+    var lock = false;
+    segs.forEach(function (s, i) { s.addEventListener("click", function () { if (lock) return; hold = Date.now(); show(i); }); });
+    A.__tkCtl = { show: function (i) { show(i); }, lock: function (v) { lock = !!v; hold = Date.now(); }, segs: segs, board: A.querySelector(".tk-board") };
+    if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function (es) { if (lock || Date.now() - hold < 900) return; es.forEach(function (e) { if (e.isIntersecting) show(+e.target.getAttribute("data-i")); }); }, { rootMargin: "-55% 0px -40% 0px" }); segs.forEach(function (s) { io.observe(s); }); }
   }
   function assemble(D, cs, opt) { opt = opt || {}; if (!D || !cs) return null; if (cs.length === 3) return three(D, cs, opt); if (cs.length === 7) return seven(D, cs, opt); return null; }
   return { assemble: assemble, board: board, past: past, version: "talk-draft-3f" };

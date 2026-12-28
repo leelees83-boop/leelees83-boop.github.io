@@ -52,6 +52,14 @@ html:not(.sp-skip):not(.sp-done){background:#000}html.sp-done #hbSplash,html.sp-
  .rv-int.tk .tk-bb{font-size:19px;padding:11px 20px}
  .rv-int.tk .tk-lead{font-size:26px}.rv-int.tk .tk-end{font-size:27px}
 }
+/* 12-28 님: 폰에서 새 풀이를 읽을 땐 큰 카드를 감추고 풀이 칸을 화면 전체로(카드판·말풍선 줄은 화면 맨 위 고정) */
+
+.ritual.tk-full .big,html.tk-fullm .big{opacity:0!important;pointer-events:none;transition:opacity .22s ease}
+.ritual.tk-full .post.split{top:0!important;-webkit-mask:none;mask:none}
+html.tk-fullm .bgm,.ritual.tk-full .r-dk,.ritual.tk-full .rv-side,.ritual.tk-full .r-xb{opacity:0!important;pointer-events:none!important}
+.ritual.tk-full .rv-int.tk .tk-board{padding-top:calc(8px + env(safe-area-inset-top))}
+.rv-int.tk .tk-board .tts-bar{margin:0 0 4px}
+.rv-int.tk .tk-sen{display:block;height:0}
 </style>
 <script>/* 2026-12-27 메뉴에서 리딩 카드를 누르고 오면 첫 화면(소녀 그림)이 잠깐 보였다 넘어갔음: 처음부터 어두운 밤하늘로 덮어 둠 */try{if(/[?&]reading=/.test(location.search))document.documentElement.classList.add("rd-go")}catch(e){}</script>
 <script>try{if(sessionStorage.getItem("hbSp"))document.documentElement.classList.add("sp-skip");else sessionStorage.setItem("hbSp","1")}catch(e){}</script>
@@ -1027,7 +1035,7 @@ body{background:#0b0817;color:var(--hb-ink);font-family:var(--hb-serif)}
 <script>/* 12-28 히스캣 첫 로딩 동안 뽑기 장면 그림 미리 받기: 장착 덱 뒷면 3종 + 달 시계 원판 */(function(){try{var D=window.HB_DECKS,c=D&&D.by[D.current()],d=c?c.dir:"/hanbam-tarot/assets/packs/dalbit/",L=[d+"back-ring.webp",d+"back.webp",d+"t/back.webp","/hanbam-tarot/assets/clock/stage1.webp?v=2","/hanbam-tarot/assets/clock/stage2.webp?v=2","/hanbam-tarot/assets/clock/stage3.webp?v=2","/hanbam-tarot/assets/clock/stage4.webp?v=2"];window.__hbPre=L.map(function(u){var i=new Image();i.decoding="async";i.src=u;if(i.decode)i.decode().catch(function(){});return i})}catch(_){}})()</script>
 <script src="/hanbam-tarot/tarot-v2-engine.js?v=1" defer></script>
 <script src="/hanbam-tarot/tarot-seven-engine.js?v=8" defer></script>
-<script src="/hanbam-tarot/talk.js?v=2" defer></script>
+<script src="/hanbam-tarot/talk.js?v=3" defer></script>
 <script>
 addEventListener("DOMContentLoaded",function(){
 var C="/hanbam-tarot/assets/card/";
@@ -1363,8 +1371,24 @@ function talkHTML(sp){if(!(window.HBTalk&&TALK&&(sp.length===3||sp.length===7)))
  var last=o.segs.length-1,tint=function(h,cs){cs.forEach(function(k){var ph=esc(o.parts[k].e);h=h.split(ph).join('<b class="tk-ph" style="color:'+TKCOL[k]+'">'+ph+'</b>')});return h};
  var segs=o.segs.map(function(g,i){var h;if(i===0)h='<strong class="tk-lead">'+tint(esc(g.text),g.cards)+'</strong>';else if(i===last&&o.endBold&&g.text.lastIndexOf(o.endBold)>=0){var at=g.text.lastIndexOf(o.endBold);h=tint(esc(g.text.slice(0,at)),g.cards)+'<strong class="tk-end">'+tint(esc(o.endBold),g.cards)+'</strong>'}else h=tint(esc(g.text),g.cards);
   var gr=g.cards.length>1?"linear-gradient("+g.cards.map(function(k){return TKCOL[k]}).join(",")+")":TKCOL[g.cards[0]];return '<p class="tk-seg'+(i===0?' on':'')+'" data-i="'+i+'" data-c="'+g.cards.join(",")+'" style="--g:'+gr+'">'+h+'</p>'}).join("");
- var _h='<div class="rv-int tk" id="rvInt"><small>통합 리딩</small><div class="tk-wrap"><div class="tk-board">'+row+'</div><div class="tk-txt">'+segs+'</div></div></div>';
+ var _h='<div class="rv-int tk" id="rvInt"><small>통합 리딩</small><div class="tk-wrap"><i class="tk-sen"></i><div class="tk-board">'+row+'</div><div class="tk-txt">'+segs+'</div></div></div>';
  o.highlightKeywords=o.segs[0].cards.map(function(k){return talkKw(sp[k])}).filter(Boolean);INTMEM={k:_k,h:_h,o:o};window.__HBSevenOut=o;return _h}
+/* 12-28 님 "말풍선 라인 상단 고정 / 읽어주기는 카드 설명 없이 바로 리딩 / 목소리 속도에 맞춰 천천히 올라가게":
+   폰(위 카드 + 아래 풀이)에서 새 풀이 카드판이 풀이 칸 맨 위에 닿으면 큰 카드를 숨기고 풀이 칸을 화면 전체로 넓힘(카드판은 화면 맨 위 고정).
+   넓힐 때 스크롤 위치를 같은 만큼 빼서 글자는 그 자리 그대로(튀지 않음). 다시 40px 넘게 올리면 원래대로. */
+function tkFullInit(ri,po){if(!po||ri.__tkFull)return;var sen=ri.querySelector(".tk-sen");if(!sen)return;var on=false;
+ function ok(){return rit.classList.contains("split-m")&&po.classList.contains("split")&&!po.classList.contains("side")}
+ function set(v){if(v===on)return;if(v){var d=po.getBoundingClientRect().top;po.__tkD=d;cancelAnimationFrame(po.__tkA);rit.classList.add("tk-full");document.documentElement.classList.add("tk-fullm");po.scrollTop=Math.max(0,po.scrollTop-d)}else{var d2=po.__tkD||0;cancelAnimationFrame(po.__tkA);rit.classList.remove("tk-full");document.documentElement.classList.remove("tk-fullm");po.scrollTop=po.scrollTop+d2}on=v}
+ function chk(){if(!ri.isConnected){po.removeEventListener("scroll",chk);set(false);return}if(!ok()){set(false);return}var y=sen.getBoundingClientRect().top;if(!on){if(y<=po.getBoundingClientRect().top+1)set(true)}else if(y>(po.__tkD||0)+40)set(false)}
+ po.addEventListener("scroll",chk,{passive:true});ri.__tkFull=function(v){if(ok())set(v)};ri.__tkOn=function(){return on}}
+function tkTtsText(ri){var sg=[].slice.call(ri.querySelectorAll(".tk-seg")),tx=sg.map(function(p){return p.textContent.replace(/\s+/g," ").trim()});
+ ri.__tkCnt=tx.map(function(t){try{return Math.max(1,HBTts._split(t).length)}catch(_){return 1}});return tx.join("\n\n")}
+function tkScroll(po,to,ms){cancelAnimationFrame(po.__tkA);var fr=po.scrollTop,t0=performance.now();to=Math.max(0,to);(function f(n){var p=Math.min(1,(n-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;po.scrollTop=fr+(to-fr)*e;if(p<1)po.__tkA=requestAnimationFrame(f)})(t0)}
+function tkTtsSync(ri,po,st,i){var c=ri.__tkCtl;if(!c)return;if(st!=="play"){if(st!=="pause")c.lock(false);return}c.lock(true);
+ var cnt=ri.__tkCnt||[],k=0,acc=0,n=i-1;for(;k<cnt.length;k++){if(n<acc+cnt[k])break;acc+=cnt[k]}if(k>=cnt.length)k=cnt.length-1;var fr=cnt[k]>1?(n-acc)/cnt[k]:0;
+ if(ri.__tkFull&&!ri.__tkOn())ri.__tkFull(true);c.show(k);if(!po)return;
+ requestAnimationFrame(function(){var sg=c.segs[k],bd=c.board;if(!sg)return;var pr=po.getBoundingClientRect(),top=sg.getBoundingClientRect().top-pr.top+po.scrollTop,bh=bd?bd.offsetHeight:0,room=po.clientHeight-bh-24,extra=Math.max(0,sg.offsetHeight-room*.6);
+  tkScroll(po,top-bh-14+extra*fr,1400)})}
 function intHTML0(sp){try{var _t=talkHTML(sp);if(_t)return _t}catch(_){}if(window.HBTarotV2&&ENG){try{var _tp=(curPaid&&curPaid.sit)||"today";var _k=sp.length+":"+_tp+":"+sp.map(function(x){return x.c+(x.rev?"r":"")}).join(",");if(INTMEM&&INTMEM.k===_k){window.__HBSevenOut=INTMEM.o||null;return INTMEM.h;}var _cs=sp.map(function(x){return {name:ENG.card_order[x.c],reversed:!!x.rev}});var _o=null;if(sp.length===7&&window.HBSeven){try{_o=window.HBSeven.assemble(ENG,_cs,{seed:Math.floor(Math.random()*1e9),topic:_tp})}catch(_){_o=null}}if(!_o)_o=window.HBTarotV2.assemble(ENG,_cs,{seed:Math.floor(Math.random()*1e9)});if(_o&&_o.html){var _cl="";if(_o.cardLines&&_o.cardLines.length){_cl='<div class="rv-cl-l"><b>뽑힌 7장 한 줄 역할</b><ol>'+_o.cardLines.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+"</ol></div>"}var _h='<div class="rv-int" id="rvInt"><small>통합 리딩</small>'+String(_o.html).replace(/<h4 class="rv-h">[^<]*\d\s*장[^<]*<\/h4>/g,'<i class="rv-gap"></i>').replace(/^(<i class="rv-gap"><\/i>)+/,"")+_cl+"</div>";INTMEM={k:_k,h:_h,o:_o};window.__HBSevenOut=_o;return _h}}catch(_){}}
  if(!INT)return "";var n=sp.length,pos={},maj=0,rv=0,su={wand:0,cup:0,sword:0,pentacle:0},SU=["wand","cup","sword","pentacle"];
  sp.forEach(function(x){pos[x.p]=x;var c=x.c;if(c<22)maj++;else su[SU[c<62?Math.floor((c-22)/10):Math.floor((c-62)/4)]]++;if(x.rev)rv++});
@@ -1749,10 +1773,10 @@ function rvKwPlace(mapEl){var g=mapEl&&mapEl.__geo,ly=mapEl&&mapEl.querySelector
 function rvMapPick(spread){var k=spread.map(function(x){return x.c+(x.rev?"r":"")}).join(",");var st=window.__rvMapPick;if(st&&st.k===k&&st.i>=0&&st.i<RV_MAPS.length)return st.i;var i=Math.floor(Math.random()*RV_MAPS.length);window.__rvMapPick={k:k,i:i};return i}
 /* 12-28 님 "리딩 최상단 타로 읽어주기": 기기 기본 음성(tts.js)으로 풀이를 읽음. 지원 안 하는 기기는 바가 아예 안 생김(자리도 안 잡음) */
 function ttsTx(el){if(!el)return"";var bl=el.querySelectorAll("h3,h4,.badge,p,li,.rv-cl-l>b"),out=[];[].forEach.call(bl,function(n){if(n.closest(".tts-bar")||n.closest("small.k,.k"))return;if(n.matches("p")&&n.parentNode&&n.parentNode.closest&&n.parentNode.closest("li"))return;var t=[].map.call(n.childNodes,function(z){return z.nodeType===1&&/^(I|SMALL)$/.test(z.tagName)&&z===n.firstElementChild&&!/\S/.test((n.textContent.split(z.textContent)[0]||""))&&n.tagName==="P"?z.textContent+". ":z.textContent}).join("").replace(/\s+/g," ").trim();if(t)out.push(t)});return out.join("\n\n")}
-function ttsBar(src){if(!(window.HBTts&&HBTts.ok))return null;var d=document.createElement("div");d.className="tts-bar";d.setAttribute("role","group");d.setAttribute("aria-label","타로 읽어주기");
+function ttsBar(src,hook){if(!(window.HBTts&&HBTts.ok))return null;var d=document.createElement("div");d.className="tts-bar";d.setAttribute("role","group");d.setAttribute("aria-label","타로 읽어주기");
  d.innerHTML='<button class="tts-go" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-p" d="M8 5v14l11-7z"/><path class="i-z" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><b>읽어주기</b></button><button class="tts-st" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg><b>멈추기</b></button><span class="tts-n" aria-live="polite"></span>';
  var go=d.querySelector(".tts-go"),st=d.querySelector(".tts-st"),nn=d.querySelector(".tts-n"),gb=go.querySelector("b"),S="idle";
- function ui(s,i,m){S=(s==="play"||s==="pause")?s:"idle";d.classList.toggle("on",S==="play");d.classList.toggle("pz",S==="pause");st.hidden=S==="idle";gb.textContent=S==="play"?"잠시 멈춤":S==="pause"?"이어 듣기":(s==="end"?"다시 듣기":"읽어주기");nn.textContent=S==="idle"?(s==="error"?"읽기를 못 했어":""):(i+" / "+m+" 문장")}
+ function ui(s,i,m){S=(s==="play"||s==="pause")?s:"idle";d.classList.toggle("on",S==="play");d.classList.toggle("pz",S==="pause");st.hidden=S==="idle";gb.textContent=S==="play"?"잠시 멈춤":S==="pause"?"이어 듣기":(s==="end"?"다시 듣기":"읽어주기");nn.textContent=S==="idle"?(s==="error"?"읽기를 못 했어":""):(i+" / "+m+" 문장");if(hook)try{hook(s,i,m)}catch(_){}}
  go.addEventListener("click",function(e){e.stopPropagation();if(S==="play"){HBTts.pause();return}if(S==="pause"){HBTts.resume();return}var t=typeof src==="function"?src():src;if(!HBTts.play(t,ui))ui("error")});
  st.addEventListener("click",function(e){e.stopPropagation();HBTts.stop()});return d}
 function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR=R78&&R78[idx],mi=moonIdx(),MO=RR?RR.m[mi]:null,mn=moonName(),MLAB=esc(mn)+(/달$/.test(mn)?"":"의 달");
@@ -1803,7 +1827,7 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
    fillBoardKw();fillKeyGlow();var re=R$("rvEnd");if(re)re.hidden=h.indexOf('class="rv-int tk"')>=0; /* 12-28 님: 새 풀이는 굵은 결론으로 끝, 뒤 한 줄 조언 없음 */
    /* 12-28 님 "자세히 보기없이 카드 공개후 하단에 바로 뜨게": 크게 보기 버튼·옆 버튼·전체 화면 대신 통합 리딩을 맵 아래에 바로 펼침 */
    var hn=R$("rvHint");if(hn)hn.textContent="작은 카드를 누르거나 큰 카드를 좌우로 넘기면 다시 크게 볼 수 있어";
-   var iw=document.createElement("div");iw.className="rv-inl";iw.innerHTML=h;L.parentNode.insertBefore(iw,L.nextSibling);var ri=iw.querySelector(".rv-int");if(ri)ri.classList.add("in");if(ri&&ri.classList.contains("tk")&&window.HBTalk&&HBTalk.board){var _tkb=function(){try{HBTalk.board(ri)}catch(_){}};var _ims=[].slice.call(ri.querySelectorAll(".tk-row img"));preImg(_ims.map(function(z){return z.src}),function(){requestAnimationFrame(_tkb)})}if(ri){var tb=ttsBar(function(){return spread.map(function(x){return x.p+", "+((CARDS[x.c]||{}).n||"")+(x.rev?", 역방향":"")}).join(". ")+".\n\n"+ttsTx(ri)});var sm=ri.querySelector("small");if(tb){if(sm)sm.parentNode.insertBefore(tb,sm.nextSibling);else ri.insertBefore(tb,ri.firstChild)}}
+   var iw=document.createElement("div");iw.className="rv-inl";iw.innerHTML=h;L.parentNode.insertBefore(iw,L.nextSibling);var ri=iw.querySelector(".rv-int");if(ri)ri.classList.add("in");if(ri&&ri.classList.contains("tk")&&window.HBTalk&&HBTalk.board){var _tkb=function(){try{HBTalk.board(ri)}catch(_){}};var _ims=[].slice.call(ri.querySelectorAll(".tk-row img"));preImg(_ims.map(function(z){return z.src}),function(){requestAnimationFrame(_tkb)})}if(ri){var TKm=ri.classList.contains("tk");var tb=ttsBar(function(){return TKm?tkTtsText(ri):spread.map(function(x){return x.p+", "+((CARDS[x.c]||{}).n||"")+(x.rev?", 역방향":"")}).join(". ")+".\n\n"+ttsTx(ri)},TKm?function(st,i){tkTtsSync(ri,po,st,i)}:null);var sm=ri.querySelector("small"),tbd=TKm&&ri.querySelector(".tk-board");if(tb){if(tbd)tbd.insertBefore(tb,tbd.firstChild);else if(sm)sm.parentNode.insertBefore(tb,sm.nextSibling);else ri.insertBefore(tb,ri.firstChild)}if(TKm)tkFullInit(ri,po)}
    po.querySelectorAll(".rv-wait").forEach(function(z){z.classList.remove("rv-wait")})};
   if(ENG)go();else Promise.all([intLoad(),engLoad()]).then(go,go)}
  function fillBoardKw(){try{var K=ENG&&ENG.assembly&&ENG.assembly.seven_story&&ENG.assembly.seven_story.keywords;if(!K)return;var rv=R$("rvR");if(!rv)return;var TK=TALK&&(spread.length===3||spread.length===7);[].forEach.call(rv.children,function(sl,k){var x=spread[k];if(!x)return;var nm=ENG.card_order[x.c],o=K[nm]||{},kw=TK?talkKw(x):((x.rev?o.rev:o.up)||o.up||"");var ws=String(kw).split(/\s*,\s*/).filter(Boolean).slice(0,2);var q=sl.querySelector("small.kw");if(q&&ws.length)q.textContent=ws[0];var mp=rv.closest(".rv-map"),kb=mp&&mp.querySelector('.rv-kws b[data-k="'+k+'"]');if(kb&&ws.length)kb.textContent=ws[0]});rvKwPlace(rv.closest(".rv-map"))}catch(_){}}
