@@ -1,7 +1,8 @@
 /* dalcore.js — 달파편 계산 규칙 한 벌. 화면(dal.js)과 서버(server/functions)가 같은 파일을 씀.
    숫자를 바꾸면 화면·서버 둘 다 바뀜 (서버는 배포 때 이 파일을 복사해 감: server/README.md).
    상태 모양(지갑): { paid, freeB:[{dn,n}], freeLast, cells, cycle, friend:{dn,n}, stars:{회차:{카드:{n,first,last,deep}}} }
-   2026-12-25 작업지시서 v2 + 추가 지시서(01:35) 기준. */
+   2026-12-25 작업지시서 v2 + 추가 지시서(01:35) 기준.
+   2026-12-28 대표님 결정: 상점(덱·꾸미기 아이템)은 유료 달파편(s.paid)만 사용 — 무료 달파편(freeB)은 리딩 전용. */
 (function (root, factory) {
   var m = factory();
   if (typeof module !== "undefined" && module.exports) module.exports = m; else root.DalCore = m;
@@ -77,15 +78,14 @@
     var after = stage(s.cells), last = C.STEPS.length - 1;
     return { ok: true, type: type, paid: p, free: f, n: c, cells: add, ts: now || Date.now(), up: after.idx > before.idx, full: after.idx === last && before.idx < last, rolled: rolled, cycle: s.cycle };
   }
-  /* 꾸미기 아이템(테두리·카드 뒷면)을 달파편으로 살 때 차감 (2026-12-26 절충안 2).
-     무료 먼저 → 부족분 유료. 리딩 전용인 달 성장(s.cells / s.cycle)은 건드리지 않음.
-     반환: { ok:true, paid, free, n, ts } 또는 { ok:false, need } (또는 bad_cost) */
+  /* 상점 아이템(덱·테두리·카드 뒷면)을 달파편으로 살 때 차감 (2026-12-28 대표님 결정: 유료 달파편 전용).
+     무료 달파편(freeB)은 리딩 전용이라 건드리지 않고 s.paid 에서만 차감. 달 성장(s.cells / s.cycle)도 건드리지 않음.
+     반환: { ok:true, paid, free:0, n, ts } 또는 { ok:false, need } (need = 유료 달파편 부족분) (또는 bad_cost) */
   function spendItem(s, dalCost, now) {
     var c = r1(dalCost); if (!(c > 0)) return { ok: false, error: "bad_cost" };
-    var have = freeSum(s), f = r1(Math.min(have, c)), p = r1(c - f);
-    if (t10(p) > t10(s.paid)) return { ok: false, need: r1((t10(p) - t10(s.paid)) / 10) };
-    takeFree(s, f); s.paid = r1(s.paid - p);
-    return { ok: true, paid: p, free: f, n: c, ts: now || Date.now() };
+    if (t10(c) > t10(s.paid)) return { ok: false, need: r1((t10(c) - t10(s.paid)) / 10) };
+    s.paid = r1(s.paid - c);
+    return { ok: true, paid: c, free: 0, n: c, ts: now || Date.now() };
   }
   /* 환불: 남은 건 잔액에서, 이미 쓴 만큼(유료 1개=2/7칸) 달에서 뺌 */
   function refund(s, credited) { var back = r1(Math.min(s.paid, credited)), used = r1(credited - back), cut = used * C.GROW_PAID; s.paid = r1(s.paid - back); s.cells = Math.max(0, snap(s.cells - cut)); return { back: back, used: used, cut: cut }; }
