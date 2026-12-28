@@ -27,50 +27,50 @@
   function get(D, c, lens) { var x = D[c.i] && D[c.i][c.reversed ? "r" : "u"] && D[c.i][c.reversed ? "r" : "u"][lens]; if (!x) return null; return { v: x[0], e: x[1], s: x[2], a: x[3], k: x[4] || x[1].trim().split(/\s+/).pop(), maj: c.i < 22 }; }
 
   function pastPara(r, x) {
-    var o = x.v === "g" ? pick(r, ["지나온 밤, 당신 곁에는 " + J.ga(x.e) + " 있었어요. ", "그동안 당신을 이끌어 온 건 " + J.ieyo(x.e) + ". "])
-      : x.v === "h" ? pick(r, ["지나온 밤, 당신을 붙잡고 있던 건 " + J.ieyo(x.e) + ". ", "그동안 당신은 " + x.e + " 속을 버티며 지나왔어요. "])
-      : pick(r, ["지나온 밤, 당신은 " + J.ul(x.e) + " 지나왔어요. ", "모든 건 " + x.e + "에서 시작됐어요. "]);
+    var o = x.v === "g" ? pick(r, ["그동안 당신 곁에는 " + J.ga(x.e) + " 있었죠. ", "돌아보면, 당신을 여기까지 데려온 건 " + J.ieyo(x.e) + ". "])
+      : x.v === "h" ? pick(r, ["그동안 많이 버거웠죠. 당신을 붙잡고 있던 건 " + J.ieyo(x.e) + ". ", "솔직히 그동안 " + x.e + " 속을 버티면서 왔잖아요. "])
+      : pick(r, ["당신은 이미 " + J.ul(x.e) + " 한 번 지나왔어요. ", "모든 건 " + x.e + "에서 시작됐어요. "]);
     return o + sents(x.s).map(past).join(" ");
   }
   function nowOpen(r, p, n) {
     var K = p.v + n.v;
-    if (K === "hg") return pick(r, ["그 무거운 밤을 버텨 낸 끝에, 드디어 " + J.ga(n.e) + " 당신 앞에 와 있어요.", "견뎌 낸 시간이 헛되지 않았어요. 지금 당신 손에는 " + J.ga(n.e) + " 쥐어져 있어요."]);
-    if (K === "gh") return pick(r, ["그런데 바로 지금, " + J.ga(n.e) + " 당신의 발목을 붙잡고 있어요.", "잘 달려오던 흐름이 지금 " + n.e + "에 딱 걸려 멈춰 서 있어요."]);
-    if (K === "hh") return pick(r, ["숨 돌릴 틈도 없이, 지금은 " + n.e + "까지 겹쳐 와 있어요.", "그 무게가 다 풀리기도 전에, 지금은 " + n.e + " 한가운데에 서 있어요."]);
-    if (K === "gg") return pick(r, ["그 기세 그대로, 지금 " + J.ga(n.e) + " 완전히 당신 편이에요.", "흐름이 꺾이지 않았어요. 지금 당신은 " + n.e + " 속에 힘 있게 서 있어요."]);
-    if (n.v === "t") return pick(r, ["그리고 지금, 판이 통째로 바뀌는 " + n.e + "의 한가운데에 서 있어요.", "그리고 지금, 당신은 " + n.e + "의 문턱을 막 넘고 있어요."]);
-    return pick(r, ["한 번 크게 뒤집힌 자리에서, 지금 " + J.ga(n.e) + " 시작되고 있어요.", "판이 바뀐 그 자리에서, 지금 당신은 " + n.e + " 쪽으로 성큼 움직이고 있어요."]);
+    if (K === "hg") return pick(r, ["그 무거운 밤을 버텨 냈기 때문에, 지금 당신 앞에 " + J.ga(n.e) + " 와 있는 거예요.", "버틴 시간이 헛되지 않았어요. 지금 당신 손에 " + J.ga(n.e) + " 쥐어져 있잖아요."]);
+    if (K === "gh") return pick(r, ["그런데 지금, 제 눈엔 " + J.ga(n.e) + " 당신 발목을 붙잡고 있는 게 보여요.", "잘 오다가, 지금 " + n.e + "에 딱 걸려 있죠."]);
+    if (K === "hh") return pick(r, ["숨 돌릴 틈도 없이, 지금은 " + n.e + "까지 겹쳐 있죠.", "아직 다 풀리지도 않았는데, 지금 " + n.e + " 한가운데 서 있어요."]);
+    if (K === "gg") return pick(r, ["그 기세 그대로예요. 지금 " + J.ga(n.e) + " 완전히 당신 편이에요.", "흐름이 안 꺾였어요. 지금 당신은 " + n.e + " 속에 단단히 서 있어요."]);
+    if (n.v === "t") return pick(r, ["그리고 지금, 당신은 판이 통째로 바뀌는 " + n.e + "의 한가운데 있어요.", "그리고 지금, 당신은 " + n.e + "의 문턱을 막 넘고 있어요."]);
+    return pick(r, ["크게 한 번 뒤집힌 그 자리에서, 지금 " + J.ga(n.e) + " 시작되고 있어요.", "판이 바뀐 그 자리에서, 지금 당신은 " + n.e + " 쪽으로 성큼 움직이고 있어요."]);
   }
   function futOpen(r, n, f) {
     var K = n.v + f.v;
-    if (K === "gg") return "이 기세라면, 앞으로 " + J.ga(f.e) + " 확실하게 다가와요.";
-    if (K === "hg") return "이 고비 하나만 넘으면, 그 끝에서 " + J.ga(f.e) + " 당신을 기다려요.";
-    if (K === "gh") return "하지만 여기서 방심하는 순간, 흐름은 " + J.ro(f.e) + " 꺾일 수 있어요.";
-    if (K === "hh") return "지금 이 흐름을 끊어 내지 않으면, " + J.ga(f.e) + " 한동안 이어져요.";
-    if (f.v === "t") return "머지않아 " + J.ga(f.e) + " 모든 걸 바꿔 놓아요.";
-    return "흐름이 한 번 뒤집히고 나면, " + J.ga(f.e) + " 펼쳐져요.";
+    if (K === "gg") return "이 기세면, " + J.ga(f.e) + " 곧 당신한테 와요.";
+    if (K === "hg") return "이 고비 하나만 넘기면 돼요. 그 끝에 " + J.ga(f.e) + " 기다리고 있어요.";
+    if (K === "gh") return "그런데 여기서 마음 놓으면 안 돼요. 방심하는 순간 " + f.e + " 쪽으로 꺾일 수 있어요.";
+    if (K === "hh") return "이 흐름을 지금 끊지 않으면, " + J.ga(f.e) + " 한동안 이어질 거예요.";
+    if (f.v === "t") return "머지않아 " + J.ga(f.e) + " 모든 걸 바꿔 놓을 거예요.";
+    return "흐름이 한 번 뒤집히고 나면, " + J.ga(f.e) + " 펼쳐질 거예요.";
   }
   function lead(n, f) {
-    if (f.v === "g") return n.v === "g" ? n.e + "의 기세를 타고, 결국 " + f.e + "에 닿는 흐름이에요." : J.ul(n.e) + " 뚫고, 결국 " + f.e + "에 닿는 흐름이에요.";
-    if (f.v === "h") return "지금처럼 두면 " + J.ro(f.e) + " 기울지만, 오늘 손쓰면 판이 뒤집혀요.";
-    return "" + n.e + " 끝에, 판을 통째로 바꿀 " + J.ga(f.e) + " 기다려요.";
+    if (f.v === "g") return n.v === "g" ? "당신은 지금 " + n.e + "의 기세를 타고, 결국 " + f.e + "에 닿게 돼요." : "당신은 지금 " + J.ul(n.e) + " 뚫고, 결국 " + f.e + "에 닿게 돼요.";
+    if (f.v === "h") return "지금처럼 두면 " + f.e + " 쪽으로 기울어요. 그런데 오늘 손쓰면, 판이 뒤집혀요.";
+    return "당신 앞에는 " + n.e + " 끝에, 판을 통째로 바꿀 " + J.ga(f.e) + " 기다리고 있어요.";
   }
   /* 마지막 한 방: 처음 카드와 끝 카드의 한 단어로 극적인 결론. 큰 줄기 카드가 많으면 한 줄 더 */
   function finale(r, s, f, key, X, big) {
     var ks = s.k, kf = f.k, kk = key && key.k, t, p;
-    if (f.v === "g" && s.v !== "g") { t = pick(r, [J.ro(ks) + " 시작된 이 밤은, 결국 " + J.ro(kf) + " 뒤집혀요.", ks + "의 밤은 끝나요. 마지막에 당신 손에 남는 건 " + J.ieyo(kf) + "."]); p = "지금 버티고 있는 그 자리가, 바로 판이 뒤집히기 직전의 자리예요."; }
-    else if (f.v === "g") { t = pick(r, [ks + "에서 " + kf + "까지, 이번 판은 처음부터 끝까지 당신 편이에요.", J.eun(ks) + " 시작일 뿐, 이 이야기는 " + J.ro(kf) + " 활짝 피어나요."]); p = "망설이지 않고 밀고 갈수록, 결과는 생각보다 크게 돌아와요."; }
-    else if (f.v === "h") { t = "이대로 두면 " + J.ro(kf) + " 기울지만, 판을 뒤집을 열쇠는 이미 당신 손에 있어요."; p = key ? "그 열쇠는 " + J.ieyo(kk) + ". 그걸 쥐는 순간, 결말이 바뀌어요." : "그 열쇠는 오늘 당신이 내딛는 한 걸음이에요. 그 한 걸음이 결말을 바꿔요."; }
-    else { t = pick(r, [ks + "의 이야기는 여기서 막을 내리고, " + kf + "라는 새 막이 올라요.", ks + " 끝에서, 당신 인생의 다음 장인 " + J.ga(kf) + " 열려요."]); p = "끝처럼 보이는 그 순간이, 사실은 진짜 시작이에요."; }
+    if (f.v === "g" && s.v !== "g") { t = pick(r, [J.ro(ks) + " 시작된 이 밤은, 결국 " + J.ro(kf) + " 뒤집혀요.", ks + "의 밤은 끝나요. 마지막에 당신 손에 남는 건 " + J.ieyo(kf) + "."]); p = "지금 버티고 있는 그 자리, 거기가 바로 판이 뒤집히기 직전이에요."; }
+    else if (f.v === "g") { t = pick(r, [ks + "에서 " + kf + "까지, 이번 판은 처음부터 끝까지 당신 편이에요.", J.eun(ks) + " 시작일 뿐이에요. 이 이야기는 " + J.ro(kf) + " 활짝 피어나요."]); p = "망설이지 마세요. 밀고 갈수록, 결과는 생각보다 크게 돌아와요."; }
+    else if (f.v === "h") { t = "이대로 두면 " + J.ro(kf) + " 기울어요. 하지만 판을 뒤집을 열쇠는 이미 당신 손에 있어요."; p = key ? "그 열쇠는 " + J.ieyo(kk) + ". 그걸 쥐는 순간, 결말이 바뀌어요." : "오늘 당신이 내딛는 한 걸음, 그게 바로 열쇠예요."; }
+    else { t = pick(r, [ks + "의 이야기는 여기서 막을 내리고, " + kf + "라는 새 막이 올라요.", ks + " 끝에서, 당신 인생의 다음 장인 " + J.ga(kf) + " 열려요."]); p = "끝처럼 보이죠? 그게 진짜 시작이에요."; }
     var m = X.filter(function (x) { return x.maj; }).length;
-    if (m >= big) p += " 이건 스쳐 가는 일이 아니라, 삶의 큰 줄기가 움직이는 때예요.";
+    if (m >= big) p += " 이건 그냥 스쳐 가는 일이 아니에요. 삶의 큰 줄기가 움직이고 있어요.";
     return t + " " + p;
   }
   function three(D, cs, o) {
     var r = rng(o.seed || 7), L = LENS[o.topic] || "D", X = cs.map(function (c) { return get(D, c, L); });
     if (X.some(function (x) { return !x; })) return null;
     var P = X[0], N = X[1], F = X[2];
-    var paras = [pastPara(r, P), nowOpen(r, P, N) + " " + N.s + " " + N.a, futOpen(r, N, F) + " " + F.s,
+    var paras = [pastPara(r, P), nowOpen(r, P, N) + " " + N.s, futOpen(r, N, F) + " " + F.s,
       finale(r, P, F, [N, P].filter(function (x) { return x.v === "g"; })[0], X, 2)];
     return pack(lead(N, F), paras, X, [[1, 2], [0], [1], [2], [0, 2]]);
   }
@@ -78,10 +78,10 @@
     var r = rng(o.seed || 7), L = LENS[o.topic] || "D", X = cs.map(function (c) { return get(D, c, L); });
     if (X.some(function (x) { return !x; })) return null;
     var P = X[0], N = X[1], F = X[2], A = X[3], H = X[4], O = X[5], Z = X[6];
-    var why = "겉으로는 보이지 않지만, 이 모든 흐름의 밑바닥에는 " + J.ga(H.e) + " 숨어 있어요. " + H.s + " " +
-      (O.v === "g" ? "다만 " + O.e + "에 기대는 순간, 오히려 걸음이 무거워져요." : "그리고 " + J.ga(O.e) + " 계속 당신의 발을 걸고 있어요. " + O.s);
-    var how = (A.v === "h" ? "그래서 지금 가장 경계해야 할 건 " + J.ieyo(A.e) + ". " + sents(A.s)[0] : "그래서 지금 당신에게 필요한 무기는 " + J.ieyo(A.e) + ". " + A.s) + " " + A.a + " " +
-      (Z.v === "g" ? "그렇게 가면 마지막에는 " + Z.e + "에 닿아요. " + Z.s : Z.v === "h" ? "손쓰지 않고 두면 마지막엔 " + Z.e + " 쪽으로 기울어요. " + sents(Z.s)[0] : "그 끝에는 " + J.ga(Z.e) + " 기다리고 있어요. " + Z.s);
+    var why = "이건 겉으로 잘 안 보이는 얘긴데요, 이 모든 흐름 밑에는 " + J.ga(H.e) + " 숨어 있어요. " + H.s + " " +
+      (O.v === "g" ? "다만 " + O.e + "에 너무 기대진 마세요. 오히려 걸음이 무거워져요." : "또 하나, " + J.ga(O.e) + " 자꾸 당신 발을 걸고 있어요. " + O.s);
+    var how = (A.v === "h" ? "그래서 지금 가장 조심해야 할 건 " + J.ieyo(A.e) + ". " + sents(A.s)[0] : "그래서 지금 당신한테 필요한 무기는 " + J.ieyo(A.e) + ". " + A.s) + " " +
+      (Z.v === "g" ? "그렇게만 가면, 마지막엔 " + Z.e + "에 닿아요. " + Z.s : Z.v === "h" ? "손 놓고 있으면, 마지막엔 " + Z.e + " 쪽으로 기울어요. " + sents(Z.s)[0] : "그 끝에는 " + J.ga(Z.e) + " 기다리고 있어요. " + Z.s);
     var paras = [pastPara(r, P) + " " + nowOpen(r, P, N) + " " + N.s, why, futOpen(r, N, F) + " " + F.s, how,
       finale(r, N, Z, [A, H, N].filter(function (x) { return x.v === "g"; })[0], X, 3)];
     return pack(lead(N, Z), paras, X, [[1, 6], [0, 1], [4, 5], [2], [3, 6], [1, 6]]);
@@ -92,5 +92,5 @@
     return { kind: "talk3", leadLine: ld, text: [ld].concat(paras).join("\n"), html: '<p class="tk-lead"><strong>' + esc(ld) + "</strong></p>" + paras.map(function (p, i) { if (i === paras.length - 1) { var m = String(p).match(/^[^.!?]*[.!?]/); if (m) return '<p class="tk-end"><strong>' + esc(m[0]) + "</strong>" + esc(String(p).slice(m[0].length)) + "</p>"; } return "<p>" + esc(p) + "</p>"; }).join(""), parts: X, segs: [ld].concat(paras).map(function (p, i) { return { text: p, cards: (M || [])[i] || [] }; }), bubbles: X.map(bubbles) };
   }
   function assemble(D, cs, opt) { opt = opt || {}; if (!D || !cs) return null; if (cs.length === 3) return three(D, cs, opt); if (cs.length === 7) return seven(D, cs, opt); return null; }
-  return { assemble: assemble, past: past, version: "talk-draft-3d" };
+  return { assemble: assemble, past: past, version: "talk-draft-3e" };
 });
