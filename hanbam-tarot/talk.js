@@ -55,14 +55,28 @@
     if (f.v === "h") return "지금처럼 두면 " + f.e + " 쪽으로 기울어요. 그런데 오늘 손쓰면, 판이 뒤집혀요.";
     return "당신 앞에는 " + n.e + " 끝에, 판을 통째로 바꿀 " + J.ga(f.e) + " 기다리고 있어요.";
   }
-  /* 마지막 한 방: 처음 카드와 끝 카드의 한 단어로 극적인 결론. 큰 줄기 카드가 많으면 한 줄 더 */
-  /* 마지막 한 방: 앞 한두 마디로 숨을 고르고, 굵은 결론이 맨 끝에서 터진다 */
-  function finale(r, s, f, key, X, big) {
-    var ks = s.k, kf = f.k, kk = key && key.k, t, p;
-    if (f.v === "g" && s.v !== "g") { p = "지금 버티고 있는 그 자리, 거기가 바로 판이 뒤집히기 직전이에요."; t = pick(r, ["기억하세요. " + J.ro(ks) + " 시작된 이 긴 밤은, 끝내 " + J.ro(kf) + " 완전히 뒤집혀요.", ks + "의 밤은 여기서 끝나요. 마지막에 당신이 웃으며 쥐게 될 건, 바로 " + J.ieyo(kf) + "."]); }
-    else if (f.v === "g") { p = "망설이지 마세요. 밀고 갈수록, 결과는 생각보다 훨씬 크게 돌아와요."; t = pick(r, [ks + "에서 " + kf + "까지, 이번 판은 처음부터 끝까지 완벽하게 당신 거예요.", J.eun(ks) + " 시작에 불과해요. 이 이야기의 끝은, 눈부신 " + J.ieyo(kf) + "."]); }
-    else if (f.v === "h") { p = "이대로 두면 " + J.ro(kf) + " 기울 수 있어요. " + (key ? "그런데 열쇠가 있어요. 바로 " + J.ieyo(kk) + "." : "그런데 아직 늦지 않았어요."); t = "판을 뒤집을 힘은, 지금 이 순간 당신 손에 있어요."; }
-    else { p = "끝처럼 보이죠? 그게 진짜 시작이에요."; t = pick(r, [ks + "의 막이 내리는 순간, 당신 인생에 " + J.ira(kf) + " 새 막이 올라요.", ks + "의 끝에서, 아무도 예상 못 한 " + J.ga(kf) + " 당신 앞에 열려요."]); }
+  /* 마지막 한 방 (2026-12-28 님 "전부 고쳐"): 말풍선 한 단어를 틀에 끼우지 않는다. 처음 장과 끝 장의 상황 말(e)로 흐름을 풀어
+     굵은 결론이 맨 끝에서 터진다. w = 처음 장이 지난 일(3장)인지 지금(7장)인지 */
+  function finale(r, s, f, key, X, big, w) {
+    var se = s.e, fe = f.e, was = w === "past", t, p;
+    if (f.v === "g" && s.v !== "g") {
+      p = "지금 버티고 있는 그 자리, 거기가 바로 판이 뒤집히기 직전이에요.";
+      t = pick(r, was ? ["그동안 " + se + " 속에서 많이 지쳤죠. 그런데 이 이야기는 결국 " + J.ro(fe) + " 끝나요.",
+        se + "에 묶여 있던 시간은 여기서 끝나요. 당신이 끝내 손에 쥐는 건 " + J.ieyo(fe) + "."]
+        : ["지금은 " + se + " 때문에 숨이 가쁘지만, 이 판은 결국 " + J.ro(fe) + " 끝나요.",
+        se + "에 붙잡힌 오늘을 지나면, 당신이 웃으며 쥐게 될 건 " + J.ieyo(fe) + "."]);
+    } else if (f.v === "g") {
+      p = "망설이지 마세요. 밀고 갈수록, 결과는 생각보다 훨씬 크게 돌아와요.";
+      t = pick(r, [(was ? "그동안 지켜 온 " : "지금처럼 ") + J.ul(se) + (was ? " 놓지 마세요. 그 끝에 " : " 지켜 가세요. 그 끝에 ") + J.ga(fe) + " 반드시 와요.",
+        J.ro(se) + " 걸어온 이 길, 그 끝에서 당신은 " + J.ul(fe) + " 손에 쥐게 돼요."]);
+    } else if (f.v === "h") {
+      p = "이대로 두면 " + fe + " 쪽으로 기울 수 있어요. " + (key ? "그런데 열쇠가 있어요. 바로 " + J.ieyo(key.e) + "." : "그런데 아직 늦지 않았어요.");
+      t = pick(r, ["판을 뒤집을 힘은, 지금 이 순간 당신 손에 있어요.", "오늘 당신이 먼저 움직이면, 이 흐름은 반드시 바뀌어요."]);
+    } else {
+      p = "끝처럼 보이죠? 그게 진짜 시작이에요.";
+      t = s.v === "g" ? pick(r, [J.ul(se) + " 품은 채로, 당신은 이제 " + J.ira(fe) + " 완전히 새로운 장으로 넘어가요.", J.ro(se) + " 다져 온 힘이, 이제 " + J.ro(fe) + " 이어져요."]) : pick(r, [(was ? "그동안의 " : "지금의 ") + J.ga(se) + " 막을 내리는 순간, 그 자리에 " + J.ga(fe) + " 새로 시작돼요.",
+        se + "의 시간은 곧 끝나요. 그 빈자리에, 아무도 예상 못 한 " + J.ga(fe) + " 찾아와요."]);
+    }
     var m = X.filter(function (x) { return x.maj; }).length;
     if (m >= big) p += " 이건 그냥 스쳐 가는 일이 아니에요. 삶의 큰 줄기가 움직이고 있어요.";
     return { text: p + " " + t, bold: t };
@@ -73,7 +87,7 @@
     var P = X[0], N = X[1], F = X[2];
     var paras = [pastPara(r, P), nowOpen(r, P, N) + " " + N.s, futOpen(r, N, F) + " " + F.s,
       ];
-    var fin = finale(r, P, F, [N, P].filter(function (x) { return x.v === "g"; })[0], X, 2); paras.push(fin.text);
+    var fin = finale(r, P, F, [N, P].filter(function (x) { return x.v === "g"; })[0], X, 2, "past"); paras.push(fin.text);
     return pack(lead(N, F), paras, X, fin.bold, [[1, 2], [0], [1], [2], [0, 2]]);
   }
   function seven(D, cs, o) {
@@ -86,7 +100,7 @@
       (Z.v === "g" ? "그렇게만 가면, 마지막엔 " + Z.e + "에 닿아요. " + Z.s : Z.v === "h" ? "손 놓고 있으면, 마지막엔 " + Z.e + " 쪽으로 기울어요. " + sents(Z.s)[0] : "그 끝에는 " + J.ga(Z.e) + " 기다리고 있어요. " + Z.s);
     var paras = [pastPara(r, P) + " " + nowOpen(r, P, N) + " " + N.s, why, futOpen(r, N, F) + " " + F.s, how,
       ];
-    var fin = finale(r, N, Z, [A, H, N].filter(function (x) { return x.v === "g"; })[0], X, 3); paras.push(fin.text);
+    var fin = finale(r, N, Z, [A, H, N].filter(function (x) { return x.v === "g"; })[0], X, 3, "now"); paras.push(fin.text);
     return pack(lead(N, Z), paras, X, fin.bold, [[1, 6], [0, 1], [4, 5], [2], [3, 6], [1, 6]]);
   }
   function bubbles(x) { return [x.k]; }
@@ -133,5 +147,5 @@
     if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function (es) { if (lock || Date.now() - hold < 900) return; es.forEach(function (e) { if (e.isIntersecting) show(+e.target.getAttribute("data-i")); }); }, { rootMargin: "-55% 0px -40% 0px" }); segs.forEach(function (s) { io.observe(s); }); }
   }
   function assemble(D, cs, opt) { opt = opt || {}; if (!D || !cs) return null; if (cs.length === 3) return three(D, cs, opt); if (cs.length === 7) return seven(D, cs, opt); return null; }
-  return { assemble: assemble, board: board, past: past, version: "talk-draft-3f" };
+  return { assemble: assemble, board: board, past: past, version: "talk-draft-3g" };
 });
