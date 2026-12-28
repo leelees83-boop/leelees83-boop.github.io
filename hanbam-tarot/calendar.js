@@ -65,17 +65,19 @@
       }).join("");
       var legend = SUITS.map(function (s) { return '<span><i class="s-' + s[0] + '"></i>' + s[1] + " " + (sc[s[0]] || 0) + "</span>"; }).join("");
       /* 12-28 님 "하단에 카드만 표시, 글씨는 눌러야나오게": 이번 달 장수 카드 + 많이 나온 카드 4장, 글은 누르면 */
-      var tops = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || a - b; }).slice(0, 4);
-      var sumCap = '<p class="statline">이번 달 <b>' + mon.length + "장</b>을 만났어</p>" +
+      /* 12-28 님 "카드뽑은 장수대로 가로나열, 카드클릭해야 글씨": 이번 달 나온 카드 전부, 많이 나온 순으로 옆으로 */
+      var tops = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || a - b; });
+      var nf = function (n) { return Number(n).toLocaleString("ko-KR"); };
+      var sumCap = '<p class="statline">이번 달 <b>' + nf(mon.length) + "장</b>을 만났어 · 카드 " + tops.length + "종류</p>" +
         '<div class="bar" role="img" aria-label="수트 분포">' + bar + "</div><div class=\"legend\">" + legend + "</div>";
       CAP = { sum: sumCap };
       tops.forEach(function (c, n) {
-        CAP[c] = '<p class="statline">' + (n === 0 ? "가장 많이 나온 카드 · " : "") + "<b>" + esc(CARDS[c].n) + "</b> · 이번 달 " + cnt[c] + "번</p>";
+        CAP[c] = '<p class="statline"><b class="rk">' + (n + 1) + '.</b> <b>' + esc(CARDS[c].n) + "</b> · 이번 달 <b>" + nf(cnt[c]) + "번</b></p>";
       });
       stat.innerHTML = '<div class="mrow">' +
         '<button type="button" class="mc sum" data-k="sum" aria-label="이번 달 ' + mon.length + '장" aria-expanded="false"><span class="mc-f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 6.6 9 0 0 1 0-18z" fill="#f3dc9a"/></svg><b>' + mon.length + "</b></span></button>" +
         tops.map(function (c, n) {
-          return '<button type="button" class="mc' + (n === 0 ? " top" : "") + '" data-k="' + c + '" aria-label="' + esc(CARDS[c].n) + " " + cnt[c] + '번" aria-expanded="false"><img src="' + IMG + "t/" + c + '.webp" width="640" height="960" alt="" decoding="async"><em>×' + cnt[c] + "</em></button>";
+          return '<button type="button" class="mc' + (n === 0 ? " top" : "") + '" data-k="' + c + '" aria-label="' + (n + 1) + "위 " + esc(CARDS[c].n) + " " + cnt[c] + '번" aria-expanded="false"><img src="' + IMG + "t/" + c + '.webp" width="640" height="960" alt="" decoding="async"' + (n > 5 ? ' loading="lazy"' : "") + '><em>' + (n + 1) + "</em></button>";
         }).join("") + '</div><div class="mcap" id="mcap" hidden></div>';
     }
     if (sel) showDay(sel, false);
