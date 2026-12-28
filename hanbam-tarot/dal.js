@@ -169,7 +169,7 @@
     setCells: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cells = Math.max(0, Math.min(C.FULL, +c || 0)); save(s); fire(); return true; },
     setCycle: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cycle = Math.max(0, Math.min(C.COLORS.length - 1, +c || 0)); save(s); fire(); return true; },
     seenNow: function () { if (!D.admin.ok()) return false; D.markSeen(); fire(); return true; },
-    /* 내 달 별 손으로 켜기: kind = basic(3장) | deep(7장 심화) | off(끄기). 지금 회차, 이 기기 시험 지갑만 */
+    /* 내 달 별 손으로 켜기: kind = basic(3장) | deep(일곱 장 리딩) | off(끄기). 지금 회차, 이 기기 시험 지갑만 */
     setStar: function (card, kind) {
       if (!D.admin.ok()) return false; card = +card; if (!(card >= 0 && card <= 77)) return false;
       var s = loadLocal(), now = Date.now(), m = s.stars[s.cycle] || (s.stars[s.cycle] = {});

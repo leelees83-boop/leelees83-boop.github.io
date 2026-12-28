@@ -11,7 +11,7 @@
   var C = {
     FREE_PER_DAY: 1,            /* 무료 달파편: 매일 0시(한국 시간) 1개 (2026-12-26 대표님 결정) */
     FREE_DAYS: 5,               /* 최대 5일분(5개)까지 쌓이고, 그보다 오래된 건 오래된 것부터 사라짐 (2026-12-26 대표님 결정) */
-    COST: { today: 0, light: 0.3, basic: 1, deep: 5, friend: 0 },   /* 2026-12-26 대표님 결정: 원카드 0.3 · 쓰리카드 1 · 7장 5 (0.3개 = 30원) */
+    COST: { today: 0, light: 0.3, basic: 1, deep: 5, friend: 0 },   /* 2026-12-26 대표님 결정: 한 장 타로 0.3 · 세 장 리딩 1 · 일곱 장 리딩 5 (0.3개 = 30원) */
     FREE_OK: { light: true, basic: true, deep: true },   /* 무료 달파편을 모든 리딩에 쓸 수 있음 (2026-12-26) */
     GROW_PAID: 2 / 7,           /* 유료 1개 = 2/7칸 (2026-12-26 대표님 결정: 무료보다 유료가 더 자라게) */
     GROW_FREE: 1 / 7,           /* 무료 1개 = 1/7칸 */
@@ -24,7 +24,7 @@
     /* 10단계를 달 그림 5벌(s0~s4)·78장 달 리딩 5묶음에 잇는 표 */
     TIER: [0, 1, 1, 2, 2, 3, 3, 3, 4, 4],
     COLORS: [["은빛 달", "#e9e6f5"], ["푸른 달", "#9cc7ff"], ["금빛 달", "#f3d27a"]],
-    NAME: { today: "오늘의 한 장", light: "가벼운 질문", basic: "기본 리딩", deep: "심화 리딩", friend: "친구 뽑아 주기" }
+    NAME: { today: "오늘의 한 장", light: "한 장 타로", basic: "세 장 리딩", deep: "일곱 장 리딩", friend: "친구 뽑아 주기" }
   };
   var DAY = 86400000, KST = 9 * 3600 * 1000;
   function dayNo(ts) { return Math.floor(((ts == null ? Date.now() : ts) + KST) / DAY); }

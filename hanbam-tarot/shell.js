@@ -233,8 +233,8 @@
   var pages = {
     dal: function () {
       var tiers = MT_CATALOG.items.filter(function (x) { return x.kind === "dal"; });
-      return xcard("new", head("MOON", "달빛 채우기", "달파편 1개 = 100원 (부가세 포함). 원카드 0.3개(30원) · 쓰리카드 1개(100원) · 심화 5개(500원).") + balCard(true) +
-        '<p class="note" style="margin:10px 0 0">모든 리딩은 무료 달파편부터 먼저 빠지고, 모자란 만큼 유료 달파편에서 빠져. 무료 달파편은 매일 0시에 1개씩 들어오고(1개로 가벼운 질문 하루 세 번 · 잔돈 0.1개) 5일까지만 쌓여(최대 5개), 그보다 오래된 것부터 사라지고, 유료로 바꿀 수 없어. 상점에서 덱·꾸미기를 살 때는 유료 달파편만 쓰고, 무료 달파편은 리딩 전용이야.</p>') +
+      return xcard("new", head("MOON", "달빛 채우기", "달파편 1개 = 100원 (부가세 포함). 한 장 타로 0.3개(30원) · 세 장 리딩 1개(100원) · 일곱 장 리딩 5개(500원).") + balCard(true) +
+        '<p class="note" style="margin:10px 0 0">모든 리딩은 무료 달파편부터 먼저 빠지고, 모자란 만큼 유료 달파편에서 빠져. 무료 달파편은 매일 0시에 1개씩 들어오고(1개로 한 장 타로 하루 세 번 · 잔돈 0.1개) 5일까지만 쌓여(최대 5개), 그보다 오래된 것부터 사라지고, 유료로 바꿀 수 없어. 상점에서 덱·꾸미기를 살 때는 유료 달파편만 쓰고, 무료 달파편은 리딩 전용이야.</p>') +
         '<div class="tiers">' + tiers.map(function (x) {
           return '<div class="tier">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + moonSvg(1, MCOL[2], 30) + '<div class="tn"><b>' + x.grant.dal + '개</b><small>' + esc(x.desc) + '</small></div><button class="btn sm" data-buy="' + x.id + '">' + MTPay.won(x.price) + '</button></div>';
         }).join("") + '</div>' +
@@ -331,7 +331,7 @@
     help: function () {
       return head("HELP", "무엇이든 물어봐", "자주 묻는 것부터 모아 뒀어.") +
         '<details><summary>무료로 몇 번 뽑을 수 있어?</summary><p>오늘의 한 장은 하루 ' + (CFG.freePerDay || 1) + '번 무료야. 한국 시간 자정에 다시 채워져. 친구 뽑아 주기는 하루 5번 무료야.</p></details>' +
-        '<details><summary>달파편이 뭐야?</summary><p>리딩을 펼칠 때 쓰는 재화야. 1개 = 100원(부가세 포함). 가벼운 질문(원카드) 0.3개, 기본 리딩(쓰리카드) 1개, 심화 리딩 5개. 매일 0시에 무료 달파편 1개가 들어오고(가벼운 질문 하루 세 번 · 잔돈 0.1개) 최대 5개까지 쌓여. 5일 지난 건 오래된 것부터 사라지고, 무료분도 어느 리딩에나 쓸 수 있어. 상점에서 덱·꾸미기를 살 때는 유료 달파편만 쓰고, 무료 달파편은 리딩 전용이야.</p></details>' +
+        '<details><summary>달파편이 뭐야?</summary><p>리딩을 펼칠 때 쓰는 재화야. 1개 = 100원(부가세 포함). 한 장 타로 0.3개, 세 장 리딩 1개, 일곱 장 리딩 5개. 매일 0시에 무료 달파편 1개가 들어오고(한 장 타로 하루 세 번 · 잔돈 0.1개) 최대 5개까지 쌓여. 5일 지난 건 오래된 것부터 사라지고, 무료분도 어느 리딩에나 쓸 수 있어. 상점에서 덱·꾸미기를 살 때는 유료 달파편만 쓰고, 무료 달파편은 리딩 전용이야.</p></details>' +
         '<details><summary>달은 어떻게 자라?</summary><p>어느 리딩이든 펼칠 때 쓴 만큼 자라. 유료 7개면 2칸, 무료 7개면 1칸이고 소수 칸도 쌓여. 채우기(결제)만으로는 안 자라. 180칸이면 보름달이고, 그다음엔 색이 바뀐 달이 다시 차올라.</p></details>' +
         '<details><summary>친구 초대는 어떻게 해?</summary><p>마이나 이벤트에서 내 초대 링크를 보내. 친구가 그 링크로 가입하면 친구에게 유료 달파편 10개, 그 친구가 카드를 처음 뽑으면 나에게 5개. 같은 친구는 한 번만이고, 내 계정끼리는 안 돼.</p></details>' +
         '<details><summary>산 아이템은 어디서 봐?</summary><p>마이의 소장한 덱·꾸미기에 있어. 같은 계정으로 로그인하면 다른 기기에서도 보여.</p></details>' +
@@ -508,18 +508,26 @@
   MTAuth.ready.then(refresh, function () { toast("로그인 모듈을 못 불러왔어"); render(); });
   if (/[?&]login=1/.test(location.search)) MTAuth.ready.then(function () { if (!MTAuth.user()) openLogin(); });
 
-  /* 12-28 대표님 "하단 해시태그로 한 장·세 장·일곱 장 바로 가게": menu.html?go=light|basic|deep → 그 리딩을 바로 시작 */
+  /* 12-28 대표님 "하단 해시태그로 한 장·세 장·일곱 장 바로 가게": menu.html?go=light|basic|deep → 그 리딩을 바로 시작
+     12-28 대문 해시태그: &sit=love|money|work|relation 이 붙으면 그 주제 타일을 바로 엶.
+     달이 모자라 타일이 '#dal 채우러 가기'로 바뀌어 있으면, 알림만 띄우지 않고 달 채우기 화면으로 보냄 */
   (function () {
     var m = location.search.match(/[?&]go=(light|basic|deep)(?:&|$)/);
     if (!m) return;
-    var type = m[1], tries = 0;
+    var sm = location.search.match(/[?&]sit=(love|money|work|relation)(?:&|$)/);
+    var type = m[1], sit = sm ? sm[1] : "", tries = 0, ready = false;
+    var sel = 'button.ct[data-read="' + type + '"]' + (sit ? '[data-sit="' + sit + '"]' : ":not([data-sit])");
+    MTAuth.ready.then(function () { ready = true; }, function () { ready = true; });
     try { history.replaceState(null, "", location.pathname + "#reading"); } catch (_) {}
     if (location.hash !== "#reading") location.hash = "#reading"; else render();
+    function toDal() { toast("달빛이 모자라요 · 달 채우러 갈게"); location.hash = "#dal"; }
     (function attempt() {
-      var b = view.querySelector('button.ct[data-read="' + type + '"]:not([data-sit])');
+      var b = view.querySelector(sel);
       if (b) { b.click(); return; }
+      /* 로그인 확인까지 끝났는데도 타일이 '채우러 가기'면 진짜 모자란 것 */
+      if (ready && tries >= 4 && view.querySelector('a.ct[href="#dal"]')) { toDal(); return; }
       if (++tries < 30) setTimeout(attempt, 120);
-      else toast("달빛이 모자라");
+      else toDal();
     })();
   })();
 

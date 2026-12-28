@@ -110,7 +110,7 @@ a{color:inherit}
 
 <script src="/hanbam-tarot/content.js?v=9"></script>
 <script src="/hanbam-tarot/config.js?v=6"></script>
-<script src="/hanbam-tarot/dalcore.js?v=6"></script><script src="/hanbam-tarot/dal.js?v=8"></script>
+<script src="/hanbam-tarot/dalcore.js?v=7"></script><script src="/hanbam-tarot/dal.js?v=8"></script>
 <script>
 /* 내 달 · 밤하늘 (2026-12-25 작업지시서 v2 4·5·6번)
    ▣ 대표님 달빛 생명 그림 (2026-12-25 1차 10장 받음)
@@ -178,7 +178,7 @@ function fmt(t){var d=new Date(t);return (d.getMonth()+1)+"월 "+d.getDate()+"�
 pos.forEach(function(pt,i){var s=lit[i],b=document.createElement("button");b.type="button";b.className="star"+(s?" on":"");b.style.left=(pt[0]*100)+"%";b.style.top=(pt[1]*100)+"%";
  var lv=s?Math.min(4,s.n):0;if(s){b.style.setProperty("--s",(7+lv*2.5)+"px");b.style.setProperty("--g",(3+lv*2)+"px");b.style.setProperty("--d",(R()*4).toFixed(2)+"s")}
  var nm=(CARDS[i]&&CARDS[i].n)||("카드 "+i);b.setAttribute("aria-label",nm+(s?" · 켜짐":" · 아직 잠든 별"));b.setAttribute("role","listitem");b.innerHTML="<i></i>";
- function show(){TIP.innerHTML="<b>"+nm+"</b><span>"+(s?fmt(s.first)+" 처음 뽑음 · "+s.n+"번"+(s.basic?" · 3장 리딩 "+s.basic+"번":"")+(s.deep?" · 7장 심화 "+s.deep+"번":""):"아직 잠든 별")+"</span>";var r=b.getBoundingClientRect(),W=innerWidth;TIP.style.left=Math.max(80,Math.min(W-80,r.left+r.width/2))+"px";TIP.style.top=(r.bottom)+"px";TIP.classList.add("on");b.classList.add("hot")}
+ function show(){TIP.innerHTML="<b>"+nm+"</b><span>"+(s?fmt(s.first)+" 처음 뽑음 · "+s.n+"번"+(s.basic?" · 세 장 리딩 "+s.basic+"번":"")+(s.deep?" · 일곱 장 리딩 "+s.deep+"번":""):"아직 잠든 별")+"</span>";var r=b.getBoundingClientRect(),W=innerWidth;TIP.style.left=Math.max(80,Math.min(W-80,r.left+r.width/2))+"px";TIP.style.top=(r.bottom)+"px";TIP.classList.add("on");b.classList.add("hot")}
  function hide(){TIP.classList.remove("on");b.classList.remove("hot")}
  b.addEventListener("mouseenter",show);b.addEventListener("mouseleave",hide);b.addEventListener("focus",show);b.addEventListener("blur",hide);
  b.addEventListener("click",function(){show();clearTimeout(b._t);b._t=setTimeout(hide,2600)});
@@ -257,7 +257,7 @@ function draw(){var s=D.state(),c=Math.round(s.cells*10)/10,g=D.stage(s.cells),l
  p.innerHTML='<b>관리자 · 이 기기만</b><h4>달 차오름 · 지금 '+c+'칸 ('+(g.idx>=0?ST[g.idx][0]:"아직 없음")+')</h4><div class="r">'+
  [[-10,"-10칸"],[-1,"-1칸"],[1,"+1칸"],[10,"+10칸"]].map(function(x){return '<button data-c="'+x[0]+'">'+x[1]+'</button>'}).join("")+
  '<button class="g" data-a="next">다음 단계까지</button><button data-a="zero">0칸으로</button><button data-a="play">차오름 다시 보기</button></div>'+
- '<h4>별 켜기 · 켜진 별 '+n+' / 78</h4><select id="admCard" aria-label="카드 고르기">'+opts()+'</select><div class="r"><button class="g" data-s="basic">3장 리딩으로 켜기</button><button class="g" data-s="deep">7장 심화로 켜기</button><button data-s="off">이 별 끄기</button><button data-a="clear">이번 달 별 다 끄기</button></div>'+
+ '<h4>별 켜기 · 켜진 별 '+n+' / 78</h4><select id="admCard" aria-label="카드 고르기">'+opts()+'</select><div class="r"><button class="g" data-s="basic">세 장 리딩으로 켜기</button><button class="g" data-s="deep">일곱 장 리딩으로 켜기</button><button data-s="off">이 별 끄기</button><button data-a="clear">이번 달 별 다 끄기</button></div>'+
  '<small>끄기: 주소 끝에 ?free=0. 일반 방문자에겐 안 보여.</small>';
  var sel=p.querySelector("#admCard");try{var k=sessionStorage.getItem("mt.adm.card");if(k)sel.value=k}catch(_){}}
 function go(trans){try{sessionStorage.setItem("mt.adm.open","1");var sel=p.querySelector("#admCard");if(sel)sessionStorage.setItem("mt.adm.card",sel.value)}catch(_){}
