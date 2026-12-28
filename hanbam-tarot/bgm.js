@@ -92,7 +92,7 @@
     ensure();
     playing = true;
     go();
-    fade(VOL, quick ? 700 : 1500);
+    fade(duckOn ? DUCK : VOL, quick ? 700 : 1500);
     ui();
   }
 
@@ -112,6 +112,14 @@
     if (pref === null) { mute = false; pref = "on"; try { localStorage.setItem("mtBgm", "on"); } catch (_) {} }
     started = true;
     play();
+  };
+  /* 2026-12-28 님 "타로 읽어주기": 읽는 동안 배경 음악을 살짝 낮춤(0.45 → 0.10), 멈추면 원래대로.
+     재생·위치 기억(mtBgmPos)·수동 끄기(mtBgm)는 그대로. 꺼져 있으면 아무것도 안 함. */
+  var DUCK = 0.10, duckOn = false;
+  window.hbBgmDuck = function (on) {
+    duckOn = !!on;
+    if (!au || mute || !playing) return;
+    fade(duckOn ? DUCK : VOL, duckOn ? 500 : 900);
   };
   ["pointerdown", "keydown", "touchend"].forEach(function (k) { addEventListener(k, first, { capture: true, passive: true }); });
 
