@@ -1516,12 +1516,13 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
   var skShow=function(){document.querySelectorAll(".rv-skip").forEach(function(e){e.remove()});var e=document.createElement("button");e.type="button";e.className="rv-skip";e.setAttribute("aria-label","건너뛰기 · 남은 카드 바로 펼치기");e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l8 7-8 7z M12 5l8 7-8 7z" fill="currentColor"/></svg><b>건너뛰기</b>';e.addEventListener("click",function(ev){ev.stopPropagation();skAll()});rit.appendChild(e);skBtn=e;requestAnimationFrame(function(){requestAnimationFrame(function(){if(skBtn===e)e.classList.add("on")})})};
   var skAll=function(){if(!boardDone&&!skip){skip=true;document.querySelectorAll(".fly-c").forEach(function(e){e.remove()});try{b.querySelector(".tl").getAnimations().forEach(function(z){z.cancel()})}catch(_){}finish()}skHide()};
   var boardDone=false,skip=false,finish=function(){skHide();if(boardDone)return;boardDone=true;for(var q=0;q<cells.length;q++)landOne(q,false);markCur(cells.length-1);setTimeout(showInt,RM?0:380)};
-  /* 12-28 님 "카드회전하고 펼쳐지는 연출 한장한장 다하라고 / 다음카드까지 시간 늘리고 3초씩": 카드마다 큰 카드가 한 바퀴 돌며(뒷면을 지나) 새 카드로 펼쳐지고 → 머묾 → 제자리로 날아감. 한 장 3초(회전 1초 + 머묾 1초 + 날기 0.6초 + 쉼 0.4초). */
-  var SPIN=1000,HOLD=1000,FLY=600,REST=400;
+  /* 12-28 님 "세 바퀴 돌고 번쩍하고 3초 정지": 카드마다 1장 뽑기처럼 큰 카드가 세 바퀴 돌며(첫 반 바퀴 뒷면에서 새 카드로 바뀜) 펼쳐지고 → 1장 공개와 같은 금빛 번쩍(밝기 0.35 상한)·반짝이·빛 고리 2겹·튀어오름·광택, 메이저 카드는 1장처럼 메이저 연출까지 → 3초 정지 → 제자리로 날아감. 한 장 약 5.5초(회전 1.7 + 정지 3 + 날기 0.6 + 쉼 0.2). */
+  var SPIN=1700,HOLD=3000,FLY=600,REST=200;
+  var pop=function(x){try{var r=b.querySelector(".fc").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;if(x&&x.c<22)majorFx(cx*2,r.top,r.height,CARDS[x.c]||{});flashAt(cx,cy);sparks(cx,cy);shock(cx,cy,2);b.querySelector(".tl").animate([{scale:1},{scale:1.1,offset:.3},{scale:.98,offset:.65},{scale:1}],{duration:680,easing:"cubic-bezier(.2,.8,.2,1)"});b.classList.remove("glint");void b.offsetWidth;b.classList.add("glint");buzz([20,40,30])}catch(_){}};
   var spinBig=function(x,done){var t=b.querySelector(".tl");if(!t||still||RM){swapBig(x,false);done();return}
-   var an=t.animate([{transform:"rotateY(0deg) scale(1)"},{transform:"rotateY(180deg) scale(1.06)",offset:.5},{transform:"rotateY(360deg) scale(1)"}],{duration:SPIN,easing:"cubic-bezier(.45,.05,.35,1)"});
-   setTimeout(function(){if(!skip&&!boardDone)swapBig(x,false)},SPIN*.4);
-   var ok=false,fin=function(){if(ok)return;ok=true;done()};an.onfinish=fin;an.oncancel=fin};
+   var an=t.animate([{transform:"rotateY(0deg)",easing:"cubic-bezier(.5,0,1,1)"},{transform:"rotateY(180deg)",offset:.14,easing:"cubic-bezier(0,0,.15,1)"},{transform:"rotateY(1080deg)"}],{duration:SPIN});
+   setTimeout(function(){if(!skip&&!boardDone)swapBig(x,false)},SPIN*.1);
+   var ok=false,fin=function(){if(ok)return;ok=true;if(!skip&&!boardDone)pop(x);done()};an.onfinish=fin;an.oncancel=fin};
   var flyTo=function(k,done){var sl=cells[k],bi=b.querySelector(".art img"),bk=sl&&sl.querySelector("i.bk");if(!sl||!bi||!bk||still){done();return}
    var a=bi.getBoundingClientRect(),z=bk.getBoundingClientRect();if(!a.width||!z.width){done();return}
    var f=document.createElement("img");f.className="fly-c";f.alt="";f.src=FRONT(spread[k].c);f.decoding="sync";
