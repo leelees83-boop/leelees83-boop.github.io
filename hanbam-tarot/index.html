@@ -1514,9 +1514,14 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
   /* 12-28 님 "뽑고 펼치는속도…천천히넘어감 / 건너뛰기 추가": 펼치는 동안 아래 가운데 건너뛰기 버튼, 누르면 남은 카드 바로 다 놓임 */
   var skBtn=null,skHide=function(){var e=skBtn;skBtn=null;if(!e)return;e.classList.remove("on");setTimeout(function(){e.remove()},260)};
   var skShow=function(){document.querySelectorAll(".rv-skip").forEach(function(e){e.remove()});var e=document.createElement("button");e.type="button";e.className="rv-skip";e.setAttribute("aria-label","건너뛰기 · 남은 카드 바로 펼치기");e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l8 7-8 7z M12 5l8 7-8 7z" fill="currentColor"/></svg><b>건너뛰기</b>';e.addEventListener("click",function(ev){ev.stopPropagation();skAll()});rit.appendChild(e);skBtn=e;requestAnimationFrame(function(){requestAnimationFrame(function(){if(skBtn===e)e.classList.add("on")})})};
-  var skAll=function(){if(!boardDone&&!skip){skip=true;document.querySelectorAll(".fly-c").forEach(function(e){e.remove()});finish()}skHide()};
+  var skAll=function(){if(!boardDone&&!skip){skip=true;document.querySelectorAll(".fly-c").forEach(function(e){e.remove()});try{b.querySelector(".tl").getAnimations().forEach(function(z){z.cancel()})}catch(_){}finish()}skHide()};
   var boardDone=false,skip=false,finish=function(){skHide();if(boardDone)return;boardDone=true;for(var q=0;q<cells.length;q++)landOne(q,false);markCur(cells.length-1);setTimeout(showInt,RM?0:380)};
-  var HOLD=520,FLY=470,REST=170; /* 12-28: 한 장 1.62초 → 1.16초 (7장 약 11초 → 8초) */
+  /* 12-28 님 "카드회전하고 펼쳐지는 연출 한장한장 다하라고 / 다음카드까지 시간 늘리고 3초씩": 카드마다 큰 카드가 한 바퀴 돌며(뒷면을 지나) 새 카드로 펼쳐지고 → 머묾 → 제자리로 날아감. 한 장 3초(회전 1초 + 머묾 1초 + 날기 0.6초 + 쉼 0.4초). */
+  var SPIN=1000,HOLD=1000,FLY=600,REST=400;
+  var spinBig=function(x,done){var t=b.querySelector(".tl");if(!t||still||RM){swapBig(x,false);done();return}
+   var an=t.animate([{transform:"rotateY(0deg) scale(1)"},{transform:"rotateY(180deg) scale(1.06)",offset:.5},{transform:"rotateY(360deg) scale(1)"}],{duration:SPIN,easing:"cubic-bezier(.45,.05,.35,1)"});
+   setTimeout(function(){if(!skip&&!boardDone)swapBig(x,false)},SPIN*.4);
+   var ok=false,fin=function(){if(ok)return;ok=true;done()};an.onfinish=fin;an.oncancel=fin};
   var flyTo=function(k,done){var sl=cells[k],bi=b.querySelector(".art img"),bk=sl&&sl.querySelector("i.bk");if(!sl||!bi||!bk||still){done();return}
    var a=bi.getBoundingClientRect(),z=bk.getBoundingClientRect();if(!a.width||!z.width){done();return}
    var f=document.createElement("img");f.className="fly-c";f.alt="";f.src=FRONT(spread[k].c);f.decoding="sync";
@@ -1527,8 +1532,7 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
      {transform:"translate("+dx+"px,"+dy+"px) scale("+sc+") rotate("+rot+"deg)"}],{duration:FLY,easing:"cubic-bezier(.55,0,.25,1)",fill:"forwards"});
    an.onfinish=function(){done();requestAnimationFrame(function(){f.remove()})};an.oncancel=function(){f.remove();done()}};
   var seq=function(k){if(skip||boardDone)return;if(k>=cells.length){finish();return}
-   if(k>0||spread[0].c!==idx)swapBig(spread[k],k>0);
-   setTimeout(function(){if(skip||boardDone)return;flyTo(k,function(){landOne(k,true);setTimeout(function(){seq(k+1)},REST)})},k===0&&spread[0].c===idx?HOLD*.6:HOLD)};
+   spinBig(spread[k],function(){if(skip||boardDone)return;setTimeout(function(){if(skip||boardDone)return;flyTo(k,function(){landOne(k,true);setTimeout(function(){seq(k+1)},REST)})},HOLD)})};
   var runBoard=function(){var kwF=function(){if(ENG)fillBoardKw();else engLoad().then(fillBoardKw,function(){})};if(RM){kwF();doLay();finish();return}preImg(spread.map(function(x){return FRONT(x.c)}),function(){kwF();doLay();skShow();seq(0)})};
   rvRow.addEventListener("click",function(){if(!boardDone&&!skip)skAll()},true);
   /* 큰 카드 좌우로 넘기기(손가락·마우스)·화살표 키: 펼친 카드를 차례로 다시 크게 */
