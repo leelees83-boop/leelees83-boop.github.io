@@ -151,6 +151,42 @@ html.rd-on{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.rd,.rd-in,.rt-a,.rd-ci{transition:none}}
 </style>
 <link rel="apple-touch-icon" href="/hanbam-tarot/icon-192.png">
+<style>
+/* 12-28 님 지시서: 날짜 기록 — 뽑은 카드 전부 작은 그림(자리 크기 먼저 잡음: 2:3) + 한 줄 답 + 풀이 펼쳐보기 */
+.cell b.spb{position:absolute;right:3px;top:3px;z-index:2;font:700 9.5px/1 var(--hb-serif,serif);padding:2px 4px;border-radius:999px;color:#1a1030;background:linear-gradient(180deg,#d8c8ff,#9f86e6);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.cell b.spb.n7{background:linear-gradient(180deg,#f3dc9a,#c99a3c)}
+.drs{display:grid;gap:16px}
+.dr{background:linear-gradient(180deg,rgba(30,21,56,.96),rgba(16,11,34,.98));border:1px solid rgba(243,220,154,.35);border-radius:16px;padding:14px 14px 12px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.dr-h{display:flex;align-items:center;gap:8px;margin:0 0 12px;min-width:0}
+.dr-h b{flex:1;min-width:0;font:700 15px/1.3 var(--hb-serif,serif);color:#f2ecdc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr-h span{font-size:12.5px;color:rgba(243,220,154,.75);white-space:nowrap}
+.dr-b{flex:none;font:700 12px/1 var(--hb-serif,serif);font-style:normal;padding:5px 9px;border-radius:999px;color:#1a1205;background:linear-gradient(180deg,#f3dc9a,#d9b65c)}
+.dr-b.n3{background:linear-gradient(180deg,#d8c8ff,#9f86e6);color:#1a1030}
+.dr-b.n7{background:linear-gradient(180deg,#ffd9a8,#e0a050)}
+.dr-cs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.dr-c{flex:0 0 calc((100% - 16px)/3);scroll-snap-align:start;min-width:0;padding:0;border:0;background:none;color:#f2ecdc;font:inherit;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.dr-cs.n1 .dr-c{flex-basis:34%}
+.dr-cs.n7 .dr-c{flex-basis:calc((100% - 24px)/3.5)}
+.dr-ci{position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#140e28;box-shadow:0 0 0 1.5px rgba(243,220,154,.5),0 6px 12px rgba(0,0,0,.4)}
+.dr-ci img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.dr-ci img.rev{transform:rotate(180deg)}
+.dr-c small{display:block;margin-top:6px;font-size:11.5px;color:#f3dc9a;letter-spacing:.02em}
+.dr-c b{display:block;margin-top:2px;font:600 13px/1.25 var(--hb-serif,serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr-c i{display:block;font-style:normal;font-size:11px;color:rgba(242,236,220,.6)}
+.dr-lead{margin:10px 2px 6px;font:700 15.5px/1.6 var(--hb-serif,serif);color:#fff}
+.dr-more{margin-top:4px;border-top:1px dashed rgba(243,220,154,.3)}
+.dr-more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-top:6px;padding:0 14px;border-radius:999px;border:1px solid rgba(243,220,154,.6);color:#f3dc9a;font:600 14px/1 var(--hb-serif,serif)}
+.dr-more summary::-webkit-details-marker{display:none}
+.dr-more summary::after{content:"▾";font-size:12px;transition:transform .2s}
+.dr-more[open] summary::after{transform:rotate(180deg)}
+.dr-more[open] summary{font-size:0;gap:0;padding:0 12px}.dr-more[open] summary::before{content:"풀이 접기";font-size:14px;margin-right:6px}
+.dr-tx p{margin:10px 2px 0;font-size:15px;line-height:1.8;color:rgba(255,255,255,.9)}
+.dr-tx .rv-cl-l,.rd-int .rv-cl-l{margin-top:12px;font-size:14px;line-height:1.7;color:rgba(255,255,255,.85)}
+.dr-tx .rv-cl-l b,.rd-int .rv-cl-l b{display:block;color:#f3dc9a;margin-bottom:4px}
+.dr-tx .rv-cl-l ol,.rd-int .rv-cl-l ol{margin:0;padding-left:1.3em}
+@media (min-width:720px){.dr{padding:20px 22px 16px}.dr-cs .dr-c,.dr-cs.n7 .dr-c{flex:0 0 calc((100% - 48px)/7)}.dr-cs.n1 .dr-c{flex-basis:18%}.dr-cs.n3 .dr-c{flex-basis:20%}}
+@media (min-width:1100px){.dr-h b{font-size:19px}.dr-h span{font-size:15px}.dr-b{font-size:14px}.dr-c small{font-size:14px}.dr-c b{font-size:16px}.dr-c i{font-size:13px}.dr-lead{font-size:20px}.dr-more summary{font-size:17px;min-height:48px}.dr-more[open] summary::before{font-size:17px}.dr-tx p{font-size:19px;line-height:1.85}.cell b.spb{font-size:12px;padding:3px 6px}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -171,7 +207,7 @@ html.rd-on{overflow:hidden}
 </main>
 <div class="rd" id="rd" hidden role="dialog" aria-modal="true" aria-label="리딩 다시 보기"><div class="rd-in" id="rdIn"></div></div>
 <footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로 · <span data-footer>하루 한 장, 스스로에게 묻는 시간</span></p></footer>
-<script src="/hanbam-tarot/content.js?v=9fc7bea6" defer></script><script src="/hanbam-tarot/store.js?v=3" defer></script><script src="/hanbam-tarot/decks.js?v=4" defer></script><script src="/hanbam-tarot/calendar.js?v=rec2" defer></script><script src="/hanbam-tarot/fx.js?v=deeaa83e" defer></script>
+<script src="/hanbam-tarot/content.js?v=9fc7bea6" defer></script><script src="/hanbam-tarot/store.js?v=4" defer></script><script src="/hanbam-tarot/decks.js?v=4" defer></script><script src="/hanbam-tarot/calendar.js?v=rec3" defer></script><script src="/hanbam-tarot/fx.js?v=deeaa83e" defer></script>
 <script src="/hanbam-tarot/tabs.js?v=13" defer></script>
 <script>/* ? 버튼: 설명 글 열고 닫기 */(function(){var q=document.querySelector(".qhelp"),h=document.getElementById("calHelp");if(q&&h)q.addEventListener("click",function(){var o=h.hidden;h.hidden=!o;q.setAttribute("aria-expanded",o?"true":"false")})})();</script>
 </body>

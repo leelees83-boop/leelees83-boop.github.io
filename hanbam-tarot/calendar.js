@@ -34,6 +34,8 @@
   /* 기록의 카드들: 3장·7장은 [{c,rev,p}], 옛 기록(펼친 카드 안 남음)은 그 한 장만 */
   function cardsOf(r) {
     var P = SPREAD[r.topic];
+    /* 12-28 님 지시서: 새 기록은 cards:[{c,rev,pos}] (store.js) — 1·3·7장 모두 */
+    if (Array.isArray(r.cards) && r.cards.length) return r.cards.map(function (x, k) { return { c: x.c, rev: !!x.rev, p: x.pos || (P && P[k]) || "" }; });
     if (P && Array.isArray(r.sp) && r.sp.length) return r.sp.map(function (x, k) { return { c: x[0], rev: !!x[1], p: P[k] || "" }; });
     return [{ c: r.card, rev: !!r.rev, p: P ? "지금의 달" : "" }];
   }
@@ -116,8 +118,9 @@
       var key = ym + "-" + pad(d), list = byDay[key] || [];
       var main = list.filter(function (r) { return r.topic === "today"; })[0] || list[0];
       var cls = "cell" + (key === today ? " now" : "") + (key === sel ? " on" : "") + (main ? " has" : "");
+      var spx = list.reduce(function (m, r) { return Math.max(m, spreadN(r)); }, 1); /* 그날 3장·7장 기록이 있으면 오른쪽 위 작은 배지 */
       html += main
-        ? '<button type="button" class="' + cls + '" data-d="' + key + '" aria-label="' + d + "일 " + esc(card(main.card).n) + '"><i>' + d + '</i><img src="' + thumb(main, main.card) + '" width="640" height="960" alt="" loading="lazy" decoding="async"' + (main.rev ? ' class="rev"' : "") + ">" + (list.length > 1 ? '<em>+' + (list.length - 1) + "</em>" : "") + "</button>"
+        ? '<button type="button" class="' + cls + '" data-d="' + key + '" aria-label="' + d + "일 " + esc(card(main.card).n) + '"><i>' + d + '</i><img src="' + thumb(main, main.card) + '" width="640" height="960" alt="" loading="lazy" decoding="async"' + (main.rev ? ' class="rev"' : "") + ">" + (spx > 1 ? '<b class="spb n' + spx + '">' + spx + "장</b>" : "") + (list.length > 1 ? '<em>+' + (list.length - 1) + "</em>" : "") + "</button>"
         : '<span class="' + cls + '"><i>' + d + "</i></span>";
     }
     grid.innerHTML = html;
@@ -150,11 +153,36 @@
     if (sel) showDay(sel, false);
   }
   function dayList(key) { return ST.byDate(key).slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }); }
+  /* 12-28 님 지시서: 날짜를 누르면 그날 기록마다 — 주제·시각·배지, 뽑은 카드 전부 작은 그림 + 자리·이름·정/역, 한 줄 답, 풀이 펼쳐보기 */
+  var SPN = { 1: "한 장", 3: "세 장", 7: "일곱 장" };
+  function paras(t) { return String(t || "").split(/\n{2,}|\n/).map(function (p) { p = p.trim(); return p ? "<p>" + esc(p) + "</p>" : ""; }).join(""); }
+  function clHTML(cl) { return Array.isArray(cl) && cl.length ? '<div class="rv-cl-l"><b>뽑힌 카드 한 줄 역할</b><ol>' + cl.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></div>" : ""; }
+  function firstLine(t) { t = String(t || "").split(/\n/)[0]; var m = t.match(/^[^.!?]*[.!?]+/); return (m ? m[0] : t).trim(); }
+  function spreadN(r) { return ST.spreadOf ? ST.spreadOf(r) : (cardsOf(r).length >= 7 ? 7 : cardsOf(r).length >= 3 ? 3 : 1); }
+  /* 글: 새 기록은 저장된 text, 낮에 남긴 통합 리딩 HTML(ih)은 글만 뽑음, 옛 1장 기록은 카드 기본 풀이(content.js) */
+  function recText(r) {
+    if (r.text) return { t: r.text, l: r.lead || firstLine(r.text), cl: r.cardLines };
+    if (r.ih && ST.plain) { var t = ST.plain(String(r.ih).replace(/<small>[^<]*<\/small>/, "").replace(/<b>뽑힌 7장 한 줄 역할<\/b>/, "")); return { t: t, l: firstLine(t), cl: null }; }
+    var c = card(r.card), d = r.rev ? c.dr : c.d;
+    return { t: d || "", l: r.lead || firstLine(d), cl: null };
+  }
+  function dayRec(r, open) {
+    var cs = cardsOf(r), n = spreadN(r), k = kindOf(r), sitT = r.sit && TOP[r.sit] && TOP[r.sit].name, tx = recText(r);
+    return '<article class="dr"><header class="dr-h"><em class="dr-b n' + n + '">' + SPN[n] + "</em><b>" + esc(k.n) + (sitT ? " · " + esc(sitT) : "") + "</b><span>" + esc(timeOf(r.ts)) + "</span></header>" +
+      '<div class="dr-cs n' + cs.length + '">' + cs.map(function (x, j) {
+        var cc = card(x.c);
+        return '<button type="button" class="dr-c" data-id="' + esc(r.id) + '" aria-label="' + esc((x.p ? x.p + " " : "") + cc.n + (x.rev ? " 역방향" : " 정방향")) + ' · 리딩 다시 보기"><span class="dr-ci"><img src="' + thumb(r, x.c) + '" width="640" height="960" alt="" loading="lazy" decoding="async"' + (x.rev ? ' class="rev"' : "") + "></span>" +
+          (x.p ? "<small>" + esc(x.p) + "</small>" : "") + "<b>" + esc(cc.n) + "</b><i>" + (x.rev ? "역방향" : "정방향") + "</i></button>";
+      }).join("") + "</div>" +
+      (tx.l ? '<p class="dr-lead">' + esc(tx.l) + "</p>" : "") +
+      (tx.t ? '<details class="dr-more"' + (open ? " open" : "") + '><summary>풀이 펼쳐보기</summary><div class="dr-tx">' + paras(tx.t) + clHTML(tx.cl) + "</div></details>" : "") +
+      "</article>";
+  }
   function showDay(key, scroll) {
     sel = key;
     var list = dayList(key);
     if (!list.length) { day.hidden = true; return; }
-    day.innerHTML = "<h2>" + esc(dayName(key)) + '</h2><div class="rgrid">' + list.map(function (r) { return tile(r, false); }).join("") + "</div>";
+    day.innerHTML = "<h2>" + esc(dayName(key)) + '</h2><div class="drs">' + list.map(function (r, i) { return dayRec(r, i === 0); }).join("") + "</div>";
     day.hidden = false;
     grid.querySelectorAll(".cell.on").forEach(function (c) { c.classList.remove("on"); });
     var b = grid.querySelector('[data-d="' + key + '"]'); if (b) b.classList.add("on");
@@ -170,7 +198,7 @@
     try { cap.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
   });
   grid.addEventListener("click", function (e) { var b = e.target.closest("[data-d]"); if (b) showDay(b.getAttribute("data-d"), true); });
-  day.addEventListener("click", function (e) { var t = e.target.closest(".rt"); if (t) openRec(t.getAttribute("data-id"), sel ? dayList(sel).map(function (r) { return r.id; }) : null); });
+  day.addEventListener("click", function (e) { var t = e.target.closest(".rt,.dr-c"); if (t) openRec(t.getAttribute("data-id"), sel ? dayList(sel).map(function (r) { return r.id; }) : null); });
   document.getElementById("prevM").addEventListener("click", function () { ym = shift(ym, -1); sel = null; day.hidden = true; render(); });
   document.getElementById("nextM").addEventListener("click", function () { ym = shift(ym, 1); sel = null; day.hidden = true; render(); });
 
@@ -232,7 +260,7 @@
       if (MO) h += '<p class="rd-end">' + esc(MO[1]) + "</p>";
       h += "</div>";
     } else {
-      var old = !(Array.isArray(r.sp) && r.sp.length);
+      var old = cs.length < 2;
       h += '<div class="rd-spr n' + cs.length + '" role="group" aria-label="펼친 카드">' + cs.map(function (x, j) {
         var cc = card(x.c);
         return '<button type="button" class="rd-c' + (j === 0 ? " on" : "") + '" data-j="' + j + '" aria-pressed="' + (j === 0) + '"><small>' + esc(x.p) + '</small><span class="rd-ci"><img src="' + full(r, x.c) + '" width="640" height="960" alt=""' + (x.rev ? ' class="rev"' : "") + ' decoding="sync"></span><b>' + esc(cc.n) + (x.rev ? " · 역" : "") + "</b></button>";
@@ -242,6 +270,7 @@
       if (old) h += '<p class="rd-note">예전 기록이라 이 한 장만 남아 있어. 이제부터는 펼친 카드가 모두 남아.</p>';
       if (MO) h += '<p class="rd-mo"><i>' + MLAB + "</i>" + esc(MO[0]) + "</p>";
       if (r.ih) h += '<div class="rd-int">' + String(r.ih).replace(/\sid="[^"]*"/g, "") + "</div>";
+      else if (r.text) h += '<div class="rd-int"><div class="rv-int"><small>통합 리딩</small>' + paras(r.text) + clHTML(r.cardLines) + "</div></div>";
       if (MO) h += '<p class="rd-end">' + esc(MO[1]) + "</p>";
     }
     h += '<div class="rd-foot"><button type="button" class="pill line" data-close>닫기</button></div>';
