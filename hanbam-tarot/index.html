@@ -847,6 +847,39 @@ body{background:#0b0817;color:var(--hb-ink);font-family:var(--hb-serif)}
 .rv-skip:active{transform:translate(-50%,0) scale(.96)}
 @media(min-width:1100px){.rv-skip{min-height:56px;font-size:19px;padding:0 26px 0 20px}.rv-skip svg{width:24px;height:24px}}
 </style>
+<style>/* 12-28 님 "자세히 보기없이 카드 공개후 하단에 바로 뜨게 / 최하단 나가기 버튼만으로 나갈수있음 / 글씨창 불투명도 올리고 피씨는 글씨 더크게" */
+.ritual.rv-on .r-x,.ritual.rv-on .rv-side{display:none!important}
+.post .sym,.post .sns,.post .spr{background:linear-gradient(180deg,rgba(22,15,44,.94),rgba(13,9,30,.96))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.post .rv-inl{margin:10px 0 6px}
+.post .rv-inl .rv-int{background:linear-gradient(180deg,rgba(30,21,56,.97),rgba(16,11,34,.98));border:1px solid rgba(243,220,154,.55);padding:20px 18px;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.post .rv-inl .rv-int small{text-align:center;font-size:13px;letter-spacing:.24em;margin-bottom:6px}
+.post .rv-inl .rv-int p{font-size:17px;line-height:1.85;color:#fff}
+.post .rv-inl .rv-int p:first-of-type{font-size:18px}
+.post .rv-inl .rv-int .rv-gap{display:block;height:8px}
+.post .rv-int .rv-cl-l{margin:16px 0 2px;border-top:1px solid rgba(243,220,154,.32);padding-top:12px;text-align:left}
+.post .rv-int .rv-cl-l b{display:block;color:#f3dc9a;font-size:14px;font-weight:800;letter-spacing:.04em}
+.post .rv-int .rv-cl-l ol{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.75;color:rgba(255,255,255,.92)}
+.post .rv-int .rv-cl-l li{margin:4px 0;word-break:keep-all}
+.post .home-out{padding:28px 0 calc(40px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.post .home-out .pill{min-width:200px;min-height:56px;font-size:17px;font-weight:800}
+@media (min-width:1024px){
+ .post .k{font-size:15px}
+ .post .desc,.post .mo-o,.post .sit,.post .pos,.post .one{font-size:21px;line-height:1.8;max-width:640px}
+ .post .mo-c{font-size:19px;max-width:640px}
+ .post .kws span{font-size:18px;padding:9px 18px}
+ .post .en,.post .badge{font-size:16px}
+ .post .stp h5{font-size:21px}.post .sns .s,.post .sns .nt{font-size:17px}
+ .post .rv-hint{font-size:16px}
+ .post .rv-inl .rv-int{padding:30px 34px}
+ .post .rv-inl .rv-int small{font-size:16px}
+ .post .rv-inl .rv-int p{font-size:23px;line-height:1.9}
+ .post .rv-inl .rv-int p:first-of-type{font-size:25px}
+ .post .rv-int .rv-h{font-size:20px}
+ .post .rv-int .rv-cl-l b{font-size:18px}.post .rv-int .rv-cl-l ol{font-size:20px}
+ .post .spr .k{font-size:15px}
+ .post .home-out .pill{min-width:260px;min-height:64px;font-size:21px}
+}
+</style>
 </head>
 <body>
 <div id="hbSplash" aria-hidden="true"><video id="hbSpV" src="/hanbam-tarot/assets/brand/hisscat.mp4" poster="/hanbam-tarot/assets/brand/hisscat-poster.webp" width="640" height="402" muted autoplay playsinline preload="auto" disablepictureinpicture></video><i></i></div>
@@ -1091,7 +1124,7 @@ var SPREAD={basic:["지나온 밤","지금의 달","다가올 새벽"],deep:["�
 var ENG=null,ENGp=null;function engLoad(){if(!ENGp)ENGp=fetch("/hanbam-tarot/tarot-v2-engine-78.json?v=8").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d.meta&&d.meta.schema==="hanbam-tarot-engine-v2"&&d.cards&&d.card_order&&d.card_order.length===78)ENG=d;return ENG}).catch(function(){ENGp=null;return null});return ENGp}
 var INT=null,INTp=null;function intLoad(){engLoad();if(!INTp)INTp=fetch("/hanbam-tarot/integrated78.json?v=1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d.c&&d.c.length===78)INT=d;return INT}).catch(function(){INTp=null;return null});return INTp}
 var INTMEM=null;
-function intHTML(sp){if(window.HBTarotV2&&ENG){try{var _tp=(curPaid&&curPaid.sit)||"today";var _k=sp.length+":"+_tp+":"+sp.map(function(x){return x.c+(x.rev?"r":"")}).join(",");if(INTMEM&&INTMEM.k===_k){window.__HBSevenOut=INTMEM.o||null;return INTMEM.h;}var _cs=sp.map(function(x){return {name:ENG.card_order[x.c],reversed:!!x.rev}});var _o=null;if(sp.length===7&&window.HBSeven){try{_o=window.HBSeven.assemble(ENG,_cs,{seed:Math.floor(Math.random()*1e9),topic:_tp})}catch(_){_o=null}}if(!_o)_o=window.HBTarotV2.assemble(ENG,_cs,{seed:Math.floor(Math.random()*1e9)});if(_o&&_o.html){var _cl="";if(_o.cardLines&&_o.cardLines.length){_cl='<details class="rv-cl-d"><summary>뽑힌 7장 한 줄 역할 보기</summary><ol>'+_o.cardLines.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+"</ol></details>"}var _h='<div class="rv-int" id="rvInt"><small>통합 리딩</small>'+String(_o.html).replace(/<h4 class="rv-h">[^<]*\d\s*장[^<]*<\/h4>/g,'<i class="rv-gap"></i>').replace(/^(<i class="rv-gap"><\/i>)+/,"")+_cl+"</div>";INTMEM={k:_k,h:_h,o:_o};window.__HBSevenOut=_o;return _h}}catch(_){}}
+function intHTML(sp){if(window.HBTarotV2&&ENG){try{var _tp=(curPaid&&curPaid.sit)||"today";var _k=sp.length+":"+_tp+":"+sp.map(function(x){return x.c+(x.rev?"r":"")}).join(",");if(INTMEM&&INTMEM.k===_k){window.__HBSevenOut=INTMEM.o||null;return INTMEM.h;}var _cs=sp.map(function(x){return {name:ENG.card_order[x.c],reversed:!!x.rev}});var _o=null;if(sp.length===7&&window.HBSeven){try{_o=window.HBSeven.assemble(ENG,_cs,{seed:Math.floor(Math.random()*1e9),topic:_tp})}catch(_){_o=null}}if(!_o)_o=window.HBTarotV2.assemble(ENG,_cs,{seed:Math.floor(Math.random()*1e9)});if(_o&&_o.html){var _cl="";if(_o.cardLines&&_o.cardLines.length){_cl='<div class="rv-cl-l"><b>뽑힌 7장 한 줄 역할</b><ol>'+_o.cardLines.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+"</ol></div>"}var _h='<div class="rv-int" id="rvInt"><small>통합 리딩</small>'+String(_o.html).replace(/<h4 class="rv-h">[^<]*\d\s*장[^<]*<\/h4>/g,'<i class="rv-gap"></i>').replace(/^(<i class="rv-gap"><\/i>)+/,"")+_cl+"</div>";INTMEM={k:_k,h:_h,o:_o};window.__HBSevenOut=_o;return _h}}catch(_){}}
  if(!INT)return "";var n=sp.length,pos={},maj=0,rv=0,su={wand:0,cup:0,sword:0,pentacle:0},SU=["wand","cup","sword","pentacle"];
  sp.forEach(function(x){pos[x.p]=x;var c=x.c;if(c<22)maj++;else su[SU[c<62?Math.floor((c-22)/10):Math.floor((c-62)/4)]]++;if(x.rev)rv++});
  var t=[["지나온 밤",0],["지금의 달",1],["다가올 새벽",2]].map(function(q){var x=pos[q[0]];return x&&INT.c[x.c]?INT.c[x.c][q[1]]:""}).filter(Boolean).join(" ");
@@ -1246,7 +1279,7 @@ function open(tp,fr){document.documentElement.classList.remove("rd-go");runId++;
  R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small>";
  dkUI();r78();rit.hidden=false;if(!preS){bgA=pickSky(-1);bgB=pickSky(bgA)}preS=false;setBg(START,"start");document.body.classList.add("lock");gateSky.stop();ritSky.start();geo();clearBig();setTray();intro()}
 function close(){clearPlanet();runId++;rit.hidden=true;ring.classList.remove("lay","anim");ritSky.hold(false);document.body.classList.remove("lock");ritSky.stop();gateSky.start();clearBig();phase="idle"}
-function clearBig(){var b=document.querySelector(".big");if(b)b.remove();var tr=R$("rTray");if(tr)tr.remove();rit.querySelectorAll(".tfly").forEach(function(e){e.remove()});burst.style.opacity="";var po=R$("rPost");if(po)po.remove();var pc=rit.querySelector(".p-cue");if(pc)pc.remove();rit.classList.remove("leave","split-on","split-m","int-on","int-done");document.documentElement.classList.remove("split-m","int-m");var rs=rit.querySelector(".rv-side");if(rs)rs.remove();var ifl=rit.querySelector(".int-full");if(ifl)ifl.remove();burst.classList.remove("on","major");rit.classList.remove("shake");rit.querySelectorAll(".mj-banner").forEach(function(e){e.remove()});rev.hidden=true;wrap.style.opacity="";wrap.style.transition="";wrap.style.transform="";ring.classList.remove("dim","pull")}
+function clearBig(){rit.classList.remove("rv-on");var b=document.querySelector(".big");if(b)b.remove();var tr=R$("rTray");if(tr)tr.remove();rit.querySelectorAll(".tfly").forEach(function(e){e.remove()});burst.style.opacity="";var po=R$("rPost");if(po)po.remove();var pc=rit.querySelector(".p-cue");if(pc)pc.remove();rit.classList.remove("leave","split-on","split-m","int-on","int-done");document.documentElement.classList.remove("split-m","int-m");var rs=rit.querySelector(".rv-side");if(rs)rs.remove();var ifl=rit.querySelector(".int-full");if(ifl)ifl.remove();burst.classList.remove("on","major");rit.classList.remove("shake");rit.querySelectorAll(".mj-banner").forEach(function(e){e.remove()});rev.hidden=true;wrap.style.opacity="";wrap.style.transition="";wrap.style.transform="";ring.classList.remove("dim","pull")}
 document.addEventListener("click",function(e){var dk=e.target.closest("[data-deck]");if(dk&&PKS[dk.dataset.deck]){DECK=dk.dataset.deck;HB_DECKS.choose(DECK);dkUI()}var o=e.target.closest("[data-open]");if(o){e.preventDefault();dive(o.dataset.open,"")}var f=e.target.closest("[data-focus]");if(f){setTimeout(function(){var i=document.getElementById(f.dataset.focus);i&&i.focus({preventScroll:true})},500)}});
 function xOut(){var r=document.referrer||"";if(RD){location.href="/hanbam-tarot/menu.html#reading";return}if(r.indexOf(location.origin+"/hanbam-tarot/menu.html")===0&&history.length>1){history.back();return}close()}
 R$("rX").onclick=xOut;
@@ -1447,11 +1480,11 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  var ST=paidR&&paidR.sit&&TOP[paidR.sit];if(RR)sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님에게 온 오늘 밤의 카드':((tp&&tp.name)||"오늘 밤의 한 장")+(ST?" · "+ST.name:""))+'</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div>'+(ST?'<p class="sit"><i>'+esc(ST.name)+'</i>'+esc(isRev?ST.rev:ST.up)+'</p>':'')+'<p class="mo-o"><i>'+MLAB+'</i>'+esc(MO[0])+'</p><p class="desc">'+esc(RR.b[curSeen?1:0])+'</p>'+(spread.length?'':'<p class="pos"><small>오늘 밤의 물음</small>'+esc(RR.p["한 장 질문"])+'</p><p class="mo-c">'+esc(MO[1])+'</p>')+'</section>';
  var sns=friend?'<section class="sns"><p class="k">SHARE</p><h4>'+esc(friend)+'님에게 보내기</h4><p class="s">카드 그림과 링크가 함께 가. 받은 사람이 직접 카드를 살며시 뒤집어 보게 돼.</p><div class="share-row"><button class="pill gold" type="button" id="shGo">친구에게 보내기</button><button class="pill ghost" type="button" id="shSave">이미지 저장</button><button class="pill ghost" type="button" id="shCopy">링크 복사</button></div><p class="nt" id="shMsg">카카오톡·인스타 등 휴대폰 공유창으로 보내져.</p></section>'
   :'<section class="sns" id="pSteps"><p class="k">NEXT</p><h4>이 밤을 어떻게 남길까</h4>'+
-   '<div class="stp"><b>1</b><div><h5>리딩 저장하기</h5><p class="s">펼친 카드와 풀이를 그림 한 장으로 간직해. 기록에도 남았어.</p><div class="share-row"><button class="pill gold" type="button" id="svImg">리딩 저장하기</button><a class="pill ghost" href="/hanbam-tarot/calendar.html">기록 보기</a></div></div></div>'+
+   '<div class="stp"><b>1</b><div><h5>리딩 저장하기</h5><p class="s">펼친 카드와 풀이를 그림 한 장으로 간직해. 기록에도 남았어.</p><div class="share-row"><button class="pill gold" type="button" id="svImg">리딩 저장하기</button></div></div></div>'+
    '<div class="stp"><b>2</b><div><h5>친구에게 공유하기</h5><p class="s">오늘 밤 내 카드를 친구에게 보여 줘.</p><div class="share-row"><button class="pill gold" type="button" id="svShare">친구에게 공유하기</button><button class="pill ghost" type="button" id="svCopy">링크 복사</button></div><p class="nt" id="svMsg"></p></div></div>'+
    '<div class="stp"><b>3</b><div><h5>친구 카드 뽑아 주기</h5><p class="s">떠오르는 이름 하나면, 그 사람 몫의 한 장을 뽑아 건넬 수 있어.</p><form class="fr-form" id="pFr" autocomplete="off"><input id="pName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">친구 거 뽑아 주기 ✦</button></form></div></div>'+
-   '<div class="share-row stp-more"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button><a class="pill ghost" href="/hanbam-tarot/cards.html#'+idx+'">풀이 자세히</a><a class="pill ghost" href="/hanbam-tarot/moon-lake.html">달빛 호수</a></div></section>';
- var spr=spread.length?'<section class="spr"><p class="k">'+esc(TOP[topic].name)+' · 펼친 카드</p><div class="spr-g'+(R78?' txt':'')+'">'+spread.map(function(x){var cc=CARDS[x.c]||{n:"카드 "+x.c,a:""};var tx=R78&&R78[x.c]&&R78[x.c].p[x.p];return '<a class="sc'+(x.c===idx?" me":"")+(tx?" tx":"")+'" href="/hanbam-tarot/cards.html#'+x.c+'"><img src="'+FRONT(x.c)+'" alt=""'+(x.rev?' class="rev"':'')+' loading="lazy"><span><small>'+esc(x.p)+'</small><b>'+esc(cc.n)+(x.rev?' · 역':'')+'</b><em>'+esc(String((x.rev?cc.r:cc.a)||"").split(/,\s*/).slice(0,2).join(" · "))+'</em>'+(tx?'<p class="st">'+esc(tx)+'</p>':'')+'</span></a>'}).join("")+'</div>'+(MO?'<p class="mo-c">'+esc(MO[1])+'</p>':'')+'</section>':'';
+   '<div class="share-row stp-more"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button></div></section>';
+ var spr=spread.length?'<section class="spr"><p class="k">'+esc(TOP[topic].name)+' · 펼친 카드</p><div class="spr-g'+(R78?' txt':'')+'">'+spread.map(function(x){var cc=CARDS[x.c]||{n:"카드 "+x.c,a:""};var tx=R78&&R78[x.c]&&R78[x.c].p[x.p];return '<span class="sc'+(x.c===idx?" me":"")+(tx?" tx":"")+'"><img src="'+FRONT(x.c)+'" alt=""'+(x.rev?' class="rev"':'')+' loading="lazy"><span><small>'+esc(x.p)+'</small><b>'+esc(cc.n)+(x.rev?' · 역':'')+'</b><em>'+esc(String((x.rev?cc.r:cc.a)||"").split(/,\s*/).slice(0,2).join(" · "))+'</em>'+(tx?'<p class="st">'+esc(tx)+'</p>':'')+'</span></span>'}).join("")+'</div>'+(MO?'<p class="mo-c">'+esc(MO[1])+'</p>':'')+'</section>':'';
  var STEP=!!(RR&&spread.length>1),wait="";
  if(STEP){var mi=rvMapPick(spread),MP=RV_MAPS[mi],N3=spread.length<7;
   /* 3장: 7칸 맵 좌표를 그대로 쓰면 없는 카드를 그리려다 결과 화면이 멈췄음 → 3장 전용 한 줄 배치(배경은 맵 그대로) */
@@ -1467,7 +1500,7 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  if(wait)sns=sns.replace('<section class="sns"','<section class="sns rv-wait"');
  var SPLIT=true,SL=null;
  if(!STEP&&RR&&MO){var moO='<p class="mo-o"><i>'+MLAB+'</i>'+esc(MO[0])+'</p>';if(sym.indexOf(moO)>=0){sym=sym.replace(moO,"");sym=sym.indexOf('<p class="mo-c">')>=0?sym.replace('<p class="mo-c">',moO+'<p class="mo-c">'):sym.replace(/<\/section>$/,moO+'</section>')}}
- po.innerHTML='<div class="sp" style="height:'+(ty+bh+76)+'px"></div>'+sym+spr+sns+'<section class="home in'+wait+'" id="pHome"><span>더 내리면 처음 하늘로 돌아가</span><i></i></section>';
+ po.innerHTML='<div class="sp" style="height:'+(ty+bh+76)+'px"></div>'+sym+spr+sns+'<section class="home-out in'+wait+'" id="pHome"><button class="pill gold" type="button" id="rOut">나가기</button></section>';
  function swapBig(x,fx){var cc=CARDS[x.c]||{n:"",e:""},im=b.querySelector(".art img"),pl=b.querySelector(".plate");function put(){if(im){im.decoding="sync";im.src=FRONT(x.c);im.alt=cc.n;im.classList.toggle("rev",!!x.rev)}if(pl)pl.innerHTML="<b>"+esc(cc.n)+"</b><i>"+esc((cc.e||"").toUpperCase())+(x.rev?" · 역방향":"")+"</i>"}
   var u=FRONT(x.c);if(!fx||still){preImg([u],put);return}var tk=(b.__swT=(b.__swT||0)+1);preImg([u],function(){if(tk!==b.__swT)return;go2()});function go2(){var t=b.querySelector(".tl");b.querySelectorAll(".art img.xf").forEach(function(z){z.remove()});if(im){var ol=im.cloneNode();ol.classList.add("xf");ol.removeAttribute("id");ol.alt="";ol.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;will-change:opacity";im.parentNode.appendChild(ol);put();ol.animate([{opacity:1},{opacity:0}],{duration:340,easing:"ease-out",fill:"forwards"}).onfinish=function(){ol.remove()}}else put();t.animate([{scale:1},{scale:.97,offset:.4},{scale:1}],{duration:380,easing:"cubic-bezier(.3,.6,.3,1)"})}}
  if(STEP){preImg(spread.map(function(x){return FRONT(x.c)}));if(spread[0]&&spread[0].c!==idx)swapBig(spread[0],false)}
@@ -1483,11 +1516,9 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
    var L=R$("rvHint")||R$("rvR");
    fillBoardKw();fillKeyGlow();
    var re=R$("rvEnd");if(re)re.hidden=false;
-   try{buildInt()}catch(_){}
+   /* 12-28 님 "자세히 보기없이 카드 공개후 하단에 바로 뜨게": 크게 보기 버튼·옆 버튼·전체 화면 대신 통합 리딩을 맵 아래에 바로 펼침 */
    var hn=R$("rvHint");if(hn)hn.textContent="작은 카드를 누르거나 큰 카드를 좌우로 넘기면 다시 크게 볼 수 있어";
-   var bt=document.createElement("button");bt.type="button";bt.className="pill gold rv-intb";bt.id="rvIntB";bt.textContent="통합 리딩 크게 보기 ✦";bt.onclick=openInt;
-   L.parentNode.insertBefore(bt,L.nextSibling);
-   if(!rit.querySelector(".rv-side")){var sd=document.createElement("button");sd.type="button";sd.className="rv-side";sd.innerHTML="통합<small>리딩</small>";sd.setAttribute("aria-label","통합 리딩 크게 보기");sd.onclick=openInt;rit.appendChild(sd)}
+   var iw=document.createElement("div");iw.className="rv-inl";iw.innerHTML=h;L.parentNode.insertBefore(iw,L.nextSibling);var ri=iw.querySelector(".rv-int");if(ri)ri.classList.add("in");
    po.querySelectorAll(".rv-wait").forEach(function(z){z.classList.remove("rv-wait")})};
   if(INT||ENG)go();else intLoad().then(go,go)}
  function fillBoardKw(){try{var K=ENG&&ENG.assembly&&ENG.assembly.seven_story&&ENG.assembly.seven_story.keywords;if(!K)return;var rv=R$("rvR");if(!rv)return;[].forEach.call(rv.children,function(sl,k){var x=spread[k];if(!x)return;var nm=ENG.card_order[x.c],o=K[nm]||{},kw=(x.rev?o.rev:o.up)||o.up||"";var ws=String(kw).split(/\s*,\s*/).filter(Boolean).slice(0,2);var q=sl.querySelector("small.kw");if(q&&ws.length)q.textContent=ws[0];var mp=rv.closest(".rv-map"),kb=mp&&mp.querySelector('.rv-kws b[data-k="'+k+'"]');if(kb&&ws.length)kb.textContent=ws[0]});rvKwPlace(rv.closest(".rv-map"))}catch(_){}}
@@ -1550,8 +1581,9 @@ var oy=0,oe=mp;while(oe&&oe!==po){oy+=oe.offsetTop;oe=oe.offsetParent}if(!oe)oy=
  rit.appendChild(po);
  var secs=po.querySelectorAll("section");requestAnimationFrame(function(){secs[0].classList.add("in")});
  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)en.target.classList.add("in")})},{root:po,threshold:.2});secs.forEach(function(x){io.observe(x)});
- var raf=0;po.addEventListener("scroll",function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;var st=po.scrollTop;if(SPLIT){if(phase==="reveal"&&!R$("pHome").classList.contains("rv-wait")&&po.scrollHeight>po.clientHeight+40&&st+po.clientHeight>=po.scrollHeight-2)goHome();return}b.style.top=(-st)+"px";burst.style.opacity=Math.max(0,1-st/300);
-   var ph=R$("pHome"),hm=ph.getBoundingClientRect();if(!ph.classList.contains("rv-wait")&&hm.top<innerHeight*.35&&phase==="reveal")goHome()})},{passive:true});
+ var raf=0;po.addEventListener("scroll",function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;var st=po.scrollTop;if(SPLIT)return; /* 12-28 님 "최하단 나가기 버튼만으로 나갈수있음": 끝까지 내려도 저절로 안 나감 */b.style.top=(-st)+"px";burst.style.opacity=Math.max(0,1-st/300);
+   })},{passive:true});
+ rit.classList.add("rv-on");R$("rOut").onclick=xOut;
  if(friend)wireShare(friend,idx,isRev);
  else{R$("pFr").addEventListener("submit",function(e){e.preventDefault();var n=cleanName(R$("pName").value);if(!n){R$("pName").focus();R$("pName").placeholder="떠오르는 이름을 적어 줘";return}close();dive("today",n)});
   R$("rAgain").onclick=function(){if(paidR){location.href="/hanbam-tarot/menu.html#reading";return}close();dive(topic,"")};
