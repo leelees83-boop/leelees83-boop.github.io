@@ -9,7 +9,7 @@
 <meta name="description" content="잠들기 전, 오늘 밤의 타로 한 장을 만나 봐. 소중한 사람을 떠올리며 대신 뽑아 카드로 건넬 수도 있어.">
 <meta property="og:title" content="한밤타로 · 오늘의 카드 한 장">
 <meta property="og:description" content="잠들기 전, 오늘 밤의 타로 한 장을 만나 봐. 소중한 사람을 떠올리며 대신 뽑아 카드로 건넬 수도 있어.">
-<meta property="og:image" content="https://leelees83-boop.github.io/hanbam-tarot/assets/tile-major.webp?v=6536eb5c">
+<meta property="og:image" content="https://leelees83-boop.github.io/hanbam-tarot/assets/brand/share-v2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="preload" href="/hanbam-tarot/assets/brand/hisscat-poster.webp" as="image" fetchpriority="high">
 <style>/* 2026-12-27 대표님 "로딩 때 로고로 시간 벌기, 고양이로, 제작팀처럼": 대표님이 보낸 히스캣 1초 영상을 다듬어 씀(검은 끝 2프레임 빼고 완성 장면 0.5초 유지, 노이즈 줄임, 가운데 맞춰 자름, 소리 뺌, 55KB). 영상과 같은 검은 바탕(원래 고양이 얼굴 검정 그대로), 첫 장면은 완성 로고 그림(poster)으로 바로 보임, 첫 방문(탭마다 한 번)만. 팀 이름은 정해지면 #hbSplash b에 */
 #hbSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#000;transition:opacity .45s ease,visibility 0s .45s}
@@ -1678,7 +1678,7 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  var po=document.createElement("div");po.className="post";po.id="rPost";
  var sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님에게 온 오늘 밤의 카드':((tp&&tp.name)||"오늘 밤의 한 장"))+' · 카드의 상징</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div><p class="desc">'+esc((isRev?c.dr:c.d)||"")+'</p>'+(line?'<p class="one">'+esc(line)+'</p>':'<p class="one">'+esc(isRev?S1.rev:S1.up)+'</p>')+'</section>';
  var ST=paidR&&paidR.sit&&TOP[paidR.sit];if(RR)sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님에게 온 오늘 밤의 카드':((tp&&tp.name)||"오늘 밤의 한 장")+(ST?" · "+ST.name:""))+'</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div>'+(ST?'<p class="sit"><i>'+esc(ST.name)+'</i>'+esc(isRev?ST.rev:ST.up)+'</p>':'')+'<p class="mo-o"><i>'+MLAB+'</i>'+esc(MO[0])+'</p><p class="desc">'+esc(RR.b[curSeen?1:0])+'</p>'+(spread.length?'':'<p class="pos"><small>오늘 밤의 물음</small>'+esc(RR.p["한 장 질문"])+'</p><p class="mo-c">'+esc(MO[1])+'</p>')+'</section>';
- var sns=friend?'<section class="sns"><p class="k">SHARE</p><h4>'+esc(friend)+'님에게 보내기</h4><p class="s">카드 그림과 링크가 함께 가. 받은 사람이 직접 카드를 살며시 뒤집어 보게 돼.</p><div class="share-row"><button class="pill gold" type="button" id="shGo">친구에게 보내기</button><button class="pill ghost" type="button" id="shSave">이미지 저장</button><button class="pill ghost" type="button" id="shCopy">링크 복사</button></div><p class="nt" id="shMsg">카카오톡·인스타 등 휴대폰 공유창으로 보내져.</p></section>'
+ var sns=friend?'<section class="sns"><p class="k">SHARE</p><h4>'+esc(friend)+'님에게 보내기</h4><p class="s">링크로 전해져. 받은 사람이 직접 카드를 살며시 뒤집어 보게 돼.</p><div class="share-row"><button class="pill gold" type="button" id="shGo">친구에게 보내기</button><button class="pill ghost" type="button" id="shSave">이미지 저장</button><button class="pill ghost" type="button" id="shCopy">링크 복사</button></div><p class="nt" id="shMsg">카카오톡·인스타 등 휴대폰 공유창으로 보내져.</p></section>'
   :'<section class="sns" id="pSteps"><p class="k">NEXT</p><h4>이 밤을 어떻게 남길까</h4>'+
    '<div class="stp"><b>1</b><div><h5>리딩 저장하기</h5><p class="s">펼친 카드와 풀이를 그림 한 장으로 간직해. 기록에도 남았어.</p><div class="share-row"><button class="pill gold" type="button" id="svImg">리딩 저장하기</button></div></div></div>'+
    '<div class="stp"><b>2</b><div><h5>친구에게 공유하기</h5><p class="s">오늘 밤 내 카드를 친구에게 보여 줘.</p><div class="share-row"><button class="pill gold" type="button" id="svShare">친구에게 공유하기</button><button class="pill ghost" type="button" id="svCopy">링크 복사</button></div><p class="nt" id="svMsg"></p></div></div>'+
@@ -1814,41 +1814,44 @@ function cleanName(t){return String(t||"").replace(/[<>\\/"'`{}]/g,"").trim().sl
 var imgCache={};function loadImg(src){return imgCache[src]||(imgCache[src]=new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=src}))}
 function wrapText(cx,t,x,y,max,lh){var w=t.split(" "),line="",yy=y;for(var i=0;i<w.length;i++){var test=line?line+" "+w[i]:w[i];if(cx.measureText(test).width>max&&line){cx.fillText(line,x,yy);line=w[i];yy+=lh}else line=test}cx.fillText(line,x,yy);return yy}
 function rr(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+/* 12-28 님 "공유시 가는 이미지도 처음버젼임": 공유 그림에 지금 로고·글꼴. 로고 바탕(남색)은 밝은 쪽만 겹쳐서 안 보이게 */
+function loadLogo(){return loadImg("/hanbam-tarot/assets/brand/logo.webp").catch(function(){return null})}
+function drawLogo(cx,lg,W,y,k){if(!lg){cx.fillText("✦ 한밤타로",W/2,y+88*k);return}var w=400*k,h=w*lg.height/lg.width;cx.save();cx.globalCompositeOperation="lighten";cx.drawImage(lg,W/2-w/2,y,w,h);cx.restore()}
 function drawShare(cv,name,idx,isRev){var W=cv.width,H=cv.height,k=W/1080,cx=cv.getContext("2d"),c=CARDS[idx]||{n:"",a:"",r:""};
- return loadImg(FRONT(idx)).then(function(im){
+ return Promise.all([loadImg(FRONT(idx)),loadLogo()]).then(function(z){var im=z[0],lg=z[1];
   var g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#2a1d4a");g.addColorStop(.55,"#160f2b");g.addColorStop(1,"#07050d");cx.fillStyle=g;cx.fillRect(0,0,W,H);
   var rg=cx.createRadialGradient(W/2,H*.42,10,W/2,H*.42,W*.75);rg.addColorStop(0,"rgba(243,220,154,.35)");rg.addColorStop(1,"rgba(243,220,154,0)");cx.fillStyle=rg;cx.fillRect(0,0,W,H);
   var seed=idx*97+7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
   for(var i=0;i<260;i++){cx.globalAlpha=.3+rnd()*.7;cx.fillStyle=i%7?"#fff":"#f3dc9a";cx.beginPath();cx.arc(rnd()*W,rnd()*H,(rnd()*2.2+.4)*k,0,6.283);cx.fill()}cx.globalAlpha=1;
   cx.save();cx.translate(W/2,H*.44);cx.strokeStyle="rgba(243,220,154,.35)";cx.lineWidth=2*k;cx.beginPath();cx.arc(0,0,440*k,0,6.283);cx.stroke();cx.setLineDash([6*k,12*k]);cx.beginPath();cx.arc(0,0,380*k,0,6.283);cx.stroke();cx.restore();
-  cx.textAlign="center";cx.fillStyle="#f3dc9a";cx.font="800 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText("✦ 한밤타로",W/2,140*k);
-  cx.fillStyle="#fff";cx.font="800 "+(64*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText((name||"친구")+"님을 위한",W/2,250*k);cx.fillText("오늘의 카드",W/2,330*k);
+  cx.textAlign="center";cx.fillStyle="#f3dc9a";cx.font="800 "+(34*k)+"px 'Gowun Batang','Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',AppleMyungjo,Batang,serif";drawLogo(cx,lg,W,52*k,k);
+  cx.fillStyle="#fff";cx.font="800 "+(64*k)+"px 'Gowun Batang','Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',AppleMyungjo,Batang,serif";cx.fillText((name||"친구")+"님을 위한",W/2,268*k);cx.fillText("오늘의 카드",W/2,348*k);
   var cw=520*k,ch=cw*DAR(),x=W/2-cw/2,y=H*.44-ch/2+20*k;
   cx.save();cx.shadowColor="rgba(243,220,154,.7)";cx.shadowBlur=60*k;rr(cx,x-12*k,y-12*k,cw+24*k,ch+24*k,30*k);cx.fillStyle="#f3dc9a";cx.fill();cx.restore();
   cx.save();rr(cx,x,y,cw,ch,20*k);cx.clip();if(isRev){cx.translate(W/2,y+ch/2);cx.rotate(Math.PI);cx.drawImage(im,-cw/2,-ch/2,cw,ch)}else cx.drawImage(im,x,y,cw,ch);cx.restore();
-  var ty=y+ch+110*k;cx.fillStyle="#fff";cx.font="900 "+(76*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText(c.n,W/2,ty);
-  cx.fillStyle="#f3dc9a";cx.font="700 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText((isRev?"역방향":"정방향")+" · "+(isRev?c.r:c.a),W/2,ty+66*k);
-  cx.fillStyle="rgba(255,255,255,.85)";cx.font="500 "+(34*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";wrapText(cx,isRev?S1.rev:S1.up,W/2,ty+140*k,860*k,50*k);
-  cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 "+(28*k)+"px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif";cx.fillText("너도 누군가를 떠올려 봐 → 한밤타로",W/2,H-80*k);
+  var ty=y+ch+110*k;cx.fillStyle="#fff";cx.font="900 "+(76*k)+"px 'Gowun Batang','Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',AppleMyungjo,Batang,serif";cx.fillText(c.n,W/2,ty);
+  cx.fillStyle="#f3dc9a";cx.font="700 "+(34*k)+"px 'Gowun Batang','Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',AppleMyungjo,Batang,serif";cx.fillText((isRev?"역방향":"정방향")+" · "+(isRev?c.r:c.a),W/2,ty+66*k);
+  cx.fillStyle="rgba(255,255,255,.85)";cx.font="500 "+(34*k)+"px 'Gowun Batang','Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',AppleMyungjo,Batang,serif";wrapText(cx,isRev?S1.rev:S1.up,W/2,ty+140*k,860*k,50*k);
+  cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 "+(28*k)+"px 'Gowun Batang','Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',AppleMyungjo,Batang,serif";cx.fillText("너도 누군가를 떠올려 봐 → 한밤타로",W/2,H-80*k);
  })}
 function shareURL(name,idx,isRev){return location.origin+location.pathname+"?to="+encodeURIComponent(name)+"&c="+idx+"&r="+(isRev?1:0)}
 function wireShare(name,idx,isRev){var cv=document.createElement("canvas");cv.width=1080;cv.height=1920;var url=shareURL(name,idx,isRev),msg=R$("shMsg"),ready=drawShare(cv,name,idx,isRev),blobP=ready.then(function(){return new Promise(function(r){cv.toBlob(r,"image/png")})});
  var text=name+"님, 너를 떠올리며 뽑은 카드야 ✦";
- R$("shGo").onclick=function(){blobP.then(function(b){var f=new File([b],"modu-tarot-"+idx+".png",{type:"image/png"});
-   if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:text+" "+url});
-   if(navigator.share)return navigator.share({title:"한밤타로",text:text,url:url});
-   return copy(url).then(function(){msg.textContent="이 기기엔 공유창이 없어서 링크를 복사했어. 메신저에 붙여 넣어 줘."})}).catch(function(){})};
+ /* 12-28 님 "친구 보내면 링크도 같이 가야징": 그림 파일과 같이 보내면 글·링크를 버리는 메신저가 있어서 링크만 보냄(그림은 이미지 저장 버튼) */
+ R$("shGo").onclick=function(){
+   if(navigator.share)return navigator.share({title:"한밤타로",text:text,url:url}).catch(function(){});
+   return copy(text+" "+url).then(function(){msg.textContent="이 기기엔 공유창이 없어서 글과 링크를 복사했어. 메신저에 붙여 넣어 줘."})};
  R$("shSave").onclick=function(){blobP.then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="modu-tarot-"+idx+".png";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);msg.textContent="이미지를 저장했어."})};
  R$("shCopy").onclick=function(){copy(url).then(function(){msg.textContent="링크를 복사했어."})};
  ready.then(function(){var im=new Image();im.className="share-prev";im.alt="보낼 이미지 미리보기";im.src=cv.toDataURL("image/jpeg",.7);var row=R$("shGo").closest(".share-row");row.parentNode.insertBefore(im,row)});}
 /* 2026-12-26 리딩 끝 3단계: 1 리딩 저장(그림) · 2 친구에게 공유 · 3 친구 거 뽑아 주기 */
-function drawMine(cv,items,title,closing){var W=cv.width,H=cv.height,k=W/1080,cx=cv.getContext("2d"),F="'Apple SD Gothic Neo','Malgun Gothic',sans-serif",n=items.length;
- return Promise.all(items.map(function(x){return loadImg(FRONT(x.c)).catch(function(){return null})})).then(function(ims){
+function drawMine(cv,items,title,closing){var W=cv.width,H=cv.height,k=W/1080,cx=cv.getContext("2d"),F="'Gowun Batang','Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',AppleMyungjo,Batang,serif",n=items.length;
+ return Promise.all(items.map(function(x){return loadImg(FRONT(x.c)).catch(function(){return null})}).concat(loadLogo())).then(function(ims){var lg=ims.pop();
   var g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#2a1d4a");g.addColorStop(.55,"#160f2b");g.addColorStop(1,"#07050d");cx.fillStyle=g;cx.fillRect(0,0,W,H);
   var seed=(items[0]?items[0].c:1)*97+7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
   for(var i=0;i<220;i++){cx.globalAlpha=.3+rnd()*.7;cx.fillStyle=i%7?"#fff":"#f3dc9a";cx.beginPath();cx.arc(rnd()*W,rnd()*H,(rnd()*2.2+.4)*k,0,6.283);cx.fill()}cx.globalAlpha=1;
-  cx.textAlign="center";cx.fillStyle="#f3dc9a";cx.font="800 "+(34*k)+"px "+F;cx.fillText("✦ 한밤타로",W/2,130*k);
-  cx.fillStyle="#fff";cx.font="800 "+(56*k)+"px "+F;cx.fillText(title||"오늘 밤의 카드",W/2,222*k);
+  cx.textAlign="center";cx.fillStyle="#f3dc9a";cx.font="800 "+(34*k)+"px "+F;drawLogo(cx,lg,W,44*k,k);
+  cx.fillStyle="#fff";cx.font="800 "+(56*k)+"px "+F;cx.fillText(title||"오늘 밤의 카드",W/2,256*k);
   var cols=n<=1?1:n<=3?n:4,rows=Math.ceil(n/cols),gap=28*k,cw=n<=1?520*k:Math.min(300*k,(W-120*k-(cols-1)*gap)/cols),ch=cw*DAR(),lab=n<=1?150*k:104*k,gh=rows*(ch+lab)+(rows-1)*24*k,top=300*k+Math.max(0,(1240*k-gh)/2);
   items.forEach(function(x,i){var r=Math.floor(i/cols),inRow=Math.min(cols,n-r*cols),c=i-r*cols,rw=inRow*cw+(inRow-1)*gap,X=W/2-rw/2+c*(cw+gap),Y=top+r*(ch+lab+24*k),im=ims[i],cc=CARDS[x.c]||{n:""};
    cx.save();cx.shadowColor="rgba(243,220,154,.55)";cx.shadowBlur=30*k;rr(cx,X-5*k,Y-5*k,cw+10*k,ch+10*k,16*k);cx.fillStyle="#f3dc9a";cx.fill();cx.restore();
@@ -1861,7 +1864,7 @@ function wireMine(items,title,closing){var cv=document.createElement("canvas");c
   ready=drawMine(cv,items,title,closing),blobP=ready.then(function(){return new Promise(function(r){cv.toBlob(r,"image/png")})}),text="오늘 밤 한밤타로에서 펼친 내 카드야 ✦";
  R$("svImg").onclick=function(){var me=this;blobP.then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);me.textContent="저장했어 ✓"})};
  R$("svShare").onclick=function(){blobP.then(function(b){var f=new File([b],fn,{type:"image/png"});
-   if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:text+" "+url});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){copy(url).then(function(){msg.textContent="링크도 복사해 뒀어. 그림만 갔으면 대화창에 붙여 넣어 줘."},function(){});return navigator.share({files:[f],text:text+" "+url})}
    if(navigator.share)return navigator.share({title:"한밤타로",text:text,url:url});
    return copy(text+" "+url).then(function(){msg.textContent="이 기기엔 공유창이 없어서 글과 링크를 복사했어. 메신저에 붙여 넣어 줘."})}).catch(function(){})};
  R$("svCopy").onclick=function(){copy(text+" "+url).then(function(){msg.textContent="링크를 복사했어."})}}
