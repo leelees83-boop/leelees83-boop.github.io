@@ -209,14 +209,15 @@
   function ct(o) { /* o: {k, href | read, sit, badge, cnt, dim, aria} */
     var m = MC[o.k] || [o.en || "", o.ko || "", "", "gen"], p = PAL[m[3]] || PAL.gen;
     var cnt = o.cnt ? cntBadge(o.cnt) : "";
+    var costb = o.cost != null ? '<em class="cost">' + (o.cost ? moonSvg(0.78, MCOL[0], 13) + dn(o.cost) + '개' : '무료') + '</em>' : "";
     if (MIMG[o.k]) {
-      var pin = cnt + (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc pic"><img src="/hanbam-tarot/assets/menu/cards/' + MSTYLE + '-' + MIMG[o.k] + '.webp" alt="' + esc(m[0] + " · " + m[1]) + '" decoding="async" width="640" height="800"></span>';
+      var pin = cnt + costb + (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc pic"><img src="/hanbam-tarot/assets/menu/cards/' + MSTYLE + '-' + MIMG[o.k] + '.webp" alt="' + esc(m[0] + " · " + m[1]) + '" decoding="async" width="640" height="800"></span>';
       var pal = ' aria-label="' + esc(o.aria || m[1]) + '"';
       if (o.read) return '<button type="button" class="ct" data-read="' + o.read + '"' + (o.sit ? ' data-sit="' + o.sit + '"' : "") + pal + '>' + pin + '</button>';
       return '<a class="ct' + (o.dim ? " dim" : "") + '" href="' + o.href + '"' + pal + '>' + pin + '</a>';
     }
     var face = o.img ? '<img src="' + o.img + '" alt="" decoding="async" width="240" height="360"><i class="shade"></i>' : m[4] ? '<img src="/hanbam-tarot/assets/menu/' + m[4] + '.webp" alt="" decoding="async" width="240" height="360"><i class="shade"></i>' : artSvg(m[2]);
-    var inner = cnt + (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc" style="--a:' + p[0] + ';--b:' + p[1] + ';--l:' + p[2] + '">' + face +
+    var inner = cnt + costb + (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc" style="--a:' + p[0] + ';--b:' + p[1] + ';--l:' + p[2] + '">' + face +
       '<span class="mt"><b lang="en">' + esc(m[0]) + '</b><small>' + esc(m[1]) + '</small></span></span>';
     var al = ' aria-label="' + esc(o.aria || m[1]) + '"';
     al += ' data-k="' + esc(o.k || "") + '"'; /* 12-28 종류별 색(m.css .cgrp .ct[data-k]) */
@@ -244,25 +245,23 @@
       function paidTile(type, cost, k, label, sit) {
         var can = DS ? DS.canPay(type) : false, nm = (MT_CATALOG.readings.filter(function (r) { return r.id === type; })[0] || {}).name || "";
         var n = type === "light" ? 1 : type === "basic" ? 3 : 7;
-        if (can) return { read: type, sit: sit, k: k, cnt: n, aria: nm + " · " + label + " · " + n + "장 · 달 " + dn(cost) + "개" };
-        return { href: "#dal", k: k, cnt: n, badge: "채우기", dim: true, aria: nm + " · " + label + " · " + n + "장 · 달빛이 모자라요, 채우러 가기" };
+        if (can) return { read: type, sit: sit, k: k, cnt: n, cost: cost, aria: nm + " · " + label + " · " + n + "장 · 달 " + dn(cost) + "개" };
+        return { href: "#dal", k: k, cnt: n, cost: cost, dim: true, aria: nm + " · " + label + " · " + n + "장 · 달 " + dn(cost) + "개 · 달빛이 모자라요, 채우러 가기" };
       }
-      function row(n, sub, list) { return xcard("old cgrp", '<h3><span class="rn">' + n + (/^\d+$/.test(String(n)) ? "장" : "") + '</span><small>' + sub + '</small></h3>' + cgrid(list), ' data-cnt="' + esc(String(n)) + '"'); }
+      function row(n, list) { return xcard("old cgrp", '<h3><span class="rn">' + n + (/^\d+$/.test(String(n)) ? "장" : "") + '</span></h3>' + cgrid(list), ' data-cnt="' + esc(String(n)) + '"'); }
       function rc(id) { var r = MT_CATALOG.readings.filter(function (x) { return x.id === id; })[0]; return r ? r.cost : 0; }
       var cL = rc("light"), cB = rc("basic"), cD = rc("deep");
       /* 12-28 님 "친구뽑기메뉴 카드뽑기 안으로": 맨 위에 나에게(오늘의 한 장) · 친구에게(친구 뽑기) 무료 두 장 */
-      var free2 = [{ href: "/hanbam-tarot/", k: "today", badge: "무료", cnt: 1, aria: "오늘의 한 장 · 1장 · 무료" }, { href: "/hanbam-tarot/#friend", k: "friend", badge: "무료", cnt: 1, aria: "친구 뽑아 주기 · 1장 · 오늘 " + (DS ? DS.friendLeft() : 5) + "번 남음" }];
+      var free2 = [{ href: "/hanbam-tarot/", k: "today", cost: 0, cnt: 1, aria: "오늘의 한 장 · 1장 · 무료" }, { href: "/hanbam-tarot/#friend", k: "friend", cost: 0, cnt: 1, aria: "친구 뽑아 주기 · 1장 · 오늘 " + (DS ? DS.friendLeft() : 5) + "번 남음" }];
       var one = [paidTile("light", cL, "ask", "질문 하나")]
         .concat(SITS.map(function (x) { return paidTile("light", cL, x[0], x[1], x[0]); }));
       var three = [paidTile("basic", cB, "flow", "흐름")].concat(SITS.map(function (x) { return paidTile("basic", cB, x[0], x[1], x[0]); }));
       var seven = [paidTile("deep", cD, "whole", "전체")].concat(SITS.map(function (x) { return paidTile("deep", cD, x[0], x[1], x[0]); }));
       return xcard("old", head("READING", "어떤 밤을 펼칠까", "마음 가는 카드를 누르면 바로 펼쳐져.") + balCard()) +
-        row("무료", "나에게 · 친구에게", free2) +
-        row(1, "질문은 " + moonSvg(0.32, MCOL[0], 14) + dn(cL) + "개", one) +
-        row(3, "지나온 밤 · 지금 · 새벽 &nbsp;" + moonSvg(0.32, MCOL[0], 14) + dn(cB) + "개", three) +
-        row(7, "말굽 일곱 장 &nbsp;" + moonSvg(0.32, MCOL[0], 14) + dn(cD) + "개", seven) +
-        xcard("old", cgrid([{ href: "/hanbam-tarot/moon-lake.html", k: "mymoon", aria: "달빛 호수 보기" }], "one") +
-        '<p class="fine" style="margin:4px 0 0;text-align:center">펼친 만큼 나의 달이 차올라. 무료 한 장과 친구에게 건네는 별로는 달이 자라지 않아.</p>');
+        row("무료", free2) +
+        row(1, one) +
+        row(3, three) +
+        row(7, seven);
     },
     shop: function () {
       var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).filter(function (k) { return k !== "dal"; }).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
@@ -508,6 +507,21 @@
   try { render(); } catch (e) { lastKey = null; }
   MTAuth.ready.then(refresh, function () { toast("로그인 모듈을 못 불러왔어"); render(); });
   if (/[?&]login=1/.test(location.search)) MTAuth.ready.then(function () { if (!MTAuth.user()) openLogin(); });
+
+  /* 12-28 대표님 "하단 해시태그로 한 장·세 장·일곱 장 바로 가게": menu.html?go=light|basic|deep → 그 리딩을 바로 시작 */
+  (function () {
+    var m = location.search.match(/[?&]go=(light|basic|deep)(?:&|$)/);
+    if (!m) return;
+    var type = m[1], tries = 0;
+    try { history.replaceState(null, "", location.pathname + "#reading"); } catch (_) {}
+    if (location.hash !== "#reading") location.hash = "#reading"; else render();
+    (function attempt() {
+      var b = view.querySelector('button.ct[data-read="' + type + '"]:not([data-sit])');
+      if (b) { b.click(); return; }
+      if (++tries < 30) setTimeout(attempt, 120);
+      else toast("달빛이 모자라");
+    })();
+  })();
 
   /* 앱처럼: 홈 화면 추가 + 기본 캐시 (/hanbam-tarot/ 안에서만) */
   if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {}); });

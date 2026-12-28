@@ -158,6 +158,11 @@ details p{color:var(--hb-ink);opacity:.86;margin:8px 0 0}
 @media(min-width:620px){.mt b{font-size:21px}.mt small{font-size:12px}}
 /* 2026-12-28 본체 통일: '무료' 등 흰 배지 → 진보라 + 금테 + 금빛 글씨 */
 .ct em{position:absolute;z-index:3;top:10px;right:10px;font-style:normal;font-size:11px;font-weight:700;line-height:1;background:#241646;color:var(--hb-gold);border:1px solid var(--hb-line);box-shadow:0 2px 7px rgba(0,0,0,.45),inset 0 0 0 1px rgba(11,8,23,.55);border-radius:999px;padding:4px 8px;white-space:nowrap}
+
+/* 12-28 소모량 배지: 카드 우측 상단에 달파편 개수 */
+.ct em.cost{display:inline-flex;align-items:center;gap:3px;padding:4px 7px 4px 5px}
+.ct em.cost .moon{width:13px;height:13px;flex:none;display:block}
+.cgrp .ct[data-k] em.cost{background:rgba(11,8,23,.88);color:var(--hb-gold);border:1px solid var(--hb-line-soft)}
 .ct.dim .mc{filter:grayscale(.45) brightness(.72)}
 .ct:active .mc{transform:scale(.97)}
 @media(hover:hover){.ct:hover .mc{transform:translateY(-4px);box-shadow:0 16px 30px rgba(5,3,12,.55),inset 0 0 0 1px var(--hb-line)}}
