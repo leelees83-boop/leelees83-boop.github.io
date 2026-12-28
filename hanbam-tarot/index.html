@@ -1068,33 +1068,19 @@ document.getElementById("tick").textContent=" 오늘 밤의 한 장 ✦ 마음�
 
 
 /* 가상 아이템 */
-var packs=[
- {n:"별빛 스타터 팩",d:"메이저 카드 위주, 반짝이 효과",p:1000,cnt:"5장",g:"linear-gradient(160deg,#5b3fb0,#1c1430)",ic:"star",b:"new"},
- {n:"달의 정원 팩",d:"밤하늘 테마 일러스트",p:1500,cnt:"5장",g:"linear-gradient(160deg,#284b8f,#0e1a3a)",ic:"moon"},
+var packs=[ /* 12-28 님 "카드팩5장 전부 삭제": 5장 팩 6개 삭제, 7장·3장 팩만 남음 */
  {n:"황금 태양 팩",d:"금박 한정 카드 확률 업",p:2500,cnt:"7장",g:"linear-gradient(160deg,#e0a73a,#8a4b0c)",ic:"sun",b:"hot"},
- {n:"벚꽃 연애 팩",d:"마음이 닿는 밤을 위한 카드 모음",p:1500,cnt:"5장",g:"linear-gradient(160deg,#f28bb0,#a2345e)",ic:"rose"},
- {n:"바다 소원 팩",d:"물의 컵 슈트 특별판",p:1500,cnt:"5장",g:"linear-gradient(160deg,#2fb3c7,#0b4a63)",ic:"wave"},
- {n:"고양이 마녀 팩",d:"귀여운 고양이 일러스트",p:2000,cnt:"5장",g:"linear-gradient(160deg,#3b3b3b,#111)",ic:"cat",b:"new"},
- {n:"신비의 눈 팩",d:"희귀 카드만 3장",p:3900,cnt:"3장",g:"linear-gradient(160deg,#7b2fa6,#250b3a)",ic:"eye"},
- {n:"크리스마스 팩",d:"12월 한정",p:1900,cnt:"5장",g:"linear-gradient(160deg,#1f8a4c,#7d1220)",ic:"star",b:"hot"}
+ {n:"신비의 눈 팩",d:"희귀 카드만 3장",p:3900,cnt:"3장",g:"linear-gradient(160deg,#7b2fa6,#250b3a)",ic:"eye"}
 ];
 var frames=[
  {n:"은빛 별실",d:"은실과 별, 초승달",p:2000,fimg:"/hanbam-tarot/assets/frames/silverstar.webp",c:17,b:"new"},
  {n:"루비 장미",d:"로즈골드 넝쿨과 루비 장미",p:2000,fimg:"/hanbam-tarot/assets/frames/rubyrose.webp",c:6,b:"new"},
  {n:"오로라 수정",d:"무지갯빛 실과 수정",p:2000,fimg:"/hanbam-tarot/assets/frames/aurora.webp",c:18,b:"new"}
 ];
-var backs=[
- {n:"별의 문장",d:"기본 뒷면",p:0,o:{k:"star",a:"#2a1d4a",b:"#0f0b1a"}},
+var backs=[ /* 12-28 님 "나머지 뒷면 삭제": 스샷의 3개만 */
  {n:"한밤 보랏빛",d:"보라·은빛 달과 별",p:2000,img:"/hanbam-tarot/assets/backs/hanbam.webp",b:"new"},
  {n:"은하 나비",d:"보랏빛 은하와 달 나비",p:2000,img:"/hanbam-tarot/assets/backs/galaxymoth.webp",b:"new"},
- {n:"첫 번째 달의 축제",d:"분홍 리본과 장미, 보름달",p:2000,img:"/hanbam-tarot/assets/backs/firstmoon.webp",b:"new"},
- {n:"초승달",d:"남색 밤하늘",p:1500,o:{k:"moon",a:"#1d3a72",b:"#0a1530",c:"#f3dc9a"}},
- {n:"태양 문양",d:"따뜻한 주황",p:1500,o:{k:"sun",a:"#d9792b",b:"#6a2c0a",c:"#ffe3a3"},b:"hot"},
- {n:"신비의 눈",d:"보라와 금",p:2000,o:{k:"eye",a:"#5a2a8a",b:"#1a0830",c:"#e8c66b"}},
- {n:"장미 만다라",d:"분홍 꽃잎",p:2000,o:{k:"rose",a:"#c2457a",b:"#4a0f2c",c:"#ffd3e4"},b:"new"},
- {n:"기하 다이아",d:"선으로 그린 마름모",p:1500,o:{k:"grid",a:"#13574f",b:"#06221f",c:"#9ff0d6"}},
- {n:"물결",d:"청록 물결",p:1500,o:{k:"wave",a:"#1b8aa0",b:"#073845",c:"#c8f4ff"}},
- {n:"검은 고양이",d:"귀여운 고양이",p:2500,o:{k:"cat",a:"#2b2b2b",b:"#0b0b0b",c:"#f3dc9a"}}
+ {n:"첫 번째 달의 축제",d:"분홍 리본과 장미, 보름달",p:2000,img:"/hanbam-tarot/assets/backs/firstmoon.webp",b:"new"}
 ];
 function badge(b){return b?'<span class="badge '+b+'">'+(b==="new"?"NEW":"인기")+'</span>':""}
 function price(p){return '<span class="p">'+(p?"예시 "+won(p):"기본 제공")+'<small>가상</small></span>'}

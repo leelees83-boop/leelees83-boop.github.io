@@ -30,13 +30,10 @@
     { id: "frame_rubyrose", kind: "frame", name: "루비 장미 테두리", desc: "로즈골드 넝쿨과 루비 장미", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/frames/rubyrose.webp", under: "/hanbam-tarot/assets/packs/dalbit/6.webp", grant: { frames: ["rubyrose"] } },
     { id: "frame_aurora", kind: "frame", name: "오로라 수정 테두리", desc: "무지갯빛 실과 수정", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/frames/aurora.webp", under: "/hanbam-tarot/assets/packs/dalbit/18.webp", grant: { frames: ["aurora"] } },
 
+    /* 12-28 님 "나머지 뒷면 삭제"(스샷 3개만): 초승달·태양 문양·신비의 눈·검은 고양이 뒷면 삭제(받은 이용권 기록은 계정에 그대로, 뒷면 장착 기능은 아직 없음) */
     { id: "back_hanbam", kind: "back", name: "한밤 보랏빛 뒷면", desc: "보라·은빛 달과 별 (한밤타로 공통 뒷면)", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/backs/hanbam.webp", grant: { backs: ["hanbam"] } },
     { id: "back_galaxymoth", kind: "back", name: "은하 나비 뒷면", desc: "보랏빛 은하와 달 나비", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/backs/galaxymoth.webp", grant: { backs: ["galaxymoth"] } },
     { id: "back_firstmoon", kind: "back", name: "첫 번째 달의 축제 뒷면", desc: "분홍 리본과 장미, 보름달", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/backs/firstmoon.webp", grant: { backs: ["firstmoon"] } },
-    { id: "back_moon", kind: "back", name: "초승달 뒷면", desc: "남색 밤하늘", price: 1500, dalPrice: 15, grant: { backs: ["moon"] } },
-    { id: "back_sun",  kind: "back", name: "태양 문양 뒷면", desc: "따뜻한 주황", price: 1500, dalPrice: 15, grant: { backs: ["sun"] } },
-    { id: "back_eye",  kind: "back", name: "신비의 눈 뒷면", desc: "보라와 금", price: 2000, dalPrice: 20, grant: { backs: ["eye"] } },
-    { id: "back_cat",  kind: "back", name: "검은 고양이 뒷면", desc: "귀여운 고양이", price: 2500, dalPrice: 25, grant: { backs: ["cat"] } }
   ];
   var C = {
     items: items,
