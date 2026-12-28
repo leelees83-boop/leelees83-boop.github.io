@@ -981,7 +981,7 @@ body{background:#0b0817;color:var(--hb-ink);font-family:var(--hb-serif)}
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 점"></div>
 <footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로<br>배경 음악: Scott Buckley (CC-BY 4.0) · Universfield via Pixabay · <a href="/hanbam-tarot/about.html">자세히</a></p></footer>
 
-<script src="/hanbam-tarot/content.js?v=9" defer></script><script src="/hanbam-tarot/store.js?v=5" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dalcore.js?v=7" defer></script><script src="/hanbam-tarot/dal.js?v=8" defer></script><script src="/hanbam-tarot/auth.js?v=9" defer></script>
+<script src="/hanbam-tarot/content.js?v=9" defer></script><script src="/hanbam-tarot/store.js?v=5" defer></script><script src="/hanbam-tarot/config.js?v=7" defer></script><script src="/hanbam-tarot/dalcore.js?v=8" defer></script><script src="/hanbam-tarot/dal.js?v=9" defer></script><script src="/hanbam-tarot/auth.js?v=9" defer></script>
 <script src="/hanbam-tarot/decks.js?v=4"></script>
 <script>/* 12-28 히스캣 첫 로딩 동안 뽑기 장면 그림 미리 받기: 장착 덱 뒷면 3종 + 달 시계 원판 */(function(){try{var D=window.HB_DECKS,c=D&&D.by[D.current()],d=c?c.dir:"/hanbam-tarot/assets/packs/dalbit/",L=[d+"back-ring.webp",d+"back.webp",d+"t/back.webp","/hanbam-tarot/assets/clock/stage1.webp?v=2","/hanbam-tarot/assets/clock/stage2.webp?v=2","/hanbam-tarot/assets/clock/stage3.webp?v=2","/hanbam-tarot/assets/clock/stage4.webp?v=2"];window.__hbPre=L.map(function(u){var i=new Image();i.decoding="async";i.src=u;if(i.decode)i.decode().catch(function(){});return i})}catch(_){}})()</script>
 <script src="/hanbam-tarot/tarot-v2-engine.js?v=1" defer></script>
@@ -1497,7 +1497,7 @@ function xOut(){var r=document.referrer||"";if(RD){location.href="/hanbam-tarot/
 R$("rX").onclick=xOut;
 if(R$("rX2"))R$("rX2").onclick=xOut;
 function dkUI(){var bx=rit.querySelector(".r-dk");if(bx&&!bx.querySelector("[data-dk]"))bx.insertAdjacentHTML("beforeend",HB_DECKS.list.map(function(d){return '<button type="button" data-dk="'+d.id+'">'+d.name+'</button>'}).join(""));try{document.documentElement.style.setProperty("--dkb",'url("'+PK()+'back.webp")')}catch(_){}rit.querySelectorAll("[data-dk]").forEach(function(b){b.classList.toggle("on",b.dataset.dk===DECK);b.setAttribute("aria-pressed",b.dataset.dk===DECK)})}dkUI();
-try{if(/[?&]free=1/.test(location.search)||localStorage.getItem("mt.nolimit")==="1"){var rDkA=R$("rDk");if(rDkA)rDkA.hidden=false}}catch(_){}
+try{if(!(window.MT_CONFIG&&MT_CONFIG.testTools===false)&&(/[?&]free=1/.test(location.search)||localStorage.getItem("mt.nolimit")==="1")){var rDkA=R$("rDk");if(rDkA)rDkA.hidden=false}}catch(_){}
 var rDkEl=rit.querySelector(".r-dk");if(rDkEl)rDkEl.addEventListener("click",function(e){var b=e.target.closest("[data-dk]");if(!b||b.dataset.dk===DECK)return;DECK=b.dataset.dk;HB_DECKS.choose(DECK);dkUI();if(phase==="intro"||phase==="choose"){runId++;clearBig();geo();intro()}});
 function pkUI(){rit.querySelectorAll("[data-pk]").forEach(function(b){b.classList.toggle("on",b.dataset.pk===PACK);b.setAttribute("aria-pressed",b.dataset.pk===PACK)})}pkUI();
 var rPkEl=rit.querySelector(".r-pk");if(rPkEl)rPkEl.addEventListener("click",function(e){var b=e.target.closest("[data-pk]");if(!b||b.dataset.pk===PACK)return;PACK=b.dataset.pk;try{localStorage.setItem("mtPack",PACK)}catch(_){}pkUI();if(phase==="intro"||phase==="choose"){runId++;clearBig();geo();intro()}});addEventListener("keydown",function(e){if(e.key==="Escape"&&!rit.hidden)close()});
@@ -1913,7 +1913,7 @@ function nStar(z){return{x:(Math.random()*2-1)*1.2,y:(Math.random()*2-1)*1.2,z:z
 function caps(f){return f?[["숨 한 번 고르고","선을 따라 들어가"],[esc(f)+"님을 떠올려","얼굴 하나, 목소리 하나"],["더 깊이, 별 사이로",""],[esc(f)+"님 카드가 기다리고 있어",""]]:[["숨 한 번 고르고","선을 따라 들어가"],["마음에 걸리는 거 하나만","떠올리면 돼"],["더 깊이, 별 사이로",""],["78장이 기다리고 있어",""]]}
 /* 님 테스트용: 주소 끝에 ?free=1 한 번 → 이 기기에서 하루 제한 없음, ?free=0 → 원래대로 (실제 판매 전에 지울 것) */
 (function(){var m=location.search.match(/[?&]free=([01])/);try{if(m){if(m[1]==="1")localStorage.setItem("mt.nolimit","1");else localStorage.removeItem("mt.nolimit")}}catch(_){}})();
-function noLimit(){try{return localStorage.getItem("mt.nolimit")==="1"}catch(_){return false}}
+function noLimit(){try{return !(window.MT_CONFIG&&MT_CONFIG.testTools===false)&&localStorage.getItem("mt.nolimit")==="1"}catch(_){return false}}
 function limitNote(){var t=document.querySelector(".lim");if(!t){t=document.createElement("div");t.className="lim";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML="오늘 밤의 한 장은 하루 한 번이야. 달빛을 채우면 더 펼칠 수 있고, 친구에게 건네는 별은 하루 5번 무료야.<br><a href=\"/hanbam-tarot/menu.html#reading\">리딩 고르기</a> · <a href=\"/hanbam-tarot/moon-lake.html\">달빛 호수</a>";t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},8000)}
 function dive(tp,fr){if(diving)return;if(!rit.hidden)return;if(!fr&&!(RD&&RD.type===tp)&&!noLimit()&&window.TarotStore&&TarotStore.freeLeft()<=0){limitNote();return}preSky();
  if(still){open(tp,fr);return}

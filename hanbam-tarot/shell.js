@@ -47,7 +47,7 @@
   /* formal=true 는 충전 화면용(정식 명칭), 아니면 달 아이콘 + 숫자만 */
   function balCard(formal) {
     var ex = DS && DS.freeExpiring ? DS.freeExpiring() : null;
-    var em = "매일 0시 1개 · 최대 5개까지 쌓임 · 리딩 전용" + (ex && DS && DS.free() > DS.FREE_PER_DAY ? " · " + ex.lastDay.slice(5).replace("-", "/") + "에 " + dn(ex.n) + "개 사라져" : "");
+    var em = "매일 0시 1개 · 최대 5개까지 쌓임 · 리딩 전용" + (ex && DS && DS.free() > DS.FREE_PER_DAY ? " · " + ex.lastDay.slice(5).replace("-", "/") + "에 " + dn(ex.n) + "개 사라져" : "") + (DS && DS.bonus && DS.bonus() > 0 ? " · 초대 보너스 " + dn(DS.bonus()) + "개(리딩 전용·환불 불가)" : "");
     return '<div class="bal"><div><span>' + (formal ? "유료 달파편" : moonSvg(0.32, MCOL[0], 14) + " 보유") + '</span><b>' + dn(paidDal()) + '<small>개</small></b></div><div><span>' + (formal ? "무료 달파편" : moonSvg(0.32, MCOL[0], 14) + " 무료") + '</span><b>' + dn(freeDal()) + '<small>개</small></b><em>' + em + '</em></div></div>';
   }
 

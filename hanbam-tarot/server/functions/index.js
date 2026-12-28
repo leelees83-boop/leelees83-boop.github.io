@@ -49,7 +49,7 @@ async function wallet(t, uid) {
   return { ref, w };
 }
 function pub(w) {   /* 화면에 돌려줄 값 */
-  return { paid: w.paid, freeB: w.freeB, freeLast: w.freeLast, cells: w.cells, cycle: w.cycle, friend: w.friend, stars: w.stars || {}, inviteCode: w.inviteCode || "" };
+  return { paid: w.paid, bonus: w.bonus || 0, freeB: w.freeB, freeLast: w.freeLast, cells: w.cells, cycle: w.cycle, friend: w.friend, stars: w.stars || {}, inviteCode: w.inviteCode || "" };
 }
 function clean(w) { const o = Object.assign({}, w); delete o.isNewDoc; o.updatedAt = Date.now(); return o; }
 function log(t, uid, row) { t.set(db.collection("wallets").doc(uid).collection("log").doc(), Object.assign({ at: FV.serverTimestamp() }, row)); }
@@ -128,6 +128,23 @@ exports.dalApi = onRequest({ region: REGION }, async (req, res) => {
         t.set(ref, clean(w)); log(t, uid, { type: "spend", reading: type, paid: r.paid, free: r.free, cells: r.cells });
         result = r; state = pub(w);
       });
+    } else if (act === "spend_item") {   /* 출시 보완(시안): 덱·꾸미기를 유료 달파편으로 — 가격은 상품표(CATALOG)만 믿고, 이미 가진 건 안 깎음, 이용권은 서버가 붙임 */
+      const item = CATALOG.get(String(b.item || ""));
+      if (!item || item.dalPrice == null || item.soon || item.base) throw fail(400, "살 수 없는 상품");
+      const g = item.grant || {}, kind = Object.keys(g)[0], ids = (kind && g[kind]) || [];
+      if (!kind || !ids.length) throw fail(400, "살 수 없는 상품");
+      await db.runTransaction(async (t) => {
+        const eRef = db.collection("entitlements").doc(uid), es = await t.get(eRef), ed = es.exists ? es.data() : {};
+        const { ref, w } = await wallet(t, uid);
+        state = pub(w);
+        if (ids.every((x) => (ed[kind] || []).includes(x))) throw fail(409, "이미 가지고 있어", { state });
+        const r = K.spendItem(w, item.dalPrice, Date.now());
+        if (!r.ok) throw fail(402, "유료 달파편이 모자라요", { need: r.need, state });
+        t.set(ref, clean(w));
+        t.set(eRef, { [kind]: FV.arrayUnion(...ids), updatedAt: FV.serverTimestamp() }, { merge: true });
+        log(t, uid, { type: "spend_item", item: item.id, paid: r.paid });
+        result = Object.assign(r, { item: item.id }); state = pub(w);
+      });
     } else if (act === "record") {
       const ok = (n) => Number.isInteger(n) && n >= 0 && n <= 77;
       const card = Number(b.card), type = String(b.type || "today"), extra = Array.isArray(b.extra) ? b.extra.map(Number).filter(ok).slice(0, 10) : [];
@@ -141,9 +158,9 @@ exports.dalApi = onRequest({ region: REGION }, async (req, res) => {
         extra.forEach((c) => { if (c !== card) K.starIn(w, c, type, now); });
         t.set(ref, clean(w));
         if (inviter && inviter.w && inv.data().inviterUid !== uid) {   /* 초대받은 친구의 첫 카드 → 초대한 사람 +5 */
-          inviter.w.paid += K.C.INVITE_INVITER; t.set(inviter.ref, clean(inviter.w));
+          inviter.w.bonus = K.r1((inviter.w.bonus || 0) + K.C.INVITE_INVITER); t.set(inviter.ref, clean(inviter.w));
           t.update(invRef, { firstDrawAt: now, inviterRewarded: true });
-          log(t, inv.data().inviterUid, { type: "invite_inviter", paid: K.C.INVITE_INVITER, invitee: uid });
+          log(t, inv.data().inviterUid, { type: "invite_inviter", bonus: K.C.INVITE_INVITER, invitee: uid });
           result = { inviterRewarded: true };
         }
         state = pub(w);
@@ -175,10 +192,10 @@ exports.dalApi = onRequest({ region: REGION }, async (req, res) => {
         }
         const { ref, w } = await wallet(t, uid);
         if ((w.devices || []).length && !w.isNewDoc && w.paid > 0) throw fail(409, "새로 가입한 계정만 받을 수 있어");
-        w.paid += K.C.INVITE_JOIN; t.set(ref, clean(w));
+        w.bonus = K.r1((w.bonus || 0) + K.C.INVITE_JOIN); t.set(ref, clean(w));
         t.set(invRef, { inviterUid, code, device: device || null, joinedAt: Date.now(), firstDrawAt: null, inviteeRewarded: true, inviterRewarded: false });
         if (devRef) t.set(devRef, { inviteUsedBy: uid, uids: FV.arrayUnion(uid) }, { merge: true });
-        log(t, uid, { type: "invite_join", paid: K.C.INVITE_JOIN, inviter: inviterUid });
+        log(t, uid, { type: "invite_join", bonus: K.C.INVITE_JOIN, inviter: inviterUid });
         result = { got: K.C.INVITE_JOIN }; state = pub(w);
       });
     } else {

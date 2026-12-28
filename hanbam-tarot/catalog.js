@@ -5,11 +5,12 @@
   "use strict";
   var items = [
     /* 유료 달파편: 1개 = 100원(부가세 포함). 2026-12-26 대표님 결정: 한 장 타로 0.3 · 세 장 리딩 1 · 일곱 장 리딩 5 */
-    { id: "dal10",  kind: "dal", name: "달파편 10개", desc: "한 장 타로 서른세 번", price: 1100, grant: { dal: 10 } },
-    { id: "dal30",  kind: "dal", name: "달파편 30개", desc: "일곱 장 리딩 여섯 번", price: 3300, grant: { dal: 30 }, badge: "추천" },
-    { id: "dal50",  kind: "dal", name: "달파편 50개", desc: "일곱 장 리딩 열 번", price: 5500, grant: { dal: 50 } },
-    { id: "dal100", kind: "dal", name: "달파편 100개", desc: "일곱 장 리딩 스무 번", price: 11000, grant: { dal: 100 } },
-    { id: "dal200", kind: "dal", name: "달파편 200개", desc: "일곱 장 리딩 마흔 번", price: 22000, grant: { dal: 200 } },
+    /* 12-28 님 확정 "100원": 달파편 1개 = 100원(부가세 포함). 10개 1,000원 … 200개 20,000원 (출시 시안) */
+    { id: "dal10",  kind: "dal", name: "달파편 10개", desc: "한 장 타로 서른세 번", price: 1000, grant: { dal: 10 } },
+    { id: "dal30",  kind: "dal", name: "달파편 30개", desc: "일곱 장 리딩 여섯 번", price: 3000, grant: { dal: 30 }, badge: "추천" },
+    { id: "dal50",  kind: "dal", name: "달파편 50개", desc: "일곱 장 리딩 열 번", price: 5000, grant: { dal: 50 } },
+    { id: "dal100", kind: "dal", name: "달파편 100개", desc: "일곱 장 리딩 스무 번", price: 10000, grant: { dal: 100 } },
+    { id: "dal200", kind: "dal", name: "달파편 200개", desc: "일곱 장 리딩 마흔 번", price: 20000, grant: { dal: 200 } },
 
     { id: "deck_dalbit", kind: "deck", name: "황금 달밤 덱", desc: "기본 덱 · 78장 + 뒷면, 처음부터 곁에", price: 0, base: true, grant: { decks: ["dalbit"] }, badge: "기본", img: "/hanbam-tarot/assets/packs/dalbit/19.webp", view: "/hanbam-tarot/deck-dalbit.html" },
     /* 추가덱 2026-12-25 (님 드라이브 덱). 가격은 달빛하루 예시가 그대로, 님이 정하면 바꿈 */
