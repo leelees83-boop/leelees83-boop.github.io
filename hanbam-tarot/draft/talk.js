@@ -53,7 +53,7 @@
     var P = X[0], N = X[1], F = X[2];
     var paras = [pastPara(r, P), nowOpen(r, P, N) + " " + N.s, futOpen(r, N, F) + " " + F.s,
       "" + P.e + "에서 시작해 " + J.ul(N.e) + " 지나 " + J.ro(F.e) + " 가는 이야기예요. " + N.a];
-    return pack(lead(N, F), paras, X, cs);
+    return pack(lead(N, F), paras, X, [[1, 2], [0], [1], [2], [0, 1, 2]]);
   }
   function seven(D, cs, o) {
     var r = rng(o.seed || 7), L = LENS[o.topic] || "D", X = cs.map(function (c) { return get(D, c, L); });
@@ -65,12 +65,19 @@
       (Z.v === "g" ? "그렇게 가면 마지막에는 " + Z.e + "에 닿아요. " + Z.s : Z.v === "h" ? "손쓰지 않고 두면 마지막엔 " + Z.e + " 쪽으로 기울어요. " + sents(Z.s)[0] : "그 끝에는 " + J.ga(Z.e) + " 기다리고 있어요. " + Z.s);
     var paras = [pastPara(r, P) + " " + nowOpen(r, P, N) + " " + N.s, why, futOpen(r, N, F) + " " + F.s, how,
       "" + N.e + "에서 출발해 " + J.ul(O.e) + " 넘어 " + J.ro(Z.e) + " 닫히는 이야기예요. " + A.a];
-    return pack(lead(N, Z), paras, X, cs);
+    return pack(lead(N, Z), paras, X, [[1, 6], [0, 1], [4, 5], [2], [3, 6], [1, 5, 6]]);
   }
-  function pack(ld, paras, X) {
+  function bubbles(x) {
+    var ss = sents(x.s).slice().sort(function (a, b) { return a.length - b.length; }), b = [x.e];
+    if (ss[0]) b.push(ss[0].trim().replace(/[.!?]$/, ""));
+    var a = String(x.a).replace(/^오늘은\s*/, "").replace(/[.!?]$/, "");
+    if (a.length <= 24) b.push(a);
+    return b;
+  }
+  function pack(ld, paras, X, M) {
     var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
-    return { kind: "talk3", leadLine: ld, text: [ld].concat(paras).join("\n"), html: '<p class="tk-lead"><strong>' + esc(ld) + "</strong></p>" + paras.map(function (p, i) { if (i === paras.length - 1) { var m = String(p).match(/^[^.!?]*[.!?]/); if (m) return '<p class="tk-end"><strong>' + esc(m[0]) + "</strong>" + esc(String(p).slice(m[0].length)) + "</p>"; } return "<p>" + esc(p) + "</p>"; }).join(""), parts: X };
+    return { kind: "talk3", leadLine: ld, text: [ld].concat(paras).join("\n"), html: '<p class="tk-lead"><strong>' + esc(ld) + "</strong></p>" + paras.map(function (p, i) { if (i === paras.length - 1) { var m = String(p).match(/^[^.!?]*[.!?]/); if (m) return '<p class="tk-end"><strong>' + esc(m[0]) + "</strong>" + esc(String(p).slice(m[0].length)) + "</p>"; } return "<p>" + esc(p) + "</p>"; }).join(""), parts: X, segs: [ld].concat(paras).map(function (p, i) { return { text: p, cards: (M || [])[i] || [] }; }), bubbles: X.map(bubbles) };
   }
   function assemble(D, cs, opt) { opt = opt || {}; if (!D || !cs) return null; if (cs.length === 3) return three(D, cs, opt); if (cs.length === 7) return seven(D, cs, opt); return null; }
-  return { assemble: assemble, past: past, version: "talk-draft-3" };
+  return { assemble: assemble, past: past, version: "talk-draft-3b" };
 });
