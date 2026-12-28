@@ -1,5 +1,6 @@
 /* store.js — 뽑은 기록을 기기에 저장. 나중에 계정(Firestore readings)으로 옮기기 쉽게 같은 모양으로 둡니다.
-   reading = { id, date:"YYYY-MM-DD"(한국 시간), topic:"today|love|money|work|relation", card:0~77, rev:true/false, ts } */
+   reading = { id, date:"YYYY-MM-DD"(한국 시간), topic:"today|light|basic|deep|love|money|work|relation", card:0~77, rev:true/false, ts }
+   12-28 기록 다시 보기용(patch로 덧붙임): sp:[[카드,역0/1],…](3장·7장 자리 순서) · sit(주제) · dk(덱) · mi/mn(그때 달 단계) · sn(다시 만난 카드) · ih(통합 리딩 글) */
 (function () {
   "use strict";
   var KEY = "motd.tarot.readings.v1";
@@ -46,6 +47,14 @@
       if (paid) r.paid = true;
       a.push(r); save(a);
       return r;
+    },
+    /* 저장된 기록 하나에 값 덧붙이기 (리딩을 나중에 다시 보여 주려고) */
+    patch: function (id, o) {
+      if (!id || !o) return false;
+      var a = load(), r = a.filter(function (x) { return x && x.id === id; })[0];
+      if (!r) return false;
+      Object.keys(o).forEach(function (k) { if (o[k] != null) r[k] = o[k]; });
+      return save(a);
     }
   };
 })();
