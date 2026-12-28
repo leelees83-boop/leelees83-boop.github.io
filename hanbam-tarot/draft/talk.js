@@ -1,4 +1,4 @@
-/* talk.js v3 — 한밤타로 3장·7장 "질문자 이야기" 리딩 (시안, 2026-12-28 님 피드백: 카드 설명 0, 틀 문장 없이 의미 있게 이어지게)
+/* talk.js (live 2026-12-28 님 "적용해", 시안 3-6) — 한밤타로 3장·7장 "질문자 이야기" 리딩 (시안, 2026-12-28 님 피드백: 카드 설명 0, 틀 문장 없이 의미 있게 이어지게)
    카드 뜻은 말하지 않음. 78장 × 정/역 × 주제 렌즈(마음 L·일과 돈 W·오늘 D)마다 새로 쓴 상황 문장(talk-data.json)으로
    질문자의 지난 시간·지금·앞으로를 이야기하고, 앞 장의 상황을 다음 장 첫 문장에 이어 붙여 결론까지 간다.
    talk-data.json: {카드번호:{u|r:{L|W|D:[결(g/h/t), 상황 한 마디, 상황 두 문장, 오늘 할 일]}}} */
@@ -10,7 +10,7 @@
   function rieul(w) { var c = code(w); return c >= 0xac00 && (c - 0xac00) % 28 === 8; }
   var J = { ga: function (w) { return w + (bat(w) ? "이" : "가"); }, ul: function (w) { return w + (bat(w) ? "을" : "를"); },
     ro: function (w) { return w + (bat(w) && !rieul(w) ? "으로" : "로"); }, ieyo: function (w) { return w + (bat(w) ? "이에요" : "예요"); },
-    eun: function (w) { return w + (bat(w) ? "은" : "는"); } };
+    eun: function (w) { return w + (bat(w) ? "은" : "는"); }, ira: function (w) { return w + (bat(w) ? "이라는" : "라는"); } };
   function sents(t) { return String(t || "").match(/[^.!?]+[.!?]/g) || []; }
   /* 해요체 끝말을 지난 일로: 걸어요→걸었어요, 가요→갔어요, 이에요→이었어요 */
   function past(sen) {
@@ -62,7 +62,7 @@
     if (f.v === "g" && s.v !== "g") { p = "지금 버티고 있는 그 자리, 거기가 바로 판이 뒤집히기 직전이에요."; t = pick(r, ["기억하세요. " + J.ro(ks) + " 시작된 이 긴 밤은, 끝내 " + J.ro(kf) + " 완전히 뒤집혀요.", ks + "의 밤은 여기서 끝나요. 마지막에 당신이 웃으며 쥐게 될 건, 바로 " + J.ieyo(kf) + "."]); }
     else if (f.v === "g") { p = "망설이지 마세요. 밀고 갈수록, 결과는 생각보다 훨씬 크게 돌아와요."; t = pick(r, [ks + "에서 " + kf + "까지, 이번 판은 처음부터 끝까지 완벽하게 당신 거예요.", J.eun(ks) + " 시작에 불과해요. 이 이야기의 끝은, 눈부신 " + J.ieyo(kf) + "."]); }
     else if (f.v === "h") { p = "이대로 두면 " + J.ro(kf) + " 기울 수 있어요. " + (key ? "그런데 열쇠가 있어요. 바로 " + J.ieyo(kk) + "." : "그런데 아직 늦지 않았어요."); t = "판을 뒤집을 힘은, 지금 이 순간 당신 손에 있어요."; }
-    else { p = "끝처럼 보이죠? 그게 진짜 시작이에요."; t = pick(r, [ks + "의 막이 내리는 순간, 당신 인생에 " + kf + "라는 새 막이 올라요.", ks + "의 끝에서, 아무도 예상 못 한 " + J.ga(kf) + " 당신 앞에 열려요."]); }
+    else { p = "끝처럼 보이죠? 그게 진짜 시작이에요."; t = pick(r, [ks + "의 막이 내리는 순간, 당신 인생에 " + J.ira(kf) + " 새 막이 올라요.", ks + "의 끝에서, 아무도 예상 못 한 " + J.ga(kf) + " 당신 앞에 열려요."]); }
     var m = X.filter(function (x) { return x.maj; }).length;
     if (m >= big) p += " 이건 그냥 스쳐 가는 일이 아니에요. 삶의 큰 줄기가 움직이고 있어요.";
     return { text: p + " " + t, bold: t };
@@ -82,7 +82,7 @@
     var P = X[0], N = X[1], F = X[2], A = X[3], H = X[4], O = X[5], Z = X[6];
     var why = "이건 겉으로 잘 안 보이는 얘긴데요, 이 모든 흐름 밑에는 " + J.ga(H.e) + " 숨어 있어요. " + H.s + " " +
       (O.v === "g" ? "다만 " + O.e + "에 너무 기대진 마세요. 오히려 걸음이 무거워져요." : "또 하나, " + J.ga(O.e) + " 자꾸 당신 발을 걸고 있어요. " + O.s);
-    var how = (A.v === "h" ? "그래서 지금 가장 조심해야 할 건 " + J.ieyo(A.e) + ". " + sents(A.s)[0] : "그래서 지금 당신한테 필요한 무기는 " + J.ieyo(A.e) + ". " + A.s) + " " +
+    var how = (A.v === "h" ? "그래서 지금 가장 조심해야 할 건 " + J.ieyo(A.e) + ". " + sents(A.s)[0] : "그래서 지금 당신이 꼭 붙잡아야 할 건 " + J.ieyo(A.e) + ". " + A.s) + " " +
       (Z.v === "g" ? "그렇게만 가면, 마지막엔 " + Z.e + "에 닿아요. " + Z.s : Z.v === "h" ? "손 놓고 있으면, 마지막엔 " + Z.e + " 쪽으로 기울어요. " + sents(Z.s)[0] : "그 끝에는 " + J.ga(Z.e) + " 기다리고 있어요. " + Z.s);
     var paras = [pastPara(r, P) + " " + nowOpen(r, P, N) + " " + N.s, why, futOpen(r, N, F) + " " + F.s, how,
       ];
@@ -94,6 +94,42 @@
     var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
     return { kind: "talk3", leadLine: ld, text: [ld].concat(paras).join("\n"), html: '<p class="tk-lead"><strong>' + esc(ld) + "</strong></p>" + paras.map(function (p, i) { if (i === paras.length - 1 && endBold) { var q = String(p), at = q.lastIndexOf(endBold); if (at >= 0) return '<p class="tk-end">' + esc(q.slice(0, at)) + "<strong>" + esc(endBold) + "</strong></p>"; } return "<p>" + esc(p) + "</p>"; }).join(""), parts: X, endBold: endBold, segs: [ld].concat(paras).map(function (p, i) { return { text: p, cards: (M || [])[i] || [] }; }), bubbles: X.map(bubbles) };
   }
+
+  /* 카드판: 지금 읽는 문단의 카드가 위로 뜨며 커지고 그 카드 색으로 빛남, 카드 그림 바로 위에 한 단어 말풍선(최대 2개).
+     root 안: .tk-row > figure[data-k][data-kw][style=--c] > .tk-cw > img + figcaption, .tk-bz(말풍선 층), .tk-seg[data-i][data-c] */
+  function board(A) {
+    if (!A || A.__tk) return; A.__tk = 1;
+    var row = A.querySelector(".tk-row"), bi = A.querySelector(".tk-bz"), figs = [].slice.call(A.querySelectorAll(".tk-row figure")), segs = [].slice.call(A.querySelectorAll(".tk-seg")), n = figs.length, cur = -1, sw = 0, hold = 0;
+    if (!row || !bi || !n || !segs.length) return;
+    var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
+    function isPC() { return matchMedia("(min-width:1100px)").matches && A.offsetWidth >= 820; }
+    function cardsOf(i) { var c = segs[i].getAttribute("data-c"); return c ? c.split(",").map(Number) : []; }
+    function lay(cs) {
+      var pc = isPC(), S = n === 7 ? (pc ? 1.28 : 1.5) : (pc ? 1.2 : 1.24), w = figs[0].offsetWidth, d = w * (S - 1) / 2 + 3, cols = n === 7 && pc ? 4 : n;
+      figs.forEach(function (f, j) {
+        var on = cs.indexOf(j) >= 0, dx = 0;
+        cs.forEach(function (i) { if (i === j) return; if (Math.floor(j / cols) !== Math.floor(i / cols)) return; var g = Math.abs(j - i); if (g === 1) dx += (j > i ? 1 : -1) * d * (on ? 1 : 1.05); else if (g === 2 && !on) dx += (j > i ? 1 : -1) * d * .45; });
+        if (on && cs.length === 1) dx = 0;
+        var col = j % cols; if (on && n === 7) { var g2 = w * (S - 1) / 2; if (col === 0) dx = Math.max(dx, g2); if (col === cols - 1 || j === n - 1) dx = Math.min(dx, -g2); }
+        var cw = f.firstElementChild; cw.style.setProperty("--dx", dx.toFixed(1) + "px"); cw.style.setProperty("--dy", on ? (-w * .12).toFixed(1) + "px" : "0px"); cw.style.setProperty("--s", on ? S : 1); f.classList.toggle("on", on);
+      });
+    }
+    function place(cs) {
+      var html = "", list = cs.slice(0, 2).sort(function (a, b) { return a - b; });
+      list.forEach(function (k) { var f = figs[k]; html += '<span class="tk-bb" data-k="' + k + '" style="--c:' + f.style.getPropertyValue("--c") + '">' + esc(f.getAttribute("data-kw") || "") + "</span>"; });
+      bi.innerHTML = html;
+      var o = bi.getBoundingClientRect(), W = o.width, bl = [].slice.call(bi.children), need = 0;
+      bl.forEach(function (b) { var k = +b.getAttribute("data-k"), ir = figs[k].querySelector("img").getBoundingClientRect(), cx = ir.left - o.left + ir.width / 2, bw = b.offsetWidth, bh = b.offsetHeight; b._cx = cx; b._w = bw; b._x = Math.max(0, Math.min(cx - bw / 2, W - bw)); b._top = ir.top - o.top - bh - 12; need = Math.min(need, b._top); });
+      if (bl.length === 2) { var a = bl[0], c = bl[1], ov = a._x + a._w + 6 - c._x; if (ov > 0) { a._x = Math.max(0, a._x - ov / 2); c._x = Math.min(W - c._w, a._x + a._w + 6); } }
+      bl.forEach(function (b) { b.style.left = b._x + "px"; b.style.top = b._top + "px"; b.style.setProperty("--tx", Math.max(14, Math.min(b._w - 14, b._cx - b._x)) + "px"); });
+      if (need < 0) { row.style.paddingTop = (parseFloat(getComputedStyle(row).paddingTop) - need + 4) + "px"; setTimeout(function () { place(cs); }, 320); }
+    }
+    function show(i, force) { if (i === cur && !force) return; cur = i; var cs = cardsOf(i); segs.forEach(function (s, j) { s.classList.toggle("on", j === i); }); lay(cs); clearTimeout(sw); bi.style.opacity = "0"; sw = setTimeout(function () { place(cs); bi.style.opacity = "1"; }, 460); }
+    show(0, true);
+    addEventListener("resize", function () { var c = cur; cur = -1; show(c, true); });
+    segs.forEach(function (s, i) { s.addEventListener("click", function () { hold = Date.now(); show(i); }); });
+    if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function (es) { if (Date.now() - hold < 900) return; es.forEach(function (e) { if (e.isIntersecting) show(+e.target.getAttribute("data-i")); }); }, { rootMargin: "-55% 0px -40% 0px" }); segs.forEach(function (s) { io.observe(s); }); }
+  }
   function assemble(D, cs, opt) { opt = opt || {}; if (!D || !cs) return null; if (cs.length === 3) return three(D, cs, opt); if (cs.length === 7) return seven(D, cs, opt); return null; }
-  return { assemble: assemble, past: past, version: "talk-draft-3f" };
+  return { assemble: assemble, board: board, past: past, version: "talk-draft-3f" };
 });
