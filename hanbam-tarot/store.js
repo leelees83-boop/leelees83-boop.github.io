@@ -102,7 +102,7 @@
       if (Array.isArray(r.sp) && r.sp.length) return r.sp.map(function (q, k) { return { c: q[0], rev: !!q[1], pos: (P && P[k]) || "" }; });
       return [{ c: r.card, rev: !!r.rev, pos: "" }];
     },
-    spreadOf: function (r) { if (!r) return 1; if (r.spread === 3 || r.spread === 7) return r.spread; var n = T.cards(r).length; return n >= 7 ? 7 : n >= 3 ? 3 : 1; },
+    spreadOf: function (r) { if (!r) return 1; if (r.spread === 1 || r.spread === 3 || r.spread === 7) return r.spread; if (r.topic === "deep") return 7; if (r.topic === "basic") return 3; var n = T.cards(r).length; return n >= 7 ? 7 : n >= 3 ? 3 : 1; },
     plain: plain
   };
   var POS = { basic: ["지나온 밤", "지금의 달", "다가올 새벽"], deep: ["지나온 밤", "지금의 달", "다가올 새벽", "조언", "숨은 변수", "걸림돌", "최종 흐름"] };

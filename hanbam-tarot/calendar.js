@@ -155,7 +155,8 @@
   function dayList(key) { return ST.byDate(key).slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }); }
   /* 12-28 님 지시서: 날짜를 누르면 그날 기록마다 — 주제·시각·배지, 뽑은 카드 전부 작은 그림 + 자리·이름·정/역, 한 줄 답, 풀이 펼쳐보기 */
   var SPN = { 1: "한 장", 3: "세 장", 7: "일곱 장" };
-  function paras(t) { return String(t || "").split(/\n{2,}|\n/).map(function (p) { p = p.trim(); return p ? "<p>" + esc(p) + "</p>" : ""; }).join(""); }
+  /* 엔진 글의 **굵게** 표시는 굵은 글씨로. skip: 한 줄 답과 똑같은 첫 문단은 또 안 보여 줌 */
+  function paras(t, skip) { var n = 0; return String(t || "").split(/\n{2,}|\n/).map(function (p) { p = p.trim(); if (!p) return ""; if (n++ === 0 && skip && p.replace(/\*\*/g, "") === skip) return ""; return "<p>" + esc(p).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*\*/g, "") + "</p>"; }).join(""); }
   function clHTML(cl) { return Array.isArray(cl) && cl.length ? '<div class="rv-cl-l"><b>뽑힌 카드 한 줄 역할</b><ol>' + cl.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></div>" : ""; }
   function firstLine(t) { t = String(t || "").split(/\n/)[0]; var m = t.match(/^[^.!?]*[.!?]+/); return (m ? m[0] : t).trim(); }
   function spreadN(r) { return ST.spreadOf ? ST.spreadOf(r) : (cardsOf(r).length >= 7 ? 7 : cardsOf(r).length >= 3 ? 3 : 1); }
@@ -174,8 +175,9 @@
         return '<button type="button" class="dr-c" data-id="' + esc(r.id) + '" aria-label="' + esc((x.p ? x.p + " " : "") + cc.n + (x.rev ? " 역방향" : " 정방향")) + ' · 리딩 다시 보기"><span class="dr-ci"><img src="' + thumb(r, x.c) + '" width="640" height="960" alt="" loading="lazy" decoding="async"' + (x.rev ? ' class="rev"' : "") + "></span>" +
           (x.p ? "<small>" + esc(x.p) + "</small>" : "") + "<b>" + esc(cc.n) + "</b><i>" + (x.rev ? "역방향" : "정방향") + "</i></button>";
       }).join("") + "</div>" +
-      (tx.l ? '<p class="dr-lead">' + esc(tx.l) + "</p>" : "") +
-      (tx.t ? '<details class="dr-more"' + (open ? " open" : "") + '><summary>풀이 펼쳐보기</summary><div class="dr-tx">' + paras(tx.t) + clHTML(tx.cl) + "</div></details>" : "") +
+      (n > 1 && cs.length < 2 ? '<p class="dr-note">예전 기록이라 이 한 장만 남아 있어</p>' : "") +
+      (tx.l ? '<p class="dr-lead">' + esc(String(tx.l).replace(/\*\*/g, "")) + "</p>" : "") +
+      (tx.t ? '<details class="dr-more"' + (open ? " open" : "") + '><summary>풀이 펼쳐보기</summary><div class="dr-tx">' + paras(tx.t, String(tx.l || "").replace(/\*\*/g, "")) + clHTML(tx.cl) + "</div></details>" : "") +
       "</article>";
   }
   function showDay(key, scroll) {
