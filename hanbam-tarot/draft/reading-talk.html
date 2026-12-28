@@ -50,9 +50,9 @@ document.querySelectorAll("article.new").forEach(function(A){
     list.forEach(function(k){html+='<span class="bb" data-k="'+k+'" style="--c:'+D.col[k]+'">'+esc(D.B[k][0])+'</span>'});bi.innerHTML=html;
     var bl=[].slice.call(bi.children),need=0;
     bl.forEach(function(b,ix){var k=+b.getAttribute("data-k"),f=figs[k],cw=f.firstChild,img=cw.querySelector("img"),h=img.offsetHeight,dx=parseFloat(cw.style.getPropertyValue("--dx"))||0,dy=parseFloat(cw.style.getPropertyValue("--dy"))||0,S=+cw.style.getPropertyValue("--s")||1;
-      var cx=f.offsetLeft+f.offsetWidth/2+dx,bw=b.offsetWidth,bh=b.offsetHeight,lo=0,hi=W-bw;
+      var rr=row.getBoundingClientRect(),fr=f.getBoundingClientRect(),cx=fr.left-rr.left+fr.width/2+dx,bw=b.offsetWidth,bh=b.offsetHeight,lo=0,hi=W-bw;
       var x=Math.max(lo,Math.min(cx-bw/2,hi));b._cx=cx;b._x=x;b._w=bw;
-      var cardH=cw.offsetHeight,top=f.offsetTop+(f.offsetHeight-cardH)+cardH*(1-S)+dy-bh-12;
+      var cardH=cw.offsetHeight,top=fr.bottom-rr.top-cardH*S+dy-bh-12;
       b._top=top;need=Math.min(need,top)});
     if(bl.length===2){var a=bl[0],c=bl[1],ov=a._x+a._w+6-c._x;if(ov>0){a._x=Math.max(0,a._x-ov/2);c._x=Math.min(W-c._w,a._x+a._w+6)}}
     bl.forEach(function(b){b.style.left=b._x+"px";b.style.top=b._top+"px";b.style.setProperty("--tx",Math.max(14,Math.min(b._w-14,b._cx-b._x))+"px")});
