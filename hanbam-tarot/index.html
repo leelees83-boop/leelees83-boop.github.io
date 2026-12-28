@@ -837,6 +837,16 @@ body{background:#0b0817;color:var(--hb-ink);font-family:var(--hb-serif)}
 .friend{background:linear-gradient(180deg,#0f0a20 0%,#1a1236 100%);border-top:1px solid var(--hb-line-soft);border-bottom:1px solid var(--hb-line-soft)}
 .friend h2{color:var(--hb-ink)}
 </style>
+<style>/* 12-28 건너뛰기 버튼: 금빛 양피지 알약, 아래 가운데 */
+.rv-skip{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:255;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;border:0;border-radius:999px;cursor:pointer;
+ background:linear-gradient(180deg,#f6e7bd,#d9b65c);color:#2a1a06;font:700 16px/1 "Gowun Batang",serif;letter-spacing:.02em;
+ box-shadow:0 0 0 1px rgba(11,8,23,.85),0 0 0 3px rgba(243,220,154,.45),0 10px 24px rgba(5,3,12,.55),inset 0 1px 0 rgba(255,255,255,.6);
+ opacity:0;transform:translate(-50%,14px);transition:opacity .25s ease,transform .25s ease;-webkit-tap-highlight-color:transparent}
+.rv-skip.on{opacity:1;transform:translate(-50%,0)}
+.rv-skip svg{width:20px;height:20px;flex:none}
+.rv-skip:active{transform:translate(-50%,0) scale(.96)}
+@media(min-width:1100px){.rv-skip{min-height:56px;font-size:19px;padding:0 26px 0 20px}.rv-skip svg{width:24px;height:24px}}
+</style>
 </head>
 <body>
 <div id="hbSplash" aria-hidden="true"><video id="hbSpV" src="/hanbam-tarot/assets/brand/hisscat.mp4" poster="/hanbam-tarot/assets/brand/hisscat-poster.webp" width="640" height="402" muted autoplay playsinline preload="auto" disablepictureinpicture></video><i></i></div>
@@ -1501,8 +1511,12 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
      7장 그림은 시작 전에 다 받아 두고, 움직임은 transform·opacity만 써서 폰에서도 부드럽게. 맵을 누르면 남은 장은 바로 놓임. */
   var landOne=function(k,hit){var sl=cells[k];if(!sl||sl.classList.contains("open"))return;sl.classList.add("open","land");if(hit)sl.classList.add("hit");var kb0=sl.closest(".rv-map");kb0=kb0&&kb0.querySelector('.rv-kws b[data-k="'+k+'"]');if(kb0)kb0.classList.add("on");sl.setAttribute("role","button");sl.tabIndex=0;markCur(k);
    if(hit&&!still&&!RM){try{var sr=sl.getBoundingClientRect();sparks(sr.left+sr.width/2,sr.top+sr.height/2,1)}catch(_){}buzz([14,24,10])}};
-  var boardDone=false,skip=false,finish=function(){if(boardDone)return;boardDone=true;for(var q=0;q<cells.length;q++)landOne(q,false);markCur(cells.length-1);setTimeout(showInt,RM?0:380)};
-  var HOLD=760,FLY=560,REST=300;
+  /* 12-28 님 "뽑고 펼치는속도…천천히넘어감 / 건너뛰기 추가": 펼치는 동안 아래 가운데 건너뛰기 버튼, 누르면 남은 카드 바로 다 놓임 */
+  var skBtn=null,skHide=function(){var e=skBtn;skBtn=null;if(!e)return;e.classList.remove("on");setTimeout(function(){e.remove()},260)};
+  var skShow=function(){document.querySelectorAll(".rv-skip").forEach(function(e){e.remove()});var e=document.createElement("button");e.type="button";e.className="rv-skip";e.setAttribute("aria-label","건너뛰기 · 남은 카드 바로 펼치기");e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l8 7-8 7z M12 5l8 7-8 7z" fill="currentColor"/></svg><b>건너뛰기</b>';e.addEventListener("click",function(ev){ev.stopPropagation();skAll()});rit.appendChild(e);skBtn=e;requestAnimationFrame(function(){requestAnimationFrame(function(){if(skBtn===e)e.classList.add("on")})})};
+  var skAll=function(){if(!boardDone&&!skip){skip=true;document.querySelectorAll(".fly-c").forEach(function(e){e.remove()});finish()}skHide()};
+  var boardDone=false,skip=false,finish=function(){skHide();if(boardDone)return;boardDone=true;for(var q=0;q<cells.length;q++)landOne(q,false);markCur(cells.length-1);setTimeout(showInt,RM?0:380)};
+  var HOLD=520,FLY=470,REST=170; /* 12-28: 한 장 1.62초 → 1.16초 (7장 약 11초 → 8초) */
   var flyTo=function(k,done){var sl=cells[k],bi=b.querySelector(".art img"),bk=sl&&sl.querySelector("i.bk");if(!sl||!bi||!bk||still){done();return}
    var a=bi.getBoundingClientRect(),z=bk.getBoundingClientRect();if(!a.width||!z.width){done();return}
    var f=document.createElement("img");f.className="fly-c";f.alt="";f.src=FRONT(spread[k].c);f.decoding="sync";
@@ -1515,8 +1529,8 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
   var seq=function(k){if(skip||boardDone)return;if(k>=cells.length){finish();return}
    if(k>0||spread[0].c!==idx)swapBig(spread[k],k>0);
    setTimeout(function(){if(skip||boardDone)return;flyTo(k,function(){landOne(k,true);setTimeout(function(){seq(k+1)},REST)})},k===0&&spread[0].c===idx?HOLD*.6:HOLD)};
-  var runBoard=function(){var kwF=function(){if(ENG)fillBoardKw();else engLoad().then(fillBoardKw,function(){})};if(RM){kwF();doLay();finish();return}preImg(spread.map(function(x){return FRONT(x.c)}),function(){kwF();doLay();seq(0)})};
-  rvRow.addEventListener("click",function(){if(!boardDone&&!skip){skip=true;document.querySelectorAll(".fly-c").forEach(function(e){e.remove()});finish()}},true);
+  var runBoard=function(){var kwF=function(){if(ENG)fillBoardKw();else engLoad().then(fillBoardKw,function(){})};if(RM){kwF();doLay();finish();return}preImg(spread.map(function(x){return FRONT(x.c)}),function(){kwF();doLay();skShow();seq(0)})};
+  rvRow.addEventListener("click",function(){if(!boardDone&&!skip)skAll()},true);
   /* 큰 카드 좌우로 넘기기(손가락·마우스)·화살표 키: 펼친 카드를 차례로 다시 크게 */
   var curK=function(){var r=R$("rvR"),i=-1;if(r)[].forEach.call(r.children,function(z,j){if(z.classList.contains("cur"))i=j});return i},
    step=function(d){var r=R$("rvR");if(!r)return;var n=r.children.length,i=curK(),j=i;for(var t=0;t<n;t++){j=(j+d+n)%n;if(r.children[j].classList.contains("open"))break}if(j===i||!r.children[j].classList.contains("open"))return;markCur(j);swapBig(spread[j],true);buzz(10)};
