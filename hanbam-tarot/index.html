@@ -19,10 +19,10 @@ html:not(.sp-skip):not(.sp-done){background:#000}html.sp-done #hbSplash,html.sp-
 @keyframes hbSpIn{to{opacity:1;transform:none}}@keyframes hbSpBar{0%,100%{transform:scaleX(.4);opacity:.3}50%{transform:scaleX(1.4);opacity:.9}}
 
 /* 12-28 님 "적용해" (시안 3-6): 3장·7장 새 풀이 카드판. 지금 읽는 문단의 카드가 위로 뜨며 커지고 그 카드 색으로 빛남, 그림 바로 위 한 단어 말풍선. 움직임은 transform만(깜박임·밀림 없음) */
-.rv-int.tk .tk-board{position:sticky;top:0;z-index:5;margin:10px -6px 12px;background:radial-gradient(120% 90% at 50% 100%,#2a1f55 0,#0e0a20 72%);border-radius:14px;padding:8px;box-shadow:0 8px 18px rgba(9,6,22,.45)}
+.rv-int.tk .tk-board{position:sticky;top:0;z-index:5;margin:10px -10px 12px;background:radial-gradient(120% 90% at 50% 100%,#2a1f55 0,#0e0a20 72%);border-radius:14px;padding:8px 6px;box-shadow:0 8px 18px rgba(9,6,22,.45)}
 .rv-int.tk .tk-row{position:relative;display:grid;gap:6px;align-items:end;padding-top:96px;transition:padding-top .3s ease}
-.rv-int.tk .tk-row.n3{grid-template-columns:repeat(3,1fr);max-width:270px;margin:0 auto;gap:10px}
-.rv-int.tk .tk-row.n7{grid-template-columns:repeat(7,1fr);gap:4px;padding-left:4px;padding-right:4px}
+.rv-int.tk .tk-row.n3{grid-template-columns:repeat(3,1fr);max-width:320px;margin:0 auto;gap:10px}
+.rv-int.tk .tk-row.n7{grid-template-columns:repeat(7,1fr);gap:2px;padding-left:1px;padding-right:1px}
 .rv-int.tk .tk-row figure{margin:0;text-align:center;position:relative}
 .rv-int.tk .tk-cw{transform-origin:50% 100%;transform:translate(var(--dx,0px),var(--dy,0px)) scale(var(--s,1));transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .3s ease;will-change:transform;opacity:.5}
 .rv-int.tk .tk-cw img{display:block;width:100%;height:auto;border-radius:6px;background:#1a1333;box-shadow:0 0 0 2px var(--c)}
@@ -43,10 +43,10 @@ html:not(.sp-skip):not(.sp-done){background:#000}html.sp-done #hbSplash,html.sp-
 .rv-int.tk .tk-lead{display:block;font-size:20px;line-height:1.5;color:#fff3cf;letter-spacing:-.01em}
 .rv-int.tk .tk-end{display:block;margin-top:10px;font-size:21px;line-height:1.5;color:#fff3cf;letter-spacing:-.01em;text-shadow:0 0 14px rgba(243,210,122,.45)}
 @media(min-width:1100px){
- .rv-int.tk .tk-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
- .rv-int.tk .tk-board{top:16px;margin:10px 0;padding:20px}
+ .rv-int.tk .tk-wrap{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:22px;align-items:start}
+ .rv-int.tk .tk-board{top:16px;margin:10px 0;padding:16px}
  .rv-int.tk .tk-row.n7{grid-template-columns:repeat(4,1fr);row-gap:90px}
- .rv-int.tk .tk-row.n3{max-width:420px}
+ .rv-int.tk .tk-row.n3{max-width:490px}
  .rv-int.tk .tk-row.n7 figure:not(.on) figcaption{visibility:visible}
  .rv-int.tk figcaption,.rv-int.tk .tk-row.n7 figcaption{font-size:13px}.rv-int.tk .tk-row.n7 figure.on figcaption{font-size:11px}
  .rv-int.tk .tk-bb{font-size:19px;padding:11px 20px}
@@ -1035,7 +1035,7 @@ body{background:#0b0817;color:var(--hb-ink);font-family:var(--hb-serif)}
 <script>/* 12-28 히스캣 첫 로딩 동안 뽑기 장면 그림 미리 받기: 장착 덱 뒷면 3종 + 달 시계 원판 */(function(){try{var D=window.HB_DECKS,c=D&&D.by[D.current()],d=c?c.dir:"/hanbam-tarot/assets/packs/dalbit/",L=[d+"back-ring.webp",d+"back.webp",d+"t/back.webp","/hanbam-tarot/assets/clock/stage1.webp?v=2","/hanbam-tarot/assets/clock/stage2.webp?v=2","/hanbam-tarot/assets/clock/stage3.webp?v=2","/hanbam-tarot/assets/clock/stage4.webp?v=2"];window.__hbPre=L.map(function(u){var i=new Image();i.decoding="async";i.src=u;if(i.decode)i.decode().catch(function(){});return i})}catch(_){}})()</script>
 <script src="/hanbam-tarot/tarot-v2-engine.js?v=1" defer></script>
 <script src="/hanbam-tarot/tarot-seven-engine.js?v=8" defer></script>
-<script src="/hanbam-tarot/talk.js?v=5" defer></script>
+<script src="/hanbam-tarot/talk.js?v=6" defer></script>
 <script>
 addEventListener("DOMContentLoaded",function(){
 var C="/hanbam-tarot/assets/card/";
