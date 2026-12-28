@@ -267,7 +267,7 @@
     shop: function () {
       var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).filter(function (k) { return k !== "dal"; }).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
       var items = MT_CATALOG.items.filter(function (x) { return x.kind !== "dal" && (shopKind === "all" || x.kind === shopKind); });
-      return pages.dal() + xcard("new", '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:2px 0 10px">덱은 원화로, 테두리·카드 뒷면은 달파편으로 얻어. 한 번 들이면 계속 곁에 남아.</p>' +
+      return pages.dal() + xcard("new", '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:2px 0 10px">그믐 왕국 덱은 원화로, 다른 덱과 테두리·카드 뒷면은 달파편으로 얻어. 한 번 들이면 계속 곁에 남아.</p>' +
         '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>') +
         '<div class="grid">' + items.map(function (x) {
           var own = owned(x), useDal = x.dalPrice != null;

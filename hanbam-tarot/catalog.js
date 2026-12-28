@@ -11,16 +11,17 @@
     { id: "dal100", kind: "dal", name: "달파편 100개", desc: "심화 리딩 스무 번", price: 11000, grant: { dal: 100 } },
     { id: "dal200", kind: "dal", name: "달파편 200개", desc: "심화 리딩 마흔 번", price: 22000, grant: { dal: 200 } },
 
-    { id: "deck_dalbit", kind: "deck", name: "황금 달밤 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["dalbit"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/dalbit/19.webp", view: "/hanbam-tarot/deck-dalbit.html" },
+    { id: "deck_dalbit", kind: "deck", name: "황금 달밤 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["dalbit"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/dalbit/19.webp", view: "/hanbam-tarot/deck-dalbit.html" },
     /* 추가덱 2026-12-25 (님 드라이브 덱). 가격은 달빛하루 예시가 그대로, 님이 정하면 바꿈 */
-    { id: "deck_hanbam", kind: "deck", name: "보랏빛 연서 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["hanbam"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/hanbam/6.webp", view: "/hanbam-tarot/deck-hanbam.html" },
-    { id: "deck_mimiel", kind: "deck", name: "백합 궁정 덱", desc: "아르누보 78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["mimiel"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/mimiel/0.webp", view: "/hanbam-tarot/deck-mimiel.html" },
-    { id: "deck_fantasy", kind: "deck", name: "별빛 동화 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["fantasy"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/fantasy/6.webp", view: "/hanbam-tarot/deck-fantasy.html" },
+    { id: "deck_hanbam", kind: "deck", name: "보랏빛 연서 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["hanbam"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/hanbam/6.webp", view: "/hanbam-tarot/deck-hanbam.html" },
+    { id: "deck_mimiel", kind: "deck", name: "백합 궁정 덱", desc: "아르누보 78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["mimiel"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/mimiel/0.webp", view: "/hanbam-tarot/deck-mimiel.html" },
+    { id: "deck_fantasy", kind: "deck", name: "별빛 동화 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["fantasy"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/fantasy/6.webp", view: "/hanbam-tarot/deck-fantasy.html" },
     { id: "deck_dark", kind: "deck", name: "그믐 왕국 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["dark"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/dark/6.webp", view: "/hanbam-tarot/deck-dark.html" },
-    { id: "deck_purple", kind: "deck", name: "자정의 은선 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["purple"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/purple/6.webp", view: "/hanbam-tarot/deck-purple.html" },
+    { id: "deck_purple", kind: "deck", name: "자정의 은선 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["purple"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/purple/6.webp", view: "/hanbam-tarot/deck-purple.html" },
 
     /* 테두리·카드 뒷면은 달파편 결제 (2026-12-26 대표님 결정 · 절충안 2).
-       price 는 100원=1개 기준 환산 참고값이고, 실제로 받는 값은 dalPrice(달파편). 덱·달파편 충전은 원화 결제 그대로. */
+       price 는 100원=1개 기준 환산 참고값이고, 실제로 받는 값은 dalPrice(달파편). 달파편 충전과 그믐 왕국 덱은 원화 결제 그대로.
+       12-28 님 "그믐빼고 덱 전부 가격25달파편으로 변경": 그믐 왕국 말고 덱 5개는 dalPrice 25. */
     { id: "frame_gold",   kind: "frame", name: "클래식 골드 테두리", desc: "기본 금테", price: 1500, dalPrice: 15, grant: { frames: ["gold"] } },
     { id: "frame_rose",   kind: "frame", name: "로즈 핑크 테두리", desc: "부드러운 장밋빛", price: 1500, dalPrice: 15, grant: { frames: ["rose"] } },
     { id: "frame_silver", kind: "frame", name: "실버 문 테두리", desc: "은빛 달", price: 1500, dalPrice: 15, grant: { frames: ["silver"] } },
