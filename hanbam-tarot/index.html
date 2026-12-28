@@ -262,6 +262,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .post .stp>b{flex:0 0 28px;height:28px;border-radius:50%;background:#f3dc9a;color:#1a1236;font-size:14px;display:flex;align-items:center;justify-content:center}
 .post .stp>div{flex:1;min-width:0}.post .stp h5{margin:2px 0 2px;font-size:16px;color:#fff}.post .stp p.s{margin:0 0 8px;text-align:left}.post .stp .share-row{justify-content:flex-start;margin-top:6px}.post .stp .fr-form{margin-top:6px}
 .post .stp-more{margin-top:12px}
+.fr-form input{box-sizing:border-box;min-width:0;max-width:100%}
+.post .ps h4{margin:2px 0 14px}
+.post .ps-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+.post .ps-row .pill{width:100%;min-width:0;margin:0;justify-content:center}
+.post .ps-fr{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.post .ps-fr input,.post .ps-fr .pill{width:100%}
+.post .ps-again{grid-template-columns:1fr;margin-top:12px}
+.post .ps #svMsg:empty{display:none}
+@media (min-width:720px){.post .ps-fr{grid-template-columns:1fr auto}}
 .post .rv-hint{margin:6px 0 0;text-align:center;font-size:12px;color:rgba(243,220,154,.75)}
 .post .rv-e.hl{border-color:#f3dc9a;background:rgba(243,220,154,.14)}
 .post .rv-c small{font-size:10px;color:rgba(243,220,154,.85);white-space:nowrap;letter-spacing:-.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis}.post .rv-row.n7 .rv-c small{font-size:9px}
@@ -1786,11 +1795,10 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  var sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님에게 온 오늘 밤의 카드':((tp&&tp.name)||"오늘 밤의 한 장"))+' · 카드의 상징</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div><p class="desc">'+esc((isRev?c.dr:c.d)||"")+'</p>'+(line?'<p class="one">'+esc(line)+'</p>':'<p class="one">'+esc(isRev?S1.rev:S1.up)+'</p>')+'</section>';
  var ST=paidR&&paidR.sit&&TOP[paidR.sit];if(RR)sym='<section class="sym"><p class="k">'+(friend?esc(friend)+'님에게 온 오늘 밤의 카드':((tp&&tp.name)||"오늘 밤의 한 장")+(ST?" · "+ST.name:""))+'</p><h3>'+c.n+'</h3><p class="en">'+(c.e||"")+'</p><span class="badge">'+(isRev?"역방향":"정방향")+'</span><div class="kws">'+kw.map(function(w){return "<span>"+esc(w)+"</span>"}).join("")+'</div>'+(ST?'<p class="sit"><i>'+esc(ST.name)+'</i>'+esc(isRev?ST.rev:ST.up)+'</p>':'')+'<p class="mo-o"><i>'+MLAB+'</i>'+esc(MO[0])+'</p><p class="desc">'+esc(RR.b[curSeen?1:0])+'</p>'+(spread.length?'':'<p class="pos"><small>오늘 밤의 물음</small>'+esc(RR.p["한 장 질문"])+'</p><p class="mo-c">'+esc(MO[1])+'</p>')+'</section>';
  var sns=friend?'<section class="sns"><p class="k">SHARE</p><h4>'+esc(friend)+'님에게 보내기</h4><p class="s">링크로 전해져. 받은 사람이 직접 카드를 살며시 뒤집어 보게 돼.</p><div class="share-row"><button class="pill gold" type="button" id="shGo">친구에게 보내기</button><button class="pill ghost" type="button" id="shSave">이미지 저장</button><button class="pill ghost" type="button" id="shCopy">링크 복사</button></div><p class="nt" id="shMsg">카카오톡·인스타 등 휴대폰 공유창으로 보내져.</p></section>'
-  :'<section class="sns" id="pSteps"><p class="k">NEXT</p><h4>이 밤을 어떻게 남길까</h4>'+
-   '<div class="stp"><b>1</b><div><h5>리딩 저장하기</h5><p class="s">펼친 카드와 풀이를 그림 한 장으로 간직해. 기록에도 남았어.</p><div class="share-row"><button class="pill gold" type="button" id="svImg">리딩 저장하기</button></div></div></div>'+
-   '<div class="stp"><b>2</b><div><h5>친구에게 공유하기</h5><p class="s">오늘 밤 내 카드를 친구에게 보여 줘.</p><div class="share-row"><button class="pill gold" type="button" id="svShare">친구에게 공유하기</button><button class="pill ghost" type="button" id="svCopy">링크 복사</button></div><p class="nt" id="svMsg"></p></div></div>'+
-   '<div class="stp"><b>3</b><div><h5>친구 카드 뽑아 주기</h5><p class="s">떠오르는 이름 하나면, 그 사람 몫의 한 장을 뽑아 건넬 수 있어.</p><form class="fr-form" id="pFr" autocomplete="off"><input id="pName" maxlength="10" placeholder="친구 이름 (예: 지민)" aria-label="친구 이름"><button class="pill gold" type="submit">친구 거 뽑아 주기 ✦</button></form></div></div>'+
-   '<div class="share-row stp-more"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button></div></section>';
+  :'<section class="sns ps" id="pSteps"><h4>이 밤을 나눠 볼까</h4>'+
+   '<div class="ps-row"><button class="pill gold" type="button" id="svShare">친구에게 공유</button><button class="pill ghost" type="button" id="svCopy">링크 복사</button></div><p class="nt" id="svMsg"></p>'+
+   '<form class="fr-form ps-fr" id="pFr" autocomplete="off"><input id="pName" maxlength="10" placeholder="친구 이름" aria-label="친구 이름"><button class="pill gold" type="submit">친구 카드 뽑아 주기 ✦</button></form>'+
+   '<div class="ps-row ps-again"><button class="pill ghost" type="button" id="rAgain">다시 뽑기</button></div></section>';
  var spr=spread.length?'<section class="spr"><p class="k">'+esc(TOP[topic].name)+' · 펼친 카드</p><div class="spr-g'+(R78?' txt':'')+'">'+spread.map(function(x){var cc=CARDS[x.c]||{n:"카드 "+x.c,a:""};var tx=R78&&R78[x.c]&&R78[x.c].p[x.p];return '<span class="sc'+(x.c===idx?" me":"")+(tx?" tx":"")+'"><img src="'+FRONT(x.c)+'" alt=""'+(x.rev?' class="rev"':'')+' loading="lazy"><span><small>'+esc(x.p)+'</small><b>'+esc(cc.n)+(x.rev?' · 역':'')+'</b><em>'+esc(String((x.rev?cc.r:cc.a)||"").split(/,\s*/).slice(0,2).join(" · "))+'</em>'+(tx?'<p class="st">'+esc(tx)+'</p>':'')+'</span></span>'}).join("")+'</div>'+(MO?'<p class="mo-c">'+esc(MO[1])+'</p>':'')+'</section>':'';
  var STEP=!!(RR&&spread.length>1),wait="";
  if(STEP){var mi=rvMapPick(spread),MP=RV_MAPS[mi],N3=spread.length<7;
@@ -1971,7 +1979,7 @@ function drawMine(cv,items,title,closing){var W=cv.width,H=cv.height,k=W/1080,cx
   cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 "+(26*k)+"px "+F;cx.fillText("한밤타로 · 하루 한 장, 스스로에게 묻는 시간",W/2,H-70*k)})}
 function wireMine(items,title,closing){var cv=document.createElement("canvas");cv.width=1080;cv.height=1920;var msg=R$("svMsg"),url=location.origin+"/hanbam-tarot/",d=new Date(),fn="hanbam-reading-"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+".png",
   ready=drawMine(cv,items,title,closing),blobP=ready.then(function(){return new Promise(function(r){cv.toBlob(r,"image/png")})}),text="오늘 밤 한밤타로에서 펼친 내 카드야 ✦";
- R$("svImg").onclick=function(){var me=this;blobP.then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);me.textContent="저장했어 ✓"})};
+ (R$("svImg")||{}).onclick=function(){var me=this;blobP.then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);me.textContent="저장했어 ✓"})};
  R$("svShare").onclick=function(){blobP.then(function(b){var f=new File([b],fn,{type:"image/png"});
    if(navigator.canShare&&navigator.canShare({files:[f]})){copy(url).then(function(){msg.textContent="링크도 복사해 뒀어. 그림만 갔으면 대화창에 붙여 넣어 줘."},function(){});return navigator.share({files:[f],text:text+" "+url})}
    if(navigator.share)return navigator.share({title:"한밤타로",text:text,url:url});
