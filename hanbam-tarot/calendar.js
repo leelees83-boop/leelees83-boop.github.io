@@ -21,6 +21,7 @@
   var today = ST.kstDay();
   var ym = today.slice(0, 7);
   var sel = null;
+  var CAP = {};
 
   function pad(n) { return String(n).padStart(2, "0"); }
   function shift(m, d) {
@@ -63,8 +64,19 @@
         return '<span class="seg s-' + s[0] + '" style="flex:' + n + '" title="' + s[1] + " " + n + '"></span>';
       }).join("");
       var legend = SUITS.map(function (s) { return '<span><i class="s-' + s[0] + '"></i>' + s[1] + " " + (sc[s[0]] || 0) + "</span>"; }).join("");
-      stat.innerHTML = '<p class="statline">이번 달 <b>' + mon.length + "장</b> · 가장 많이 나온 카드 <b>" + esc(CARDS[top].n) + "</b> (" + cnt[top] + "번)</p>" +
+      /* 12-28 님 "하단에 카드만 표시, 글씨는 눌러야나오게": 이번 달 장수 카드 + 많이 나온 카드 4장, 글은 누르면 */
+      var tops = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || a - b; }).slice(0, 4);
+      var sumCap = '<p class="statline">이번 달 <b>' + mon.length + "장</b>을 만났어</p>" +
         '<div class="bar" role="img" aria-label="수트 분포">' + bar + "</div><div class=\"legend\">" + legend + "</div>";
+      CAP = { sum: sumCap };
+      tops.forEach(function (c, n) {
+        CAP[c] = '<p class="statline">' + (n === 0 ? "가장 많이 나온 카드 · " : "") + "<b>" + esc(CARDS[c].n) + "</b> · 이번 달 " + cnt[c] + "번</p>";
+      });
+      stat.innerHTML = '<div class="mrow">' +
+        '<button type="button" class="mc sum" data-k="sum" aria-label="이번 달 ' + mon.length + '장" aria-expanded="false"><span class="mc-f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 6.6 9 0 0 1 0-18z" fill="#f3dc9a"/></svg><b>' + mon.length + "</b></span></button>" +
+        tops.map(function (c, n) {
+          return '<button type="button" class="mc' + (n === 0 ? " top" : "") + '" data-k="' + c + '" aria-label="' + esc(CARDS[c].n) + " " + cnt[c] + '번" aria-expanded="false"><img src="' + IMG + "t/" + c + '.webp" width="640" height="960" alt="" decoding="async"><em>×' + cnt[c] + "</em></button>";
+        }).join("") + '</div><div class="mcap" id="mcap" hidden></div>';
     }
     if (sel) showDay(sel, false);
   }
@@ -90,10 +102,19 @@
     if (scroll) day.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  /* 하단 카드: 누르면 그 카드 글이 열리고, 다시 누르면 닫힘 */
+  stat.addEventListener("click", function (e) {
+    var b = e.target.closest(".mc"); if (!b) return;
+    var cap = document.getElementById("mcap"), k = b.getAttribute("data-k"), on = b.classList.contains("on");
+    stat.querySelectorAll(".mc.on").forEach(function (x) { x.classList.remove("on"); x.setAttribute("aria-expanded", "false"); });
+    if (on || !CAP[k]) { cap.hidden = true; return; }
+    b.classList.add("on"); b.setAttribute("aria-expanded", "true");
+    cap.innerHTML = CAP[k]; cap.hidden = false;
+  });
   grid.addEventListener("click", function (e) { var b = e.target.closest("[data-d]"); if (b) showDay(b.getAttribute("data-d"), true); });
   document.getElementById("prevM").addEventListener("click", function () { ym = shift(ym, -1); sel = null; day.hidden = true; render(); });
   document.getElementById("nextM").addEventListener("click", function () { ym = shift(ym, 1); sel = null; day.hidden = true; render(); });
 
   render();
-  if (ST.byDate(today).length) showDay(today, false);
+  /* 12-28: 오늘 풀이도 날짜 카드를 눌러야 열림 (글은 누르면) */
 })();
