@@ -57,10 +57,10 @@
   }
   /* 마지막 한 방: 처음 카드와 끝 카드의 한 단어로 극적인 결론. 큰 줄기 카드가 많으면 한 줄 더 */
   function finale(r, s, f, key, X, big) {
-    var ks = s.k, kf = f.k, kk = key.k, t, p;
+    var ks = s.k, kf = f.k, kk = key && key.k, t, p;
     if (f.v === "g" && s.v !== "g") { t = pick(r, [J.ro(ks) + " 시작된 이 밤은, 결국 " + J.ro(kf) + " 뒤집혀요.", ks + "의 밤은 끝나요. 마지막에 당신 손에 남는 건 " + J.ieyo(kf) + "."]); p = "지금 버티고 있는 그 자리가, 바로 판이 뒤집히기 직전의 자리예요."; }
     else if (f.v === "g") { t = pick(r, [ks + "에서 " + kf + "까지, 이번 판은 처음부터 끝까지 당신 편이에요.", J.eun(ks) + " 시작일 뿐, 이 이야기는 " + J.ro(kf) + " 활짝 피어나요."]); p = "망설이지 않고 밀고 갈수록, 결과는 생각보다 크게 돌아와요."; }
-    else if (f.v === "h") { t = "이대로 두면 " + J.ro(kf) + " 기울지만, 판을 뒤집을 열쇠는 이미 당신 손에 있어요."; p = "그 열쇠는 " + J.ieyo(kk) + ". 그걸 쥐는 순간, 결말이 바뀌어요."; }
+    else if (f.v === "h") { t = "이대로 두면 " + J.ro(kf) + " 기울지만, 판을 뒤집을 열쇠는 이미 당신 손에 있어요."; p = key ? "그 열쇠는 " + J.ieyo(kk) + ". 그걸 쥐는 순간, 결말이 바뀌어요." : "그 열쇠는 오늘 당신이 내딛는 한 걸음이에요. 그 한 걸음이 결말을 바꿔요."; }
     else { t = pick(r, [ks + "의 이야기는 여기서 막을 내리고, " + kf + "라는 새 막이 올라요.", ks + " 끝에서, 당신 인생의 다음 장인 " + J.ga(kf) + " 열려요."]); p = "끝처럼 보이는 그 순간이, 사실은 진짜 시작이에요."; }
     var m = X.filter(function (x) { return x.maj; }).length;
     if (m >= big) p += " 이건 스쳐 가는 일이 아니라, 삶의 큰 줄기가 움직이는 때예요.";
@@ -71,7 +71,7 @@
     if (X.some(function (x) { return !x; })) return null;
     var P = X[0], N = X[1], F = X[2];
     var paras = [pastPara(r, P), nowOpen(r, P, N) + " " + N.s + " " + N.a, futOpen(r, N, F) + " " + F.s,
-      finale(r, P, F, N, X, 2)];
+      finale(r, P, F, [N, P].filter(function (x) { return x.v === "g"; })[0], X, 2)];
     return pack(lead(N, F), paras, X, [[1, 2], [0], [1], [2], [0, 2]]);
   }
   function seven(D, cs, o) {
@@ -83,7 +83,7 @@
     var how = (A.v === "h" ? "그래서 지금 가장 경계해야 할 건 " + J.ieyo(A.e) + ". " + sents(A.s)[0] : "그래서 지금 당신에게 필요한 무기는 " + J.ieyo(A.e) + ". " + A.s) + " " + A.a + " " +
       (Z.v === "g" ? "그렇게 가면 마지막에는 " + Z.e + "에 닿아요. " + Z.s : Z.v === "h" ? "손쓰지 않고 두면 마지막엔 " + Z.e + " 쪽으로 기울어요. " + sents(Z.s)[0] : "그 끝에는 " + J.ga(Z.e) + " 기다리고 있어요. " + Z.s);
     var paras = [pastPara(r, P) + " " + nowOpen(r, P, N) + " " + N.s, why, futOpen(r, N, F) + " " + F.s, how,
-      finale(r, N, Z, A.v === "h" ? H : A, X, 3)];
+      finale(r, N, Z, [A, H, N].filter(function (x) { return x.v === "g"; })[0], X, 3)];
     return pack(lead(N, Z), paras, X, [[1, 6], [0, 1], [4, 5], [2], [3, 6], [1, 6]]);
   }
   function bubbles(x) { return [x.k]; }
