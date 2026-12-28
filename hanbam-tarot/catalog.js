@@ -17,17 +17,15 @@
     { id: "deck_mimiel", kind: "deck", name: "백합 궁정 덱", desc: "아르누보 78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["mimiel"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/mimiel/0.webp", view: "/hanbam-tarot/deck-mimiel.html" },
     { id: "deck_fantasy", kind: "deck", name: "별빛 동화 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["fantasy"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/fantasy/6.webp", view: "/hanbam-tarot/deck-fantasy.html" },
     { id: "deck_dark", kind: "deck", name: "그믐 왕국 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["dark"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/dark/6.webp", view: "/hanbam-tarot/deck-dark.html" },
+    /* 12-28 님 "백야 신카드 출시 9800원": 그림이 아직 없어 상점 자리만 '곧 출시'(구매 버튼 잠금). 그림 들어오면 soon 빼고 img·view·decks.js 한 줄 추가 */
+    { id: "deck_baekya", kind: "deck", name: "백야 덱", desc: "새 카드 · 78장 + 뒷면, 곧 열려", price: 9800, soon: true, grant: { decks: ["baekya"] }, badge: "곧 출시" },
     { id: "deck_purple", kind: "deck", name: "자정의 은선 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["purple"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/purple/6.webp", view: "/hanbam-tarot/deck-purple.html" },
 
     /* 테두리·카드 뒷면은 달파편 결제 (2026-12-26 대표님 결정 · 절충안 2).
        price 는 100원=1개 기준 환산 참고값이고, 실제로 받는 값은 dalPrice(달파편). 달파편 충전과 그믐 왕국 덱은 원화 결제 그대로.
        12-28 님 "그믐빼고 덱 전부 가격25달파편으로 변경": 그믐 왕국 말고 덱 5개는 dalPrice 25. */
-    { id: "frame_gold",   kind: "frame", name: "클래식 골드 테두리", desc: "기본 금테", price: 1500, dalPrice: 15, grant: { frames: ["gold"] } },
-    { id: "frame_rose",   kind: "frame", name: "로즈 핑크 테두리", desc: "부드러운 장밋빛", price: 1500, dalPrice: 15, grant: { frames: ["rose"] } },
-    { id: "frame_silver", kind: "frame", name: "실버 문 테두리", desc: "은빛 달", price: 1500, dalPrice: 15, grant: { frames: ["silver"] } },
-    { id: "frame_neon",   kind: "frame", name: "네온 퍼플 테두리", desc: "빛나는 보라", price: 2000, dalPrice: 20, grant: { frames: ["neon"] } },
-    { id: "frame_rainbow",kind: "frame", name: "무지개 테두리", desc: "일곱 빛깔", price: 2500, dalPrice: 25, grant: { frames: ["rainbow"] } },
     /* 유료 꾸미기 2026-12-26 (님 드라이브 "한밤타로 유료 꾸미기 완성본"). 가격은 예시, 님이 정하면 바꿈 */
+    /* 12-28 님 "테두리 3개빼고 다삭제 / 최신꺼3개만 남김": 클래식 골드·로즈 핑크·실버 문·네온 퍼플·무지개 삭제(이미 받은 이용권 기록은 계정에 그대로, 아직 장착 기능 없음) */
     { id: "frame_silverstar", kind: "frame", name: "은빛 별실 테두리", desc: "은실과 별, 초승달", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/frames/silverstar.webp", under: "/hanbam-tarot/assets/packs/dalbit/17.webp", grant: { frames: ["silverstar"] } },
     { id: "frame_rubyrose", kind: "frame", name: "루비 장미 테두리", desc: "로즈골드 넝쿨과 루비 장미", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/frames/rubyrose.webp", under: "/hanbam-tarot/assets/packs/dalbit/6.webp", grant: { frames: ["rubyrose"] } },
     { id: "frame_aurora", kind: "frame", name: "오로라 수정 테두리", desc: "무지갯빛 실과 수정", price: 2000, dalPrice: 20, badge: "NEW", img: "/hanbam-tarot/assets/frames/aurora.webp", under: "/hanbam-tarot/assets/packs/dalbit/18.webp", grant: { frames: ["aurora"] } },
@@ -58,8 +56,9 @@
     var DL = root.HB_DECKS.list.map(function (d) { return d.id; }), pos = [], dk = [];
     items.forEach(function (x, i) { if (x.kind === "deck") { pos.push(i); dk.push(x); } });
     /* 12-28 님 "황금달밤 기본 디폴트 덱으로 상점에서 기본으로": 기본 덱(base)을 맨 앞, 뱃지 "기본" */
-    dk.sort(function (a, b) { return (b.base ? 1 : 0) - (a.base ? 1 : 0) || DL.indexOf(a.id.slice(5)) - DL.indexOf(b.id.slice(5)); });
-    pos.forEach(function (p, k) { items[p] = dk[k]; dk[k].badge = dk[k].base ? "기본" : dk[k].id.slice(5) === root.HB_DECKS.newest ? "NEW" : ""; });
+    var rk = function (x) { return x.base ? 0 : x.soon ? 1 : 2; };
+    dk.sort(function (a, b) { return rk(a) - rk(b) || DL.indexOf(a.id.slice(5)) - DL.indexOf(b.id.slice(5)); });
+    pos.forEach(function (p, k) { items[p] = dk[k]; dk[k].badge = dk[k].base ? "기본" : dk[k].soon ? "곧 출시" : dk[k].id.slice(5) === root.HB_DECKS.newest ? "NEW" : ""; });
   }
   if (typeof module !== "undefined" && module.exports) module.exports = C; else root.MT_CATALOG = C;
 })(this);

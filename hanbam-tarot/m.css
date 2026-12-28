@@ -359,3 +359,9 @@ body[data-pg="reading"]{background:#0b0817}
 .cgrp[data-cnt="3"] .ct[data-k]{--stk:8px -8px 0 0 var(--bk),8px -8px 0 1.5px var(--rim),16px -16px 0 0 var(--bk),16px -16px 0 1.5px var(--rim)}
 .cgrp[data-cnt="7"] .ct[data-k]{--stk:2.7px -2.7px 0 0 var(--bk),2.7px -2.7px 0 1px var(--rim),5.4px -5.4px 0 0 var(--bk),5.4px -5.4px 0 1px var(--rim),8px -8px 0 0 var(--bk),8px -8px 0 1px var(--rim),10.7px -10.7px 0 0 var(--bk),10.7px -10.7px 0 1px var(--rim),13.4px -13.4px 0 0 var(--bk),13.4px -13.4px 0 1px var(--rim),16px -16px 0 0 var(--bk),16px -16px 0 1px var(--rim)}
 @media(hover:hover){.cgrp .ct[data-k]:hover .mc:not(.pic){box-shadow:inset 0 0 0 1px var(--tc,#d9b65c),inset 0 0 0 5px #120c28,inset 0 0 0 6px var(--tc,#d9b65c),var(--stk),0 12px 26px rgba(5,3,12,.6),0 0 18px color-mix(in srgb,var(--tc,#d9b65c) 35%,transparent)}}
+/* 12-28 님 "백야 신카드 출시 9800원": 그림이 오기 전 상점 자리 표지(코드 그림, 크기 먼저 잡음) */
+.it .soon-cv{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:100%;aspect-ratio:2/3;border-radius:10px;overflow:hidden;margin-bottom:4px;padding-bottom:14%;background:linear-gradient(180deg,#f7f4ff 0%,#dfe4fb 38%,#a9b7e6 72%,#6e7fbf 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 6px 16px rgba(40,40,90,.18)}
+.it .soon-cv i{position:absolute;left:50%;top:26%;width:34%;aspect-ratio:1;margin-left:-17%;border-radius:50%;background:radial-gradient(circle,#fff 0 46%,rgba(255,255,255,.7) 58%,rgba(255,255,255,0) 72%);box-shadow:0 0 40px 14px rgba(255,255,255,.75)}
+.it .soon-cv b{font-family:var(--hb-serif,serif);font-size:clamp(20px,6vw,30px);letter-spacing:.18em;color:#2b2f5e}
+.it .soon-cv small{font-size:10px;letter-spacing:.32em;color:#4a5490;margin-top:2px}
+.it .btn.buy[disabled]{opacity:.55;cursor:default}

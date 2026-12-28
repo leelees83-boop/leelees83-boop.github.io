@@ -271,8 +271,8 @@
         '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>') +
         '<div class="grid">' + items.map(function (x) {
           var own = owned(x), useDal = x.dalPrice != null;
-          return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img && x.under ? '<span style="position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;background:#1a1236;overflow:hidden;margin-bottom:4px"><img src="' + x.under + '" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:4px"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></span>' : x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + (useDal ? dn(x.dalPrice) + ' 달파편' : MTPay.won(x.price)) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
-            (own ? '<span class="own">' + (x.base ? '기본 덱 · 보유 중' : '보유 중') + '</span>' : useDal
+          return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img && x.under ? '<span style="position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;background:#1a1236;overflow:hidden;margin-bottom:4px"><img src="' + x.under + '" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:4px"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></span>' : x.soon ? '<span class="soon-cv" aria-hidden="true"><i></i><b>백야</b><small>WHITE NIGHT</small></span>' : x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + (useDal ? dn(x.dalPrice) + ' 달파편' : MTPay.won(x.price)) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
+            (own ? '<span class="own">' + (x.base ? '기본 덱 · 보유 중' : '보유 중') + '</span>' : x.soon ? '<button class="btn buy" type="button" disabled aria-disabled="true">곧 출시</button>' : useDal
               ? '<button class="btn buy" data-buy="' + x.id + '"' + (confirmDal === x.id ? ' data-confirm="1"' : '') + '>' + (confirmDal === x.id ? '유료 ' + dn(x.dalPrice) + '개 내고 얻기' : '유료 달파편으로 얻기') + '</button>'
               : '<button class="btn buy" data-buy="' + x.id + '">' + (x.kind === "dal" ? "달 채우기" : "구매") + '</button>') + '</div>';
         }).join("") + '</div>' +
@@ -428,7 +428,7 @@
   /* 달파편으로 얻는 꾸미기(테두리·카드 뒷면): 두 번 눌러 확인(1차 '달파편으로 얻기' → 2차 'N개 내고 얻기') → 달파편 차감 → 이용권 붙임.
      화면 결제(checkout)는 거치지 않고 달파편 지갑에서 바로 빠져. 로그인 전에는 이용권을 붙일 계정이 없어 먼저 로그인 받음 */
   function buyClick(id) {
-    var it = MT_CATALOG.get(id); if (!it) return;
+    var it = MT_CATALOG.get(id); if (!it) return; if (it.soon) { toast(it.name + "은 곧 열려"); return; }
     if (it.dalPrice == null) { if (!MTAuth.user()) openLogin(id); else location.href = "checkout.html?item=" + encodeURIComponent(id); return; }
     if (owned(it)) { toast("이미 보유 중이야"); return; }
     if (!MTAuth.user()) { confirmDal = null; openLogin(id); return; }

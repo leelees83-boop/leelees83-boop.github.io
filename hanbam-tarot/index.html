@@ -893,7 +893,7 @@ body{background:#0b0817;color:var(--hb-ink);font-family:var(--hb-serif)}
     <p class="note">※ 덱·꾸미기는 준비 중이야. 이름·가격은 예시고, <a href="/hanbam-tarot/menu.html#shop" class="keep">달 채우기</a>에서 시험 결제를 해 볼 수 있어(테스트 모드, 실제 돈 안 나감).</p>
     <div class="duo">
       <a class="tile" href="#" data-deck="" data-open="today"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#2a2350,#0a0818)" id="tilePack"></span><span class="cap"><p>새로 나온 덱 · 78장</p><h3>황금 달밤</h3><span class="pl">이 덱으로 뽑기</span></span></a>
-      <a class="tile" href="#g-frame"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#3a2d1a,#0d0a06)" id="tileFrame"></span><span class="cap"><p>겨울 한정 테두리</p><h3>눈꽃 · 실버 문</h3><span class="pl">구경하기</span></span></a>
+      <a class="tile" href="#g-frame"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#3a2d1a,#0d0a06)" id="tileFrame"></span><span class="cap"><p>새 테두리</p><h3>은빛 별실 · 루비 장미</h3><span class="pl">구경하기</span></span></a>
     </div>
     <div id="groups"></div>
     <div class="bundle">
@@ -1048,15 +1048,7 @@ var packs=[
 var frames=[
  {n:"은빛 별실",d:"은실과 별, 초승달",p:2000,fimg:"/hanbam-tarot/assets/frames/silverstar.webp",c:17,b:"new"},
  {n:"루비 장미",d:"로즈골드 넝쿨과 루비 장미",p:2000,fimg:"/hanbam-tarot/assets/frames/rubyrose.webp",c:6,b:"new"},
- {n:"오로라 수정",d:"무지갯빛 실과 수정",p:2000,fimg:"/hanbam-tarot/assets/frames/aurora.webp",c:18,b:"new"},
- {n:"클래식 골드",d:"기본 금테",p:1500,css:"background:linear-gradient(135deg,#f3dc9a,#b98d3a,#f3dc9a)",c:17},
- {n:"로즈 핑크",d:"부드러운 장밋빛",p:1500,css:"background:linear-gradient(135deg,#ffc9dc,#e86a9a)",c:6,b:"new"},
- {n:"실버 문",d:"은빛 달 테두리",p:1500,css:"background:linear-gradient(135deg,#f2f4f8,#8e98a8,#f2f4f8)",c:18},
- {n:"네온 퍼플",d:"빛나는 보라 테두리",p:2000,css:"background:#1c1430;box-shadow:0 0 0 2px #b78bff,0 0 22px #9b6bff,0 14px 26px rgba(0,0,0,.2)",c:2,b:"hot"},
- {n:"덩굴 잎사귀",d:"초록 덩굴 무늬",p:2000,css:"background:repeating-linear-gradient(45deg,#3f8f5a 0 6px,#6fc08a 6px 12px)",c:3},
- {n:"무지개",d:"일곱 빛깔",p:2500,css:"background:linear-gradient(135deg,#ff5f6d,#ffc371,#7cf29c,#5ac8fa,#a17cff)",c:19},
- {n:"흑요석",d:"검은 돌 질감",p:2000,css:"background:linear-gradient(135deg,#444,#0a0a0a,#333)",c:15},
- {n:"눈꽃",d:"겨울 한정",p:2500,css:"background:radial-gradient(circle at 30% 20%,#fff 0 2px,transparent 3px) 0 0/14px 14px,linear-gradient(135deg,#cfe8ff,#7fb2e6)",c:21,b:"new"}
+ {n:"오로라 수정",d:"무지갯빛 실과 수정",p:2000,fimg:"/hanbam-tarot/assets/frames/aurora.webp",c:18,b:"new"}
 ];
 var backs=[
  {n:"별의 문장",d:"기본 뒷면",p:0,o:{k:"star",a:"#2a1d4a",b:"#0f0b1a"}},
@@ -1085,7 +1077,7 @@ var AR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
 G.innerHTML=["pack","frame","back"].map(function(k){return '<div class="group" id="g-'+k+'"><div class="sec-h"><h3>'+T[k][0]+'</h3><div class="arrows"><a href="#g-'+k+'">전체 보기</a><button class="arrow" type="button" data-r="r-'+k+'" data-d="-1" aria-label="이전">'+AR+'</button><button class="arrow" type="button" data-r="r-'+k+'" data-d="1" aria-label="다음">'+AR2+'</button></div></div><div class="rail" id="r-'+k+'">'+H[k]+'</div></div>'}).join("");
 G.addEventListener("click",function(e){var b=e.target.closest(".arrow");if(!b)return;var r=document.getElementById(b.dataset.r);r.scrollBy({left:r.clientWidth*.9*b.dataset.d,behavior:"smooth"})});
 (function(){var N=HB_DECKS.by[HB_DECKS.newest],t=document.getElementById("tilePack"),a=t.parentNode;a.dataset.deck=N.id;var h=a.querySelector("h3");if(h)h.textContent=N.name;t.innerHTML='<span class="dk-fan"><img src="'+N.dir+'back.webp" alt=""><img src="'+N.dir+N.art[0]+'.webp" alt=""><img src="'+N.dir+N.art[1]+'.webp" alt=""></span>'})();
-document.getElementById("tileFrame").innerHTML='<span style="display:flex;gap:6%;width:70%;justify-content:center"><span class="frame" style="width:40%;'+frames[7].css+'"><img src="'+C+'21.webp" alt=""></span><span class="frame" style="width:40%;transform:translateY(8%);'+frames[2].css+'"><img src="'+C+'18.webp" alt=""></span></span>';
+/* 12-28 테두리는 최신 3개만: 타일도 새 테두리 2개(그림 테두리 + 황금 달밤 카드) */document.getElementById("tileFrame").innerHTML='<span style="display:flex;gap:6%;width:70%;justify-content:center">'+[0,1].map(function(i){var f=frames[i];return '<span style="position:relative;display:block;width:40%;aspect-ratio:2/3;background:#1a1236;border-radius:6px;overflow:hidden'+(i?';transform:translateY(8%)':'')+'"><img src="'+DK+f.c+'.webp" alt="" width="320" height="480" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:3px"><img src="'+f.fimg+'" alt="" width="320" height="480" style="position:absolute;inset:0;width:100%;height:100%"></span>'}).join("")+'</span>';
 /* ===== 뽑기 화면 ===== */
 var R$=function(id){return document.getElementById(id)};
 var rit=R$("ritual"),wrap=R$("ringWrap"),ring=R$("ring3"),guide=R$("rGuide"),flash=R$("flash"),burst=R$("burst"),rev=R$("reveal");
