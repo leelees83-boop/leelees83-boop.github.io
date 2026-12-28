@@ -43,16 +43,16 @@
   }
   function verdict(f) { return f.v === "g" ? "그러니 지금의 흐름을 믿고 가도 좋아요." : f.v === "h" ? "그래서 지금 무엇을 하느냐가 끝을 바꿔요." : "그러니 바뀌는 흐름을 두려워하지 마세요."; }
   function lead(n, f) {
-    if (f.v === "g") return "결론부터 말하면, " + J.ul(n.e) + " 지나 " + J.ro(f.e) + " 가는 흐름이에요.";
-    if (f.v === "h") return "결론부터 말하면, 지금처럼 두면 " + J.ro(f.e) + " 기울지만 오늘 손쓰면 바뀌어요.";
-    return "결론부터 말하면, " + n.e + " 끝에 " + f.e + "의 전환이 기다리고 있어요.";
+    if (f.v === "g") return "" + J.ul(n.e) + " 지나 " + J.ro(f.e) + " 가는 흐름이에요.";
+    if (f.v === "h") return "지금처럼 두면 " + J.ro(f.e) + " 기울지만 오늘 손쓰면 바뀌어요.";
+    return "" + n.e + " 끝에 " + f.e + "의 전환이 기다리고 있어요.";
   }
   function three(D, cs, o) {
     var r = rng(o.seed || 7), L = LENS[o.topic] || "D", X = cs.map(function (c) { return get(D, c, L); });
     if (X.some(function (x) { return !x; })) return null;
     var P = X[0], N = X[1], F = X[2];
     var paras = [pastPara(r, P), nowOpen(r, P, N) + " " + N.s, futOpen(r, N, F) + " " + F.s,
-      "정리하면, " + P.e + "에서 시작해 " + J.ul(N.e) + " 지나 " + J.ro(F.e) + " 가는 이야기예요. " + N.a];
+      "" + P.e + "에서 시작해 " + J.ul(N.e) + " 지나 " + J.ro(F.e) + " 가는 이야기예요. " + N.a];
     return pack(lead(N, F), paras, X, cs);
   }
   function seven(D, cs, o) {
@@ -64,12 +64,12 @@
     var how = (A.v === "h" ? "그래서 가장 조심할 건 " + J.ieyo(A.e) + ". " + sents(A.s)[0] : "그래서 지금 필요한 건 " + J.ieyo(A.e) + ". " + A.s) + " " +
       (Z.v === "g" ? "그렇게 가면 마지막에는 " + Z.e + "에 닿아요. " + Z.s : Z.v === "h" ? "손쓰지 않고 두면 마지막엔 " + Z.e + " 쪽으로 기울어요. " + sents(Z.s)[0] : "그 끝에는 " + J.ga(Z.e) + " 기다리고 있어요. " + Z.s);
     var paras = [pastPara(r, P) + " " + nowOpen(r, P, N) + " " + N.s, why, futOpen(r, N, F) + " " + F.s, how,
-      "정리하면, " + N.e + "에서 출발해 " + J.ul(O.e) + " 넘어 " + J.ro(Z.e) + " 닫히는 이야기예요. " + A.a];
+      "" + N.e + "에서 출발해 " + J.ul(O.e) + " 넘어 " + J.ro(Z.e) + " 닫히는 이야기예요. " + A.a];
     return pack(lead(N, Z), paras, X, cs);
   }
   function pack(ld, paras, X) {
     var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
-    return { kind: "talk3", leadLine: ld, text: [ld].concat(paras).join("\n"), html: "<p><strong>" + esc(ld) + "</strong></p>" + paras.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join(""), parts: X };
+    return { kind: "talk3", leadLine: ld, text: [ld].concat(paras).join("\n"), html: '<p class="tk-lead"><strong>' + esc(ld) + "</strong></p>" + paras.map(function (p, i) { if (i === paras.length - 1) { var m = String(p).match(/^[^.!?]*[.!?]/); if (m) return '<p class="tk-end"><strong>' + esc(m[0]) + "</strong>" + esc(String(p).slice(m[0].length)) + "</p>"; } return "<p>" + esc(p) + "</p>"; }).join(""), parts: X };
   }
   function assemble(D, cs, opt) { opt = opt || {}; if (!D || !cs) return null; if (cs.length === 3) return three(D, cs, opt); if (cs.length === 7) return seven(D, cs, opt); return null; }
   return { assemble: assemble, past: past, version: "talk-draft-3" };
