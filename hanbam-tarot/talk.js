@@ -109,7 +109,7 @@
     function isPC() { return matchMedia("(min-width:1100px)").matches && A.offsetWidth >= 820; }
     function cardsOf(i) { var c = segs[i].getAttribute("data-c"); return c ? c.split(",").map(Number) : []; }
     function lay(cs) {
-      var pc = isPC(), S = n === 7 ? (pc ? 1.28 : 1.5) : (pc ? 1.2 : 1.24), w = figs[0].offsetWidth, d = w * (S - 1) / 2 + 3, cols = n === 7 && pc ? 4 : n;
+      var pc = isPC(), S = n === 7 ? (pc ? 1.3 : 1.6) : (pc ? 1.22 : 1.28), w = figs[0].offsetWidth, d = w * (S - 1) / 2 + 3, cols = n === 7 && pc ? 4 : n;
       figs.forEach(function (f, j) {
         var on = cs.indexOf(j) >= 0, dx = 0;
         cs.forEach(function (i) { if (i === j) return; if (Math.floor(j / cols) !== Math.floor(i / cols)) return; var g = Math.abs(j - i); if (g === 1) dx += (j > i ? 1 : -1) * d * (on ? 1 : 1.05); else if (g === 2 && !on) dx += (j > i ? 1 : -1) * d * .45; });
