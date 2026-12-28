@@ -110,6 +110,7 @@
     if (on || !CAP[k]) { cap.hidden = true; return; }
     b.classList.add("on"); b.setAttribute("aria-expanded", "true");
     cap.innerHTML = CAP[k]; cap.hidden = false;
+    try { cap.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
   });
   grid.addEventListener("click", function (e) { var b = e.target.closest("[data-d]"); if (b) showDay(b.getAttribute("data-d"), true); });
   document.getElementById("prevM").addEventListener("click", function () { ym = shift(ym, -1); sel = null; day.hidden = true; render(); });
