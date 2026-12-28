@@ -1792,8 +1792,7 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
  function showInt(){var go=function(){if(intReady)return;var h=intHTML(spread);if(!h){var re0=R$("rvEnd");if(re0)re0.hidden=false;return}intReady=true;
    /* 2026-12-27 대표님: 아래 작은 글씨 통합 리딩은 빼고, 크게 보기 버튼으로만 · 카드와 쉽게 왔다 갔다 */
    var L=R$("rvHint")||R$("rvR");
-   fillBoardKw();fillKeyGlow();
-   var re=R$("rvEnd");if(re)re.hidden=false;
+   fillBoardKw();fillKeyGlow();var re=R$("rvEnd");if(re)re.hidden=h.indexOf('class="rv-int tk"')>=0; /* 12-28 님: 새 풀이는 굵은 결론으로 끝, 뒤 한 줄 조언 없음 */
    /* 12-28 님 "자세히 보기없이 카드 공개후 하단에 바로 뜨게": 크게 보기 버튼·옆 버튼·전체 화면 대신 통합 리딩을 맵 아래에 바로 펼침 */
    var hn=R$("rvHint");if(hn)hn.textContent="작은 카드를 누르거나 큰 카드를 좌우로 넘기면 다시 크게 볼 수 있어";
    var iw=document.createElement("div");iw.className="rv-inl";iw.innerHTML=h;L.parentNode.insertBefore(iw,L.nextSibling);var ri=iw.querySelector(".rv-int");if(ri)ri.classList.add("in");if(ri&&ri.classList.contains("tk")&&window.HBTalk&&HBTalk.board){var _tkb=function(){try{HBTalk.board(ri)}catch(_){}};var _ims=[].slice.call(ri.querySelectorAll(".tk-row img"));preImg(_ims.map(function(z){return z.src}),function(){requestAnimationFrame(_tkb)})}if(ri){var tb=ttsBar(function(){return spread.map(function(x){return x.p+", "+((CARDS[x.c]||{}).n||"")+(x.rev?", 역방향":"")}).join(". ")+".\n\n"+ttsTx(ri)});var sm=ri.querySelector("small");if(tb){if(sm)sm.parentNode.insertBefore(tb,sm.nextSibling);else ri.insertBefore(tb,ri.firstChild)}}
