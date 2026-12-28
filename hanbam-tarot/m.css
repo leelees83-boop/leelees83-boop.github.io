@@ -339,3 +339,23 @@ body[data-pg="reading"]{background:#0b0817}
 .cntb.c1{background:rgba(11,8,23,.86);color:var(--hb-gold);border:1px solid var(--hb-line-soft);box-shadow:0 2px 6px rgba(0,0,0,.45)}
 .cntb.c3{background:#2a1c58;color:var(--hb-gold);border:1px solid var(--hb-gold-2);box-shadow:inset 0 0 0 2px rgba(11,8,23,.75),inset 0 0 0 3px var(--hb-line-soft),0 2px 7px rgba(0,0,0,.5)}
 .cntb.c7{background:linear-gradient(180deg,#f3dc9a,#d9b65c);color:#1a1205;border:1px solid #fbeec4;box-shadow:0 0 0 1px rgba(11,8,23,.85),0 2px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55)}
+
+/* 2026-12-28 님 "카드뽑기 카드에 색상 입히기 종류별" + "3장은 3장처럼, 7장은 7장으로 보이게 겹쳐서"
+   종류별 색: 오늘 은빛 · 친구 산호 · 질문/흐름/전체 보라 · 연애 장미 · 돈 황금 · 일 청람 · 관계 초록
+   겹침: 1장은 한 장, 3장은 뒤에 2장, 7장은 뒤에 6장 (그림 파일 없이 그림자 겹으로 → 깜박임 없음) */
+.cgrp .ct[data-k="today"]{--tc:#cdd6ff}.cgrp .ct[data-k="friend"]{--tc:#ff9f7a}
+.cgrp .ct[data-k="ask"],.cgrp .ct[data-k="flow"],.cgrp .ct[data-k="whole"]{--tc:#b79bff}
+.cgrp .ct[data-k="love"]{--tc:#ff86b0}.cgrp .ct[data-k="money"]{--tc:#f6c75a}.cgrp .ct[data-k="work"]{--tc:#6cbcff}.cgrp .ct[data-k="relation"]{--tc:#72d9a2}
+.cgrp .ct[data-k]{--bk:color-mix(in srgb,var(--tc,#d9b65c) 22%,#140d2c);--rim:color-mix(in srgb,var(--tc,#d9b65c) 75%,transparent);--stk:0 0 0 0 transparent;--pt:8px;--pr:8px;--pb:8px;--pl:8px;padding:var(--pt) var(--pr) var(--pb) var(--pl);box-sizing:border-box}
+.cgrp .ct[data-k] .mc:not(.pic){background:radial-gradient(120% 78% at 50% 26%,color-mix(in srgb,var(--tc,#d9b65c) 38%,#2c2058) 0%,color-mix(in srgb,var(--tc,#d9b65c) 16%,#1b1339) 58%,#120c28 100%);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc,#d9b65c) 55%,transparent),inset 0 0 0 5px #120c28,inset 0 0 0 6px var(--tc,#d9b65c),var(--stk),0 8px 18px rgba(5,3,12,.5)}
+.cgrp .ct[data-k] .mc:not(.pic)::after{background:linear-gradient(135deg,var(--tc,#d9b65c) 0 10px,transparent 10.5px) top left/20px 20px no-repeat,linear-gradient(225deg,var(--tc,#d9b65c) 0 10px,transparent 10.5px) top right/20px 20px no-repeat,linear-gradient(45deg,var(--tc,#d9b65c) 0 10px,transparent 10.5px) bottom left/20px 20px no-repeat,linear-gradient(315deg,var(--tc,#d9b65c) 0 10px,transparent 10.5px) bottom right/20px 20px no-repeat}
+.cgrp .ct[data-k] .mart .fr{stroke:var(--tc,#d9b65c)}
+.cgrp .ct[data-k] .mart .ln{stroke:color-mix(in srgb,var(--tc,#d9b65c) 78%,#fff)}.cgrp .ct[data-k] .mart .f,.cgrp .ct[data-k] .mart .ln .f{fill:color-mix(in srgb,var(--tc,#d9b65c) 78%,#fff)}
+.cgrp .ct[data-k] .mc:not(.pic) .mt small{color:var(--tc,#d9b65c)}
+.cgrp .ct[data-k] .cntb{top:calc(var(--pt) + 6px);left:calc(var(--pl) + 6px)}
+.cgrp .ct[data-k] em{top:calc(var(--pt) + 8px);right:calc(var(--pr) + 8px)}
+.cgrp[data-cnt="3"] .ct[data-k],.cgrp[data-cnt="7"] .ct[data-k]{--pt:16px;--pr:16px;--pb:0px;--pl:0px}
+.cgrp[data-cnt="3"] .ct[data-k]{--stk:8px -8px 0 0 var(--bk),8px -8px 0 1.5px var(--rim),16px -16px 0 0 var(--bk),16px -16px 0 1.5px var(--rim)}
+.cgrp[data-cnt="7"] .ct[data-k]{--stk:2.7px -2.7px 0 0 var(--bk),2.7px -2.7px 0 1px var(--rim),5.4px -5.4px 0 0 var(--bk),5.4px -5.4px 0 1px var(--rim),8px -8px 0 0 var(--bk),8px -8px 0 1px var(--rim),10.7px -10.7px 0 0 var(--bk),10.7px -10.7px 0 1px var(--rim),13.4px -13.4px 0 0 var(--bk),13.4px -13.4px 0 1px var(--rim),16px -16px 0 0 var(--bk),16px -16px 0 1px var(--rim)}
+@media(hover:hover){.cgrp .ct[data-k]:hover .mc:not(.pic){box-shadow:inset 0 0 0 1px var(--tc,#d9b65c),inset 0 0 0 5px #120c28,inset 0 0 0 6px var(--tc,#d9b65c),var(--stk),0 12px 26px rgba(5,3,12,.6),0 0 18px color-mix(in srgb,var(--tc,#d9b65c) 35%,transparent)}}

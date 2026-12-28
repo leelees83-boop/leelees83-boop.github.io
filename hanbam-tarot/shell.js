@@ -219,6 +219,7 @@
     var inner = cnt + (o.badge ? '<em>' + esc(o.badge) + '</em>' : "") + '<span class="mc" style="--a:' + p[0] + ';--b:' + p[1] + ';--l:' + p[2] + '">' + face +
       '<span class="mt"><b lang="en">' + esc(m[0]) + '</b><small>' + esc(m[1]) + '</small></span></span>';
     var al = ' aria-label="' + esc(o.aria || m[1]) + '"';
+    al += ' data-k="' + esc(o.k || "") + '"'; /* 12-28 종류별 색(m.css .cgrp .ct[data-k]) */
     if (o.act) return '<button type="button" class="ct" data-act="' + o.act + '"' + (o.link ? ' data-link="' + esc(o.link) + '"' : "") + al + '>' + inner + '</button>';
     if (o.read) return '<button type="button" class="ct" data-read="' + o.read + '"' + (o.sit ? ' data-sit="' + o.sit + '"' : "") + al + '>' + inner + '</button>';
     return '<a class="ct' + (o.dim ? " dim" : "") + '" href="' + o.href + '"' + al + '>' + inner + '</a>';
