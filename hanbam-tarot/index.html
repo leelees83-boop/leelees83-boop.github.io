@@ -1379,12 +1379,12 @@ function talkHTML(sp){if(!(window.HBTalk&&TALK&&(sp.length===3||sp.length===7)))
 function tkFullInit(ri,po){if(!po||ri.__tkFull)return;var sen=ri.querySelector(".tk-sen");if(!sen)return;var on=false;
  function ok(){return rit.classList.contains("split-m")&&po.classList.contains("split")&&!po.classList.contains("side")}
  function set(v){if(v===on)return;if(v){var d=po.getBoundingClientRect().top;po.__tkD=d;cancelAnimationFrame(po.__tkA);rit.classList.add("tk-full");document.documentElement.classList.add("tk-fullm");po.scrollTop=Math.max(0,po.scrollTop-d)}else{var d2=po.__tkD||0;cancelAnimationFrame(po.__tkA);rit.classList.remove("tk-full");document.documentElement.classList.remove("tk-fullm");po.scrollTop=po.scrollTop+d2}on=v}
- function chk(){if(!ri.isConnected){po.removeEventListener("scroll",chk);set(false);return}if(!ok()){set(false);return}var y=sen.getBoundingClientRect().top;if(!on){if(y<=po.getBoundingClientRect().top+1)set(true)}else if(y>(po.__tkD||0)+40)set(false)}
+ function chk(){if(!ri.isConnected){po.removeEventListener("scroll",chk);set(false);return}if(!ok()){set(false);return}var y=sen.getBoundingClientRect().top;if(!on){if(y<=po.getBoundingClientRect().top+1)set(true)}else if(!ri.__tkHold&&y>(po.__tkD||0)+40)set(false)}
  po.addEventListener("scroll",chk,{passive:true});ri.__tkFull=function(v){if(ok())set(v)};ri.__tkOn=function(){return on}}
 function tkTtsText(ri){var sg=[].slice.call(ri.querySelectorAll(".tk-seg")),tx=sg.map(function(p){return p.textContent.replace(/\s+/g," ").trim()});
  ri.__tkCnt=tx.map(function(t){try{return Math.max(1,HBTts._split(t).length)}catch(_){return 1}});return tx.join("\n\n")}
 function tkScroll(po,to,ms){cancelAnimationFrame(po.__tkA);var fr=po.scrollTop,t0=performance.now();to=Math.max(0,to);(function f(n){var p=Math.min(1,(n-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;po.scrollTop=fr+(to-fr)*e;if(p<1)po.__tkA=requestAnimationFrame(f)})(t0)}
-function tkTtsSync(ri,po,st,i){var c=ri.__tkCtl;if(!c)return;if(st!=="play"){if(st!=="pause")c.lock(false);return}c.lock(true);
+function tkTtsSync(ri,po,st,i){var c=ri.__tkCtl;if(!c)return;if(st!=="play"){if(st!=="pause"){c.lock(false);ri.__tkHold=false}return}c.lock(true);ri.__tkHold=true;
  var cnt=ri.__tkCnt||[],k=0,acc=0,n=i-1;for(;k<cnt.length;k++){if(n<acc+cnt[k])break;acc+=cnt[k]}if(k>=cnt.length)k=cnt.length-1;var fr=cnt[k]>1?(n-acc)/cnt[k]:0;
  if(ri.__tkFull&&!ri.__tkOn())ri.__tkFull(true);c.show(k);if(!po)return;
  requestAnimationFrame(function(){var sg=c.segs[k],bd=c.board;if(!sg)return;var pr=po.getBoundingClientRect(),top=sg.getBoundingClientRect().top-pr.top+po.scrollTop,bh=bd?bd.offsetHeight:0,room=po.clientHeight-bh-24,extra=Math.max(0,sg.offsetHeight-room*.6);
