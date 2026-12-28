@@ -43,7 +43,7 @@ document.querySelectorAll("article.new").forEach(function(A){
     figs.forEach(function(f,j){var on=cs.indexOf(j)>=0,dx=0;
       cs.forEach(function(i){if(i===j)return;var rj=Math.floor(j/cols),ri=Math.floor(i/cols);if(rj!==ri)return;var g=Math.abs(j-i);if(g===1)dx+=(j>i?1:-1)*d*(on?1:1.05);else if(g===2&&!on)dx+=(j>i?1:-1)*d*.45});
       if(on&&cs.length===1)dx=0;
-      var col=j%cols;if(on){var g2=w*(S-1)/2;if(col===0)dx=Math.max(dx,g2);if(col===cols-1||j===n-1)dx=Math.min(dx,-g2)}
+      var col=j%cols;if(on&&n===7){var g2=w*(S-1)/2;if(col===0)dx=Math.max(dx,g2);if(col===cols-1||j===n-1)dx=Math.min(dx,-g2)}
       var cw=f.firstChild;cw.style.setProperty("--dx",dx.toFixed(1)+"px");cw.style.setProperty("--dy",on?(-w*.12).toFixed(1)+"px":"0px");cw.style.setProperty("--s",on?S:1);f.classList.toggle("on",on)});
     return {S:S,d:d}}
   function place(cs){var row=A.querySelector(".row"),html="",list=cs.slice(0,2).sort(function(a,b){return a-b});
