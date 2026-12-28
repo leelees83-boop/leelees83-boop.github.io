@@ -1029,7 +1029,7 @@ body{background:#0b0817;color:var(--hb-ink);font-family:var(--hb-serif)}
 <script>/* 12-28 히스캣 첫 로딩 동안 뽑기 장면 그림 미리 받기: 장착 덱 뒷면 3종 + 달 시계 원판 */(function(){try{var D=window.HB_DECKS,c=D&&D.by[D.current()],d=c?c.dir:"/hanbam-tarot/assets/packs/dalbit/",L=[d+"back-ring.webp",d+"back.webp",d+"t/back.webp","/hanbam-tarot/assets/clock/stage1.webp?v=2","/hanbam-tarot/assets/clock/stage2.webp?v=2","/hanbam-tarot/assets/clock/stage3.webp?v=2","/hanbam-tarot/assets/clock/stage4.webp?v=2"];window.__hbPre=L.map(function(u){var i=new Image();i.decoding="async";i.src=u;if(i.decode)i.decode().catch(function(){});return i})}catch(_){}})()</script>
 <script src="/hanbam-tarot/tarot-v2-engine.js?v=1" defer></script>
 <script src="/hanbam-tarot/tarot-seven-engine.js?v=8" defer></script>
-<script src="/hanbam-tarot/talk.js?v=4" defer></script>
+<script src="/hanbam-tarot/talk.js?v=5" defer></script>
 <script>
 addEventListener("DOMContentLoaded",function(){
 var C="/hanbam-tarot/assets/card/";
@@ -1348,7 +1348,7 @@ var SPREAD={basic:["지나온 밤","지금의 달","다가올 새벽"],deep:["�
 /* 78장 풀이 (대표님 파일 2026-12-25): readings78.json, 사이트 카드 번호 순서. 뽑기 들어갈 때 미리 받아 둠 */
 /* 통합 리딩 (대표님 파일 2026-12-25): integrated78.json = 카드별 [지나온·지금·다가올] 한 줄 + 분위기 7 + 달 마무리 5 + 7장 연결 5 */
 /* 12-28 님 "적용해": 3장·7장 새 풀이(talk.js + talk-data.json, 카드 설명 없이 질문자 이야기로). 엔진과 같이 받아 둠 → 둘 다 와야 ENG가 켜짐(풀이가 옛것→새것으로 바뀌는 일 없음) */
-var TALK=null,TALKp=null;function talkLoad(){if(!TALKp)TALKp=fetch("/hanbam-tarot/talk-data.json?v=1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d["0"]&&d["77"])TALK=d;return TALK}).catch(function(){return null});return TALKp}
+var TALK=null,TALKp=null;function talkLoad(){if(!TALKp)TALKp=fetch("/hanbam-tarot/talk-data.json?v=2").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d["0"]&&d["77"])TALK=d;return TALK}).catch(function(){return null});return TALKp}
 var ENG=null,ENGp=null;function engLoad(){if(!ENGp)ENGp=fetch("/hanbam-tarot/tarot-v2-engine-78.json?v=8").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){return talkLoad().then(function(){return d},function(){return d})}).then(function(d){if(d&&d.meta&&d.meta.schema==="hanbam-tarot-engine-v2"&&d.cards&&d.card_order&&d.card_order.length===78)ENG=d;return ENG}).catch(function(){ENGp=null;return null});return ENGp}
 var INT=null,INTp=null;function intLoad(){engLoad();if(!INTp)INTp=fetch("/hanbam-tarot/integrated78.json?v=1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d.c&&d.c.length===78)INT=d;return INT}).catch(function(){INTp=null;return null});return INTp}
 var INTMEM=null;
@@ -1361,7 +1361,7 @@ var TKCOL=["#9fb4ff","#f3dc9a","#ffb48a","#9fe6b8","#d6a8ff","#ff94a6","#ffe07a"
 function talkHTML(sp){if(!(window.HBTalk&&TALK&&(sp.length===3||sp.length===7)))return null;var _tp=talkTopic(),_k="tk"+sp.length+":"+_tp+":"+sp.map(function(x){return x.c+(x.rev?"r":"")}).join(",");if(INTMEM&&INTMEM.k===_k){window.__HBSevenOut=INTMEM.o||null;return INTMEM.h}
  var o=HBTalk.assemble(TALK,sp.map(function(x){return {i:x.c,reversed:!!x.rev}}),{seed:Math.floor(Math.random()*1e9),topic:_tp});if(!o||!o.segs)return null;
  var ar=(1/DAR()).toFixed(4),row='<div class="tk-row n'+sp.length+'"><div class="tk-bz"></div>'+sp.map(function(x,k){return '<figure data-k="'+k+'" data-kw="'+esc(talkKw(x))+'" style="--c:'+TKCOL[k]+'"><div class="tk-cw"><img src="'+FRONT(x.c)+'" alt="'+esc(x.p||"")+'" decoding="async" style="aspect-ratio:'+ar+'"'+(x.rev?' class="rev"':'')+'><figcaption>'+esc(x.p||"")+(x.rev?' <small>거꾸로</small>':'')+'</figcaption></div></figure>'}).join("")+'</div>';
- var last=o.segs.length-1,tint=function(h,cs){cs.forEach(function(k){var ph=esc(o.parts[k].e);h=h.split(ph).join('<b class="tk-ph" style="color:'+TKCOL[k]+'">'+ph+'</b>')});return h};
+ var last=o.segs.length-1,tint=function(h,cs){cs.forEach(function(k){var ph=esc(o.parts[k].k||""),at=ph?h.indexOf(ph):-1;if(at>=0&&h.slice(0,at).split("<").length===h.slice(0,at).split(">").length)h=h.slice(0,at)+'<b class="tk-ph" data-k="'+k+'" style="color:'+TKCOL[k]+'">'+ph+'</b>'+h.slice(at+ph.length)});return h};
  var segs=o.segs.map(function(g,i){var h;if(i===0)h='<strong class="tk-lead">'+tint(esc(g.text),g.cards)+'</strong>';else if(i===last&&o.endBold&&g.text.lastIndexOf(o.endBold)>=0){var at=g.text.lastIndexOf(o.endBold);h=tint(esc(g.text.slice(0,at)),g.cards)+'<strong class="tk-end">'+tint(esc(o.endBold),g.cards)+'</strong>'}else h=tint(esc(g.text),g.cards);
   var gr=g.cards.length>1?"linear-gradient("+g.cards.map(function(k){return TKCOL[k]}).join(",")+")":TKCOL[g.cards[0]];return '<p class="tk-seg'+(i===0?' on':'')+'" data-i="'+i+'" data-c="'+g.cards.join(",")+'" style="--g:'+gr+'">'+h+'</p>'}).join("");
  var _h='<div class="rv-int tk" id="rvInt"><small>통합 리딩</small><div class="tk-wrap"><i class="tk-sen"></i><div class="tk-board">'+row+'</div><div class="tk-txt">'+segs+'</div></div></div>';
