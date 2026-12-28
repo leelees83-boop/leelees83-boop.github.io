@@ -2,10 +2,11 @@
    새 덱을 넣을 땐 여기에 한 줄만 추가하고 added(올린 날)만 적으면 됨.
    - 목록은 added가 최근인 덱이 맨 앞
    - 기본 덱 = 맨 앞(가장 새 덱)
-   - 사용자가 직접 고른 덱은 계속 존중. 단, 고른 뒤 더 새 덱이 나오면 그 새 덱으로 한 번 바뀜 */
+   - 사용자가 직접 고른 덱은 계속 존중. 단, 고른 뒤 더 새 덱이 나오면 그 새 덱으로 한 번 바뀜
+   12-28 님 "황금달밤 기본 디폴트 덱으로": 기본 덱 = 황금 달밤(base) 고정. 직접 고른 적 없으면 늘 황금 달밤, 새 덱이 나와도 자동으로 안 바뀜(NEW 표시만). */
 (function () {
   var L = [
-    { id: "dalbit", name: "황금 달밤", added: "2026-12-24", desc: "달빛 아래 하루 풍경", art: [19, 76] },
+    { id: "dalbit", name: "황금 달밤", added: "2026-12-24", desc: "달빛 아래 하루 풍경", art: [19, 76], base: true },
     { id: "hanbam", name: "보랏빛 연서", added: "2026-12-25a", desc: "보랏빛 한밤의 인물들", art: [6, 19] },
     { id: "mimiel", name: "백합 궁정", added: "2026-12-25b", desc: "아르누보 금테 그림", art: [0, 6] },
     { id: "fantasy", name: "별빛 동화", added: "2026-12-26a", desc: "동화풍 캐릭터 그림", art: [6, 19] },
@@ -16,7 +17,7 @@
   var by = {}; L.forEach(function (d, i) { d.dir = "/hanbam-tarot/assets/packs/" + d.id + "/"; d.isNew = i === 0; by[d.id] = d; });
   function g(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function s(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  var NEW = L[0].id, ids = L.map(function (d) { return d.id; });
+  var NEW = L[0].id, DEF = (L.filter(function (d) { return d.base; })[0] || L[0]).id, ids = L.map(function (d) { return d.id; });
   /* 12-27 님 "카드장착은 내메뉴에서 선택한거 랜덤 /로테이션": 장착 방식 3가지
      pick = 고른 덱 하나 / random = 뽑을 때마다 무작위(바로 전과 다른 덱) / rotate = 뽑을 때마다 목록 순서대로 다음 덱
      random·rotate 는 다음에 쓸 덱을 mtDeckNow 에 미리 정해 둬서, 위쪽 장착 카드와 실제 뽑기가 항상 같음 */
@@ -27,14 +28,13 @@
   function nextOf(id) { var p = pool(), i = p.indexOf(id); if (i < 0) { var j = ids.indexOf(id); for (var k = 1; k <= ids.length; k++) { var c = ids[(j + k) % ids.length]; if (p.indexOf(c) >= 0) return c; } return p[0]; } return p[(i + 1) % p.length]; }
   function ping() { try { dispatchEvent(new Event("hb:deck")); } catch (e) {} }
   window.HB_DECKS = {
-    list: L, by: by, newest: NEW, mode: mode, pool: pool,
-    /* 지금 쓸 덱. 고른 뒤 더 새 덱이 나왔으면 새 덱 먼저 한 번 */
+    list: L, by: by, newest: NEW, base: DEF, mode: mode, pool: pool,
+    /* 지금 쓸 덱. 직접 고른 덱(mtDeckPick) 없으면 기본 덱(황금 달밤) */
     current: function () {
-      if (g("mtDeckSeen") !== NEW) return NEW;
-      if (mode() === "pick") { var k = g("mtDeck"); return by[k] ? k : NEW; }
+      if (mode() === "pick") { var k = g("mtDeck"); return g("mtDeckPick") === "1" && by[k] ? k : DEF; }
       var n = g("mtDeckNow"), p = pool(); return p.indexOf(n) >= 0 ? n : p[0];
     },
-    choose: function (id) { if (!by[id]) return; s("mtDeck", id); s("mtDeckMode", "pick"); s("mtDeckSeen", NEW); ping(); },
+    choose: function (id) { if (!by[id]) return; s("mtDeck", id); s("mtDeckPick", "1"); s("mtDeckMode", "pick"); s("mtDeckSeen", NEW); ping(); },
     /* 같은 방식을 다시 누르면 끄고(지금 덱 하나로), 다른 방식을 누르면 그 방식으로 */
     setMode: function (m) {
       if (m !== "random" && m !== "rotate") return;
@@ -55,7 +55,7 @@
     used: function (id) {
       var m = mode(), fresh = g("mtDeckSeen") !== NEW; if (m === "pick" && !fresh) return;
       s("mtDeckSeen", NEW);
-      if (m === "pick") { s("mtDeck", by[id] ? id : NEW); ping(); return; }
+      if (m === "pick") { ping(); return; }
       if (fresh) { var p = pool(); if (p.indexOf(NEW) < 0) { p.push(NEW); s("mtDeckPool", ids.filter(function (x) { return p.indexOf(x) >= 0; }).join(",")); } }
       s("mtDeckNow", m === "rotate" ? nextOf(id) : rnd(id)); ping();
     }

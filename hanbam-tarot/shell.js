@@ -18,7 +18,7 @@
   function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function owned(it) { var f = ownMap[it.kind]; if (!f) return false; var g = (it.grant || {})[f] || []; return g.length && g.every(function (x) { return (ent[f] || []).indexOf(x) >= 0; }); }
+  function owned(it) { if (it.base) return true; var f = ownMap[it.kind]; if (!f) return false; var g = (it.grant || {})[f] || []; return g.length && g.every(function (x) { return (ent[f] || []).indexOf(x) >= 0; }); }
   /* 달파편·달 성장 (2026-12-25 작업지시서 v2 + 추가 지시서 01:35). 계산은 dal.js(DalStore).
      '달파편'이라는 말은 결제·충전 화면·약관에서만. 리딩·달 화면은 달 아이콘 + 숫자만. */
   /* 달 10단계: FR = 단계별 달 채움 비율, FILL_STOP = 단계별 달 차오름 그림(f00~f11) 장 번호 */
@@ -267,12 +267,12 @@
     shop: function () {
       var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).filter(function (k) { return k !== "dal"; }).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
       var items = MT_CATALOG.items.filter(function (x) { return x.kind !== "dal" && (shopKind === "all" || x.kind === shopKind); });
-      return pages.dal() + xcard("new", '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:2px 0 10px">그믐 왕국 덱은 원화로, 다른 덱과 테두리·카드 뒷면은 유료 달파편으로 얻어(무료 달파편은 리딩 전용). 한 번 들이면 계속 곁에 남아.</p>' +
+      return pages.dal() + xcard("new", '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:2px 0 10px">황금 달밤은 기본 덱이라 처음부터 곁에 있어. 그믐 왕국 덱은 원화로, 나머지 덱과 테두리·카드 뒷면은 유료 달파편으로 얻어(무료 달파편은 리딩 전용). 한 번 들이면 계속 곁에 남아.</p>' +
         '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>') +
         '<div class="grid">' + items.map(function (x) {
           var own = owned(x), useDal = x.dalPrice != null;
           return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img && x.under ? '<span style="position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;background:#1a1236;overflow:hidden;margin-bottom:4px"><img src="' + x.under + '" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:4px"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></span>' : x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + (useDal ? dn(x.dalPrice) + ' 달파편' : MTPay.won(x.price)) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
-            (own ? '<span class="own">보유 중</span>' : useDal
+            (own ? '<span class="own">' + (x.base ? '기본 덱 · 보유 중' : '보유 중') + '</span>' : useDal
               ? '<button class="btn buy" data-buy="' + x.id + '"' + (confirmDal === x.id ? ' data-confirm="1"' : '') + '>' + (confirmDal === x.id ? '유료 ' + dn(x.dalPrice) + '개 내고 얻기' : '유료 달파편으로 얻기') + '</button>'
               : '<button class="btn buy" data-buy="' + x.id + '">' + (x.kind === "dal" ? "달 채우기" : "구매") + '</button>') + '</div>';
         }).join("") + '</div>' +

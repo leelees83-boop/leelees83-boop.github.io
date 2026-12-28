@@ -11,7 +11,7 @@
     { id: "dal100", kind: "dal", name: "달파편 100개", desc: "심화 리딩 스무 번", price: 11000, grant: { dal: 100 } },
     { id: "dal200", kind: "dal", name: "달파편 200개", desc: "심화 리딩 마흔 번", price: 22000, grant: { dal: 200 } },
 
-    { id: "deck_dalbit", kind: "deck", name: "황금 달밤 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["dalbit"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/dalbit/19.webp", view: "/hanbam-tarot/deck-dalbit.html" },
+    { id: "deck_dalbit", kind: "deck", name: "황금 달밤 덱", desc: "기본 덱 · 78장 + 뒷면, 처음부터 곁에", price: 0, base: true, grant: { decks: ["dalbit"] }, badge: "기본", img: "/hanbam-tarot/assets/packs/dalbit/19.webp", view: "/hanbam-tarot/deck-dalbit.html" },
     /* 추가덱 2026-12-25 (님 드라이브 덱). 가격은 달빛하루 예시가 그대로, 님이 정하면 바꿈 */
     { id: "deck_hanbam", kind: "deck", name: "보랏빛 연서 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["hanbam"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/hanbam/6.webp", view: "/hanbam-tarot/deck-hanbam.html" },
     { id: "deck_mimiel", kind: "deck", name: "백합 궁정 덱", desc: "아르누보 78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["mimiel"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/mimiel/0.webp", view: "/hanbam-tarot/deck-mimiel.html" },
@@ -57,8 +57,9 @@
   if (root && root.HB_DECKS) {
     var DL = root.HB_DECKS.list.map(function (d) { return d.id; }), pos = [], dk = [];
     items.forEach(function (x, i) { if (x.kind === "deck") { pos.push(i); dk.push(x); } });
-    dk.sort(function (a, b) { return DL.indexOf(a.id.slice(5)) - DL.indexOf(b.id.slice(5)); });
-    pos.forEach(function (p, k) { items[p] = dk[k]; dk[k].badge = dk[k].id.slice(5) === root.HB_DECKS.newest ? "NEW" : ""; });
+    /* 12-28 님 "황금달밤 기본 디폴트 덱으로 상점에서 기본으로": 기본 덱(base)을 맨 앞, 뱃지 "기본" */
+    dk.sort(function (a, b) { return (b.base ? 1 : 0) - (a.base ? 1 : 0) || DL.indexOf(a.id.slice(5)) - DL.indexOf(b.id.slice(5)); });
+    pos.forEach(function (p, k) { items[p] = dk[k]; dk[k].badge = dk[k].base ? "기본" : dk[k].id.slice(5) === root.HB_DECKS.newest ? "NEW" : ""; });
   }
   if (typeof module !== "undefined" && module.exports) module.exports = C; else root.MT_CATALOG = C;
 })(this);
