@@ -167,9 +167,13 @@
     if (up && dn) return pick(r, ["웃고 싶은 마음과 아픈 마음이 한 가슴 안에 같이 살고 있어요.", "좋은 마음과 버거운 마음이 한 자리에서 서로 손을 잡고 있어요."]);
     if (up) return pick(r, ["마음 곳곳이 환하게 데워져 있어요.", "어디를 봐도 따뜻한 마음이 깔려 있어요."]);
     return pick(r, ["마음 한쪽이 오래 젖어 있었죠.", "말은 안 했지만, 꽤 오래 버텨 온 마음이에요."]); }
-  function arcLine(xs) { var last = emo(xs[xs.length - 1]).w, w = listW(xs.slice(0, -1).map(function (x) { return emo(x).w; })).filter(function (x) { return x !== last; }); if (!w.length) return "처음부터 끝까지 " + last + " 하나로 이어진 이야기예요."; var ro = function (x) { var c = x.charCodeAt(x.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? "으로" : "로"; };
-    var mid = w.slice(1), midS = mid.length ? mid.slice(0, -1).map(function (x) { return x + wa(x); }).join(" ") + (mid.length > 1 ? " " : "") + mid[mid.length - 1] : "";
-    return "처음엔 " + w[0] + ro(w[0]) + " 시작해서, " + (midS ? midS + ul(mid[mid.length - 1]) + " 지나, " : "") + "마지막엔 " + last + "에 닿아요."; }
+  function arcLine(xs) {
+    var ro = function (x) { var c = x.charCodeAt(x.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? "으로" : "로"; };
+    var first = emo(xs[0]).w, last = emo(xs[xs.length - 1]).w, mid = listW(xs.slice(1, -1).map(function (x) { return emo(x).w; })).filter(function (x) { return x !== first && x !== last; });
+    var midS = mid.length ? mid.map(function (x, k) { return k < mid.length - 1 ? x + wa(x) : x; }).join(" ") : "";
+    if (first === last) return mid.length ? "처음엔 " + first + ro(first) + " 시작해서, " + midS + ul(mid[mid.length - 1]) + " 지나, 다시 " + last + ro(last) + " 돌아와요." : "처음부터 끝까지 " + last + " 하나로 이어진 이야기예요.";
+    return "처음엔 " + first + ro(first) + " 시작해서, " + (midS ? midS + ul(mid[mid.length - 1]) + " 지나, " : "") + "마지막엔 " + last + "에 닿아요.";
+  }
   function finAff(r, prev, F) { var s = 0; prev.forEach(function (x) { s += aff(x, F); }); if (s >= 2) return "앞의 마음들이 마지막 장과 같은 결이라, 끝이 더 진하게 와요."; if (s <= -2) return "앞의 마음들과 마지막 장이 부딪쳐서, 끝에서 마음이 한 번 크게 출렁여요."; return ""; }
   /* 12-29 님 "키워드 1~3개 가변": 무게 있는 카드(메이저·지금·최종)는 최대 3개, 흔들리는 카드는 1개, 나머지 2개. 키워드는 모두 그 카드 문장 안에 있는 말. */
   function kws(x, heavy) { var a = [x.k]; if (x.v !== "t" && x.k2) a.push(x.k2); if (heavy && x.k3 && x.v !== "t") a.push(x.k3); return a.filter(function (w, i) { return w && a.indexOf(w) === i; }); }
