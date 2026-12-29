@@ -1318,10 +1318,7 @@ document.getElementById("tick").textContent=" 오늘 밤의 한 장 ✦ 마음�
 
 
 /* 가상 아이템 */
-var packs=[ /* 12-28 님 "카드팩5장 전부 삭제": 5장 팩 6개 삭제, 7장·3장 팩만 남음 */
- {n:"황금 태양 팩",d:"금박 한정 카드 확률 업",p:2500,cnt:"7장",g:"linear-gradient(160deg,#e0a73a,#8a4b0c)",ic:"sun",b:"hot"},
- {n:"신비의 눈 팩",d:"희귀 카드만 3장",p:3900,cnt:"3장",g:"linear-gradient(160deg,#7b2fa6,#250b3a)",ic:"eye"}
-];
+var packs=[]; /* 12-28 님 "카드팩5장 전부 삭제" → 12-29 님 "7장3장 카드팩 삭제": 황금 태양(7장)·신비의 눈(3장) 팩도 삭제, 카드팩 줄엔 덱만 남음 */
 var frames=[
  {n:"은빛 별실",d:"은실과 별, 초승달",p:2000,fimg:"/hanbam-tarot/assets/frames/silverstar.webp",c:17,b:"new"},
  {n:"루비 장미",d:"로즈골드 넝쿨과 루비 장미",p:2000,fimg:"/hanbam-tarot/assets/frames/rubyrose.webp",c:6,b:"new"},
