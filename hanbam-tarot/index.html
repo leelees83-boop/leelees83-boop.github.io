@@ -1614,7 +1614,7 @@ function hint(t){var g=R$("rGuide");g.innerHTML=t;g.classList.remove("off");g.cl
 var pullRaf=0,pullPt=null;
 function startGrab(i,x,y){grab=i;pre(i);var f=wpos(i,G.wx,G.wy,G.R+zz(i),1,180-rot);var _ux=x-G.wx,_uy=y-G.wy,_ul=Math.hypot(_ux,_uy)||1;gp={x:x,y:y,ux:_ux/_ul,uy:_uy/_ul,T:Math.max(G.ch*.7,(G.H*.86-y)*.5),p:0,n:0,fx:f.x,fy:f.y,l0:lift[i],t:performance.now(),v:0,py:y,pt:performance.now()};
  els[i].classList.add("lift","pk");ring.classList.add("pull");guide.classList.add("off");ritSky.hold(true);buzz(8)}
-function flushPull(){pullRaf=0;if(grab<0||!gp||!pullPt)return;var i=grab,g=gp,x=pullPt.x,y=pullPt.y,d=Math.max(0,y-g.y,(x-g.x)*g.ux+(y-g.y)*g.uy),p=Math.min(1,d/g.T),vis=d*(1-.32*p),now=performance.now();
+function flushPull(){pullRaf=0;if(grab<0||!gp||!pullPt)return;var i=grab,g=gp,x=pullPt.x,y=pullPt.y,_ddx=x-g.x,_ddy=y-g.y,d=Math.max(0,_ddy,_ddx*g.ux+_ddy*g.uy,_ddy>Math.abs(_ddx)*.4?Math.hypot(_ddx,_ddy)*.9:0),p=Math.min(1,d/g.T),vis=d*(1-.32*p),now=performance.now();
  g.v=(y-g.py)/Math.max(.008,(now-g.pt)/1000)*.4+g.v*.6;g.py=y;g.pt=now;g.p=p;
  lift[i]=g.l0*(1-Math.min(1,d/40))-vis;R2[i]=Math.max(-12,Math.min(12,(x-g.x)*.07))-nang(A[i]+rot)*p*.8;put(i);
  els[i].style.setProperty("--g",(.4+.6*p).toFixed(2));
