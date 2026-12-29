@@ -150,36 +150,8 @@
     },
     resetTest: function () { if (!isTest() || remote()) return false; lsSet(KEY, K.blank(Date.now())); return true; }
   };
-  /* ── 관리자(님) 모드 ── 주소 끝 ?free=1 한 번 → 이 기기에서만 켜짐, ?free=0 → 꺼짐.
-     이 기기 모드 지갑만 바꿈. 서버 지갑(Firestore)은 절대 안 건드림. 실제 판매 전에 지울 것 */
-  var ADMIN_DAL = 10000;
-  function adminOn() { try { return localStorage.getItem("mt.nolimit") === "1"; } catch (e) { return false; } }
-  function fire() { try { window.dispatchEvent(new CustomEvent("mt:dal-sync")); } catch (e) {} }
-  (function () {
-    var m = /[?&]free=([01])/.exec(location.search); if (!m) return;
-    try {
-      if (m[1] === "1") localStorage.setItem("mt.nolimit", "1");
-      else { localStorage.removeItem("mt.nolimit"); var s = lsGet(KEY, null); if (s && s.adminInit) { s.paid = 0; delete s.adminInit; lsSet(KEY, s); } }
-    } catch (e) {}
-  })();
-  D.admin = {
-    on: adminOn,
-    ok: function () { return adminOn() && !remote(); },
-    fill: function (n) { if (!D.admin.ok()) return false; var s = loadLocal(); s.paid = n == null ? ADMIN_DAL : Math.max(0, Math.floor(n)); s.adminInit = s.adminInit || Date.now(); save(s); fire(); return true; },
-    setCells: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cells = Math.max(0, Math.min(C.FULL, +c || 0)); save(s); fire(); return true; },
-    setCycle: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cycle = Math.max(0, Math.min(C.COLORS.length - 1, +c || 0)); save(s); fire(); return true; },
-    seenNow: function () { if (!D.admin.ok()) return false; D.markSeen(); fire(); return true; },
-    /* 내 달 별 손으로 켜기: kind = basic(3장) | deep(일곱 장 리딩) | off(끄기). 지금 회차, 이 기기 시험 지갑만 */
-    setStar: function (card, kind) {
-      if (!D.admin.ok()) return false; card = +card; if (!(card >= 0 && card <= 77)) return false;
-      var s = loadLocal(), now = Date.now(), m = s.stars[s.cycle] || (s.stars[s.cycle] = {});
-      if (kind === "off") delete m[card];
-      else { var st = m[card] || { n: 0, first: now, last: now, deep: 0 }; st.n++; st.last = now; if (kind === "deep") st.deep = (st.deep || 0) + 1; else st.basic = (st.basic || 0) + 1; m[card] = st; }
-      save(s); fire(); return true;
-    },
-    clearStars: function () { if (!D.admin.ok()) return false; var s = loadLocal(); s.stars[s.cycle] = {}; save(s); fire(); return true; }
-  };
-  if (adminOn()) { try { var s0 = loadLocal(); if (!s0.adminInit) { s0.paid = Math.max(s0.paid, ADMIN_DAL); s0.adminInit = Date.now(); lsSet(KEY, s0); } } catch (e) {} }
+  /* 12-29 님 "4개 다 정리해": ?free=1 관리자 모드 삭제. 예전에 켰던 기기는 시험 지갑(adminInit)만 0으로 되돌리고 표시를 지움. 서버 지갑은 안 건드림 */
+  (function () { try { var had = localStorage.getItem("mt.nolimit"); localStorage.removeItem("mt.nolimit"); var s = lsGet(KEY, null); if (s && (s.adminInit || had)) { if (s.adminInit) s.paid = 0; delete s.adminInit; lsSet(KEY, s); } } catch (e) {} })();
   D.invite.capture();
   /* 로그인 상태가 바뀌면: 서버 모드면 지갑 받아 오고, 초대 가입 보상 확인 */
   function hook() {
