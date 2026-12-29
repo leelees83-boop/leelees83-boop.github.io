@@ -370,3 +370,6 @@ body[data-pg="reading"]{background:#0b0817}
 .it .soon-cv b{font-family:var(--hb-serif,serif);font-size:clamp(20px,6vw,30px);letter-spacing:.18em;color:#2b2f5e}
 .it .soon-cv small{font-size:10px;letter-spacing:.32em;color:#4a5490;margin-top:2px}
 .it .btn.buy[disabled]{opacity:.55;cursor:default}
+
+/* 12-29 카드 뽑기 마크 새로 그림: 은은한 속 채움 */
+.mart .ln .sf,.mart .ln .sf *{fill:currentColor;stroke:none;opacity:.2}.cgrid .mart .ln .sf,.cgrid .mart .ln .sf *{fill:color-mix(in srgb,var(--l) 55%,var(--hb-gold));opacity:.22}.cgrp .ct[data-k] .mart .ln .sf,.cgrp .ct[data-k] .mart .ln .sf *{fill:color-mix(in srgb,var(--tc,#d9b65c) 78%,#fff);opacity:.22}
