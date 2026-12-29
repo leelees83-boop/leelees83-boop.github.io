@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>시안 · 앞 카드가 마지막 카드를 바꾸는 풀이 (7장 연애)</title>
+<link rel="preload" href="/hanbam-tarot/talk-data.json?v=3" as="fetch" crossorigin>
+<style>
+:root{--g:#e9c66a;--bg:#090616;--ink:#efe6ff;--mut:#b7a9d6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Apple SD Gothic Neo",sans-serif}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 18px;font-size:14px}
+.tabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}.tabs button{flex:1;min-width:140px;border:1px solid #4a3d75;background:#17112e;color:var(--ink);border-radius:999px;padding:10px 12px;font:inherit;font-size:14px}
+.tabs button.on{background:var(--g);color:#1a1236;border-color:var(--g);font-weight:700}
+.row{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 6px}
+.row figure{margin:0;text-align:center}.row img{width:100%;aspect-ratio:2/3;border-radius:6px;display:block;background:#1a1236;object-fit:cover}
+.row figure.fin img{outline:3px solid var(--g);outline-offset:1px}
+.row figcaption{font-size:10.5px;line-height:1.3;color:var(--mut);margin-top:3px}
+.row figcaption b{display:block;color:var(--ink);font-weight:600;font-size:11px}
+.flow{display:flex;align-items:center;gap:8px;margin:10px 0 14px;padding:10px 12px;border-radius:14px;background:#17112e;border:1px solid #3a2f63;font-size:14px}
+.flow .dots{display:flex;gap:3px}.flow .dots i{width:12px;height:12px;border-radius:50%;display:block}
+.flow .arrow{color:var(--g);font-weight:700}.flow .k{margin-left:auto;font-weight:700;color:var(--g)}
+.rd{background:#120d26;border:1px solid #2c2450;border-radius:16px;padding:16px 16px 6px}
+.rd p{margin:0 0 14px}.rd .tk-lead strong{font-size:18px;color:var(--g)}.rd .tk-end strong{color:var(--g);font-size:17px}
+.rd p.fx{border-left:3px solid var(--g);padding-left:10px;background:rgba(233,198,106,.06);border-radius:0 8px 8px 0}
+.note{font-size:13px;color:var(--mut);margin:16px 0 0}
+.again{display:block;margin:16px auto 0;border:0;border-radius:999px;background:var(--g);color:#1a1236;font:700 15px/1 inherit;padding:13px 22px}
+@media(min-width:1100px){body{font-size:18px}main{max-width:900px}}
+</style></head><body><main>
+<h1>앞 카드가 마지막 카드를 바꾸는 풀이</h1>
+<p class="s">7장 · 연애 · 시안. 두 판 모두 마지막 카드는 같은 <b>소드 셋</b>이야. 앞에 나온 6장에 따라 마지막 풀이가 어떻게 달라지는지 비교해 봐.</p>
+<div class="tabs"><button class="on" data-s="0">A · 앞이 든든한 판</button><button data-s="1">B · 앞이 무거운 판</button><button data-s="2">무작위 한 판</button></div>
+<div class="row" id="row"></div>
+<div class="flow" id="flow"></div>
+<div class="rd" id="rd"></div>
+<p class="note">노란 줄 문단 = 앞 카드 흐름을 받아 마지막 카드를 읽는 부분. 라이브엔 아직 안 올렸어.</p>
+<button class="again" id="again" hidden>다른 카드로 다시</button>
+</main>
+<script src="/hanbam-tarot/content.js"></script>
+<script src="/hanbam-tarot/draft/talk.js?v=fate1"></script>
+<script>
+(function(){
+var POS=["지나온 밤","지금의 달","다가올 새벽","조언","숨은 변수","걸림돌","최종 흐름"],DK="/hanbam-tarot/assets/packs/dalbit/t/";
+var SAMPLES=[[6,33,19,17,41,32,44],[16,36,18,15,51,50,44]],KN={seal:"좋은 흐름이 끝을 굳혀",earn:"어렵게 얻는 좋은 끝",lift:"앞이 든든해서 고비가 짧아져",warn:"무게가 끝까지 밀려와",turn:"끝에서 판이 뒤집혀",even:"끝은 당신이 고를 수 있어"};
+var COL={g:"#e9c66a",h:"#8e7bd6",t:"#5fc6d8"},D=null,cur=0;
+function cards(s){if(s<2)return SAMPLES[s].map(function(i){return{i:i,reversed:false}});var u={},a=[];while(a.length<7){var i=Math.floor(Math.random()*78);if(u[i])continue;u[i]=1;a.push({i:i,reversed:Math.random()<.3})}return a}
+function draw(s){var cs=cards(s),o=HBTalk.assemble(D,cs,{topic:"love",seed:s<2?5:Math.floor(Math.random()*1e6)});
+ document.getElementById("row").innerHTML=cs.map(function(c,k){var n=SITE.cards[c.i];return '<figure'+(k===6?' class="fin"':'')+'><img src="'+DK+c.i+'.webp" alt="'+n.n+'" width="320" height="480"'+(c.reversed?' style="transform:rotate(180deg)"':'')+'><figcaption><b>'+n.n+(c.reversed?' (역)':'')+'</b>'+POS[k]+'</figcaption></figure>'}).join("");
+ document.getElementById("flow").innerHTML='<span>앞 6장</span><span class="dots">'+o.parts.slice(0,6).map(function(x){return'<i style="background:'+COL[x.v]+'"></i>'}).join("")+'</span><span class="arrow">→</span><span>마지막 장</span><span class="k">'+KN[o.fate.kind]+'</span>';
+ var h=o.html,pre=o.fate.pre.replace(/&/g,"&amp;").replace(/</g,"&lt;"),at=h.indexOf("<p>"+pre);if(at>=0)h=h.slice(0,at)+'<p class="fx">'+h.slice(at+3);
+ document.getElementById("rd").innerHTML=h;document.getElementById("again").hidden=s!==2}
+[].forEach.call(document.querySelectorAll(".tabs button"),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll(".tabs button"),function(x){x.classList.toggle("on",x===b)});cur=+b.dataset.s;draw(cur)}});
+document.getElementById("again").onclick=function(){draw(2)};
+fetch("/hanbam-tarot/talk-data.json?v=3").then(function(r){return r.json()}).then(function(j){D=j;draw(0)});
+})();
+</script></body></html>
