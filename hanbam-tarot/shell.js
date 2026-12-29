@@ -508,26 +508,24 @@
   MTAuth.ready.then(refresh, function () { toast("로그인 모듈을 못 불러왔어"); render(); });
   if (/[?&]login=1/.test(location.search)) MTAuth.ready.then(function () { if (!MTAuth.user()) openLogin(); });
 
-  /* 12-28 대표님 "하단 해시태그로 한 장·세 장·일곱 장 바로 가게": menu.html?go=light|basic|deep → 그 리딩을 바로 시작
-     12-28 대문 해시태그: &sit=love|money|work|relation 이 붙으면 그 주제 타일을 바로 엶.
-     달이 모자라 타일이 '#dal 채우러 가기'로 바뀌어 있으면, 알림만 띄우지 않고 달 채우기 화면으로 보냄 */
+  /* 12-28 대표님 "하단 해시태그로 한 장·세 장·일곱 장 바로 가게": menu.html?go=light|basic|deep (&sit=…)
+     12-29 대표님 "태그 누르면 그 메뉴로 가기만 하지 실행시키지 말란 얘기야": 카드 뽑기 화면으로만 가서
+     그 타일을 화면 가운데로 옮기고 잠깐 빛나게만 함. 뽑기는 시작하지 않음 */
   (function () {
     var m = location.search.match(/[?&]go=(light|basic|deep)(?:&|$)/);
     if (!m) return;
     var sm = location.search.match(/[?&]sit=(love|money|work|relation)(?:&|$)/);
-    var type = m[1], sit = sm ? sm[1] : "", tries = 0, ready = false;
-    var sel = 'button.ct[data-read="' + type + '"]' + (sit ? '[data-sit="' + sit + '"]' : ":not([data-sit])");
-    MTAuth.ready.then(function () { ready = true; }, function () { ready = true; });
+    var type = m[1], sit = sm ? sm[1] : "", tries = 0;
+    var sel = '.ct[data-read="' + type + '"]' + (sit ? '[data-sit="' + sit + '"]' : ":not([data-sit])");
     try { history.replaceState(null, "", location.pathname + "#reading"); } catch (_) {}
     if (location.hash !== "#reading") location.hash = "#reading"; else render();
-    function toDal() { toast("달빛이 모자라요 · 달 채우러 갈게"); location.hash = "#dal"; }
+    if (!document.getElementById("goHlCss")) { var st = document.createElement("style"); st.id = "goHlCss";
+      st.textContent = "@keyframes goHl{0%,100%{box-shadow:0 0 0 0 rgba(243,220,154,0)}35%{box-shadow:0 0 0 4px rgba(243,220,154,.95),0 0 26px 6px rgba(243,220,154,.55)}}.ct.go-hl{animation:goHl 1.1s ease-in-out 3;position:relative;z-index:2}";
+      document.head.appendChild(st); }
     (function attempt() {
       var b = view.querySelector(sel);
-      if (b) { b.click(); return; }
-      /* 로그인 확인까지 끝났는데도 타일이 '채우러 가기'면 진짜 모자란 것 */
-      if (ready && tries >= 4 && view.querySelector('a.ct[href="#dal"]')) { toDal(); return; }
+      if (b) { try { b.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) { b.scrollIntoView(); } b.classList.add("go-hl"); setTimeout(function () { b.classList.remove("go-hl"); }, 3500); return; }
       if (++tries < 30) setTimeout(attempt, 120);
-      else toDal();
     })();
   })();
 
