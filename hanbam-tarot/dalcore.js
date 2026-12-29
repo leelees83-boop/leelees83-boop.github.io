@@ -36,7 +36,7 @@
   function num(x) { var r = r1(x); return r % 1 ? String(r) : String(Math.round(r)); }   /* 화면 표시: 1.0 → "1", 0.3 → "0.3" */
   function snap(x) { var n = Math.round(x); return Math.abs(x - n) < 1e-6 ? n : Math.round(x * 1e9) / 1e9; }   /* 달 칸: 1/7 꼬리는 9자리까지만, 1칸·20칸 문턱은 딱 맞게 */
 
-  function blank(now) { var t = dayNo(now); return { paid: 0, freeB: [{ dn: t, n: C.FREE_PER_DAY }], freeLast: t, cells: 0, cycle: 0, friend: { dn: t, n: 0 }, stars: {} }; }
+  function blank(now) { var t = dayNo(now); return { paid: 0, bonus: 0, freeB: [{ dn: t, n: C.FREE_PER_DAY }], freeLast: t, cells: 0, cycle: 0, friend: { dn: t, n: 0 }, stars: {} }; }
   /* 0시 지급 + 5일 지난 것 소멸. 안 들어온 날도 하루 1개씩 (최대 5일분 = 5개) */
   function tick(s, now) {
     var t = dayNo(now), from = Math.max((s.freeLast == null ? t - 1 : s.freeLast) + 1, t - C.FREE_DAYS + 1);
@@ -45,7 +45,7 @@
     s.freeLast = Math.max(s.freeLast == null ? t : s.freeLast, t);
     s.freeB = s.freeB.filter(function (x) { return x.n > 0 && x.dn > t - C.FREE_DAYS; });
     if (!s.friend || s.friend.dn !== t) s.friend = { dn: t, n: 0 };
-    if (s.paid == null) s.paid = 0; if (s.cells == null) s.cells = 0; if (s.cycle == null) s.cycle = 0; if (!s.stars || Array.isArray(s.stars)) s.stars = {};
+    if (s.paid == null) s.paid = 0; if (s.bonus == null) s.bonus = 0; if (s.cells == null) s.cells = 0; if (s.cycle == null) s.cycle = 0; if (!s.stars || Array.isArray(s.stars)) s.stars = {};
     return s;
   }
   function freeSum(s) { return r1((s.freeB || []).reduce(function (a, x) { return a + x.n; }, 0)); }
@@ -64,19 +64,20 @@
   /* 이미 보름달이면 색이 바뀐 다음 달이 그믐부터 (넘친 칸은 이어서) */
   function grow(s, add) { var rolled = false; if (s.cells >= C.FULL) { s.cycle++; s.cells = snap(Math.max(0, s.cells - C.FULL) + add); rolled = true; } else s.cells = snap(s.cells + add); return rolled; }
 
-  function canPay(s, type) { var c = C.COST[type] || 0; if (!c) return true; return t10(C.FREE_OK[type] ? r1(s.paid + freeSum(s)) : s.paid) >= t10(c); }
-  /* 차감: 무료 먼저(모든 리딩) → 부족분 유료. 쓴 만큼 달이 자람 (s 를 바꿈) */
+  function canPay(s, type) { var c = C.COST[type] || 0; if (!c) return true; return t10(C.FREE_OK[type] ? r1(s.paid + (s.bonus || 0) + freeSum(s)) : s.paid) >= t10(c); }
+  /* 차감: 무료 먼저(모든 리딩) → 초대 보너스 → 부족분 유료. 쓴 만큼 달이 자람 (s 를 바꿈)
+     12-29 님 "보너스로 바꿔": 초대 보상은 유료와 섞지 않고 s.bonus (리딩 전용 · 상점·환불 불가) */
   function spend(s, type, now) {
     var c = C.COST[type]; if (c == null) return { ok: false, error: "bad_type" };
     if (!c) return { ok: true, type: type, paid: 0, free: 0, n: 0, cells: 0 };
-    var have = C.FREE_OK[type] ? freeSum(s) : 0;
-    var f = r1(Math.min(have, c)), p = r1(c - f);
+    var have = C.FREE_OK[type] ? freeSum(s) : 0, bh = C.FREE_OK[type] ? r1(s.bonus || 0) : 0;
+    var f = r1(Math.min(have, c)), b = r1(Math.min(bh, r1(c - f))), p = r1(c - f - b);
     if (t10(p) > t10(s.paid)) return { ok: false, need: r1((t10(p) - t10(s.paid)) / 10) };
-    takeFree(s, f); s.paid = r1(s.paid - p);
-    var before = stage(s.cells >= C.FULL ? 0 : s.cells), add = p * C.GROW_PAID + f * C.GROW_FREE, rolled = grow(s, add);
+    takeFree(s, f); s.bonus = r1((s.bonus || 0) - b); s.paid = r1(s.paid - p);
+    var before = stage(s.cells >= C.FULL ? 0 : s.cells), add = p * C.GROW_PAID + (f + b) * C.GROW_FREE, rolled = grow(s, add);
     if (rolled) before = stage(0);
     var after = stage(s.cells), last = C.STEPS.length - 1;
-    return { ok: true, type: type, paid: p, free: f, n: c, cells: add, ts: now || Date.now(), up: after.idx > before.idx, full: after.idx === last && before.idx < last, rolled: rolled, cycle: s.cycle };
+    return { ok: true, type: type, paid: p, free: f, bonus: b, n: c, cells: add, ts: now || Date.now(), up: after.idx > before.idx, full: after.idx === last && before.idx < last, rolled: rolled, cycle: s.cycle };
   }
   /* 상점 아이템(덱·테두리·카드 뒷면)을 달파편으로 살 때 차감 (2026-12-28 대표님 결정: 유료 달파편 전용).
      무료 달파편(freeB)은 리딩 전용이라 건드리지 않고 s.paid 에서만 차감. 달 성장(s.cells / s.cycle)도 건드리지 않음.

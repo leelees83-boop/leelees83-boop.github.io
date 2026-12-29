@@ -55,6 +55,7 @@
     state: function () { var s = get(); save(s); return s; },
     paid: function () { return get().paid; },
     free: function () { return K.freeSum(get()); },
+    bonus: function () { return K.r1(get().bonus || 0); },   /* 초대 보너스(리딩 전용·환불 불가) */
     freeExpiring: function () { return K.freeExpiring(get()); },
     canPay: function (type) { return K.canPay(get(), type); },
     /* 서버에서 지갑 다시 받기 (서버 모드일 때만) */
@@ -143,7 +144,7 @@
         if (s.invite.joined || from === D.invite.code(user.uid) || lsGet("mt.inv.used", "") || !user.isNew) { if (user.isNew || s.invite.joined) clear(); return Promise.resolve(null); }
         s.invite.joined = { from: from, uid: user.uid, at: Date.now() };
         s.invite.out.push({ kind: "invitee_joined", inviter: from, invitee: user.uid, at: Date.now(), reward: C.INVITE_JOIN });
-        save(s); D.addPaid(C.INVITE_JOIN, "invite-join-" + user.uid); lsSet("mt.inv.used", user.uid); clear();
+        s.bonus = K.r1((s.bonus || 0) + C.INVITE_JOIN); s.log = s.log || []; s.log.push({ t: Date.now(), type: "invite_join", bonus: C.INVITE_JOIN, paid: 0, free: 0, cells: 0 }); save(s); fire(); lsSet("mt.inv.used", user.uid); clear();
         return Promise.resolve({ got: C.INVITE_JOIN });
       },
       pending: function () { return ((loadLocal().invite || {}).out || []).slice(); }
