@@ -557,11 +557,12 @@ body.lock{overflow:hidden}
 .orb:nth-of-type(2){animation-delay:3s;animation-duration:11s}
 .orb:nth-of-type(3){animation-delay:6s;animation-duration:8s}
 @keyframes orb{0%{opacity:0;transform:translate(-10vw,70vh)}10%{opacity:1}50%{transform:translate(50vw,25vh)}90%{opacity:1}100%{opacity:0;transform:translate(110vw,55vh)}}
-.r-rv{position:absolute;left:50%;top:16px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;height:30px;padding:0 12px 0 9px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(10,8,25,.6);color:#cfc6ea;font:700 12px/1 inherit;letter-spacing:.02em;cursor:pointer}
+.r-top #rTopic{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-rv{position:relative;flex:0 0 auto;margin:0 8px 0 auto;display:flex;align-items:center;gap:5px;height:30px;padding:0 12px 0 9px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(10,8,25,.6);color:#cfc6ea;font:700 12px/1 inherit;letter-spacing:.02em;cursor:pointer}
 .r-rv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.r-rv b{font-weight:800;color:#8f86ad}
 .r-rv[aria-pressed=true]{border-color:rgba(243,220,154,.75);color:#f3dc9a;background:rgba(243,220,154,.12)}.r-rv[aria-pressed=true] b{color:#f3dc9a}.r-rv[aria-pressed=true] svg{transform:rotate(180deg)}
 .ritual.split-on .r-rv,.ritual.split-m .r-rv,.ritual:has(.reveal:not([hidden])) .r-rv{display:none}
-@media(min-width:1100px){.r-rv{height:40px;font-size:15px;padding:0 16px 0 12px;top:20px}.r-rv svg{width:20px;height:20px}}
+@media(min-width:1100px){.r-rv{height:40px;font-size:15px;padding:0 16px 0 12px}.r-rv svg{width:20px;height:20px}}
 .r-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px var(--pad);z-index:5}
 .r-top span{font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--gold2);border:1px solid rgba(243,220,154,.35);border-radius:999px;padding:5px 12px}
 .r-x{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:18px;cursor:pointer}
@@ -1042,7 +1043,7 @@ body{background:#0b0817;color:var(--hb-ink);font-family:var(--hb-serif)}
 <script>/* 12-28 히스캣 첫 로딩 동안 뽑기 장면 그림 미리 받기: 장착 덱 뒷면 3종 + 달 시계 원판 */(function(){try{var D=window.HB_DECKS,c=D&&D.by[D.current()],d=c?c.dir:"/hanbam-tarot/assets/packs/dalbit/",L=[d+"back-ring.webp",d+"back.webp",d+"t/back.webp","/hanbam-tarot/assets/clock/stage1.webp?v=2","/hanbam-tarot/assets/clock/stage2.webp?v=2","/hanbam-tarot/assets/clock/stage3.webp?v=2","/hanbam-tarot/assets/clock/stage4.webp?v=2"];window.__hbPre=L.map(function(u){var i=new Image();i.decoding="async";i.src=u;if(i.decode)i.decode().catch(function(){});return i})}catch(_){}})()</script>
 <script src="/hanbam-tarot/tarot-v2-engine.js?v=1" defer></script>
 <script src="/hanbam-tarot/tarot-seven-engine.js?v=8" defer></script>
-<script src="/hanbam-tarot/talk.js?v=8" defer></script>
+<script src="/hanbam-tarot/talk.js?v=9" defer></script>
 <script>
 addEventListener("DOMContentLoaded",function(){
 var C="/hanbam-tarot/assets/card/";
