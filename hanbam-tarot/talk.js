@@ -24,7 +24,7 @@
     return sen.slice(0, -3) + String.fromCharCode(0xac00 + c + 20) + "어요.";
   }
   var LENS = { love: "L", relation: "L", money: "W", work: "W", today: "D" };
-  function get(D, c, lens) { var x = D[c.i] && D[c.i][c.reversed ? "r" : "u"] && D[c.i][c.reversed ? "r" : "u"][lens]; if (!x) return null; return { v: x[0], e: x[1], s: x[2], a: x[3], k: x[4] || x[1].trim().split(/\s+/).pop(), k2: x[7] || "", n: x[5] || "", z: x[6] || "", maj: c.i < 22 }; }
+  function get(D, c, lens) { var x = D[c.i] && D[c.i][c.reversed ? "r" : "u"] && D[c.i][c.reversed ? "r" : "u"][lens]; if (!x) return null; return { v: x[0], e: x[1], s: x[2], a: x[3], k: x[4] || x[1].trim().split(/\s+/).pop(), k2: x[7] || "", k3: x[8] || "", i: c.i, rev: !!c.reversed, n: x[5] || "", z: x[6] || "", maj: c.i < 22 }; }
 
   /* 2026-12-28 님 "끼워넣기 전부 풀어서쓰기로 … 스토리 흐름을 타고가도록 / 억지로 짜맞추지 말고 중간중간 한단어씩":
      카드 말(e)을 틀에 끼워 넣지 않는다. 이어 주는 말은 앞뒤 분위기만 잇고, 내용은 카드마다 풀어 쓴 상황 문장(s)·지금 모습(n)·끝 모습(z)이 말한다.
@@ -74,13 +74,114 @@
     if (!z && f.v !== "h") t = "이 흐름, 끝까지 당신 편이에요.";
     return { text: (rc ? rc + " " : "") + p + " " + t, bold: t };
   }
+
+  /* 12-29 님 "앞에 나온 카드에 따라서 마지막 카드가 영향을 받는 시스템" (시안):
+     마지막 카드 앞에 나온 카드들의 결(좋음 g +1 / 버거움 h -1 / 전환 t 0), 메이저 수, 같은 슈트, 역방향을 세서
+     마지막 카드를 어떤 무게로 읽을지 정한다. 카드 말은 끼워 넣지 않고, 이어 주는 말과 결론의 세기만 바뀐다.
+     kind: seal(좋은 흐름이 좋은 끝을 굳힘) · earn(버거운 길 끝에 얻는 좋은 끝) · lift(좋은 흐름이 버거운 끝을 받쳐 줌)
+           warn(버거움이 쌓여 끝까지 밀려옴) · turn(전환 카드) · even(앞이 섞임) */
+  var POS3 = ["지나온 밤", "지금의 달", "다가올 새벽"], POS7 = ["지나온 밤", "지금의 달", "다가올 새벽", "조언", "숨은 변수", "걸림돌", "최종 흐름"];
+  function suitOf(i) { if (i < 22) return "M"; if (i < 62) return "WCSP".charAt(Math.floor((i - 22) / 10)); return "WCSP".charAt(Math.floor((i - 62) / 4)); }
+  function fate(r, X, P) {
+    var F = X[X.length - 1], prev = X.slice(0, -1), sc = 0, maj = 0, rev = 0;
+    prev.forEach(function (x) { sc += x.v === "g" ? 1 : x.v === "h" ? -1 : 0; if (x.maj) maj++; if (x.rev) rev++; });
+    var n = prev.length, big = n >= 6 ? 2 : 1, kind;
+    if (F.v === "t") kind = "turn";
+    else if (F.v === "g") kind = sc >= big ? "seal" : sc <= -big ? "earn" : "even";
+    else kind = sc >= big ? "lift" : sc <= -big ? "warn" : "even";
+    /* 같은 결(슈트)이 앞에 나왔으면 그 자리 이름으로 이어 줌 — 자리 이름은 이야기의 일부라 끼워 넣기가 아님 */
+    var fs = suitOf(F.i), echo = -1;
+    if (fs !== "M") for (var k = 0; k < prev.length; k++) if (suitOf(prev[k].i) === fs) { echo = k; break; }
+    var SW = { W: "그 불씨가", C: "그 마음이", S: "그 날 선 생각이", P: "그 현실 문제가" };
+    var heavy = maj >= Math.ceil(n / 2), shaky = F.rev && rev <= n / 3;
+    var lead = {
+      seal: ["앞에서 쌓아 온 좋은 흐름이 그대로 끝까지 밀어줘요.", "여기까지 온 기운이 하나도 새지 않고 마지막에 모여요."],
+      earn: ["쉽지 않은 길이었죠. 그래서 마지막 장이 더 값져요.", "그 버거운 시간을 다 지나온 사람한테만 이런 끝이 와요."],
+      lift: ["마지막 장은 조금 무거워요. 그런데 앞에서 쌓은 게 있어서, 생각보다 훨씬 가볍게 지나가요.", "끝에 고비가 하나 보여요. 다행히 앞의 흐름이 든든하게 받쳐 주고 있어요."],
+      warn: ["솔직히 앞에서부터 무게가 계속 쌓여 왔어요. 이대로면 그 무게가 끝까지 밀려와요.", "여기까지 버거운 장면이 이어졌죠. 그 흐름이 마지막 장까지 닿아 있어요."],
+      turn: ["그리고 이 모든 이야기가 마지막에 한 번 크게 뒤집혀요.", "마지막 장은 판을 바꾸는 카드예요. 앞의 흐름이 여기서 새로 짜여요."],
+      even: ["좋은 장면과 버거운 장면이 섞여 왔죠. 그래서 마지막은 당신 손에 달려 있어요.", "앞의 흐름이 한쪽으로 기울지 않았어요. 마지막 장이 어느 쪽으로 갈지는 지금 고를 수 있어요."]
+    }[kind];
+    var pre = pick(r, lead);
+    if (false) pre += " " + P[echo] + "에서 보였던 " + SW[fs].slice(2) + " 마지막에 다시 돌아와요.";
+    if (shaky) pre += " 마지막 장이 살짝 기울어 있지만, 앞이 단단해서 금방 바로 서요.";
+    return { kind: kind, score: sc, echo: echo, heavy: heavy, pre: pre };
+  }
+  function fateBold(r, f, F) {
+    var z = String(F.z || "").trim();
+    if (f.kind === "seal") return pick(r, ["그래서 결국, ", "그 흐름 그대로, 결국 "]) + z;
+    if (f.kind === "earn") return pick(r, ["그 시간을 지나고 나면, 결국 ", "돌고 돌아서, 결국 "]) + z;
+    if (f.kind === "lift") return pick(r, ["그래도 걱정 마세요. 이 고비는 당신이 쌓아 온 걸로 충분히 넘어요.", "끝의 고비는 짧아요. 당신이 쌓아 온 게 그보다 훨씬 커요."]);
+    if (f.kind === "warn") return pick(r, ["판을 뒤집을 힘은, 지금 이 순간 당신 손에 있어요.", "오늘 당신이 먼저 움직이면, 이 흐름은 반드시 바뀌어요."]);
+    if (f.kind === "turn") return "그리고 머지않아, " + z;
+    return F.v === "g" ? "한 걸음만 더 가면, 결국 " + z : "어느 쪽으로 갈지, 오늘 당신이 고를 수 있어요.";
+  }
+
+  /* 맨 위 한 줄과 마지막 문단도 앞 카드의 흐름(fate)을 따름: 앞이 든든하면 버거운 끝도 '짧은 고비'로, 앞이 무거우면 좋은 끝도 '어렵게 얻은 끝'으로 */
+  function leadF(r, f) {
+    return pick(r, {
+      seal: ["이번 판, 끝이 좋아요. 처음부터 천천히 들어 보세요.", "결말이 마음에 들 거예요. 이야기부터 시작할게요."],
+      earn: ["쉽지 않은 길인데, 끝은 따뜻해요. 끝까지 들어 보세요.", "돌아가는 길이지만, 그 끝에 좋은 게 기다려요."],
+      lift: ["끝에 작은 고비가 하나 있어요. 그런데 걱정할 만큼은 아니에요.", "흐름은 당신 편이에요. 마지막에 한 번만 조심하면 돼요."],
+      warn: ["이대로 두면 안 되는 흐름이에요. 그런데 뒤집을 방법이 있어요.", "조심해야 할 판이에요. 대신 길도 같이 보여요."],
+      turn: ["판이 통째로 바뀌는 순간이 오고 있어요.", "이번 판은 끝에서 크게 뒤집혀요."],
+      even: ["좋은 장면도 버거운 장면도 있어요. 끝은 당신이 고를 수 있어요.", "아직 어느 쪽으로도 정해지지 않은 판이에요. 그래서 더 잘 들어 보세요."]
+    }[f.kind]);
+  }
+  function finaleF(r, s, F, X, big, w, f) {
+    var rc = recap(s, w === "past"), z = String(F.z || "").trim(), p;
+    p = { seal: "망설이지 마세요. 밀고 갈수록, 결과는 생각보다 훨씬 크게 돌아와요.",
+          earn: "지금 버티고 있는 그 자리, 거기가 바로 판이 뒤집히기 직전이에요.",
+          lift: "이 관계는 한 번 흔들린다고 무너질 사이가 아니에요.",
+          warn: "솔직히 말할게요. 이대로면 " + z + " 그런데 아직 늦지 않았어요.",
+          turn: "끝처럼 보이죠? 그게 진짜 시작이에요.",
+          even: F.v === "g" ? "흐름은 반반이었지만, 끝은 당신 쪽으로 기울고 있어요." : "이대로면 " + z + " 그런데 그 방향은 아직 정해지지 않았어요." }[f.kind];
+    if (X.filter(function (x) { return x.maj; }).length >= big) p += " 이건 그냥 스쳐 가는 일이 아니에요. 삶의 큰 줄기가 움직이고 있어요.";
+    var t = fateBold(r, f, F);
+    return { text: (rc ? rc + " " : "") + p + " " + t, bold: t };
+  }
+
+  /* 12-29 님 "단서가 누적되면서 카드 상성에 의한 희노애락이 더해져서 후반으로 갈수록 이야기가 풍성해졌으면": (시안)
+     카드마다 감정 하나(희·노·애·락)를 단서로 남기고, 카드끼리 상성(원소: 불 완드·물 컵·바람 소드·흙 펜타클.
+     같은 원소·불↔바람·물↔흙 = 서로 북돋움 / 불↔물·바람↔흙 = 부딪침 / 메이저는 그대로 얹힘)으로 이어 준다.
+     문단이 지날수록 쌓인 감정을 한 줄씩 더 짚어서, 뒤로 갈수록 이야기가 두꺼워진다. 카드 말은 끼워 넣지 않음(감정 이름은 이어 주는 말). */
+  /* 12-29 님 수정: 희노애락 감정 단서 삭제. 쌓이는 마음은 카드 자체의 결(밝음 g · 무거움 h · 흔들림 t)과 상성에서만 나온다. */
+  var TONE = { g: "환한 마음", h: "무거운 마음", t: "흔들리는 마음" };
+  function emo(x) { var v = x.v === "g" || x.v === "h" ? x.v : "t"; return { k: v, w: TONE[v] }; }
+  function aff(a, b) { var A = suitOf(a.i), B = suitOf(b.i); if (A === "M" || B === "M") return 0; if (A === B) return 1; var f = { WS: 1, SW: 1, CP: 1, PC: 1, WC: -1, CW: -1, SP: -1, PS: -1 }; return f[A + B] || 0; }
+  function eul(w) { var c = w.charCodeAt(w.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? "이" : "가"; }
+  function ul(w) { var c = w.charCodeAt(w.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? "을" : "를"; }
+  function wa(w) { var c = w.charCodeAt(w.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? "과" : "와"; }
+  function pairLine(r, a, b, pa, pb) {
+    var ea = emo(a).w, eb = emo(b).w, f = aff(a, b);
+    if (f > 0) return pick(r, [pa + "의 흐름과 " + pb + "이 같은 결이라, 서로 힘을 실어 줘요.", pa + "의 흐름이 " + pb + "을 뒤에서 밀어 주고 있어요."]);
+    if (f < 0) return pick(r, [pa + "의 흐름과 " + pb + "이 결이 달라서, 마음이 자꾸 엇갈려요.", pa + "의 흐름과 " + pb + "이 서로 부딪치고 있죠."]);
+    if (ea === eb) return pa + "의 " + ea + eul(ea) + " " + pb + "까지 그대로 이어져요.";
+    return pa + "의 " + ea + " 위에 " + pb + "의 " + eb + eul(eb) + " 조용히 얹혀 있어요.";
+  }
+
+  function listW(L) { var u = []; L.forEach(function (w) { if (u.indexOf(w) < 0) u.push(w); }); return u; }
+  function domK(xs) { var c = { g: 0, h: 0, t: 0 }; xs.forEach(function (x) { c[emo(x).k]++; }); var best = "g"; for (var k in c) if (c[k] > c[best]) best = k; return { k: best, n: c[best], c: c }; }
+  var KW = { g: "환한 쪽", h: "무거운 쪽", t: "흔들리는 쪽" };
+  function mixLine(r, xs) { var up = 0, dn = 0; xs.forEach(function (x) { if (emo(x).k === "g") up++; else dn++; });
+    if (up && dn) return pick(r, ["웃고 싶은 마음과 아픈 마음이 한 가슴 안에 같이 살고 있어요.", "좋은 마음과 버거운 마음이 한 자리에서 서로 손을 잡고 있어요."]);
+    if (up) return pick(r, ["마음 곳곳이 환하게 데워져 있어요.", "어디를 봐도 따뜻한 마음이 깔려 있어요."]);
+    return pick(r, ["마음 한쪽이 오래 젖어 있었죠.", "말은 안 했지만, 꽤 오래 버텨 온 마음이에요."]); }
+  function arcLine(xs) { var last = emo(xs[xs.length - 1]).w, w = listW(xs.slice(0, -1).map(function (x) { return emo(x).w; })).filter(function (x) { return x !== last; }); if (!w.length) return "처음부터 끝까지 " + last + " 하나로 이어진 이야기예요."; var ro = function (x) { var c = x.charCodeAt(x.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? "으로" : "로"; };
+    var mid = w.slice(1), midS = mid.length ? mid.slice(0, -1).map(function (x) { return x + wa(x); }).join(" ") + (mid.length > 1 ? " " : "") + mid[mid.length - 1] : "";
+    return "처음엔 " + w[0] + ro(w[0]) + " 시작해서, " + (midS ? midS + ul(mid[mid.length - 1]) + " 지나, " : "") + "마지막엔 " + last + "에 닿아요."; }
+  function finAff(r, prev, F) { var s = 0; prev.forEach(function (x) { s += aff(x, F); }); if (s >= 2) return "앞의 마음들이 마지막 장과 같은 결이라, 끝이 더 진하게 와요."; if (s <= -2) return "앞의 마음들과 마지막 장이 부딪쳐서, 끝에서 마음이 한 번 크게 출렁여요."; return ""; }
+  /* 12-29 님 "키워드 1~3개 가변": 무게 있는 카드(메이저·지금·최종)는 최대 3개, 흔들리는 카드는 1개, 나머지 2개. 키워드는 모두 그 카드 문장 안에 있는 말. */
+  function kws(x, heavy) { var a = [x.k]; if (x.v !== "t" && x.k2) a.push(x.k2); if (heavy && x.k3 && x.v !== "t") a.push(x.k3); return a.filter(function (w, i) { return w && a.indexOf(w) === i; }); }
   function three(D, cs, o) {
     var r = rng(o.seed || 7), L = LENS[o.topic] || "D", X = cs.map(function (c) { return get(D, c, L); });
     if (X.some(function (x) { return !x; })) return null;
     var P = X[0], N = X[1], F = X[2];
-    var paras = [pastPara(r, P), nowOpen(r, P, N) + " " + N.s, futOpen(r, N, F) + " " + F.s];
-    var fin = finale(r, P, F, [N, P].filter(function (x) { return x.v === "g"; })[0], X, 2, "past"); paras.push(fin.text);
-    return pack(lead(r, F), paras, X, fin.bold, [[1, 2], [0], [1], [2], [0, 2]]);
+    var ft = fate(r, X, POS3);
+    var fa = finAff(r, [P, N], F);
+    var paras = [pastPara(r, P), nowOpen(r, P, N) + " " + N.s + " " + pairLine(r, P, N, "그동안", "지금"), ft.pre + " " + (ft.kind === "lift" ? sents(F.s)[0] : F.s) + " " + arcLine(X) + (fa ? " " + fa : "")];
+    var fin = finaleF(r, P, F, X, 2, "past", ft); paras.push(fin.text);
+    var out = pack(leadF(r, ft), paras, X, fin.bold, [[1, 2], [0], [1], [2], [0, 2]]); out.fate = ft; out.kw = X.map(function (x, i) { return kws(x, x.maj || i === 1 || i === 2); }); return out;
   }
   function seven(D, cs, o) {
     var r = rng(o.seed || 7), L = LENS[o.topic] || "D", X = cs.map(function (c) { return get(D, c, L); });
@@ -89,10 +190,19 @@
     var why = "이건 겉으로 잘 안 보이는 얘긴데요, 이 모든 흐름 밑에 깔린 게 하나 있어요. " + H.s + " " +
       (O.v === "g" ? "또 하나. " + sents(O.s)[0] + " 그런데 여기에 너무 기대진 마세요. 오히려 걸음이 무거워져요." : "그리고 당신 발을 자꾸 거는 게 하나 있어요. " + O.s);
     var how = (A.v === "h" ? "그래서 지금 가장 조심해야 할 게 있어요. " + sents(A.s)[0] : "그래서 지금 당신이 꼭 붙잡아야 할 게 있어요. " + A.s) + " " +
-      (Z.v === "g" ? (A.v === "h" ? "그것만 조심하면, 마지막엔 이렇게 돼요. " : "그렇게만 가면, 마지막엔 이렇게 돼요. ") + Z.s : Z.v === "h" ? "손 놓고 있으면, 마지막엔 이렇게 기울어요. " + sents(Z.s)[0] : "그리고 그 끝에서, 판이 바뀌어요. " + Z.s);
-    var paras = [pastPara(r, P) + " " + nowOpen(r, P, N) + " " + N.s, why, futOpen(r, N, F) + " " + F.s, how];
-    var fin = finale(r, N, Z, [A, H, N].filter(function (x) { return x.v === "g"; })[0], X, 3, "now"); paras.push(fin.text);
-    return pack(lead(r, Z), paras, X, fin.bold, [[1, 6], [0, 1], [4, 5], [2], [3, 6], [1, 6]]);
+      (A.v === "h" ? "그것만 조심하면 돼요." : "그렇게만 가면 돼요.");
+    var ft = fate(r, X, POS7);
+    var last = ft.pre + " " + (ft.kind === "lift" || ft.kind === "warn" ? sents(Z.s)[0] : Z.s);
+    /* 감정 단서가 쌓이는 순서 = 읽는 순서: 지나온 밤 → 지금의 달 → 숨은 변수·걸림돌 → 다가올 새벽 → 조언 → 최종 흐름 */
+    var c1 = pairLine(r, P, N, "그동안", "지금");
+    var w4 = listW([P, N, H, O].map(function (x) { return emo(x).w; })), nw = [emo(H).w, emo(O).w].filter(function (x, k, a) { return a.indexOf(x) === k && [emo(P).w, emo(N).w].indexOf(x) < 0; }),
+      c2 = (nw.length ? "여기에 " + nw.map(function (x, k) { return k < nw.length - 1 ? x + wa(x) : x; }).join(" ") + "까지 더해졌어요. " : "보이지 않는 곳에서도 같은 마음이 흐르고 있어요. ") + mixLine(r, [P, N, H, O]);
+    var d5 = domK([P, N, H, O, F]), c3 = pick(r, ["이렇게 쌓인 마음이, 지금 당신을 " + KW[d5.k] + "으로 데려가고 있어요.", "한 장 한 장 쌓인 마음이 모여서, 결국 " + KW[d5.k] + "으로 기울어요."]);
+    var c4 = aff(A, F) < 0 ? "다만 이 조언은 다가올 흐름과 결이 달라서, 마음먹고 지켜야 해요." : aff(A, F) > 0 ? "이 조언은 다가올 흐름과 같은 결이라, 따르기만 해도 힘이 붙어요." : "";
+    last += " " + arcLine([P, N, H, O, F, A, Z]) + (finAff(r, [P, N, H, O, F, A], Z) ? " " + finAff(r, [P, N, H, O, F, A], Z) : "");
+    var paras = [pastPara(r, P) + " " + nowOpen(r, P, N) + " " + N.s + " " + c1, why + " " + c2, futOpen(r, N, F) + " " + F.s + " " + c3, how + (c4 ? " " + c4 : ""), last];
+    var fin = finaleF(r, N, Z, X, 3, "now", ft); paras.push(fin.text);
+    var out = pack(leadF(r, ft), paras, X, fin.bold, [[1, 6], [0, 1], [4, 5], [2], [3], [6], [1, 6]]); out.fate = ft; out.kw = X.map(function (x, i) { return kws(x, x.maj || i === 1 || i === 6); }); return out;
   }
   function bubbles(x) { return [x.k]; }
   function pack(ld, paras, X, endBold, M) {
@@ -138,5 +248,5 @@
     if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function (es) { if (lock || Date.now() - hold < 900) return; es.forEach(function (e) { if (e.isIntersecting) show(+e.target.getAttribute("data-i")); }); }, { rootMargin: "-55% 0px -40% 0px" }); segs.forEach(function (s) { io.observe(s); }); }
   }
   function assemble(D, cs, opt) { opt = opt || {}; if (!D || !cs) return null; if (cs.length === 3) return three(D, cs, opt); if (cs.length === 7) return seven(D, cs, opt); return null; }
-  return { assemble: assemble, board: board, past: past, version: "talk-5" };
+  return { assemble: assemble, board: board, past: past, version: "talk-8-fate-tone" };
 });
