@@ -1881,9 +1881,16 @@ function showPost(b,ty,bh,idx,isRev,c){var spread=curSpread||[],paidR=curPaid,RR
   /* 큰 카드 좌우로 넘기기(손가락·마우스)·화살표 키: 펼친 카드를 차례로 다시 크게 */
   var curK=function(){var r=R$("rvR"),i=-1;if(r)[].forEach.call(r.children,function(z,j){if(z.classList.contains("cur"))i=j});return i},
    step=function(d){var r=R$("rvR");if(!r)return;var n=r.children.length,i=curK(),j=i;for(var t=0;t<n;t++){j=(j+d+n)%n;if(r.children[j].classList.contains("open"))break}if(j===i||!r.children[j].classList.contains("open"))return;markCur(j);swapBig(spread[j],true);buzz(10)};
-  var sx=null,sy=0;b.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY},{passive:true});
-  b.addEventListener("pointerup",function(e){if(sx===null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)step(dx<0?1:-1)},{passive:true});
-  b.addEventListener("pointercancel",function(){sx=null});
+  /* 12-29 님 "큰카드 좌우로밀어서 이동가능하게": 폰에서 손을 대면 브라우저가 터치를 가져가 넘기기가 안 먹었음 →
+     가로 끌기는 직접 처리(touch-action:pan-y), 카드가 손가락을 따라오고 놓으면 옆 카드로 밀려 넘어감 */
+  var sx=null,sy=0,hz=false,hdx=0,hAnim=0;b.style.touchAction="pan-y";
+  var hSet=function(x,ms){b.style.transition=ms?"translate "+ms+"ms cubic-bezier(.2,.8,.2,1),opacity "+ms+"ms":"none";b.style.translate=x?x.toFixed(1)+"px 0":"";b.style.opacity=x?String(Math.max(.35,1-Math.abs(x)/(innerWidth*1.1))):""};
+  var hOpenN=function(){var r=R$("rvR");return r?r.querySelectorAll(".open").length:0};
+  b.addEventListener("pointerdown",function(e){if(phase!=="reveal"||e.target.closest("button,a,input"))return;clearTimeout(hAnim);sx=e.clientX;sy=e.clientY;hz=false;hdx=0},{passive:true});
+  b.addEventListener("pointermove",function(e){if(sx===null)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(!hz){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2&&hOpenN()>1){hz=true;b.__hz=true}else return}hdx=dx;hSet(dx,0)},{passive:true});
+  var hEnd=function(){if(sx===null)return;sx=null;if(!hz){return}hz=false;var dx=hdx,W=innerWidth;if(Math.abs(dx)>Math.min(90,W*.18)){var d=dx<0?1:-1;hSet(-d*W*.7,170);hAnim=setTimeout(function(){step(d);hSet(d*W*.45,0);requestAnimationFrame(function(){requestAnimationFrame(function(){hSet(0,260);hAnim=setTimeout(function(){b.style.transition="";b.__hz=false},280)})})},175)}else{hSet(0,220);hAnim=setTimeout(function(){b.style.transition="";b.__hz=false},240)}};
+  b.addEventListener("pointerup",hEnd,{passive:true});
+  b.addEventListener("pointercancel",function(){if(hz){hdx=0;hEnd()}sx=null;hz=false;b.__hz=false});
   var onKey=function(e){if(!b.isConnected){removeEventListener("keydown",onKey);return}if(phase!=="reveal"||rit.classList.contains("int-on"))return;if(e.key==="ArrowRight")step(1);else if(e.key==="ArrowLeft")step(-1)};addEventListener("keydown",onKey);
   var LAY=N3?RV_LAY.n3:RV_LAY[MP.id],LINES=(!N3&&MP.line)?MP.line:null,doLay=function(){try{rvLayout(R$("rvMap"),po,LAY,LINES)}catch(_){}};
   var onRsL=function(){if(!po.isConnected){removeEventListener("resize",onRsL);return}doLay()};addEventListener("resize",onRsL);doLay();requestAnimationFrame(doLay);
@@ -1894,8 +1901,8 @@ var oy=0,oe=mp;while(oe&&oe!==po){oy+=oe.offsetTop;oe=oe.offsetParent}if(!oe)oy=
   var onRs=function(){if(!b.isConnected||!po.isConnected){removeEventListener("resize",onRs);return}SL=splitPlace(b,0,false);po.classList.toggle("side",SL.side)};addEventListener("resize",onRs);
   /* 카드(위) 위에서 끌어도 아래 풀이가 스크롤되게 */
   var ty0=null,vy=0,lt=0,mom=0;rit.addEventListener("touchstart",function(e){if(!po.isConnected||phase!=="reveal"||e.target.closest(".post,.int-full,button,a,input"))return;cancelAnimationFrame(mom);ty0=e.touches[0].clientY;vy=0;lt=performance.now()},{passive:true});
-  rit.addEventListener("touchmove",function(e){if(ty0===null)return;var y=e.touches[0].clientY,d=ty0-y,n=performance.now();po.scrollTop+=d;vy=d/Math.max(1,n-lt);lt=n;ty0=y},{passive:true});
-  rit.addEventListener("touchend",function(){if(ty0===null)return;ty0=null;var v=vy*16;(function st(){if(Math.abs(v)<.5)return;po.scrollTop+=v;v*=.94;mom=requestAnimationFrame(st)})()},{passive:true});
+  rit.addEventListener("touchmove",function(e){if(ty0===null||b.__hz)return;var y=e.touches[0].clientY,d=ty0-y,n=performance.now();po.scrollTop+=d;vy=d/Math.max(1,n-lt);lt=n;ty0=y},{passive:true});
+  rit.addEventListener("touchend",function(){if(ty0===null)return;ty0=null;if(b.__hz)return;var v=vy*16;(function st(){if(Math.abs(v)<.5)return;po.scrollTop+=v;v*=.94;mom=requestAnimationFrame(st)})()},{passive:true});
   rit.addEventListener("wheel",function(e){if(phase!=="reveal"||e.target.closest(".post,.int-full"))return;po.scrollTop+=e.deltaY},{passive:true})}
  rit.appendChild(po);
  var secs=po.querySelectorAll("section");requestAnimationFrame(function(){secs[0].classList.add("in")});
