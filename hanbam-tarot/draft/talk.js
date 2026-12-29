@@ -24,7 +24,7 @@
     return sen.slice(0, -3) + String.fromCharCode(0xac00 + c + 20) + "어요.";
   }
   var LENS = { love: "L", relation: "L", money: "W", work: "W", today: "D" };
-  function get(D, c, lens) { var x = D[c.i] && D[c.i][c.reversed ? "r" : "u"] && D[c.i][c.reversed ? "r" : "u"][lens]; if (!x) return null; return { v: x[0], e: x[1], s: x[2], a: x[3], k: x[4] || x[1].trim().split(/\s+/).pop(), k2: x[7] || "", i: c.i, rev: !!c.reversed, n: x[5] || "", z: x[6] || "", maj: c.i < 22 }; }
+  function get(D, c, lens) { var x = D[c.i] && D[c.i][c.reversed ? "r" : "u"] && D[c.i][c.reversed ? "r" : "u"][lens]; if (!x) return null; return { v: x[0], e: x[1], s: x[2], a: x[3], k: x[4] || x[1].trim().split(/\s+/).pop(), k2: x[7] || "", k3: x[8] || "", i: c.i, rev: !!c.reversed, n: x[5] || "", z: x[6] || "", maj: c.i < 22 }; }
 
   /* 2026-12-28 님 "끼워넣기 전부 풀어서쓰기로 … 스토리 흐름을 타고가도록 / 억지로 짜맞추지 말고 중간중간 한단어씩":
      카드 말(e)을 틀에 끼워 넣지 않는다. 이어 주는 말은 앞뒤 분위기만 잇고, 내용은 카드마다 풀어 쓴 상황 문장(s)·지금 모습(n)·끝 모습(z)이 말한다.
@@ -103,7 +103,7 @@
       even: ["좋은 장면과 버거운 장면이 섞여 왔죠. 그래서 마지막은 당신 손에 달려 있어요.", "앞의 흐름이 한쪽으로 기울지 않았어요. 마지막 장이 어느 쪽으로 갈지는 지금 고를 수 있어요."]
     }[kind];
     var pre = pick(r, lead);
-    if (echo >= 0 && kind !== "turn") pre += " " + P[echo] + "에서 보였던 " + SW[fs].slice(2) + " 마지막에 다시 돌아와요.";
+    if (false) pre += " " + P[echo] + "에서 보였던 " + SW[fs].slice(2) + " 마지막에 다시 돌아와요.";
     if (shaky) pre += " 마지막 장이 살짝 기울어 있지만, 앞이 단단해서 금방 바로 서요.";
     return { kind: kind, score: sc, echo: echo, heavy: heavy, pre: pre };
   }
@@ -145,23 +145,25 @@
      카드마다 감정 하나(희·노·애·락)를 단서로 남기고, 카드끼리 상성(원소: 불 완드·물 컵·바람 소드·흙 펜타클.
      같은 원소·불↔바람·물↔흙 = 서로 북돋움 / 불↔물·바람↔흙 = 부딪침 / 메이저는 그대로 얹힘)으로 이어 준다.
      문단이 지날수록 쌓인 감정을 한 줄씩 더 짚어서, 뒤로 갈수록 이야기가 두꺼워진다. 카드 말은 끼워 넣지 않음(감정 이름은 이어 주는 말). */
-  var EMO = { Wg: ["희", "설렘"], Wh: ["노", "답답함"], Cg: ["락", "따뜻함"], Ch: ["애", "서운함"], Sg: ["희", "후련함"], Sh: ["노", "날 선 마음"], Pg: ["락", "편안함"], Ph: ["애", "불안"], Mg: ["희", "기쁨"], Mh: ["애", "아픔"], Mt: ["노", "술렁임"], Wt: ["노", "술렁임"], Ct: ["애", "흔들림"], St: ["노", "술렁임"], Pt: ["애", "흔들림"] };
-  function emo(x) { var e = EMO[suitOf(x.i) + x.v] || EMO["M" + (x.v === "g" ? "g" : "h")]; return { k: e[0], w: e[1] }; }
+  /* 12-29 님 수정: 희노애락 감정 단서 삭제. 쌓이는 마음은 카드 자체의 결(밝음 g · 무거움 h · 흔들림 t)과 상성에서만 나온다. */
+  var TONE = { g: "환한 마음", h: "무거운 마음", t: "흔들리는 마음" };
+  function emo(x) { var v = x.v === "g" || x.v === "h" ? x.v : "t"; return { k: v, w: TONE[v] }; }
   function aff(a, b) { var A = suitOf(a.i), B = suitOf(b.i); if (A === "M" || B === "M") return 0; if (A === B) return 1; var f = { WS: 1, SW: 1, CP: 1, PC: 1, WC: -1, CW: -1, SP: -1, PS: -1 }; return f[A + B] || 0; }
   function eul(w) { var c = w.charCodeAt(w.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? "이" : "가"; }
   function ul(w) { var c = w.charCodeAt(w.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? "을" : "를"; }
   function wa(w) { var c = w.charCodeAt(w.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? "과" : "와"; }
   function pairLine(r, a, b, pa, pb) {
     var ea = emo(a).w, eb = emo(b).w, f = aff(a, b);
+    if (f > 0) return pick(r, [pa + "의 흐름과 " + pb + "이 같은 결이라, 서로 힘을 실어 줘요.", pa + "의 흐름이 " + pb + "을 뒤에서 밀어 주고 있어요."]);
+    if (f < 0) return pick(r, [pa + "의 흐름과 " + pb + "이 결이 달라서, 마음이 자꾸 엇갈려요.", pa + "의 흐름과 " + pb + "이 서로 부딪치고 있죠."]);
     if (ea === eb) return pa + "의 " + ea + eul(ea) + " " + pb + "까지 그대로 이어져요.";
-    if (f > 0) return pick(r, [pa + "의 " + ea + eul(ea) + " " + pb + "의 " + eb + ul(eb) + " 북돋고 있어요.", pa + "의 " + ea + wa(ea) + " " + pb + "의 " + eb + eul(eb) + " 서로 힘을 실어 줘요."]);
-    if (f < 0) return pick(r, [pa + "의 " + ea + wa(ea) + " " + pb + "의 " + eb + eul(eb) + " 서로 부딪치고 있죠.", pa + "의 " + ea + eul(ea) + " " + pb + "의 " + eb + wa(eb) + " 자꾸 엇갈려요."]);
     return pa + "의 " + ea + " 위에 " + pb + "의 " + eb + eul(eb) + " 조용히 얹혀 있어요.";
   }
+
   function listW(L) { var u = []; L.forEach(function (w) { if (u.indexOf(w) < 0) u.push(w); }); return u; }
-  function domK(xs) { var c = { 희: 0, 노: 0, 애: 0, 락: 0 }; xs.forEach(function (x) { c[emo(x).k]++; }); var best = "희"; for (var k in c) if (c[k] > c[best]) best = k; return { k: best, n: c[best], c: c }; }
-  var KW = { 희: "설레는 쪽", 노: "속 끓는 쪽", 애: "아픈 쪽", 락: "편안한 쪽" };
-  function mixLine(r, xs) { var up = 0, dn = 0; xs.forEach(function (x) { var k = emo(x).k; if (k === "희" || k === "락") up++; else dn++; });
+  function domK(xs) { var c = { g: 0, h: 0, t: 0 }; xs.forEach(function (x) { c[emo(x).k]++; }); var best = "g"; for (var k in c) if (c[k] > c[best]) best = k; return { k: best, n: c[best], c: c }; }
+  var KW = { g: "환한 쪽", h: "무거운 쪽", t: "흔들리는 쪽" };
+  function mixLine(r, xs) { var up = 0, dn = 0; xs.forEach(function (x) { if (emo(x).k === "g") up++; else dn++; });
     if (up && dn) return pick(r, ["웃고 싶은 마음과 아픈 마음이 한 가슴 안에 같이 살고 있어요.", "좋은 마음과 버거운 마음이 한 자리에서 서로 손을 잡고 있어요."]);
     if (up) return pick(r, ["마음 곳곳이 환하게 데워져 있어요.", "어디를 봐도 따뜻한 마음이 깔려 있어요."]);
     return pick(r, ["마음 한쪽이 오래 젖어 있었죠.", "말은 안 했지만, 꽤 오래 버텨 온 마음이에요."]); }
@@ -169,6 +171,8 @@
     var mid = w.slice(1), midS = mid.length ? mid.slice(0, -1).map(function (x) { return x + wa(x); }).join(" ") + (mid.length > 1 ? " " : "") + mid[mid.length - 1] : "";
     return "처음엔 " + w[0] + ro(w[0]) + " 시작해서, " + (midS ? midS + ul(mid[mid.length - 1]) + " 지나, " : "") + "마지막엔 " + last + "에 닿아요."; }
   function finAff(r, prev, F) { var s = 0; prev.forEach(function (x) { s += aff(x, F); }); if (s >= 2) return "앞의 마음들이 마지막 장과 같은 결이라, 끝이 더 진하게 와요."; if (s <= -2) return "앞의 마음들과 마지막 장이 부딪쳐서, 끝에서 마음이 한 번 크게 출렁여요."; return ""; }
+  /* 12-29 님 "키워드 1~3개 가변": 무게 있는 카드(메이저·지금·최종)는 최대 3개, 흔들리는 카드는 1개, 나머지 2개. 키워드는 모두 그 카드 문장 안에 있는 말. */
+  function kws(x, heavy) { var a = [x.k]; if (x.v !== "t" && x.k2) a.push(x.k2); if (heavy && x.k3 && x.v !== "t") a.push(x.k3); return a.filter(function (w, i) { return w && a.indexOf(w) === i; }); }
   function three(D, cs, o) {
     var r = rng(o.seed || 7), L = LENS[o.topic] || "D", X = cs.map(function (c) { return get(D, c, L); });
     if (X.some(function (x) { return !x; })) return null;
@@ -177,7 +181,7 @@
     var fa = finAff(r, [P, N], F);
     var paras = [pastPara(r, P), nowOpen(r, P, N) + " " + N.s + " " + pairLine(r, P, N, "그동안", "지금"), ft.pre + " " + (ft.kind === "lift" ? sents(F.s)[0] : F.s) + " " + arcLine(X) + (fa ? " " + fa : "")];
     var fin = finaleF(r, P, F, X, 2, "past", ft); paras.push(fin.text);
-    var out = pack(leadF(r, ft), paras, X, fin.bold, [[1, 2], [0], [1], [2], [0, 2]]); out.fate = ft; out.emo = X.map(emo); return out;
+    var out = pack(leadF(r, ft), paras, X, fin.bold, [[1, 2], [0], [1], [2], [0, 2]]); out.fate = ft; out.kw = X.map(function (x, i) { return kws(x, x.maj || i === 1 || i === 2); }); return out;
   }
   function seven(D, cs, o) {
     var r = rng(o.seed || 7), L = LENS[o.topic] || "D", X = cs.map(function (c) { return get(D, c, L); });
@@ -198,7 +202,7 @@
     last += " " + arcLine([P, N, H, O, F, A, Z]) + (finAff(r, [P, N, H, O, F, A], Z) ? " " + finAff(r, [P, N, H, O, F, A], Z) : "");
     var paras = [pastPara(r, P) + " " + nowOpen(r, P, N) + " " + N.s + " " + c1, why + " " + c2, futOpen(r, N, F) + " " + F.s + " " + c3, how + (c4 ? " " + c4 : ""), last];
     var fin = finaleF(r, N, Z, X, 3, "now", ft); paras.push(fin.text);
-    var out = pack(leadF(r, ft), paras, X, fin.bold, [[1, 6], [0, 1], [4, 5], [2], [3], [6], [1, 6]]); out.fate = ft; out.emo = X.map(emo); return out;
+    var out = pack(leadF(r, ft), paras, X, fin.bold, [[1, 6], [0, 1], [4, 5], [2], [3], [6], [1, 6]]); out.fate = ft; out.kw = X.map(function (x, i) { return kws(x, x.maj || i === 1 || i === 6); }); return out;
   }
   function bubbles(x) { return [x.k]; }
   function pack(ld, paras, X, endBold, M) {
@@ -244,5 +248,5 @@
     if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function (es) { if (lock || Date.now() - hold < 900) return; es.forEach(function (e) { if (e.isIntersecting) show(+e.target.getAttribute("data-i")); }); }, { rootMargin: "-55% 0px -40% 0px" }); segs.forEach(function (s) { io.observe(s); }); }
   }
   function assemble(D, cs, opt) { opt = opt || {}; if (!D || !cs) return null; if (cs.length === 3) return three(D, cs, opt); if (cs.length === 7) return seven(D, cs, opt); return null; }
-  return { assemble: assemble, board: board, past: past, version: "talk-7-fate-emo" };
+  return { assemble: assemble, board: board, past: past, version: "talk-8-fate-tone" };
 });

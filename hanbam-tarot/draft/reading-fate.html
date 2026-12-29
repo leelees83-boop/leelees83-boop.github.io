@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>시안 · 앞 카드가 마지막 카드를 바꾸는 풀이 (7장 연애)</title>
-<link rel="preload" href="/hanbam-tarot/talk-data.json?v=3" as="fetch" crossorigin>
+<link rel="preload" href="/hanbam-tarot/draft/talk-data.json?v=k3" as="fetch" crossorigin>
 <style>
 :root{--g:#e9c66a;--bg:#090616;--ink:#efe6ff;--mut:#b7a9d6}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Apple SD Gothic Neo",sans-serif}
@@ -20,11 +20,11 @@ h1{font-size:22px;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 18px;font-size:
 .rd{background:#120d26;border:1px solid #2c2450;border-radius:16px;padding:16px 16px 6px}
 .rd p{margin:0 0 14px}.rd .tk-lead strong{font-size:18px;color:var(--g)}.rd .tk-end strong{color:var(--g);font-size:17px}
 .rd p.fx{border-left:3px solid var(--g);padding-left:10px;background:rgba(233,198,106,.06);border-radius:0 8px 8px 0}
-.eng{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 16px}
+.eng{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 16px}
 .eng div{background:#17112e;border:1px solid #3a2f63;border-radius:12px;padding:8px 6px;text-align:center;font-size:12px;line-height:1.35;color:var(--mut)}
 .eng b{display:block;font-size:20px;line-height:1.2;color:var(--g)}.eng em{display:block;font-style:normal;color:var(--ink);font-weight:700;font-size:13px}
-.chip{display:inline-block;margin-top:3px;padding:1px 5px;border-radius:999px;font-size:9.5px;white-space:nowrap;letter-spacing:-.3px;font-weight:700;color:#1a1236}
-.c희{background:#f3c96b}.c락{background:#8fd6a8}.c애{background:#8fb4ee}.c노{background:#ee8f8f}
+.chip{display:block;margin:3px auto 0;width:max-content;max-width:100%;padding:1px 5px;border-radius:999px;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px;font-weight:700;color:#1a1236;background:var(--pc)}
+.rd b.kw{font-weight:700;color:var(--pc);border-bottom:2px solid var(--pc)}
 .aff{display:flex;justify-content:space-around;margin:-2px 0 6px;font-size:11px;color:var(--mut)}
 .rd span.em{background:rgba(143,180,238,.13);border-radius:4px;padding:0 2px}
 .note{font-size:13px;color:var(--mut);margin:16px 0 0}
@@ -34,39 +34,39 @@ h1{font-size:22px;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 18px;font-size:
 <h1>앞 카드가 마지막 카드를 바꾸는 풀이</h1>
 <p class="s">7장 · 연애 · 시안. 두 판 모두 마지막 카드는 같은 <b>소드 셋</b>이야. 앞에 나온 6장에 따라 마지막 풀이가 어떻게 달라지는지 비교해 봐.</p>
 <div class="eng">
-<div><b>①</b><em>카드 읽기</em>뜻·키워드 2개</div>
-<div><b>②</b><em>감정 단서</em>희·노·애·락 하나씩</div>
-<div><b>③</b><em>상성</em>북돋음 ↑ / 부딪침 ⚡</div>
-<div><b>④</b><em>쌓기</em>문단마다 한 겹씩 더</div>
-<div><b>⑤</b><em>흐름 점수</em>앞 6장 합 → 결말 종류</div>
-<div><b>⑥</b><em>결말</em>마지막 장을 그 흐름으로</div>
+<div><b>①</b><em>카드 읽기</em>뜻 + 키워드 1~3개</div>
+<div><b>②</b><em>상성</em>북돋음 ↑ / 부딪침 ⚡</div>
+<div><b>③</b><em>쌓기</em>문단마다 한 겹씩 더</div>
+<div><b>④</b><em>흐름 점수</em>앞 6장 → 결말 6종</div>
+<div><b>⑤</b><em>결말</em>마지막 문단·굵은 끝말</div>
 </div>
 <div class="tabs"><button class="on" data-s="0">A · 앞이 든든한 판</button><button data-s="1">B · 앞이 무거운 판</button><button data-s="2">무작위 한 판</button></div>
 <div class="row" id="row"></div>
 <div class="aff" id="aff"></div><div class="flow" id="flow"></div>
 <div class="rd" id="rd"></div>
-<p class="note">노란 줄 문단 = 앞 카드 흐름을 받아 마지막 카드를 읽는 부분. 파란 칠 = 쌓여 가는 감정·상성 줄. 라이브엔 아직 안 올렸어.</p>
+<p class="note">노란 줄 문단 = 앞 카드 흐름을 받아 마지막 카드를 읽는 부분. 파란 칠 = 쌓여 가는 흐름·상성 줄. 색 글자 = 그 카드 키워드(1~3개). 라이브엔 아직 안 올렸어.</p>
 <button class="again" id="again" hidden>다른 카드로 다시</button>
 </main>
 <script src="/hanbam-tarot/content.js"></script>
-<script src="/hanbam-tarot/draft/talk.js?v=fate3"></script>
+<script src="/hanbam-tarot/draft/talk.js?v=fate4"></script>
 <script>
 (function(){
 var POS=["지나온 밤","지금의 달","다가올 새벽","조언","숨은 변수","걸림돌","최종 흐름"],DK="/hanbam-tarot/assets/packs/dalbit/t/";
 var SAMPLES=[[6,33,19,17,41,32,44],[16,36,18,15,51,50,44]],KN={seal:"좋은 흐름이 끝을 굳혀",earn:"어렵게 얻는 좋은 끝",lift:"앞이 든든해서 고비가 짧아져",warn:"무게가 끝까지 밀려와",turn:"끝에서 판이 뒤집혀",even:"끝은 당신이 고를 수 있어"};
-var COL={g:"#e9c66a",h:"#8e7bd6",t:"#5fc6d8"},D=null,cur=0;
+var COL={g:"#e9c66a",h:"#8e7bd6",t:"#5fc6d8"},PC=["#b9a6ff","#f3d27a","#ffb38a","#9fe3c1","#8fc6ff","#ff9aa8","#f6e27f"],D=null,cur=0;
 function cards(s){if(s<2)return SAMPLES[s].map(function(i){return{i:i,reversed:false}});var u={},a=[];while(a.length<7){var i=Math.floor(Math.random()*78);if(u[i])continue;u[i]=1;a.push({i:i,reversed:Math.random()<.3})}return a}
 function draw(s){var cs=cards(s),o=HBTalk.assemble(D,cs,{topic:"love",seed:s<2?5:Math.floor(Math.random()*1e6)});
- document.getElementById("row").innerHTML=cs.map(function(c,k){var n=SITE.cards[c.i];return '<figure'+(k===6?' class="fin"':'')+'><img src="'+DK+c.i+'.webp" alt="'+n.n+'" width="320" height="480"'+(c.reversed?' style="transform:rotate(180deg)"':'')+'><figcaption><b>'+n.n+(c.reversed?' (역)':'')+'</b>'+POS[k]+'<br><span class="chip c'+o.emo[k].k+'">'+o.emo[k].k+' '+o.emo[k].w.replace("날 선 마음","날 선")+'</span></figcaption></figure>'}).join("");
+ document.getElementById("row").innerHTML=cs.map(function(c,k){var n=SITE.cards[c.i];return '<figure'+(k===6?' class="fin"':'')+'><img src="'+DK+c.i+'.webp" alt="'+n.n+'" width="320" height="480"'+(c.reversed?' style="transform:rotate(180deg)"':'')+'><figcaption><b>'+n.n+(c.reversed?' (역)':'')+'</b>'+POS[k]+o.kw[k].map(function(w){return'<span class="chip" style="--pc:'+PC[k]+'">'+w+'</span>'}).join("")+'</figcaption></figure>'}).join("");
  var EL={W:"불",C:"물",S:"바람",P:"흙"},el=function(i){return i<22?"":i<62?"WCSP"[Math.floor((i-22)/10)]:"WCSP"[Math.floor((i-62)/4)]},af=function(a,b){var A=el(a),B=el(b);if(!A||!B)return 0;if(A===B)return 1;return {WS:1,SW:1,CP:1,PC:1,WC:-1,CW:-1,SP:-1,PS:-1}[A+B]||0};
  var up=0,clash=0;for(var a=0;a<6;a++){var f=af(cs[a].i,cs[6].i);if(f>0)up++;if(f<0)clash++}
  document.getElementById("aff").innerHTML='<span>마지막 장과 북돋는 카드 ↑ '+up+'</span><span>부딪치는 카드 ⚡ '+clash+'</span>';
  document.getElementById("flow").innerHTML='<span>앞 6장</span><span class="dots">'+o.parts.slice(0,6).map(function(x){return'<i style="background:'+COL[x.v]+'"></i>'}).join("")+'</span><span class="arrow">→</span><span>마지막 장</span><span class="k">'+KN[o.fate.kind]+'</span>';
  var h=o.html,pre=o.fate.pre.replace(/&/g,"&amp;").replace(/</g,"&lt;"),at=h.indexOf("<p>"+pre);if(at>=0)h=h.slice(0,at)+'<p class="fx">'+h.slice(at+3);
- h=h.replace(/([^.?!]*(?:이어져요|북돋고 있어요|힘을 실어 줘요|부딪치고 있죠|엇갈려요|얹혀 있어요|더해졌어요|데워져 있어요|깔려 있어요|같이 살고 있어요|손을 잡고 있어요|젖어 있었죠|버텨 온 마음이에요|데려가고 있어요|기울어요|닿아요|진하게 와요|크게 출렁여요|흐르고 있어요|힘이 붙어요|지켜야 해요)\.)/g,'<span class="em">$1</span>');
+ h=h.replace(/([^.?!]*(?:이어져요|북돋고 있어요|힘을 실어 줘요|부딪치고 있죠|엇갈려요|얹혀 있어요|더해졌어요|밀어 주고 있어요|데워져 있어요|깔려 있어요|같이 살고 있어요|손을 잡고 있어요|젖어 있었죠|버텨 온 마음이에요|데려가고 있어요|기울어요|닿아요|진하게 와요|크게 출렁여요|흐르고 있어요|힘이 붙어요|지켜야 해요)\.)/g,'<span class="em">$1</span>');
+ o.parts.forEach(function(P,k){var an=h.indexOf(P.s.slice(0,6));if(an<0)return;var end=an+P.s.length+40,seg=h.slice(an,end);o.kw[k].forEach(function(w){var q=seg.indexOf(w);if(q>=0)seg=seg.slice(0,q)+'<b class="kw" style="--pc:'+PC[k]+'">'+w+'</b>'+seg.slice(q+w.length)});h=h.slice(0,an)+seg+h.slice(end)});
  document.getElementById("rd").innerHTML=h;document.getElementById("again").hidden=s!==2}
 [].forEach.call(document.querySelectorAll(".tabs button"),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll(".tabs button"),function(x){x.classList.toggle("on",x===b)});cur=+b.dataset.s;draw(cur)}});
 document.getElementById("again").onclick=function(){draw(2)};
-fetch("/hanbam-tarot/talk-data.json?v=3").then(function(r){return r.json()}).then(function(j){D=j;draw(0)});
+fetch("/hanbam-tarot/draft/talk-data.json?v=k3").then(function(r){return r.json()}).then(function(j){D=j;draw(0)});
 })();
 </script></body></html>
