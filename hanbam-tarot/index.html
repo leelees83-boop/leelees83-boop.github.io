@@ -1622,7 +1622,7 @@ function flushPull(){pullRaf=0;if(grab<0||!gp||!pullPt)return;var i=grab,g=gp,x=
  cam(1+.1*p,g.fx,g.fy+vis*.6);
  if(p>=1)fire(i)}
 function pullMove(x,y){pullPt={x:x,y:y};if(!pullRaf)pullRaf=requestAnimationFrame(flushPull)}
-function letGo(){if(pullRaf){cancelAnimationFrame(pullRaf);pullRaf=0}pullPt=null;var i=grab,g=gp;grab=-1;gp=null;ring.classList.remove("pull");els[i].classList.remove("pk");els[i].style.removeProperty("--g");ritSky.hold(false);
+function letGo(){if(pullRaf){cancelAnimationFrame(pullRaf);pullRaf=0;if(pullPt&&gp){var _g0=gp;flushPull();if(_g0.p>=1)return}}pullPt=null;var i=grab,g=gp;grab=-1;gp=null;ring.classList.remove("pull");els[i].classList.remove("pk");els[i].style.removeProperty("--g");ritSky.hold(false);
  lv[i]=0;cam(1,0,0,true);liftLoop();
  if(g&&g.p>.08)hint("조금만 더! <b>아래로</b> 쭉 당겨야 뽑혀<small>중간에 놓으면 제자리로 돌아가</small>")}
 var mode=null,down=null,gearOn=false;
