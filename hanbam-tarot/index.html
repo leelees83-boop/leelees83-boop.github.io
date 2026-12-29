@@ -1032,7 +1032,7 @@ body{background:#0b0817;color:var(--hb-ink);font-family:var(--hb-serif)}
   <i class="orb" aria-hidden="true"></i><i class="orb" aria-hidden="true"></i><i class="orb" aria-hidden="true"></i>
   <div class="r-top"><span id="rTopic">오늘의 카드</span><div class="r-dk" id="rDk" role="group" aria-label="관리자 덱 바꾸기" hidden><em>덱</em></div><button class="r-x" id="rX" type="button" aria-label="닫기">✕</button></div>
   <button class="r-x r-xb" id="rX2" type="button" aria-label="닫기">✕</button>
-  <p class="r-guide off" id="rGuide">위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small></p>
+  <p class="r-guide off" id="rGuide">위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래로</b> 당겨 봐<small>쭉 당기면 뽑혀</small></p>
   <div class="ring-wrap" id="ringWrap"><div class="ring3" id="ring3"></div></div>
   <div class="burst" id="burst" aria-hidden="true"></div>
   <div class="flash" id="flash" aria-hidden="true"></div>
@@ -1418,7 +1418,7 @@ var curSpread=[],curPaid=null,curSeen=false,curRec=null,INTSAVED=null;
 var picks=[];function needN(){return (RD&&RD.type===topic&&!friend&&SPREAD[RD.type])?SPREAD[RD.type].length:1}
 function setTray(){var t=R$("rTray");if(t)t.remove();picks=[];var n=needN();if(n<2)return;var P=SPREAD[RD.type];t=document.createElement("div");t.className="r-tray"+(n>5?" n7":"");t.id="rTray";t.setAttribute("aria-label","고른 카드 자리");
  t.innerHTML=P.map(function(p,k){return '<div class="ts"><i></i><small>'+esc(p)+'</small></div>'}).join("");rit.appendChild(t);
- R$("rGuide").innerHTML="카드 <b>"+n+"장</b>을 한 장씩 <b>아래 끝까지</b> 당겨 봐<small>첫 자리: "+esc(P[0])+"</small>"}
+ R$("rGuide").innerHTML="카드 <b>"+n+"장</b>을 한 장씩 <b>아래로</b> 당겨 봐<small>첫 자리: "+esc(P[0])+"</small>"}
 function spreadFor(type,first){var pos=SPREAD[type];if(!pos)return[];var used={},out=[],fi=Math.max(0,pos.indexOf("지금의 달"));used[first]=1;for(var i=0;i<pos.length;i++){var c;if(i===fi)c=first;else{do{c=Math.floor(Math.random()*78)}while(used[c]);used[c]=1}out.push({p:pos[i],c:c,rev:REV&&i!==fi&&Math.random()<.3})}return out}
 function dMoon(f,sz){var r=17,d=2*r*f,id="dm"+Math.random().toString(36).slice(2,7);return '<svg class="moon" width="'+sz+'" height="'+sz+'" viewBox="0 0 40 40" aria-hidden="true"><defs><mask id="'+id+'"><rect width="40" height="40" fill="#fff"/>'+(f<1?'<circle cx="'+(20-d)+'" cy="20" r="'+r+'" fill="#000"/>':'')+'</mask></defs><circle cx="20" cy="20" r="'+r+'" fill="#2a2440"/><circle cx="20" cy="20" r="'+r+'" fill="#e9e6f5" mask="url(#'+id+')"/></svg>'}
 /* 달파편을 써서 달이 차오르는 순간: 달 차오르는 그림을 지금 단계까지 한 번 재생하고 사라짐 */
@@ -1578,7 +1578,7 @@ function coast(){if(spinOn)return;spinOn=true;var id=runId,last=performance.now(
 function open(tp,fr){document.documentElement.classList.remove("rd-go");runId++;try{if(window.HB_DECKS&&DECK!=="basic"&&!/[?&]deck=/.test(location.search)){DECK=HB_DECKS.current();HB_DECKS.used(DECK);var nx=HB_DECKS.by[HB_DECKS.current()];if(nx&&nx.id!==DECK)preImg([nx.dir+"back.webp"])}}catch(_){} /* 12-27 장착 방식(고른 덱·랜덤·로테이션): 뽑기 시작할 때 이번 덱을 정하고 다음 덱을 미리 정함 */topic=tp||"today";friend=fr||"";R$("rTopic").textContent=friend?friend+"님을 떠올리며 뽑는 중":((TOP[topic]&&TOP[topic].name)||"오늘의 카드")+(RD&&RD.type===topic&&RD.sit?" · "+TOP[RD.sit].name:"");
  deck=Array.from({length:N},function(_,i){return i});for(var i=N-1;i>0;i--){var j=Math.random()*(i+1)|0,t=deck[i];deck[i]=deck[j];deck[j]=t}
  wcAll();els.forEach(function(x){x.style.visibility="";x.classList.remove("lift","pk");delete x.dataset.used});
- R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래 끝까지</b> 당겨 봐<small>끝까지 당겨야 뽑혀</small>";
+ R$("rGuide").innerHTML=(friend?esc(friend)+"님을 떠올리면서<br>":"")+"위 달 시계를 돌리고<br>마음 가는 한 장을 <b>아래로</b> 당겨 봐<small>쭉 당기면 뽑혀</small>";
  dkUI();r78();rit.hidden=false;if(!preS){bgA=pickSky(-1);bgB=pickSky(bgA)}preS=false;setBg(START,"start");document.body.classList.add("lock");gateSky.stop();ritSky.start();ritSky.setGap(0);geo();clearBig();setTray();intro()}
 function close(){clearPlanet();runId++;caClear();rit.hidden=true;ring.classList.remove("lay","anim");ritSky.hold(false);document.body.classList.remove("lock");ritSky.stop();gateSky.start();clearBig();phase="idle"}
 function burstAt(x,y){burst.style.setProperty("--bx",Math.round(x)+"px");burst.style.setProperty("--by",Math.round(y)+"px")}
@@ -1612,9 +1612,9 @@ function liftLoop(){if(still){for(var i=0;i<N;i++){if(i===grab)continue;lift[i]=
 function cam(s,fx,fy,tr){wrap.style.transition=tr?"transform .5s cubic-bezier(.2,.9,.25,1.15)":"";wrap.style.transform=s===1?"":"translate("+(fx*(1-s)).toFixed(1)+"px,"+(fy*(1-s)).toFixed(1)+"px) scale("+s.toFixed(3)+")"}
 function hint(t){var g=R$("rGuide");g.innerHTML=t;g.classList.remove("off");g.classList.remove("nudge");void g.offsetWidth;g.classList.add("nudge")}
 var pullRaf=0,pullPt=null;
-function startGrab(i,x,y){grab=i;pre(i);var f=wpos(i,G.wx,G.wy,G.R+zz(i),1,180-rot);gp={x:x,y:y,T:Math.max(G.ch*1.15,G.H*.86-y),p:0,n:0,fx:f.x,fy:f.y,l0:lift[i],t:performance.now(),v:0,py:y,pt:performance.now()};
+function startGrab(i,x,y){grab=i;pre(i);var f=wpos(i,G.wx,G.wy,G.R+zz(i),1,180-rot);var _ux=x-G.wx,_uy=y-G.wy,_ul=Math.hypot(_ux,_uy)||1;gp={x:x,y:y,ux:_ux/_ul,uy:_uy/_ul,T:Math.max(G.ch*.7,(G.H*.86-y)*.5),p:0,n:0,fx:f.x,fy:f.y,l0:lift[i],t:performance.now(),v:0,py:y,pt:performance.now()};
  els[i].classList.add("lift","pk");ring.classList.add("pull");guide.classList.add("off");ritSky.hold(true);buzz(8)}
-function flushPull(){pullRaf=0;if(grab<0||!gp||!pullPt)return;var i=grab,g=gp,x=pullPt.x,y=pullPt.y,d=Math.max(0,y-g.y),p=Math.min(1,d/g.T),vis=d*(1-.32*p),now=performance.now();
+function flushPull(){pullRaf=0;if(grab<0||!gp||!pullPt)return;var i=grab,g=gp,x=pullPt.x,y=pullPt.y,d=Math.max(0,y-g.y,(x-g.x)*g.ux+(y-g.y)*g.uy),p=Math.min(1,d/g.T),vis=d*(1-.32*p),now=performance.now();
  g.v=(y-g.py)/Math.max(.008,(now-g.pt)/1000)*.4+g.v*.6;g.py=y;g.pt=now;g.p=p;
  lift[i]=g.l0*(1-Math.min(1,d/40))-vis;R2[i]=Math.max(-12,Math.min(12,(x-g.x)*.07))-nang(A[i]+rot)*p*.8;put(i);
  els[i].style.setProperty("--g",(.4+.6*p).toFixed(2));
@@ -1624,13 +1624,13 @@ function flushPull(){pullRaf=0;if(grab<0||!gp||!pullPt)return;var i=grab,g=gp,x=
 function pullMove(x,y){pullPt={x:x,y:y};if(!pullRaf)pullRaf=requestAnimationFrame(flushPull)}
 function letGo(){if(pullRaf){cancelAnimationFrame(pullRaf);pullRaf=0}pullPt=null;var i=grab,g=gp;grab=-1;gp=null;ring.classList.remove("pull");els[i].classList.remove("pk");els[i].style.removeProperty("--g");ritSky.hold(false);
  lv[i]=0;cam(1,0,0,true);liftLoop();
- if(g&&g.p>.08)hint("조금만 더! <b>아래 끝까지</b> 쭉 당겨야 뽑혀<small>중간에 놓으면 제자리로 돌아가</small>")}
+ if(g&&g.p>.08)hint("조금만 더! <b>아래로</b> 쭉 당겨야 뽑혀<small>중간에 놓으면 제자리로 돌아가</small>")}
 var mode=null,down=null,gearOn=false;
 rit.addEventListener("pointerdown",function(e){audio();if(phase!=="choose"||e.target.closest("button,a,input,.post"))return;var gd=Math.hypot(e.clientX-G.wx,e.clientY-G.wy)<G.R-G.ch*.6,i=gd?-1:hit(e.clientX,e.clientY);if(!gd&&i<0)return;touched=true;if(window.hbBgmKick)try{hbBgmKick()}catch(_){}drag=true;mode=gd?"spin":null;gearOn=gd;if(gd){hub.classList.add("grab","used");grip.classList.add("used")}vel=0;vs=[{r:rot,t:performance.now()}];down={x:e.clientX,y:e.clientY};lastP={x:e.clientX,y:e.clientY,t:performance.now(),a:Math.atan2(e.clientX-G.wx,e.clientY-G.wy)*180/Math.PI};guide.classList.add("off");if(i>=0){setHov(i);tapFx(i)}try{rit.setPointerCapture(e.pointerId)}catch(_){}});
 rit.addEventListener("pointermove",function(e){if(phase!=="choose")return;var x=e.clientX,y=e.clientY;
  if(grab>=0){pullMove(x,y);return}
  if(drag){var dx=x-down.x,dy=y-down.y;
-  if(!mode&&Math.hypot(dx,dy)>8){mode=(hov>=0&&dy>Math.abs(dx)*1.1)?"pull":"none";if(mode==="pull"&&els[hov].dataset.used){mode="none";hint("이미 고른 카드야<small>다른 카드를 끝까지 당겨 봐</small>")}}
+  if(!mode&&Math.hypot(dx,dy)>8){var _rx=down.x-G.wx,_ry=down.y-G.wy,_rl=Math.hypot(_rx,_ry)||1,_rad=(dx*_rx+dy*_ry)/_rl;mode=(hov>=0&&(dy>Math.abs(dx)*.6||_rad>Math.hypot(dx,dy)*.75))?"pull":"none";if(mode==="pull"&&els[hov].dataset.used){mode="none";hint("이미 고른 카드야<small>다른 카드를 아래로 당겨 봐</small>")}}
   if(mode==="pull"){startGrab(hov,x,down.y);pullMove(x,y);return}
   if(mode==="spin"){var now=performance.now(),a=Math.atan2(x-G.wx,y-G.wy)*180/Math.PI,d=nang(lastP.a-a);rot+=d;vs.push({r:rot,t:now});while(vs.length>2&&now-vs[0].t>90)vs.shift();lastP={x:x,y:y,t:now,a:a};spin();tickCheck()}}
  else if(e.pointerType==="mouse")setHov(hit(x,y))});
@@ -1650,7 +1650,7 @@ function pickOne(i){var el=els[i],r=el.getBoundingClientRect(),k=picks.length,tr
   fl.className="tfly";fl.style.cssText="width:"+w+"px;height:"+h+"px;left:"+(cx-w/2)+"px;top:"+(cy-h/2)+"px;background-image:"+bg+";background-size:"+(bs||"100% 100%");rit.appendChild(fl);
   var a=fl.animate([{transform:"rotate("+ra.toFixed(1)+"deg)"},{transform:"translate("+((sr.left+sr.width/2-cx)*.5).toFixed(1)+"px,"+((sr.top+sr.height/2-cy)*.5-40).toFixed(1)+"px) rotate("+(ra*.4).toFixed(1)+"deg) scale(.7)",offset:.45},{transform:"translate("+(sr.left+sr.width/2-cx).toFixed(1)+"px,"+(sr.top+sr.height/2-cy).toFixed(1)+"px) scale("+(sr.width/w).toFixed(3)+")"}],{duration:620,easing:"cubic-bezier(.3,.7,.2,1)",fill:"forwards"});
   a.onfinish=function(){fl.remove();fill();sparks(sr.left+sr.width/2,sr.top+sr.height/2,1);slot.animate([{transform:"scale(.9)"},{transform:"scale(1.07)",offset:.45},{transform:"scale(1)"}],{duration:380,easing:"cubic-bezier(.2,.8,.2,1)"})}}else fill();
- hint("<b>"+picks.length+" / "+n+"</b> · 다음 한 장도 <b>끝까지</b> 당겨 봐<small>다음 자리: "+esc(SPREAD[RD.type][picks.length])+"</small>")}
+ hint("<b>"+picks.length+" / "+n+"</b> · 다음 한 장도 <b>아래로</b> 당겨 봐<small>다음 자리: "+esc(SPREAD[RD.type][picks.length])+"</small>")}
 function fire(i){if(phase!=="choose")return;if(pullRaf){cancelAnimationFrame(pullRaf);pullRaf=0}pullPt=null;ritSky.hold(false);ritSky.setGap(33);
  if(els[i]&&els[i].dataset.used){grab=-1;return}
  var nn=needN();if(nn>1&&picks.length<nn-1){pickOne(i);return}
