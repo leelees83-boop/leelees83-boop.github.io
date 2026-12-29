@@ -18,10 +18,10 @@
     { id: "deck_fantasy", kind: "deck", name: "별빛 동화 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["fantasy"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/fantasy/6.webp", view: "/hanbam-tarot/deck-fantasy.html" },
     { id: "deck_dark", kind: "deck", name: "그믐 왕국 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 4900, grant: { decks: ["dark"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/dark/6.webp", view: "/hanbam-tarot/deck-dark.html" },
     /* 12-28 님 "백야 신카드 출시 9800원": 그림이 아직 없어 상점 자리만 '곧 출시'(구매 버튼 잠금). 그림 들어오면 soon 빼고 img·view·decks.js 한 줄 추가 */
-    /* 12-29 님 "덱2개 추가해 소금은 25별파편" + "백야" + "백야는 9800원": 백야 9,800원(원화, 그믐 왕국처럼 토스), 소금별 25 달파편. 카드 앞면 그림이 아직 없어 '곧 출시'(구매 잠금).
+    /* 12-29 님 "덱2개 추가해 소금은 25별파편" + "백야" + "백야는 9800원": 백야 9,800원(원화, 그믐 왕국처럼 토스), 소금별 25 달파편. → 같은 날 그림 78장+뒷면 들어와 '곧 출시' 풀고 판매·뽑기 반영.
        소금별은 님 드라이브 '소금별' 폴더의 뒷면 1장을 표지로. 앞면 78장 들어오면 soon 빼고 view·decks.js 한 줄 추가 */
-    { id: "deck_baekya", kind: "deck", name: "백야 덱", desc: "새 카드 · 78장 + 뒷면, 곧 열려", price: 9800, soon: true, cvk: "백야", cve: "WHITE NIGHT", grant: { decks: ["baekya"] }, badge: "곧 출시" },
-    { id: "deck_sogeum", kind: "deck", name: "소금별 덱", desc: "소금 결정 공예 · 78장 + 뒷면, 곧 열려", price: 2500, dalPrice: 25, soon: true, grant: { decks: ["sogeum"] }, badge: "곧 출시", img: "/hanbam-tarot/assets/shop-sogeum-back.webp" },
+    { id: "deck_baekya", kind: "deck", name: "백야 덱", desc: "한지 종이극장 · 78장 + 뒷면, 한 번 사면 계속 소장", price: 9800, grant: { decks: ["baekya"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/baekya/6.webp", view: "/hanbam-tarot/deck-baekya.html" },
+    { id: "deck_sogeum", kind: "deck", name: "소금별 덱", desc: "소금 결정 행성 · 78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["sogeum"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/sogeum/6.webp", view: "/hanbam-tarot/deck-sogeum.html" },
     { id: "deck_purple", kind: "deck", name: "자정의 은선 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["purple"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/purple/6.webp", view: "/hanbam-tarot/deck-purple.html" },
 
     /* 테두리·카드 뒷면은 달파편 결제 (2026-12-26 대표님 결정 · 절충안 2).

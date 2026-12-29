@@ -999,10 +999,7 @@ body{background:#0b0817;color:var(--hb-ink);font-family:var(--hb-serif)}
       <a class="tile" href="#g-frame"><span class="art" style="background:radial-gradient(70% 70% at 50% 40%,#3a2d1a,#0d0a06)" id="tileFrame"></span><span class="cap"><p>새 테두리</p><h3>은빛 별실 · 루비 장미</h3><span class="pl">구경하기</span></span></a>
     </div>
     <div id="groups"></div>
-    <div class="bundle">
-      <div><h3>시작 세트 · 팩 1 + 테두리 1 + 뒷면 1</h3><p>처음 오는 사람을 위한 묶음 (예시)</p></div>
-      <span class="pill gold">예시 4,900원</span>
-    </div>
+    <!-- 12-29 님 "시작 세트도 지워": 시작 세트 예시 상자 삭제 -->
   </div>
 </section>
 </main>
@@ -1042,7 +1039,7 @@ body{background:#0b0817;color:var(--hb-ink);font-family:var(--hb-serif)}
 <footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로<br>배경 음악: Scott Buckley (CC-BY 4.0) · Universfield via Pixabay · <a href="/hanbam-tarot/about.html">자세히</a></p></footer>
 
 <script src="/hanbam-tarot/content.js?v=9" defer></script><script src="/hanbam-tarot/store.js?v=5" defer></script><script src="/hanbam-tarot/config.js?v=6" defer></script><script src="/hanbam-tarot/dalcore.js?v=7" defer></script><script src="/hanbam-tarot/dal.js?v=8" defer></script><script src="/hanbam-tarot/auth.js?v=9" defer></script>
-<script src="/hanbam-tarot/decks.js?v=4"></script>
+<script src="/hanbam-tarot/decks.js?v=5"></script>
 <script>/* 12-28 히스캣 첫 로딩 동안 뽑기 장면 그림 미리 받기: 장착 덱 뒷면 3종 + 달 시계 원판 */(function(){try{var D=window.HB_DECKS,c=D&&D.by[D.current()],d=c?c.dir:"/hanbam-tarot/assets/packs/dalbit/",L=[d+"back-ring.webp",d+"back.webp",d+"t/back.webp","/hanbam-tarot/assets/clock/stage1.webp?v=2","/hanbam-tarot/assets/clock/stage2.webp?v=2","/hanbam-tarot/assets/clock/stage3.webp?v=2","/hanbam-tarot/assets/clock/stage4.webp?v=2"];window.__hbPre=L.map(function(u){var i=new Image();i.decoding="async";i.src=u;if(i.decode)i.decode().catch(function(){});return i})}catch(_){}})()</script>
 <script src="/hanbam-tarot/tarot-v2-engine.js?v=1" defer></script>
 <script src="/hanbam-tarot/tarot-seven-engine.js?v=8" defer></script>
@@ -1341,7 +1338,7 @@ function dalp(n){return '<span class="p">달파편 '+n+'개<small>가상</small>
 function price(p){return '<span class="p">'+(p?"예시 "+won(p):"기본 제공")+'<small>가상</small></span>'}
 function packSVG(k){var s=backSVG({k:k,a:"transparent",b:"transparent",c:"#fff"});return s.replace(/<rect[^>]*url\(#[^)]*\)"\/>/g,"").replace(/<rect x="(7|11)"[^>]*\/>/g,"")}
 var H={
- pack:HB_DECKS.list.map(function(d){return '<a class="it" data-f="pack" href="/hanbam-tarot/deck-'+d.id+'.html"><span class="ph">'+(d.isNew?badge("new"):"")+'<span class="dk-one"><img src="'+d.dir+'back.webp" alt="" loading="lazy"></span></span><span class="t"><span class="k">덱 · 78장 + 뒷면</span><span class="n">'+d.name+' 덱</span><span class="d">'+d.desc+', 78장 전체 보기</span>'+(d.base?price(0):d.id==="dark"?price(4900):'<span class="p">달파편 25개<small>가상</small></span>')+'</span></a>'}).join("")+packs.map(function(x){return '<a class="it" data-f="pack" href="#shop"><span class="ph" style="background:linear-gradient(180deg,#fff,#f0ecf8)">'+badge(x.b)+'<span class="pack" style="background:'+x.g+'">'+packSVG(x.ic)+'<span class="cnt">'+x.cnt+'</span><span class="lbl"><small>CARD PACK</small>'+x.n.replace(" 팩","")+'</span></span></span><span class="t"><span class="k">카드팩 · '+x.cnt+'</span><span class="n">'+x.n+'</span><span class="d">'+x.d+'</span>'+price(x.p)+'</span></a>'}).join(""),
+ pack:HB_DECKS.list.map(function(d){return '<a class="it" data-f="pack" href="/hanbam-tarot/deck-'+d.id+'.html"><span class="ph">'+(d.isNew?badge("new"):"")+'<span class="dk-one"><img src="'+d.dir+'back.webp" alt="" loading="lazy"></span></span><span class="t"><span class="k">덱 · 78장 + 뒷면</span><span class="n">'+d.name+' 덱</span><span class="d">'+d.desc+', 78장 전체 보기</span>'+(d.base?price(0):d.id==="dark"?price(4900):d.id==="baekya"?price(9800):'<span class="p">달파편 25개<small>가상</small></span>')+'</span></a>'}).join("")+packs.map(function(x){return '<a class="it" data-f="pack" href="#shop"><span class="ph" style="background:linear-gradient(180deg,#fff,#f0ecf8)">'+badge(x.b)+'<span class="pack" style="background:'+x.g+'">'+packSVG(x.ic)+'<span class="cnt">'+x.cnt+'</span><span class="lbl"><small>CARD PACK</small>'+x.n.replace(" 팩","")+'</span></span></span><span class="t"><span class="k">카드팩 · '+x.cnt+'</span><span class="n">'+x.n+'</span><span class="d">'+x.d+'</span>'+price(x.p)+'</span></a>'}).join(""),
  frame:frames.map(function(x){return '<a class="it" data-f="frame" href="#shop"><span class="ph" style="background:linear-gradient(180deg,#fff,#f3f3f3)">'+badge(x.b)+''+(x.fimg?'<span class="frame" style="padding:0;aspect-ratio:2/3;background:#1a1236;overflow:hidden"><img src="'+DK+x.c+'.webp" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;border-radius:4px"><img src="'+x.fimg+'" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:0"></span>':'<span class="frame" style="'+x.css+'"><img src="'+C+x.c+'.webp" alt="" loading="lazy"></span>')+'</span><span class="t"><span class="k">테두리</span><span class="n">'+x.n+'</span><span class="d">'+x.d+'</span>'+dalp(20)+'</span></a>'}).join(""),
  back:backs.map(function(x){return '<a class="it" data-f="back" href="#shop"><span class="ph" style="background:linear-gradient(180deg,#fff,#efeff3);perspective:600px">'+badge(x.b)+'<span class="cback">'+(x.img?'<img src="'+x.img+'" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':backSVG(x.o))+'</span></span><span class="t"><span class="k">카드 뒷면</span><span class="n">'+x.n+'</span><span class="d">'+x.d+'</span>'+dalp(20)+'</span></a>'}).join("")
 };
@@ -2127,6 +2124,6 @@ if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("
  setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
 <link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=15">
-<script src="/hanbam-tarot/tabs.js?v=13" defer></script>
+<script src="/hanbam-tarot/tabs.js?v=14" defer></script>
 </body>
 </html>

@@ -27,7 +27,7 @@
       if (h === "moon") return "moon";
       return "my";
     }
-    if (/\/(calendar|cards|deck-79|deck-dalbit|deck-hanbam|deck-mimiel|deck-fantasy|deck-purple|deck-dark|guide)\.html$/.test(p)) return "my";
+    if (/\/(calendar|cards|deck-79|deck-dalbit|deck-hanbam|deck-mimiel|deck-fantasy|deck-purple|deck-dark|deck-baekya|deck-sogeum|guide)\.html$/.test(p)) return "my";
     return "";
   }
   function mark() {
