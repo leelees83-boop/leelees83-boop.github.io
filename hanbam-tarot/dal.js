@@ -150,6 +150,7 @@
     },
     resetTest: function () { if (!isTest() || remote()) return false; lsSet(KEY, K.blank(Date.now())); return true; }
   };
+  function fire() { try { window.dispatchEvent(new CustomEvent("mt:dal-sync")); } catch (e) {} }
   /* 12-29 님 "4개 다 정리해": ?free=1 관리자 모드 삭제. 예전에 켰던 기기는 시험 지갑(adminInit)만 0으로 되돌리고 표시를 지움. 서버 지갑은 안 건드림 */
   (function () { try { var had = localStorage.getItem("mt.nolimit"); localStorage.removeItem("mt.nolimit"); var s = lsGet(KEY, null); if (s && (s.adminInit || had)) { if (s.adminInit) s.paid = 0; delete s.adminInit; lsSet(KEY, s); } } catch (e) {} })();
   D.invite.capture();
