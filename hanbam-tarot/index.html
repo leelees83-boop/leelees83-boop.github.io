@@ -1612,7 +1612,7 @@ function liftLoop(){if(still){for(var i=0;i<N;i++){if(i===grab)continue;lift[i]=
 function cam(s,fx,fy,tr){wrap.style.transition=tr?"transform .5s cubic-bezier(.2,.9,.25,1.15)":"";wrap.style.transform=s===1?"":"translate("+(fx*(1-s)).toFixed(1)+"px,"+(fy*(1-s)).toFixed(1)+"px) scale("+s.toFixed(3)+")"}
 function hint(t){var g=R$("rGuide");g.innerHTML=t;g.classList.remove("off");g.classList.remove("nudge");void g.offsetWidth;g.classList.add("nudge")}
 var pullRaf=0,pullPt=null;
-function startGrab(i,x,y){grab=i;pre(i);var f=wpos(i,G.wx,G.wy,G.R+zz(i),1,180-rot);var _ux=x-G.wx,_uy=y-G.wy,_ul=Math.hypot(_ux,_uy)||1;gp={x:x,y:y,ux:_ux/_ul,uy:_uy/_ul,T:Math.max(G.ch*.7,(G.H*.86-y)*.5),p:0,n:0,fx:f.x,fy:f.y,l0:lift[i],t:performance.now(),v:0,py:y,pt:performance.now()};
+function startGrab(i,x,y){grab=i;pre(i);var f=wpos(i,G.wx,G.wy,G.R+zz(i),1,180-rot);var _ux=x-G.wx,_uy=y-G.wy,_ul=Math.hypot(_ux,_uy)||1;gp={x:x,y:y,ux:_ux/_ul,uy:_uy/_ul,T:Math.max(G.ch*.55,(G.H*.86-y)*.42),p:0,n:0,fx:f.x,fy:f.y,l0:lift[i],t:performance.now(),v:0,py:y,pt:performance.now()};
  els[i].classList.add("lift","pk");ring.classList.add("pull");guide.classList.add("off");ritSky.hold(true);buzz(8)}
 function flushPull(){pullRaf=0;if(grab<0||!gp||!pullPt)return;var i=grab,g=gp,x=pullPt.x,y=pullPt.y,_ddx=x-g.x,_ddy=y-g.y,d=Math.max(0,_ddy,_ddx*g.ux+_ddy*g.uy,_ddy>Math.abs(_ddx)*.4?Math.hypot(_ddx,_ddy)*.9:0),p=Math.min(1,d/g.T),vis=d*(1-.32*p),now=performance.now();
  g.v=(y-g.py)/Math.max(.008,(now-g.pt)/1000)*.4+g.v*.6;g.py=y;g.pt=now;g.p=p;
