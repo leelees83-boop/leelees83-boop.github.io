@@ -24,11 +24,12 @@
     return sen.slice(0, -3) + String.fromCharCode(0xac00 + c + 20) + "어요.";
   }
   var LENS = { love: "L", relation: "L", money: "W", work: "W", today: "D" };
-  function get(D, c, lens) { var x = D[c.i] && D[c.i][c.reversed ? "r" : "u"] && D[c.i][c.reversed ? "r" : "u"][lens]; if (!x) return null; return { v: x[0], e: x[1], s: x[2], a: x[3], k: x[4] || x[1].trim().split(/\s+/).pop(), n: x[5] || "", z: x[6] || "", maj: c.i < 22 }; }
+  function get(D, c, lens) { var x = D[c.i] && D[c.i][c.reversed ? "r" : "u"] && D[c.i][c.reversed ? "r" : "u"][lens]; if (!x) return null; return { v: x[0], e: x[1], s: x[2], a: x[3], k: x[4] || x[1].trim().split(/\s+/).pop(), k2: x[7] || "", n: x[5] || "", z: x[6] || "", maj: c.i < 22 }; }
 
   /* 2026-12-28 님 "끼워넣기 전부 풀어서쓰기로 … 스토리 흐름을 타고가도록 / 억지로 짜맞추지 말고 중간중간 한단어씩":
      카드 말(e)을 틀에 끼워 넣지 않는다. 이어 주는 말은 앞뒤 분위기만 잇고, 내용은 카드마다 풀어 쓴 상황 문장(s)·지금 모습(n)·끝 모습(z)이 말한다.
-     말풍선 단어(k)는 그 카드 첫 문장 안에 원래 있는 말이라, 이야기가 그 단어에 닿는 순간 카드가 빛난다. */
+     말풍선 단어(k)는 그 카드 첫 문장 안에 원래 있는 말이라, 이야기가 그 단어에 닿는 순간 카드가 빛난다.
+     12-29 님 "한 카드당 여러 개 키워드 꺼내서 써도 돼": 카드마다 두 번째 키워드(k2, 그 카드 문장 안에 원래 있는 말)를 더 둬서, 이야기가 거기 닿을 때 카드 색으로 한 번 더 짚는다. 끼워 넣지 않고 원래 문장 그대로. 말풍선은 한 단어(k) 그대로. */
   function pastPara(r, x) {
     var o = x.v === "g" ? pick(r, ["돌아보면, 그동안 당신 곁엔 좋은 흐름이 있었어요. ", "그동안 당신, 꽤 잘해 왔어요. "])
       : x.v === "h" ? pick(r, ["그동안 많이 버거웠죠. ", "솔직히 그동안 쉽지 않았잖아요. "])
@@ -137,5 +138,5 @@
     if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function (es) { if (lock || Date.now() - hold < 900) return; es.forEach(function (e) { if (e.isIntersecting) show(+e.target.getAttribute("data-i")); }); }, { rootMargin: "-55% 0px -40% 0px" }); segs.forEach(function (s) { io.observe(s); }); }
   }
   function assemble(D, cs, opt) { opt = opt || {}; if (!D || !cs) return null; if (cs.length === 3) return three(D, cs, opt); if (cs.length === 7) return seven(D, cs, opt); return null; }
-  return { assemble: assemble, board: board, past: past, version: "talk-4" };
+  return { assemble: assemble, board: board, past: past, version: "talk-5" };
 });
