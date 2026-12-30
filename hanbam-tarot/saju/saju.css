@@ -1,0 +1,41 @@
+/* 한밤사주 서재 — 색·글꼴은 brand.css 의 --hb-* 변수만 사용 */
+.sj{max-width:44rem;margin:0 auto;padding:0 20px 120px;font-family:var(--hb-serif);color:var(--hb-ink)}
+.sj .page-h{padding-left:0;padding-right:0}
+.sj-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 0;font-size:14px;color:var(--hb-dim)}
+.sj-crumb a{color:var(--hb-gold);text-decoration:none}
+.sj-post{margin:14px 0 0;padding:28px 22px 30px;border:1px solid var(--hb-line);border-radius:6px;background:var(--hb-bg-1);box-shadow:var(--hb-ring)}
+.sj-h{padding-bottom:18px;margin-bottom:22px;border-bottom:1px solid var(--hb-line-soft)}
+.sj-cat{display:inline-block;margin:0 0 10px;font-size:13px;letter-spacing:.08em;color:var(--hb-gold-2)}
+.sj-h h1{margin:0;font-size:clamp(25px,6vw,34px);line-height:1.4;color:var(--hb-gold);word-break:keep-all}
+.sj-sum{margin:12px 0 0;font-size:16px;line-height:1.75;color:var(--hb-dim);word-break:keep-all}
+.sj-h time{display:block;margin-top:12px;font-size:13px;color:var(--hb-dim)}
+.sj-body{font-size:18.5px;line-height:1.9;word-break:keep-all;overflow-wrap:anywhere}
+.sj-body p{margin:0 0 1.1em}
+.sj-body h2{margin:1.8em 0 .6em;font-size:1.18em;line-height:1.5;color:var(--hb-gold);padding-left:.6em;border-left:3px solid var(--hb-gold-2)}
+.sj-body ul{margin:0 0 1.1em;padding-left:1.2em}
+.sj-body li{margin:.3em 0}
+.sj-body strong{color:var(--hb-gold)}
+.sj-body a{color:var(--hb-gold)}
+/* 네 기둥 그림 상자: 글보다 그림으로 */
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:1.2em 0 1.4em;direction:ltr}
+.pillars .pl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border:1px solid var(--hb-line);border-radius:6px;background:var(--hb-bg-0);text-align:center;min-height:184px}
+.pillars .pl b{font-size:15px;color:var(--hb-gold)}
+.pillars .pl i{display:grid;place-items:center;width:100%;max-width:78px;aspect-ratio:1;font-style:normal;font-size:14px;line-height:1.3;border:1px solid var(--hb-line-soft);border-radius:4px;background:var(--hb-bg-2);color:var(--hb-ink)}
+.pillars .pl small{font-size:12px;line-height:1.4;color:var(--hb-dim)}
+.pillars .pl.me{border-color:var(--hb-gold)}
+.pillars .pl.me i:first-of-type{border-color:var(--hb-gold);color:var(--hb-gold)}
+.sj-back{margin:26px 0 0;text-align:center}
+.sj-back a{color:var(--hb-gold);text-decoration:none;font-size:16px}
+/* 목록 */
+.sj-sec{margin:26px 0 0}
+.sj-sec h2{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font-size:20px;color:var(--hb-gold)}
+.sj-sec h2 small{font-size:13px;color:var(--hb-dim)}
+.sj-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sj-card{display:block;padding:18px 18px 16px;border:1px solid var(--hb-line);border-radius:6px;background:var(--hb-bg-1);box-shadow:var(--hb-ring);color:var(--hb-ink);text-decoration:none}
+.sj-card b{display:block;font-size:19px;line-height:1.5;color:var(--hb-gold);word-break:keep-all}
+.sj-card .sj-sum{display:block;margin-top:6px;font-size:15.5px}
+.sj-card time{display:block;margin-top:8px;font-size:13px;color:var(--hb-dim)}
+.sj-card:hover,.sj-card:focus-visible{border-color:var(--hb-gold)}
+.sj-empty{margin:30px 0;color:var(--hb-dim)}
+@media(max-width:600px){.sj{padding:0 16px 120px}.sj-post{padding:22px 16px 24px}.sj-body{font-size:17.5px}.pillars{gap:6px}.pillars .pl{min-height:170px}.pillars .pl i{font-size:13px}}
+@media(min-width:1100px){.sj{max-width:48rem}.sj-sec h2{font-size:24px}.sj-card b{font-size:21px}}
