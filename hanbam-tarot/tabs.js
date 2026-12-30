@@ -21,6 +21,7 @@
     var p = location.pathname, h = (location.hash || "").slice(1).split("?")[0];
     if (p === B || p === B + "index.html") return h === "friend" ? "draw" : /[?&]reading=/.test(location.search) ? "draw" : "home";
     if (p === B + "moon-lake.html") return "moon";
+    if (p.indexOf(B + "lounge/") === 0 || p.indexOf(B + "saju/") === 0) return "saju";
     if (p === B + "menu.html") {
       if (h === "reading") return "draw";
       if (h === "event") return "event";
@@ -53,10 +54,9 @@
     nav.innerHTML = '<div class="in">' + T.map(function (t) {
       var lab = t[1], href = t[2];
       if (t[0] === "moon" && onLake) { lab = "한밤타로"; href = B; }
-      /* 2026-12-30 님: 가운데 칸은 서로의 문 — 타로 쪽에선 '라운지'(→ 한밤사주), 사주 쪽(html.sj-room)에선 '서재'(→ 한밤타로 홈). 켜짐 표시 없음 */
-      var al = "";
-      if (t[0] === "saju") { if (onSaju) { lab = "서재"; href = B; al = "한밤타로"; } else { lab = "라운지"; al = "한밤사주"; } }
-      return '<a href="' + href + '" data-t="' + t[0] + '"' + (al ? ' aria-label="' + al + '"' : "") + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' + I[t[0]] + "</svg><span>" + lab + "</span></a>";
+      /* 2026-12-30 님: 가운데 칸은 그쪽 글 모음 — 타로 쪽 '라운지'(타로 글), 사주 쪽(html.sj-room) '서재'(사주 글). 두 쪽 오가기는 위 전환 버튼 */
+      if (t[0] === "saju") { if (onSaju) { lab = "서재"; href = B + "saju/"; } else { lab = "라운지"; href = B + "lounge/"; } }
+      return '<a href="' + href + '" data-t="' + t[0] + '"' + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' + I[t[0]] + "</svg><span>" + lab + "</span></a>";
     }).join("") + "</div>";
     document.body.appendChild(nav); document.body.classList.add("has-htabs");
   }
