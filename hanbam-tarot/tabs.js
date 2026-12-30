@@ -1,5 +1,5 @@
 /* tabs.js — 한밤타로 공통 메뉴 (2026-12-25 님 작업 지시서 "메뉴 배치 최적화").
-   - 휴대폰(720px 미만) 아래 5탭: 홈 · 카드 뽑기 · 사주 · 달빛 호수 · 마이 (2026-12-30 님: 이벤트 → 사주, 이벤트는 menu.html 더 보기에)
+   - 휴대폰(720px 미만) 아래 5탭: 홈 · 카드 뽑기 · 라운지 · 카드 · 마이 (2026-12-30 님: 이벤트 → 사주, 이벤트는 menu.html 더 보기에 / 같은 날 님: 달빛 호수는 마이 더 보기로, 그 자리에 카드 탭 = cards.html 78장)
    - 위 헤더(.hn)의 PC 메뉴 6개와 달 숫자 배지는 각 페이지 HTML에 있고, 여기서는 지금 위치 표시와 숫자만 채움.
    - 결제 화면(checkout/success/fail)에는 안 붙음. */
 (function () {
@@ -15,15 +15,17 @@
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
     shelf: '<path d="M3 20h18"/><rect x="4" y="6" width="3" height="14"/><rect x="8" y="4" width="3" height="16"/><path d="M13 7.5l2.8-.8 3.6 12.5-2.8.8z"/>',
     pillar: '<rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/><path d="M3 12h4M10 12h4M17 12h4"/>',
+    cards: '<rect x="3.5" y="6" width="10" height="15" rx="1.6" transform="rotate(-10 8.5 13.5)"/><rect x="10" y="3.5" width="10" height="15" rx="1.6" transform="rotate(8 15 11)"/>',
     my: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>'
   };
-  var T = [["home", "홈", B], ["draw", "카드 뽑기", B + "menu.html#reading"], ["saju", "사주", B + "saju/"], ["moon", "달빛 호수", B + "moon-lake.html"], ["my", "마이", B + "menu.html#my"]];
+  var T = [["home", "홈", B], ["draw", "카드 뽑기", B + "menu.html#reading"], ["saju", "사주", B + "saju/"], ["cards", "카드", B + "cards.html"], ["my", "마이", B + "menu.html#my"]];
 
   /* 지금 어디인지: home · draw · saju · friend · moon · fill(달 채우기) · my */
   function where() {
     var p = location.pathname, h = (location.hash || "").slice(1).split("?")[0];
     if (p === B || p === B + "index.html") return h === "friend" ? "draw" : /[?&]reading=/.test(location.search) ? "draw" : "home";
     if (p === B + "moon-lake.html") return "moon";
+    if (p === B + "cards.html") return "cards";
     if (p.indexOf(B + "lounge/") === 0) return "saju";
     if (p === B + "saju/" || p === B + "saju/index.html") return h === "today" ? "stoday" : h === "me" ? "sme" : "shome";
     if (p.indexOf(B + "saju/") === 0) return "seojae";
@@ -34,7 +36,7 @@
       if (h === "moon") return "moon";
       return "my";
     }
-    if (/\/(calendar|cards|deck-79|deck-dalbit|deck-hanbam|deck-mimiel|deck-fantasy|deck-purple|deck-dark|deck-baekya|deck-sogeum|guide)\.html$/.test(p)) return "my";
+    if (/\/(calendar|deck-79|deck-dalbit|deck-hanbam|deck-mimiel|deck-fantasy|deck-purple|deck-dark|deck-baekya|deck-sogeum|guide)\.html$/.test(p)) return "my";
     return "";
   }
   function mark() {

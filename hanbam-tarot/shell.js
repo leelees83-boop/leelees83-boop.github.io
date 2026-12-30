@@ -239,7 +239,7 @@
   }
   function cgrid(list, cls) { return '<div class="cgrid' + (cls ? " " + cls : "") + '">' + list.map(ct).join("") + '</div>'; }
   var SITS = [["love", "연애"], ["money", "돈"], ["work", "일"], ["relation", "관계"]];
-  var MORE = [{ href: "#event", k: "event", aria: "이벤트" }, { href: "#tutorial", k: "tutorial", aria: "튜토리얼" }, { href: "/hanbam-tarot/guide.html", k: "guide", aria: "이용 가이드" }, { href: "#notice", k: "notice", aria: "공지사항" }, { href: "#help", k: "help", aria: "고객센터" }, { href: "#settings", k: "settings", aria: "설정" }, { href: "#terms", k: "terms", aria: "약관" }];
+  var MORE = [{ href: "/hanbam-tarot/moon-lake.html", k: "mymoon", aria: "달빛 호수" }, { href: "#event", k: "event", aria: "이벤트" }, { href: "#tutorial", k: "tutorial", aria: "튜토리얼" }, { href: "/hanbam-tarot/guide.html", k: "guide", aria: "이용 가이드" }, { href: "#notice", k: "notice", aria: "공지사항" }, { href: "#help", k: "help", aria: "고객센터" }, { href: "#settings", k: "settings", aria: "설정" }, { href: "#terms", k: "terms", aria: "약관" }];
   function head(kick, title, sub) { return '<p class="kick">' + kick + '</p><h1>' + title + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : ""); }
 
   var pages = {
@@ -370,7 +370,7 @@
         '<div class="card soft" style="margin-top:12px"><b>결제·환불 정책 / 사업자 정보</b><p class="sub" style="margin:4px 0 0">통신판매업 신고 뒤 상호·대표자·사업자번호·통신판매업 번호와 환불 기준을 여기 적어야 해. 지금은 비어 있어.</p></div>';
     },
     menu: function () {
-      var K = { reading: "draw", moon: "mymoon", shop: "fill", my: "me" };
+      var K = { reading: "draw", shop: "fill", my: "me" };
       return HERO + head("MORE", "더 많은 밤") + cgrid(MENU.filter(function (m) { return m && K[m[0]]; }).map(function (m) { return { href: m[0] === "moon" ? "/hanbam-tarot/moon-lake.html" : "#" + m[0], k: K[m[0]], aria: m[1] }; }).concat(MORE));
     }
   };
