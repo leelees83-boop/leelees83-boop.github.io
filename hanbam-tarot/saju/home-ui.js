@@ -224,7 +224,7 @@ form.addEventListener('submit', (ev) => {
     me = o; meInput = input; mini(o);
     const p = pending; pending = null;
     if (p) open(p.id, p.opt); else render('chart', menu('chart', { me }));
-  } catch (e) { me = null; meInput = null; mini(null); fail(e); }
+  } catch (e) { me = null; meInput = null; mini(null); out.hidden = true; out.innerHTML = ''; fail(e); }
 });
 
 /* ── 누르기 ── */
