@@ -236,8 +236,19 @@
         var st = T > RW ? L0 + (RW - T) / 2 : Math.max(L0, Math.min(mid - T / 2, R0 - T));
         l.forEach(function (i, m) { var t = st + ws / 2 + m * (ws + gap); dxs[i] = t - cx[i]; lit[i] = [t - ws / 2, t + ws / 2]; });
       });
+      /* 12-30 님 "세련되게": 7장은 켜진 카드 둘레의 남은 자리에 나머지 카드를 작게 줄여 나란히 — 큰 카드가 이웃을 덮지 않게 */
+      var ss = figs.map(function () { return 1; });
+      if (n === 7) Object.keys(byRow).forEach(function (r) {
+        var l = byRow[r], a = Infinity, b = -Infinity, r0 = +r * cols, r1 = Math.min(n, r0 + cols) - 1, left = [], right = [];
+        l.forEach(function (i) { a = Math.min(a, lit[i][0]); b = Math.max(b, lit[i][1]); });
+        for (var j = r0; j <= r1; j++) { if (lit[j]) continue; if (j < l[0]) left.push(j); else right.push(j); }
+        [[left, L0, a - gap], [right, b + gap, R0]].forEach(function (g) {
+          var k = g[0].length; if (!k) return; var sp = g[2] - g[1], slot = sp / k, sc = Math.max(.35, Math.min(1, (slot - 3) / w));
+          g[0].forEach(function (j, m) { var t = g[1] + slot * (m + .5); dxs[j] = t - cx[j]; ss[j] = sc; lit[j] = null; });
+        });
+      });
       figs.forEach(function (f, j) {
-        if (lit[j]) return; var r = Math.floor(j / cols), push = 0;
+        if (lit[j] || ss[j] !== 1) return; var r = Math.floor(j / cols), push = 0;
         (byRow[r] || []).forEach(function (i) { var g = Math.abs(j - i); if (g === 1) push += (j > i ? 1 : -1) * w * .3; else if (g === 2) push += (j > i ? 1 : -1) * w * .12; });
         dxs[j] = Math.max(L0 - (cx[j] - w / 2), Math.min(push, R0 - (cx[j] + w / 2)));
       });
@@ -245,7 +256,7 @@
       if (need > (parseFloat(rs.paddingTop) || 0)) row.style.paddingTop = need + "px";
       figs.forEach(function (f, j) {
         var on = !!lit[j], cw = f.firstElementChild;
-        cw.style.setProperty("--dx", dxs[j].toFixed(1) + "px"); cw.style.setProperty("--dy", on ? (-w * .12).toFixed(1) + "px" : "0px"); cw.style.setProperty("--s", on ? S.toFixed(3) : 1); f.classList.toggle("on", on);
+        cw.style.setProperty("--dx", dxs[j].toFixed(1) + "px"); cw.style.setProperty("--dy", on ? (-w * .12).toFixed(1) + "px" : "0px"); cw.style.setProperty("--s", on ? S.toFixed(3) : ss[j].toFixed(3)); f.classList.toggle("on", on);
       });
     }
     function place(cs) {
