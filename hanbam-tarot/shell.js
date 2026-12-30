@@ -22,14 +22,14 @@
   /* 달파편·달 성장 (2026-12-25 작업지시서 v2 + 추가 지시서 01:35). 계산은 dal.js(DalStore).
      '달파편'이라는 말은 결제·충전 화면·약관에서만. 리딩·달 화면은 달 아이콘 + 숫자만. */
   /* 달 10단계: FR = 단계별 달 채움 비율, FILL_STOP = 단계별 달 차오름 그림(f00~f11) 장 번호 */
-  var MOON = MT_CATALOG.moon, FR = [0.06, 0.16, 0.28, 0.50, 0.62, 0.72, 0.81, 0.89, 0.95, 1], FILL_STOP = [0, 2, 4, 5, 6, 7, 8, 9, 10, 11], MCOL = ["#e9e6f5", "#9cc7ff", "#f3d27a"], mk = 0;
+  var MOON = MT_CATALOG.moon, FR = [0.06, 0.16, 0.28, 0.50, 0.62, 0.72, 0.81, 0.89, 0.95, 1], FILL_STOP = [0, 2, 4, 5, 6, 7, 8, 9, 10, 11], MCOL = ["#ece7f6", "#9cc7ff", "#f3d27a"], mk = 0;
   var DS = window.DalStore;
   function paidDal() { return DS ? DS.paid() : 0; }
   function freeDal() { return DS ? DS.free() : 1; }
   function dn(n) { return DS && DS.num ? DS.num(n) : String(Math.round((+n || 0) * 10) / 10); }   /* 0.5 같은 소수도 깔끔하게 */
   function moonSvg(f, col, sz) {
     sz = sz || 40; var r = 17, d = 2 * r * f, id = "mk" + (++mk);
-    return '<svg class="moon" width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" aria-hidden="true"><defs><mask id="' + id + '"><rect width="40" height="40" fill="#fff"/>' + (f < 1 ? '<circle cx="' + (20 - d) + '" cy="20" r="' + r + '" fill="#000"/>' : "") + '</mask></defs><circle cx="20" cy="20" r="' + r + '" fill="#2a2440"/><circle cx="20" cy="20" r="' + r + '" fill="' + (col || MCOL[0]) + '" mask="url(#' + id + ')"/></svg>';
+    return '<svg class="moon" width="' + sz + '" height="' + sz + '" viewBox="0 0 40 40" aria-hidden="true"><defs><mask id="' + id + '"><rect width="40" height="40" fill="#fff"/>' + (f < 1 ? '<circle cx="' + (20 - d) + '" cy="20" r="' + r + '" fill="#000"/>' : "") + '</mask></defs><circle cx="20" cy="20" r="' + r + '" fill="#3e2f5a"/><circle cx="20" cy="20" r="' + r + '" fill="' + (col || MCOL[0]) + '" mask="url(#' + id + ')"/></svg>';
   }
   function moonState(cells) {
     var st = MOON.steps, i = -1;
@@ -63,10 +63,10 @@
 
   /* 2026-12-28 본체 통일: 메뉴 카드 색을 채도 낮은 밤하늘+금테 톤으로 정리(주제 구분만 은은하게 유지) */
   var PAL = {
-    love: ["#e6a8bd", "#2a1630", "#f6dbe4"], money: ["#e8d29a", "#2a2210", "#f8ecc8"], work: ["#a8d6c8", "#14282a", "#dcf1ea"],
-    rel: ["#a9bfe6", "#1a2140", "#e2eaf8"], gen: ["#bdb0e6", "#1e1a3e", "#ece7fa"], free: ["#e6c39a", "#2a1a10", "#f8e8d6"],
-    deep: ["#c9a8e6", "#1a1030", "#f3dc9a"], friend: ["#e6a89a", "#2a1416", "#f8dfd8"], info: ["#9fcfe6", "#122433", "#e0f2fa"],
-    soft: ["#c2c4d8", "#1c1c2c", "#f1f2fa"], moon: ["#e9e6f5", "#171236", "#f3dc9a"]
+    love: ["#e6a8bd", "#371d47", "#f6dbe4"], money: ["#e8d29a", "#2a2210", "#f8ecc8"], work: ["#a8d6c8", "#14282a", "#dcf1ea"],
+    rel: ["#a9bfe6", "#1a2140", "#e2eaf8"], gen: ["#c6b3e9", "#322159", "#efe8fb"], free: ["#e6c39a", "#2a1a10", "#f8e8d6"],
+    deep: ["#caace9", "#291448", "#f3dc9a"], friend: ["#e6a89a", "#2a1416", "#f8dfd8"], info: ["#9fcfe6", "#122433", "#e0f2fa"],
+    soft: ["#c2c4d8", "#1c1c2c", "#f1f2fa"], moon: ["#ece7f6", "#281750", "#f3dc9a"]
   };
   /* 2026-12-28 대표님 "몇장뽑기인줄 카드보고 바로알게": 뽑기 타일 위 왼쪽 장수 배지(1장·3장·7장) + 미니 그림(1장=카드 1장 · 3장=겹친 카드 3장 · 7장=점 7개) */
   var CNT_SVG = {
@@ -187,7 +187,7 @@
         var pic = x.img && x.under ? '<span class="ph fr"><img src="' + x.under + '" alt="" width="320" height="480" decoding="async"><img src="' + x.img + '" alt="" width="320" height="480" decoding="async"></span>' : x.img ? '<span class="ph"><img src="' + x.img + '" alt="" width="320" height="480" decoding="async"></span>' : kind === "frame" ? '<span class="ph cf" data-f="' + esc(((x.grant || {}).frames || [""])[0]) + '"><img src="/hanbam-tarot/assets/packs/dalbit/t/' + (it.indexOf(x) % 22) + '.webp" alt="" width="320" height="480" decoding="async"></span>' : '<span class="ph cb" data-b="' + esc(((x.grant || {}).backs || [""])[0]) + '"><i>' + ({ moon: "☾", sun: "☀", eye: "◉", cat: "🐈\uFE0E" }[((x.grant || {}).backs || [""])[0]] || "✦") + '</i></span>';
         return '<div class="mt2' + (o ? " on" : " lock") + '"><a class="mnt" href="' + (o ? "#my" : "#deco") + '" aria-label="' + esc(x.name) + (o ? " 보유" : " 아직 없음, 꾸미기에서 보기") + '">' + pic + (o ? '<em>보유</em>' : '<u class="lk">' + svg("lock") + '</u>') + '</a><b>' + esc(nm) + '</b></div>'; }).join("") + '</div>'; };
     var pages = [p1, p2, col("frame", "테두리"), col("back", "카드 뒷면")];
-    var ribs = [["장착", "#8e1f2c"], ["덱", "#2c3f8e"], ["테두리", "#2f6b4c"], ["뒷면", "#6b3f8e"]];
+    var ribs = [["장착", "#8e1f2c"], ["덱", "#2c3f8e"], ["테두리", "#2f6b4c"], ["뒷면", "#71429d"]];
     /* 12-28 님 "마이 메뉴 책안으로 전부 이동": 마이의 나머지 메뉴도 이 책의 장으로 */
     (more || []).forEach(function (x) { if (x && x[2]) { pages.push(x[2]); ribs.push([x[0], x[1]]); } });
     BOOK_N = pages.length; if (bp >= BOOK_N) bp = 0;
@@ -267,7 +267,7 @@
         '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>') +
         '<div class="grid">' + items.map(function (x) {
           var own = owned(x), useDal = x.dalPrice != null;
-          return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img && x.under ? '<span style="position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;background:#1a1236;overflow:hidden;margin-bottom:4px"><img src="' + x.under + '" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:4px"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></span>' : x.soon && !x.img ? '<span class="soon-cv" aria-hidden="true"><i></i><b>' + esc(x.cvk || x.name.replace(/ 덱$/, "")) + '</b><small>' + esc(x.cve || "") + '</small></span>' : x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + (x.base ? '기본 제공' : useDal ? dn(x.dalPrice) + ' 달파편' : MTPay.won(x.price)) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
+          return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img && x.under ? '<span style="position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;background:#2a1750;overflow:hidden;margin-bottom:4px"><img src="' + x.under + '" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:4px"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></span>' : x.soon && !x.img ? '<span class="soon-cv" aria-hidden="true"><i></i><b>' + esc(x.cvk || x.name.replace(/ 덱$/, "")) + '</b><small>' + esc(x.cve || "") + '</small></span>' : x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + (x.base ? '기본 제공' : useDal ? dn(x.dalPrice) + ' 달파편' : MTPay.won(x.price)) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
             (own ? '<span class="own">' + (x.base ? '기본 덱 · 보유 중' : '보유 중') + '</span>' : x.soon ? '<button class="btn buy" type="button" disabled aria-disabled="true">곧 출시</button>' : useDal
               ? '<button class="btn buy" data-buy="' + x.id + '"' + (confirmDal === x.id ? ' data-confirm="1"' : '') + '>' + (confirmDal === x.id ? '유료 ' + dn(x.dalPrice) + '개 내고 얻기' : '유료 달파편으로 얻기') + '</button>'
               : '<button class="btn buy" data-buy="' + x.id + '">' + (x.kind === "dal" ? "달 채우기" : "구매") + '</button>') + '</div>';

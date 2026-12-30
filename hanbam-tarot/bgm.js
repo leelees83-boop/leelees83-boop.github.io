@@ -14,7 +14,7 @@
   var b = document.getElementById("bgmBtn");
   if (!b) {
     var st = document.createElement("style");
-    st.textContent = ".bgm{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:200;width:42px;height:42px;border-radius:50%;border:1px solid rgba(243,220,154,.55);background:rgba(13,9,32,.72);color:#f3dc9a;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 10px rgba(0,0,0,.35)}@media(min-width:720px){.bgm{bottom:20px}}.bgm svg{width:20px;height:20px}.bgm .off{display:none}.bgm.mute .on{display:none}.bgm.mute .off{display:block}.bgm.play .on{animation:bgmP 2.4s ease-in-out infinite}@keyframes bgmP{50%{opacity:.55}}";
+    st.textContent = ".bgm{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:200;width:42px;height:42px;border-radius:50%;border:1px solid rgba(243,220,154,.55);background:rgba(25,12,52,.72);color:#f3dc9a;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 10px rgba(0,0,0,.35)}@media(min-width:720px){.bgm{bottom:20px}}.bgm svg{width:20px;height:20px}.bgm .off{display:none}.bgm.mute .on{display:none}.bgm.mute .off{display:block}.bgm.play .on{animation:bgmP 2.4s ease-in-out infinite}@keyframes bgmP{50%{opacity:.55}}";
     document.head.appendChild(st);
     b = document.createElement("button");
     b.className = "bgm mute"; b.id = "bgmBtn"; b.type = "button";

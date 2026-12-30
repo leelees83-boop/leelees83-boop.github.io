@@ -97,7 +97,7 @@
   if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register(B + "sw.js", { scope: B }).catch(function () {}); });
   /* 2026-12-27 배경 음악을 모든 페이지에: 음악 파일(bgm.js)이 안 붙은 페이지면 여기서 불러 줌 */
   if (!window.__hbBgm && !document.querySelector('script[src*="bgm.js"]')) {
-    var bs = document.createElement("script"); bs.src = B + "bgm.js?v=5"; bs.async = true; document.body.appendChild(bs);
+    var bs = document.createElement("script"); bs.src = B + "bgm.js?v=7"; bs.async = true; document.body.appendChild(bs);
   }
   /* 2026-12-28 폰 가로 덮개(brand.css)가 글자 입력 중 키보드 때문에 잘못 뜨지 않게 */
   (function () { var R = document.documentElement, t = function (e) { return e && e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || (e && e.target && e.target.isContentEditable); };
