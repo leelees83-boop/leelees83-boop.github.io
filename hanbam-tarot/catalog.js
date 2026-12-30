@@ -23,6 +23,10 @@
     { id: "deck_baekya", kind: "deck", name: "백야 덱", desc: "한지 종이극장 · 78장 + 뒷면, 한 번 사면 계속 소장", price: 9800, grant: { decks: ["baekya"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/baekya/6.webp", view: "/hanbam-tarot/deck-baekya.html" },
     { id: "deck_sogeum", kind: "deck", name: "소금별 덱", desc: "소금 결정 행성 · 78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["sogeum"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/sogeum/6.webp", view: "/hanbam-tarot/deck-sogeum.html" },
     { id: "deck_purple", kind: "deck", name: "자정의 은선 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["purple"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/purple/6.webp", view: "/hanbam-tarot/deck-purple.html" },
+    /* 12-30 님 작업지시서 19 + 기획 18 A안: 한밤사주 육십갑자 덱 60장 — 가격·문구 모두 가안(미정), 그림도 아직이라 '곧 출시'(구매 잠금).
+       가안: 정가 19,800원 · 얼리버드 14,800원(2주) / 달파편 198개(얼리버드 148개). 판매는 님 확정 + 2중 승인 뒤 soon 빼고 열기.
+       결제 칸은 원화 price 하나만(달파편가 병행은 이 표 형식에 없어 안 넣음). grant decks: saju60 (덱 구매자: 도감 60칸·고해상도·확장 해설 60편) */
+    { id: "deck_saju60", kind: "deck", name: "한밤사주 육십갑자 덱", desc: "60장 · 가안 19,800원(얼리버드 14,800원) · 가격 미정", price: 19800, soon: true, draft: true, cvk: "육십갑자", cve: "한밤사주 · 60장", grant: { decks: ["saju60"] } },
 
     /* 테두리·카드 뒷면은 달파편 결제 (2026-12-26 대표님 결정 · 절충안 2).
        price 는 100원=1개 기준 환산 참고값이고, 실제로 받는 값은 dalPrice(달파편). 달파편 충전과 그믐 왕국 덱은 원화 결제 그대로.

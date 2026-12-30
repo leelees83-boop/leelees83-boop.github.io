@@ -20,7 +20,7 @@ let me = null, meInput = null, pending = null, last = null;
 
 /* ── 입력칸 채우기 ── */
 function fill(sel, from, to, fmt, val) {
-  const s = form.elements[sel]; if (!s || s.options.length) return;
+  const s = form.elements[sel]; if (!s || !s.options || s.options.length) return; // 2026-12-30 팔괘 입력: 숫자 칸(input)이면 채울 것 없음
   for (let i = from; i <= to; i++) s.add(new Option(fmt(i), i, false, i === val));
 }
 function fillPair(f) {
@@ -69,6 +69,7 @@ function writeInput(i) {
   if (i.regionLongitude != null && [...e.place.options].some((o) => +o.value === i.regionLongitude)) e.place.value = String(i.regionLongitude);
   if (i.dayBoundary) e.db.value = i.dayBoundary;
   syncForm(form, ''); syncBadge();
+  form.dispatchEvent(new Event('input', { bubbles: true })); // 팔괘 다이얼도 따라 바뀜
 }
 
 /* ── 히어로 네 기둥 미리보기 ── */
@@ -138,7 +139,9 @@ function render(id, r, extra) {
   out.hidden = false;
   show();
 }
+let quiet = false; // 팔괘 연출 중엔 결과 칸으로 끌어내리지 않음
 function show() {
+  if (quiet) { quiet = false; return; }
   requestAnimationFrame(() => { try { out.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { out.scrollIntoView(); } });
 }
 function fail(e, where) {
@@ -222,8 +225,9 @@ form.addEventListener('submit', (ev) => {
     const input = readInput(form, '', true);
     const o = compute(input);
     me = o; meInput = input; mini(o);
+    document.dispatchEvent(new CustomEvent('sj:me', { detail: { me: o, input } })); // flow-ui.js: 일주 카드 연출·흐름 그래프
     const p = pending; pending = null;
-    if (p) open(p.id, p.opt); else render('chart', menu('chart', { me }));
+    if (p) open(p.id, p.opt); else { quiet = true; render('chart', menu('chart', { me })); }
   } catch (e) { me = null; meInput = null; mini(null); out.hidden = true; out.innerHTML = ''; fail(e); }
 });
 
@@ -244,7 +248,7 @@ document.addEventListener('click', (ev) => {
   if (t.hasAttribute('data-edit')) { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (t.dataset.open) {
     const i = reopenRecord(t.dataset.open); if (!i) return;
-    try { writeInput(i); me = compute(i); meInput = i; mini(me); render('chart', menu('chart', { me })); } catch (e) { fail(e); }
+    try { writeInput(i); me = compute(i); meInput = i; mini(me); document.dispatchEvent(new CustomEvent('sj:me', { detail: { me, input: i, quiet: true } })); render('chart', menu('chart', { me })); } catch (e) { fail(e); }
     return;
   }
   if (t.dataset.del) { removeRecord(t.dataset.del); open('archive'); }
