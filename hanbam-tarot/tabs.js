@@ -12,6 +12,9 @@
     moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
     event: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z"/>',
     saju: '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 4v16M12 4v16M16 4v16M4 12h16"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+    shelf: '<path d="M3 20h18"/><rect x="4" y="6" width="3" height="14"/><rect x="8" y="4" width="3" height="16"/><path d="M13 7.5l2.8-.8 3.6 12.5-2.8.8z"/>',
+    pillar: '<rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/><path d="M3 12h4M10 12h4M17 12h4"/>',
     my: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>'
   };
   var T = [["home", "홈", B], ["draw", "카드 뽑기", B + "menu.html#reading"], ["saju", "사주", B + "saju/"], ["moon", "달빛 호수", B + "moon-lake.html"], ["my", "마이", B + "menu.html#my"]];
@@ -21,7 +24,9 @@
     var p = location.pathname, h = (location.hash || "").slice(1).split("?")[0];
     if (p === B || p === B + "index.html") return h === "friend" ? "draw" : /[?&]reading=/.test(location.search) ? "draw" : "home";
     if (p === B + "moon-lake.html") return "moon";
-    if (p.indexOf(B + "lounge/") === 0 || p.indexOf(B + "saju/") === 0) return "saju";
+    if (p.indexOf(B + "lounge/") === 0) return "saju";
+    if (p === B + "saju/" || p === B + "saju/index.html") return h === "today" ? "stoday" : h === "me" ? "sme" : "shome";
+    if (p.indexOf(B + "saju/") === 0) return "seojae";
     if (p === B + "menu.html") {
       if (h === "reading") return "draw";
       if (h === "event") return "event";
@@ -48,6 +53,8 @@
 
   /* 4번째 칸(달빛 호수)은 토글: 달빛 호수에서는 '한밤타로'(홈으로) · 다른 화면에서는 '달빛 호수'(호수로) — 2026-12-27 대표님 */
   var onLake = location.pathname === B + "moon-lake.html", onSaju = document.documentElement.classList.contains("sj-room");
+  /* 2026-12-30 님: 사주 쪽은 따로 돌아가는 홈처럼 — 홈 · 오늘 운세 · 서재 · 내 사주 · 마이 */
+  if (onSaju) T = [["shome", "홈", B + "saju/", "home"], ["stoday", "오늘 운세", B + "saju/#today", "sun"], ["seojae", "서재", B + "saju/seojae.html", "shelf"], ["sme", "내 사주", B + "saju/#me", "pillar"], ["my", "마이", B + "menu.html#my"]];
   if (!document.querySelector(".htabs")) {
     var nav = document.createElement("nav");
     nav.className = "htabs"; nav.setAttribute("aria-label", "아래 메뉴");
@@ -55,8 +62,8 @@
       var lab = t[1], href = t[2];
       if (t[0] === "moon" && onLake) { lab = "한밤타로"; href = B; }
       /* 2026-12-30 님: 가운데 칸은 그쪽 글 모음 — 타로 쪽 '라운지'(타로 글), 사주 쪽(html.sj-room) '서재'(사주 글). 두 쪽 오가기는 위 전환 버튼 */
-      if (t[0] === "saju") { if (onSaju) { lab = "서재"; href = B + "saju/"; } else { lab = "라운지"; href = B + "lounge/"; } }
-      return '<a href="' + href + '" data-t="' + t[0] + '"' + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' + I[t[0]] + "</svg><span>" + lab + "</span></a>";
+      if (t[0] === "saju") { lab = "라운지"; href = B + "lounge/"; }
+      return '<a href="' + href + '" data-t="' + t[0] + '"' + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' + I[t[3] || t[0]] + "</svg><span>" + lab + "</span></a>";
     }).join("") + "</div>";
     document.body.appendChild(nav); document.body.classList.add("has-htabs");
   }
