@@ -223,14 +223,29 @@
     var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
     function isPC() { return matchMedia("(min-width:1100px)").matches && A.offsetWidth >= 820; }
     function cardsOf(i) { var c = segs[i].getAttribute("data-c"); return c ? c.split(",").map(Number) : []; }
+    /* 12-30 님: 읽어주기 버튼을 양끝으로 빼고, 읽는 카드를 지금의 약 두 배로. 빛나는 카드끼리는 겹치지 않게 줄 안에 나란히, 나머지는 조금만 비켜남 */
     function lay(cs) {
-      var pc = isPC(), S = n === 7 ? (pc ? 1.3 : 1.6) : (pc ? 1.22 : 1.28), w = figs[0].offsetWidth, d = w * (S - 1) / 2 + 3, cols = n === 7 && pc ? 4 : n;
+      var pc = isPC(), S1 = n === 7 ? (pc ? 1.6 : 2.8) : (pc ? 1.6 : 2.0), w = figs[0].offsetWidth, cols = n === 7 && pc ? 4 : n, gap = 6;
+      var rs = getComputedStyle(row), L0 = parseFloat(rs.paddingLeft) || 0, R0 = row.clientWidth - (parseFloat(rs.paddingRight) || 0), RW = R0 - L0;
+      var cx = figs.map(function (f) { return f.offsetLeft + w / 2; }), dxs = figs.map(function () { return 0; }), byRow = {}, maxK = 1;
+      cs.forEach(function (i) { var r = Math.floor(i / cols); (byRow[r] = byRow[r] || []).push(i); maxK = Math.max(maxK, byRow[r].length); });
+      var S = maxK > 1 ? Math.max(1.15, Math.min(S1, (RW - (maxK - 1) * gap) / (maxK * w))) : S1, ws = w * S, lit = {};
+      Object.keys(byRow).forEach(function (r) {
+        var l = byRow[r].sort(function (a, b) { return a - b; }), k = l.length, T = k * ws + (k - 1) * gap, mid = 0;
+        l.forEach(function (i) { mid += cx[i]; }); mid /= k;
+        var st = T > RW ? L0 + (RW - T) / 2 : Math.max(L0, Math.min(mid - T / 2, R0 - T));
+        l.forEach(function (i, m) { var t = st + ws / 2 + m * (ws + gap); dxs[i] = t - cx[i]; lit[i] = [t - ws / 2, t + ws / 2]; });
+      });
       figs.forEach(function (f, j) {
-        var on = cs.indexOf(j) >= 0, dx = 0;
-        cs.forEach(function (i) { if (i === j) return; if (Math.floor(j / cols) !== Math.floor(i / cols)) return; var g = Math.abs(j - i); if (g === 1) dx += (j > i ? 1 : -1) * d * (on ? 1 : 1.05); else if (g === 2 && !on) dx += (j > i ? 1 : -1) * d * .45; });
-        if (on && cs.length === 1) dx = 0;
-        var col = j % cols; if (on && n === 7) { var g2 = w * (S - 1) / 2; if (col === 0) dx = Math.max(dx, g2); if (col === cols - 1 || j === n - 1) dx = Math.min(dx, -g2); }
-        var cw = f.firstElementChild; cw.style.setProperty("--dx", dx.toFixed(1) + "px"); cw.style.setProperty("--dy", on ? (-w * .12).toFixed(1) + "px" : "0px"); cw.style.setProperty("--s", on ? S : 1); f.classList.toggle("on", on);
+        if (lit[j]) return; var r = Math.floor(j / cols), push = 0;
+        (byRow[r] || []).forEach(function (i) { var g = Math.abs(j - i); if (g === 1) push += (j > i ? 1 : -1) * w * .3; else if (g === 2) push += (j > i ? 1 : -1) * w * .12; });
+        dxs[j] = Math.max(L0 - (cx[j] - w / 2), Math.min(push, R0 - (cx[j] + w / 2)));
+      });
+      var need = Math.round(w * 1.5 * (S1 - 1) + w * .12 + 64);
+      if (need > (parseFloat(rs.paddingTop) || 0)) row.style.paddingTop = need + "px";
+      figs.forEach(function (f, j) {
+        var on = !!lit[j], cw = f.firstElementChild;
+        cw.style.setProperty("--dx", dxs[j].toFixed(1) + "px"); cw.style.setProperty("--dy", on ? (-w * .12).toFixed(1) + "px" : "0px"); cw.style.setProperty("--s", on ? S.toFixed(3) : 1); f.classList.toggle("on", on);
       });
     }
     function place(cs) {
@@ -238,7 +253,7 @@
       list.forEach(function (k) { var f = figs[k]; html += '<span class="tk-bb" data-k="' + k + '" style="--c:' + f.style.getPropertyValue("--c") + '">' + esc(f.getAttribute("data-kw") || "") + "</span>"; });
       bi.innerHTML = html;
       var o = bi.getBoundingClientRect(), W = o.width, bl = [].slice.call(bi.children), need = 0;
-      bl.forEach(function (b) { var k = +b.getAttribute("data-k"), ir = figs[k].querySelector("img").getBoundingClientRect(), cx = ir.left - o.left + ir.width / 2, bw = b.offsetWidth, bh = b.offsetHeight; b._cx = cx; b._w = bw; b._x = Math.max(0, Math.min(cx - bw / 2, W - bw)); b._top = ir.top - o.top - bh - 12; need = Math.min(need, b._top); });
+      bl.forEach(function (b) { var k = +b.getAttribute("data-k"), ir = figs[k].querySelector("img").getBoundingClientRect(), cx = ir.left - o.left + ir.width / 2, bw = b.offsetWidth, bh = b.offsetHeight; b._cx = cx; b._w = bw; b._x = Math.max(0, Math.min(cx - bw / 2, W - bw)); b._top = ir.top - o.top - bh - 12; need = Math.min(need, b._top); var bx = b._x; [].forEach.call(A.querySelectorAll(".tk-board .tts-bar button"), function (bt) { if (bt.hidden || !bt.offsetWidth) return; var r = bt.getBoundingClientRect(), l = r.left - o.left - 6, rr = r.right - o.left + 6, bot = r.bottom - o.top + 6; if (bx < rr && bx + bw > l && b._top < bot) need = Math.min(need, b._top - bot); }); });
       if (bl.length === 2) { var a = bl[0], c = bl[1], ov = a._x + a._w + 6 - c._x; if (ov > 0) { a._x = Math.max(0, a._x - ov / 2); c._x = Math.min(W - c._w, a._x + a._w + 6); } }
       bl.forEach(function (b) { b.style.left = b._x + "px"; b.style.top = b._top + "px"; b.style.setProperty("--tx", Math.max(14, Math.min(b._w - 14, b._cx - b._x)) + "px"); });
       if (need < 0) { row.style.paddingTop = (parseFloat(getComputedStyle(row).paddingTop) - need + 4) + "px"; setTimeout(function () { place(cs); }, 320); }
@@ -252,5 +267,5 @@
     if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function (es) { if (lock || Date.now() - hold < 900) return; es.forEach(function (e) { if (e.isIntersecting) show(+e.target.getAttribute("data-i")); }); }, { rootMargin: "-55% 0px -40% 0px" }); segs.forEach(function (s) { io.observe(s); }); }
   }
   function assemble(D, cs, opt) { opt = opt || {}; if (!D || !cs) return null; if (cs.length === 3) return three(D, cs, opt); if (cs.length === 7) return seven(D, cs, opt); return null; }
-  return { assemble: assemble, board: board, past: past, version: "talk-8-fate-tone" };
+  return { assemble: assemble, board: board, past: past, version: "talk-9-big" };
 });

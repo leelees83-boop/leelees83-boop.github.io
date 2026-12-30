@@ -58,7 +58,15 @@ html:not(.sp-skip):not(.sp-done){background:#000}html.sp-done #hbSplash,html.sp-
 .ritual.tk-full .post.split{top:0!important;-webkit-mask:none;mask:none}
 html.tk-fullm .bgm,.ritual.tk-full .r-dk,.ritual.tk-full .rv-side,.ritual.tk-full .r-xb{opacity:0!important;pointer-events:none!important}
 .ritual.tk-full .rv-int.tk .tk-board{padding-top:calc(8px + env(safe-area-inset-top))}
-.rv-int.tk .tk-board .tts-bar{margin:0 0 4px}
+.rv-int.tk .tk-board{--tb:8px}
+/* 12-30 님: 읽어주기·멈추기를 카드판 양끝 위로, 가운데는 커진 카드 자리 */
+.rv-int.tk .tk-board .tts-bar{position:absolute;top:var(--tb);left:6px;right:6px;z-index:7;margin:0;min-height:0;max-width:none;padding:0;gap:0;border:0;border-radius:0;background:none;box-shadow:none;justify-content:space-between;flex-wrap:nowrap;pointer-events:none}
+.rv-int.tk .tk-board .tts-bar button{pointer-events:auto;min-height:38px;padding:0 13px;font-size:14px;background:rgba(26,13,52,.86)}
+.rv-int.tk .tk-board .tts-bar.on .tts-go{background:#f3dc9a;color:#291448;border-color:#f3dc9a}
+.rv-int.tk .tk-board .tts-bar .tts-n{display:none}
+.rv-int.tk .tk-board .tts-bar .tts-st{margin-left:auto}
+.ritual.tk-full .rv-int.tk .tk-board{--tb:calc(8px + env(safe-area-inset-top))}
+@media(min-width:1100px){.rv-int.tk .tk-board{--tb:16px}.rv-int.tk .tk-board .tts-bar{left:16px;right:16px}.rv-int.tk .tk-board .tts-bar button{min-height:46px;padding:0 20px;font-size:17px}}
 .rv-int.tk .tk-sen{display:block;height:0}
 </style>
 <script>/* 2026-12-27 메뉴에서 리딩 카드를 누르고 오면 첫 화면(소녀 그림)이 잠깐 보였다 넘어갔음: 처음부터 어두운 밤하늘로 덮어 둠 */try{if(/[?&]reading=/.test(location.search))document.documentElement.classList.add("rd-go")}catch(e){}</script>
@@ -1051,7 +1059,7 @@ body{background:#150c28;color:var(--hb-ink);font-family:var(--hb-serif)}
 <script>/* 12-28 히스캣 첫 로딩 동안 뽑기 장면 그림 미리 받기: 장착 덱 뒷면 3종 + 달 시계 원판 */(function(){try{var D=window.HB_DECKS,c=D&&D.by[D.current()],d=c?c.dir:"/hanbam-tarot/assets/packs/dalbit/",L=[d+"back-ring.webp",d+"back.webp",d+"t/back.webp","/hanbam-tarot/assets/clock/stage1.webp?v=2","/hanbam-tarot/assets/clock/stage2.webp?v=2","/hanbam-tarot/assets/clock/stage3.webp?v=2","/hanbam-tarot/assets/clock/stage4.webp?v=2"];window.__hbPre=L.map(function(u){var i=new Image();i.decoding="async";i.src=u;if(i.decode)i.decode().catch(function(){});return i})}catch(_){}})()</script>
 <script src="/hanbam-tarot/tarot-v2-engine.js?v=1" defer></script>
 <script src="/hanbam-tarot/tarot-seven-engine.js?v=8" defer></script>
-<script src="/hanbam-tarot/talk.js?v=9" defer></script>
+<script src="/hanbam-tarot/talk.js?v=10" defer></script>
 <script>
 addEventListener("DOMContentLoaded",function(){
 var C="/hanbam-tarot/assets/card/";
