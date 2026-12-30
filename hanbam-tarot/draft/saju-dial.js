@@ -51,7 +51,7 @@ function unlock() {
   if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) { try { ac = new A({ latencyHint: 'interactive' }); } catch (_) { ac = new A(); } buf = makeRatchet(ac); } }
   if (ac && ac.state !== 'running') ac.resume();
 }
-const RATE = { y: 1, mo: 0.92, d: 1.06, h: 0.86 };
+const RATE = { y: 1, mo: 0.92, d: 1.06, h: 0.86, mi: 1.12 };
 function tick(k) {
   const now = performance.now();
   if (sndOn && ac && buf && ac.state === 'running' && now - lastSnd > 38) {
@@ -70,6 +70,7 @@ function move(k, s) {
   else if (k === 'mo') S.mo = wrap(S.mo + s, 1, 12);
   else if (k === 'd') { fix(); S.d = wrap(S.d + s, 1, dim()); }
   else if (k === 'h') { if (S.tu) return; S.h = wrap(S.h + s, 0, 23); }
+  else if (k === 'mi') { if (S.tu) return; S.mi = wrap(S.mi + s, 0, 59); }
 }
 function step(k, s, times = 1) {
   const before = key();
@@ -86,29 +87,31 @@ function draw() {
   for (const el of $$('[data-v=mo]')) { el.textContent = mo; el.classList.toggle('sm', mo.length > 2); }
   for (const el of $$('[data-v=d]')) el.textContent = S.d;
   for (const el of $$('[data-v=h]')) el.textContent = h;
+  for (const el of $$('[data-v=hh]')) el.textContent = S.tu ? '--' : pad(S.h);
+  for (const el of $$('[data-v=mi]')) el.textContent = S.tu ? '--' : pad(S.mi);
+  $('.p8-hm').classList.toggle('off', S.tu);
   const z = (k, now, txt, max) => { const e = $('.z-' + k); e.setAttribute('aria-valuenow', now); e.setAttribute('aria-valuetext', txt); if (max) e.setAttribute('aria-valuemax', max); };
-  z('y', S.y, S.y + '년'); z('mo', S.mo, mo + '월', 12); z('d', S.d, S.d + '일', dim()); z('h', S.h, S.tu ? '시각 모름' : S.h + '시 ' + S.mi + '분', 23);
+  z('y', S.y, S.y + '년'); z('mo', S.mo, mo + '월', 12); z('d', S.d, S.d + '일', dim()); z('h', S.h, S.tu ? '시각 모름' : S.h + '시', 23); z('mi', S.mi, S.tu ? '시각 모름' : S.mi + '분', 59);
   const f = form.elements, a = form.querySelector.bind(form);
-  const iy = a('[name=y]'); if (document.activeElement !== iy) iy.value = S.y;
-  fill(a('[name=mo]'), 12, S.mo, (i) => i + '월'); fill(a('[name=d]'), dim(), S.d, (i) => i + '일');
-  const it = a('[name=t]'); if (document.activeElement !== it) it.value = pad(S.h) + ':' + pad(S.mi); it.disabled = S.tu; it.closest('.p8-cell').classList.toggle('off', S.tu);
+  const sv = (n, v) => { const i = a('[name=' + n + ']'); if (document.activeElement !== i) i.value = v; return i; };
+  sv('y', S.y); sv('mo', S.mo); sv('d', S.d);
+  for (const n of ['hh', 'mi']) { const i = sv(n, S.tu ? '' : pad(n === 'hh' ? S.h : S.mi)); i.disabled = S.tu; i.closest('.p8-cell').classList.toggle('off', S.tu); }
   f.tu.checked = S.tu;
   const can = S.cal === 'lunar' && leapExists(S.y, S.mo); f.leap.disabled = !can; f.leap.checked = S.leap; $('#p8LeapL').classList.toggle('off', !can);
 }
-function fill(sel, n, v, lab) { if (sel.options.length !== n) { let h = ''; for (let i = 1; i <= n; i++) h += `<option value="${i}">${lab(i)}</option>`; sel.innerHTML = h; } sel.value = String(v); }
 
 /* ── 넓은 터치 자리: 톡 = 한 칸(왼/아래 = 앞, 오른/위 = 뒤), 누르고 있으면 점점 빨리, 밀면 그 고리만 ── */
-const PX = { y: 10, mo: 26, d: 15, h: 18 };
+const PX = { y: 10, mo: 26, d: 15, h: 18, mi: 11 };
 let act = null;
 art.addEventListener('pointerdown', (e) => {
   const z = e.target.closest('.p8-z'); if (!z) { unlock(); return; }
   e.preventDefault(); unlock();
-  const k = z.dataset.k; if (k === 'h' && S.tu) return;
+  const k = z.dataset.k; if ((k === 'h' || k === 'mi') && S.tu) return;
   const r = z.getBoundingClientRect(), horiz = z.dataset.o === 'h';
   const dir = horiz ? (e.clientX < r.left + r.width / 2 ? -1 : 1) : (e.clientY < r.top + r.height / 2 ? 1 : -1);
   act = { z, k, horiz, dir, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: e.timeStamp, acc: 0, moved: false, n: 0, hold: 0 };
   z.setPointerCapture(e.pointerId); z.classList.add('on');
-  act.hold = setTimeout(function rep() { if (!act || act.moved) return; act.n++; step(k, dir * (k === 'y' && act.n > 14 ? 5 : 1)); act.hold = setTimeout(rep, act.n > 6 ? 60 : 110); }, 380);
+  act.hold = setTimeout(function rep() { if (!act || act.moved) return; act.n++; step(k, dir * ((k === 'y' || k === 'mi') && act.n > 14 ? 5 : 1)); act.hold = setTimeout(rep, act.n > 6 ? 60 : 110); }, 380);
 });
 art.addEventListener('pointermove', (e) => {
   if (!act || e.pointerId !== act.id) return;
@@ -118,7 +121,7 @@ art.addEventListener('pointermove', (e) => {
   const sp = Math.abs(d) / Math.max(1, e.timeStamp - act.t);
   act.x = e.clientX; act.y = e.clientY; act.t = e.timeStamp; act.acc += d;
   const n = Math.trunc(act.acc / PX[act.k]);
-  if (n) { act.acc -= n * PX[act.k]; step(act.k, Math.sign(n) * (act.k === 'y' && sp > 0.9 ? 5 : 1), Math.abs(n)); }
+  if (n) { act.acc -= n * PX[act.k]; step(act.k, Math.sign(n) * ((act.k === 'y' || act.k === 'mi') && sp > 0.9 ? 5 : 1), Math.abs(n)); }
 });
 function end(e) {
   if (!act || (e && e.pointerId !== act.id)) return;
@@ -132,30 +135,50 @@ art.addEventListener('pointerup', end); art.addEventListener('pointercancel', en
 art.addEventListener('keydown', (e) => {
   const z = e.target.closest('.p8-z'); if (!z) return;
   unlock();
-  const k = z.dataset.k, big = k === 'y' ? 10 : k === 'h' ? 6 : 5;
+  const k = z.dataset.k, big = k === 'y' || k === 'mi' ? 10 : k === 'h' ? 6 : 5;
   const m = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: big, PageDown: -big }[e.key];
   if (m) { e.preventDefault(); step(k, m); return; }
   if (e.key === 'Home' || e.key === 'End') {
     e.preventDefault(); const endK = e.key === 'End', b = key();
-    if (k === 'y') S.y = endK ? YMAX : YMIN; else if (k === 'mo') S.mo = endK ? 12 : 1; else if (k === 'd') S.d = endK ? dim() : 1; else if (!S.tu) S.h = endK ? 23 : 0;
+    if (k === 'y') S.y = endK ? YMAX : YMIN; else if (k === 'mo') S.mo = endK ? 12 : 1; else if (k === 'd') S.d = endK ? dim() : 1; else if (k === 'mi') { if (!S.tu) S.mi = endK ? 59 : 0; } else if (!S.tu) S.h = endK ? 23 : 0;
     fix(); draw(); if (key() !== b) tick(k);
   }
 });
 
-/* ── 한 줄 연·월·일·시 칸: 누르면 기기 고르개가 열림 ── */
-form.addEventListener('click', (e) => { const t = e.target.closest('.p8-in[name=t]'); if (t && t.showPicker) { try { t.showPicker(); } catch (_) { /* 없음 */ } } });
-form.addEventListener('input', (e) => {
-  const t = e.target;
-  if (t.name === 'y') { const v = +t.value; if (t.value.length === 4 && v >= YMIN && v <= YMAX) { S.y = v; fix(); draw(); } }
-  if (t.name === 't') { const m = /^(\d{2}):(\d{2})/.exec(t.value); if (m) { S.h = +m[1]; S.mi = +m[2]; draw(); } }
-});
-form.addEventListener('change', (e) => {
-  const t = e.target;
-  if (t.name === 'y') { const v = +t.value; if (Number.isInteger(v) && v >= YMIN && v <= YMAX) S.y = v; }
-  else if (t.name === 'mo') S.mo = +t.value; else if (t.name === 'd') S.d = +t.value; else return;
+/* ── 한 줄 연·월·일·시·분 칸: 누르면 숫자 자판으로 바로 써요. 다 쓰면 다음 칸으로 ── */
+const ORDER = ['y', 'mo', 'd', 'hh', 'mi'];
+const RNG = { y: [YMIN, YMAX], mo: [1, 12], d: [1, 31], hh: [0, 23], mi: [0, 59] };
+const full = (n, t) => (n === 'y' ? t.length === 4 : t.length === 2 || +(t + '0') > RNG[n][1]);
+function put(n, v) {
+  if (n === 'y') S.y = v; else if (n === 'mo') S.mo = v; else if (n === 'd') { fix(); S.d = Math.min(v, dim()); } else if (n === 'hh') S.h = v; else S.mi = v;
   fix(); draw();
+}
+function nextField(n) {
+  let j = ORDER.indexOf(n) + 1;
+  while (j < ORDER.length && form.elements[ORDER[j]].disabled) j++;
+  const el = j < ORDER.length ? form.elements[ORDER[j]] : null;
+  if (el) { el.focus(); el.select(); } else form.elements[n].blur();
+}
+form.addEventListener('focusin', (e) => { const t = e.target; if (ORDER.includes(t.name)) { unlock(); setTimeout(() => { try { t.select(); } catch (_) { /* 없음 */ } }, 0); } });
+form.addEventListener('input', (e) => {
+  const t = e.target, n = t.name; if (!ORDER.includes(n)) return;
+  const txt = t.value.replace(/\D/g, '').slice(0, n === 'y' ? 4 : 2); if (txt !== t.value) t.value = txt;
+  if (!txt) return;
+  const v = +txt, [lo, hi] = RNG[n];
+  if (full(n, txt)) { if (v >= lo && v <= hi) { put(n, v); nextField(n); } }
+  else if (n !== 'y' && v >= lo && v <= hi) put(n, v);
 });
-form.addEventListener('focusout', (e) => { if (e.target.name === 'y') draw(); });
+form.addEventListener('keydown', (e) => {
+  const t = e.target; if (!ORDER.includes(t.name) || e.key !== 'Enter') return;
+  e.preventDefault(); const v = +t.value, [lo, hi] = RNG[t.name];
+  if (t.value && v >= lo && v <= hi) put(t.name, v); nextField(t.name);
+});
+form.addEventListener('focusout', (e) => {
+  const t = e.target, n = t.name; if (!ORDER.includes(n)) return;
+  const v = +t.value, [lo, hi] = RNG[n];
+  if (t.value !== '' && Number.isInteger(v) && v >= lo && v <= hi) put(n, v);
+  setTimeout(draw, 0);
+});
 form.addEventListener('change', (e) => {
   const t = e.target;
   if (t.name === 'tu') S.tu = t.checked; else if (t.name === 'leap') S.leap = t.checked; else if (t.name === 'cal') S.cal = t.value; else return;
