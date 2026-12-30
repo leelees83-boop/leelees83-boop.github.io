@@ -1,4 +1,4 @@
-// 시안 v3 · 님 08번 원본 그림 위에서 돌리는 다이얼. 그림은 그대로, 숫자만 살아 있음.
+// 시안 v4 · 님 08번 원본 그림 위에서 돌리는 다이얼. 그림은 그대로, 숫자만 살아 있음.
 // 한 칸 바뀔 때마다 태엽 소리 + 짧은 진동을 같은 순간에 한 번. 계산은 기존 엔진 그대로. 저장·외부 전송 없음.
 import { compute } from '/hanbam-tarot/saju/js/saju-engine.js';
 import { lunarToSolar } from '/hanbam-tarot/saju/js/vendor/manseryeok-2.0.0.esm.js';
@@ -88,10 +88,10 @@ function draw() {
   for (const el of $$('[data-v=h]')) el.textContent = h;
   const z = (k, now, txt, max) => { const e = $('.z-' + k); e.setAttribute('aria-valuenow', now); e.setAttribute('aria-valuetext', txt); if (max) e.setAttribute('aria-valuemax', max); };
   z('y', S.y, S.y + '년'); z('mo', S.mo, mo + '월', 12); z('d', S.d, S.d + '일', dim()); z('h', S.h, S.tu ? '시각 모름' : S.h + '시 ' + S.mi + '분', 23);
-  const f = form.elements, a = art.querySelector.bind(art);
+  const f = form.elements, a = form.querySelector.bind(form);
   const iy = a('[name=y]'); if (document.activeElement !== iy) iy.value = S.y;
   fill(a('[name=mo]'), 12, S.mo, (i) => i + '월'); fill(a('[name=d]'), dim(), S.d, (i) => i + '일');
-  const it = a('[name=t]'); if (document.activeElement !== it) it.value = pad(S.h) + ':' + pad(S.mi); it.disabled = S.tu;
+  const it = a('[name=t]'); if (document.activeElement !== it) it.value = pad(S.h) + ':' + pad(S.mi); it.disabled = S.tu; it.closest('.p8-cell').classList.toggle('off', S.tu);
   f.tu.checked = S.tu;
   const can = S.cal === 'lunar' && leapExists(S.y, S.mo); f.leap.disabled = !can; f.leap.checked = S.leap; $('#p8LeapL').classList.toggle('off', !can);
 }
@@ -142,20 +142,20 @@ art.addEventListener('keydown', (e) => {
   }
 });
 
-/* ── 아래 2×2 칸: 누르면 기기 고르개가 열림 ── */
-art.addEventListener('click', (e) => { const t = e.target.closest('.p8-in[name=t]'); if (t && t.showPicker) { try { t.showPicker(); } catch (_) { /* 없음 */ } } });
-art.addEventListener('input', (e) => {
+/* ── 한 줄 연·월·일·시 칸: 누르면 기기 고르개가 열림 ── */
+form.addEventListener('click', (e) => { const t = e.target.closest('.p8-in[name=t]'); if (t && t.showPicker) { try { t.showPicker(); } catch (_) { /* 없음 */ } } });
+form.addEventListener('input', (e) => {
   const t = e.target;
   if (t.name === 'y') { const v = +t.value; if (t.value.length === 4 && v >= YMIN && v <= YMAX) { S.y = v; fix(); draw(); } }
   if (t.name === 't') { const m = /^(\d{2}):(\d{2})/.exec(t.value); if (m) { S.h = +m[1]; S.mi = +m[2]; draw(); } }
 });
-art.addEventListener('change', (e) => {
+form.addEventListener('change', (e) => {
   const t = e.target;
   if (t.name === 'y') { const v = +t.value; if (Number.isInteger(v) && v >= YMIN && v <= YMAX) S.y = v; }
   else if (t.name === 'mo') S.mo = +t.value; else if (t.name === 'd') S.d = +t.value; else return;
   fix(); draw();
 });
-art.addEventListener('focusout', (e) => { if (e.target.name === 'y') draw(); });
+form.addEventListener('focusout', (e) => { if (e.target.name === 'y') draw(); });
 form.addEventListener('change', (e) => {
   const t = e.target;
   if (t.name === 'tu') S.tu = t.checked; else if (t.name === 'leap') S.leap = t.checked; else if (t.name === 'cal') S.cal = t.value; else return;

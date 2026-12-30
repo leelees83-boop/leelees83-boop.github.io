@@ -1,4 +1,4 @@
-/* 시안 v2 · 님 08번 원본 그림을 그대로 깔고, 숫자만 그 자리에 살아 움직이게. 그림은 손대지 않음 */
+/* 시안 v3 (나눔) · 님 08번 원본 그림을 그대로 깔고, 숫자만 그 자리에 살아 움직이게. 그림은 손대지 않음 */
 :root{--ink:#1E1A17;--dim:#5F5245;--brass:#7E5A1F;--line:#E3D3AE;--serif:"Gowun Batang","Nanum Myeongjo","Noto Serif KR","Batang",serif}
 *{box-sizing:border-box}
 html{background:#F6EBD8;color-scheme:light}
@@ -8,8 +8,12 @@ body{margin:0;background:#F6EBD8;color:var(--ink);font-family:var(--serif);-webk
 .p8{max-width:560px;margin:0 auto;padding:0 0 40px}
 
 /* 그림 자리 먼저 잡기 (2022×3840) */
-.p8-art{position:relative;width:100%;aspect-ratio:2022/3840;container-type:inline-size;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.p8-art>img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.p8-art{position:relative;width:100%;overflow:hidden;container-type:inline-size;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.p8-art>img{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2022/3840;display:block;pointer-events:none;max-width:none}
+/* 같은 원본 그림을 두 번 보여 줌: 위 = 다이얼(0~70%), 아래 = 먹 버튼(86.9~100%). 2×2 칸 줄만 빠짐 */
+.p8-top{aspect-ratio:2022/2688}
+.p8-bot{aspect-ratio:2022/503;width:auto;margin:12px -14px 0}
+.p8-bot>img{top:-663.42%}
 
 /* 넓은 터치 자리 (서로 안 겹침) */
 .p8-z{position:absolute;z-index:3;border-radius:6cqw;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
@@ -24,16 +28,27 @@ body{margin:0;background:#F6EBD8;color:var(--ink);font-family:var(--serif);-webk
 .p8-l{background:#FAEBD6;border-radius:1.6cqw;box-shadow:0 0 .8cqw .7cqw #FAEBD6;justify-content:flex-start;padding-left:.4cqw}
 .p8-v.tick{animation:p8T .16s ease-out}
 @keyframes p8T{0%{transform:scale(.9)}100%{transform:scale(1)}}
-.p8-v.sm,.p8-l.sm{font-size:4.4cqw!important}
+.p8-v.sm,.p8-l.sm,.p8-cell b.sm{font-size:4.4cqw!important}
 
 /* 아래 2×2: 칸 전체가 누르는 자리 (보이지 않는 입력칸이 그림 위에) */
 .p8-pill{position:absolute;z-index:3;display:block;border-radius:6cqw;cursor:pointer}
 .p8-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px;cursor:pointer}
 .p8-pill:focus-within{outline:3px solid #2E7559;outline-offset:-4px}
-input.p8-in[name=y]:focus{opacity:1;background:#FAEBD6;color:var(--ink);font:800 7cqw/1 var(--serif);text-align:center;border-radius:6cqw}
-.p8-go{position:absolute;z-index:3;border:0;background:transparent;border-radius:6cqw;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.p8-go{position:absolute;z-index:3;left:4%;top:4%;width:92%;height:92%;border:0;background:transparent;border-radius:6cqw;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .p8-go:active{background:rgba(255,255,255,.08)}
 .p8-go:focus-visible{outline:3px solid #2E7559;outline-offset:2px}
+
+/* 한 줄 연·월·일·시: 칸 전체가 누르는 자리, 보이지 않는 기기 입력칸이 위에 */
+.p8-ymd{display:grid;grid-template-columns:1.25fr .9fr .9fr 1.3fr;gap:6px;margin:10px 0 0}
+.p8-cell{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-height:58px;padding:0 6px;border:1.5px solid #E2C99B;border-radius:999px;background:#FAEBD6;box-shadow:inset 0 0 0 3px #F6E2C2;cursor:pointer;white-space:nowrap}
+.p8-cell .k{font-size:clamp(13px,3.4vw,16px);color:var(--dim)}
+.p8-cell b{font-weight:800;font-size:clamp(17px,4.9vw,23px);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.p8-cell b.sm{font-size:clamp(15px,4vw,19px)!important}
+.p8-cell:focus-within{outline:3px solid #2E7559;outline-offset:2px}
+.p8-cell input.p8-in[name=y]:focus{opacity:1;background:#FAEBD6;color:var(--ink);font:800 clamp(17px,4.9vw,23px)/1 var(--serif);text-align:center;border-radius:999px}
+.p8-cell .p8-in:disabled{cursor:default}
+.p8-cell.off{opacity:.5}
+.p8-r1{margin-top:8px}
 
 /* 그림에 없는 계산 선택(달력·성별·출생지)은 그림 아래에 */
 .p8-opt{padding:4px 14px 0}
