@@ -65,7 +65,7 @@
     var days = A.last7(), st = A.streak(), S = A.STREAK, WD = "일월화수목금토";
     return xcard("old att7", '<div class="att-h"><b>출석 도장</b><small>' + (st >= S.DAYS ? S.DAYS + "일 연속 출석했어" : "연속 " + st + "일째") + '</small></div>' +
       '<ol class="att-row">' + days.map(function (x) { var d = new Date(x.d + "T00:00:00Z"); return '<li class="' + (x.on ? "on" : "") + (x.today ? " now" : "") + '"><i aria-hidden="true">' + (x.on ? moonSvg(0.32, MCOL[0], 22) : "") + '</i><small>' + (x.today ? "오늘" : WD[d.getUTCDay()]) + '</small><span class="att-sr">' + x.d + (x.on ? " 출석" : " 빈 날") + '</span></li>'; }).join("") + '</ol>' +
-      '<p class="att-n">무료 달파편은 매일 0시 1개씩 쌓여(최대 5개). 도장은 들어온 날에 찍혀. ' + S.DAYS + '일 연속 보너스는 준비 중이고, 기프티콘 교환도 열릴 예정이야. 열리면 이 자리에 먼저 알려 줄게.</p>');
+      '<p class="att-n">무료 달파편은 매일 0시 1개씩 쌓여(최대 5개). 도장은 들어온 날에 찍혀. ' + S.DAYS + '일 연속으로 오면 보너스 달파편 ' + S.BONUS + '개를 줘(리딩 전용 · 환불 안 됨). 기프티콘 교환은 열릴 예정이야.</p>');
   }
   /* 12-30 님 벤치마크 지시서 6번: 광고 없음 한 줄 */
   /* 12-30 님 벤치마크 지시서 2번: 운세 랭킹 — 서버 전까지 내 기기 기록만 셈(다른 사람 데이터 없음, 비교 랭킹은 준비 중) */
@@ -594,6 +594,8 @@
   MTAuth.onChange(function () { refresh(); });
   addEventListener("mt:dal-sync", function () { render(); });
   addEventListener("mt:admin", function (e) { render(); if (e.detail) toast("관리자 모드 켜짐 · 마이 > 관리"); });
+  window.__hbAttToast = true;
+  addEventListener("mt:att-bonus", function (e) { dalToast(((window.HBAtt && HBAtt.STREAK.DAYS) || 7) + "일 연속 출석 선물로 보너스 달파편 " + ((e.detail && e.detail.got) || 1) + "개가 들어왔어", 1); render(); });
   addEventListener("mt:invite-bonus", function (e) { dalToast("초대 선물로 달 " + ((e.detail && e.detail.got) || 10) + "개가 들어왔어", 1); render(); });
   /* 2026-12-27 깜박임: 로그인 모듈(파이어베이스)을 기다리는 동안 빈 흰 화면이 보였다가 카드가 확 나타났음.
      이제 기기에 있는 정보로 바로 그리고, 로그인 확인이 끝나면 바뀐 부분만 그 자리에서 바꿈 */

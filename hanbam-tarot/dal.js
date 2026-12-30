@@ -58,6 +58,14 @@
     bonus: function () { return K.r1(get().bonus || 0); },   /* 초대 보너스(리딩 전용·환불 불가) */
     freeExpiring: function () { return K.freeExpiring(get()); },
     canPay: function (type) { return K.canPay(get(), type); },
+    /* 12-30 출석 도장 7일 보너스(님 "1개 주자"): 하루 한 번. 서버 모드면 서버가 날짜를 세고 지급 */
+    attend: function () {
+      if (remote()) return call("attend").then(function (j) { return j.result || { got: 0 }; }, function () { return { got: 0 }; });
+      var s = loadLocal(), r = K.attend(s, Date.now());
+      if (r.got) { s.log = s.log || []; s.log.push({ t: Date.now(), type: "att_bonus", bonus: r.got, paid: 0, free: 0, cells: 0 }); }
+      if (!r.already) { save(s); if (r.got) fire(); }
+      return Promise.resolve(r);
+    },
     /* 서버에서 지갑 다시 받기 (서버 모드일 때만) */
     sync: function () { return remote() ? call("state").then(function () { return get(); }) : Promise.resolve(get()); },
     /* 차감 → Promise({ok, paid, free, n, cells, up, full, rolled}) . 서버 모드면 서버가 확인한 결과 */

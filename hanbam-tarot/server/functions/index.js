@@ -4,7 +4,7 @@
 
    함수 3개
    1) confirmPayment  결제 승인: 로그인 확인 → 상품표 가격 대조 → 토스 승인 → 달파편이면 wallets/{uid}.paid 에 더함 (같은 주문 한 번)
-   2) dalApi          달파편 지갑: state / spend / record / friend / invite_join  (잔액·칸·보상은 여기서만 바뀜)
+   2) dalApi          달파편 지갑: state / spend / record / attend / friend / invite_join  (잔액·칸·보상은 여기서만 바뀜)
    3) tossWebhook     토스 결제 취소 알림 → 토스에 다시 물어 확인 → 취소된 만큼 잔액·달 칸 차감
    4) pushApi · dailyPush · dailySajuPush · pushTest   매일 아침 7시 웹 푸시 (push.js, 2026-12-30)
 
@@ -50,7 +50,7 @@ async function wallet(t, uid) {
   return { ref, w };
 }
 function pub(w) {   /* 화면에 돌려줄 값 */
-  return { paid: w.paid, freeB: w.freeB, freeLast: w.freeLast, cells: w.cells, cycle: w.cycle, friend: w.friend, stars: w.stars || {}, inviteCode: w.inviteCode || "" };
+  return { paid: w.paid, bonus: w.bonus || 0, freeB: w.freeB, freeLast: w.freeLast, cells: w.cells, cycle: w.cycle, friend: w.friend, stars: w.stars || {}, inviteCode: w.inviteCode || "" };
 }
 function clean(w) { const o = Object.assign({}, w); delete o.isNewDoc; o.updatedAt = Date.now(); return o; }
 function log(t, uid, row) { t.set(db.collection("wallets").doc(uid).collection("log").doc(), Object.assign({ at: FV.serverTimestamp() }, row)); }
@@ -142,12 +142,19 @@ exports.dalApi = onRequest({ region: REGION }, async (req, res) => {
         extra.forEach((c) => { if (c !== card) K.starIn(w, c, type, now); });
         t.set(ref, clean(w));
         if (inviter && inviter.w && inv.data().inviterUid !== uid) {   /* 초대받은 친구의 첫 카드 → 초대한 사람 +5 */
-          inviter.w.paid += K.C.INVITE_INVITER; t.set(inviter.ref, clean(inviter.w));
+          inviter.w.bonus = (inviter.w.bonus || 0) + K.C.INVITE_INVITER; t.set(inviter.ref, clean(inviter.w));   /* 12-29 님 "보너스로 바꿔": 유료와 섞지 않음 */
           t.update(invRef, { firstDrawAt: now, inviterRewarded: true });
-          log(t, inv.data().inviterUid, { type: "invite_inviter", paid: K.C.INVITE_INVITER, invitee: uid });
+          log(t, inv.data().inviterUid, { type: "invite_inviter", bonus: K.C.INVITE_INVITER, invitee: uid });
           result = { inviterRewarded: true };
         }
         state = pub(w);
+      });
+    } else if (act === "attend") {   /* 12-30 출석 7일마다 보너스 달파편 (dalcore attend, 하루 한 번) */
+      await db.runTransaction(async (t) => {
+        const { ref, w } = await wallet(t, uid), r = K.attend(w, Date.now());
+        if (!r.already) t.set(ref, clean(w));
+        if (r.got) log(t, uid, { type: "att_bonus", bonus: r.got, run: r.run });
+        result = r; state = pub(w);
       });
     } else if (act === "friend") {
       await db.runTransaction(async (t) => {
@@ -176,10 +183,10 @@ exports.dalApi = onRequest({ region: REGION }, async (req, res) => {
         }
         const { ref, w } = await wallet(t, uid);
         if ((w.devices || []).length && !w.isNewDoc && w.paid > 0) throw fail(409, "새로 가입한 계정만 받을 수 있어");
-        w.paid += K.C.INVITE_JOIN; t.set(ref, clean(w));
+        w.bonus = (w.bonus || 0) + K.C.INVITE_JOIN; t.set(ref, clean(w));   /* 12-29 님 "보너스로 바꿔" */
         t.set(invRef, { inviterUid, code, device: device || null, joinedAt: Date.now(), firstDrawAt: null, inviteeRewarded: true, inviterRewarded: false });
         if (devRef) t.set(devRef, { inviteUsedBy: uid, uids: FV.arrayUnion(uid) }, { merge: true });
-        log(t, uid, { type: "invite_join", paid: K.C.INVITE_JOIN, inviter: inviterUid });
+        log(t, uid, { type: "invite_join", bonus: K.C.INVITE_JOIN, inviter: inviterUid });
         result = { got: K.C.INVITE_JOIN }; state = pub(w);
       });
     } else {

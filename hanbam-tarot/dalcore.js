@@ -18,6 +18,8 @@
     FRIEND_PER_DAY: 5,
     INVITE_JOIN: 10,            /* 초대 링크로 새로 가입한 친구 */
     INVITE_INVITER: 5,          /* 그 친구가 처음 카드를 뽑으면 초대한 사람 */
+    ATT_DAYS: 7,                /* 출석 도장 7일 연속 (2026-12-30 님 "1개 주자") */
+    ATT_BONUS: 1,               /* 7일을 채울 때마다 보너스 달파편 1개 (리딩 전용 · 환불 불가, 초대 보상과 같은 s.bonus) */
     FULL: 180,
     /* 달 성장 10단계 (2026-12-25 대표님 결정): 1~180칸을 20칸 안팎으로 고르게 나눔. 마지막 보름달은 180칸 */
     STEPS: [["그믐", 1], ["초승달", 21], ["눈썹달", 41], ["상현달", 61], ["부푼달", 81], ["차오름", 101], ["너른달", 121], ["환한달", 141], ["가득달", 161], ["보름달", 180]],
@@ -104,5 +106,14 @@
     up: function (name) { return "달이 한 뼘 더 자라 " + name + "이 되었어요."; },
     full: "마침내 보름달이 떴어요. 이제 고민 노트를 간직할 수 있어요."
   };
-  return { C: C, dayNo: dayNo, kstDay: kstDay, blank: blank, tick: tick, freeSum: freeSum, freeExpiring: freeExpiring, stage: stage, phase: phase, fmtCells: fmtCells, grow: grow, canPay: canPay, spend: spend, spendItem: spendItem, refund: refund, starIn: starIn, friendLeft: friendLeft, friendUse: friendUse, copy: copy, r1: r1, t10: t10, num: num };
+  /* 출석: 하루 한 번(한국 시간). 어제도 왔으면 연속 +1, 아니면 1부터. 연속이 ATT_DAYS 의 배수가 되는 날 보너스 */
+  function attend(s, now) {
+    var dn = dayNo(now), a = s.att || { last: null, run: 0 };
+    if (a.last === dn) return { got: 0, run: a.run, already: true };
+    a.run = a.last === dn - 1 ? (a.run || 0) + 1 : 1; a.last = dn; s.att = a;
+    if (a.run % C.ATT_DAYS === 0) { s.bonus = r1((s.bonus || 0) + C.ATT_BONUS); return { got: C.ATT_BONUS, run: a.run }; }
+    return { got: 0, run: a.run };
+  }
+
+  return { attend: attend, C: C, dayNo: dayNo, kstDay: kstDay, blank: blank, tick: tick, freeSum: freeSum, freeExpiring: freeExpiring, stage: stage, phase: phase, fmtCells: fmtCells, grow: grow, canPay: canPay, spend: spend, spendItem: spendItem, refund: refund, starIn: starIn, friendLeft: friendLeft, friendUse: friendUse, copy: copy, r1: r1, t10: t10, num: num };
 });
