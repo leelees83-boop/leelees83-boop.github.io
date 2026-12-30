@@ -49,7 +49,7 @@ def md(body):
 def head(title, desc, url, kind):
     t, d = html.escape(title), html.escape(desc)
     return f'''<!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="sj-room">
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
@@ -58,7 +58,8 @@ def head(title, desc, url, kind):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{t}</title>
 <meta name="description" content="{d}">
-<meta name="theme-color" content="#1b0f32">
+<meta name="theme-color" content="#FBF5E7">
+<meta name="color-scheme" content="light">
 <meta property="og:type" content="{kind}">
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{t}">
@@ -66,13 +67,14 @@ def head(title, desc, url, kind):
 <meta property="og:image" content="{OG_IMG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z' fill='%23111'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/hanbam-tarot/site.css?v=701420dd">
-<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=18">
+<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=19">
 <link rel="stylesheet" href="/hanbam-tarot/saju/saju.css?v={CSS_V}">
+<link rel="stylesheet" href="/hanbam-tarot/saju/saju-theme.css?v=1">
 <link rel="apple-touch-icon" href="/hanbam-tarot/icon-192.png">
 </head>
 <body class="saju">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="hn"><div class="in"><a class="hn-logo" href="/hanbam-tarot/" aria-label="한밤타로 처음으로"><img src="/hanbam-tarot/assets/brand/logo.webp?v=2" alt="한밤타로" width="570" height="180"></a><nav class="hn-switch" aria-label="한밤타로·한밤사주 전환"><a href="/hanbam-tarot/"><i>한밤</i>타로</a><a href="/hanbam-tarot/saju/" aria-current="page"><i>한밤</i>사주</a></nav><nav class="hn-menu" aria-label="주 메뉴"><a href="/hanbam-tarot/" data-t="home">홈</a><a href="/hanbam-tarot/menu.html#reading" data-t="draw">카드 뽑기</a><a href="/hanbam-tarot/menu.html#event" data-t="event">이벤트</a><a href="/hanbam-tarot/moon-lake.html" data-t="moon">달빛 호수</a><a href="/hanbam-tarot/menu.html#shop" data-t="fill">달 채우기</a><a href="/hanbam-tarot/menu.html#my" data-t="my">마이</a></nav><a class="hn-dal" href="/hanbam-tarot/menu.html#shop" aria-label="보유한 달, 달 채우기로 가기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#3e2f5a"/><path d="M12 3a9 9 0 1 0 0 18 6.6 9 0 0 1 0-18z" fill="#f3dc9a"/></svg><b data-dal>0</b></a></div></header>
+<header class="hn"><div class="in"><a class="hn-logo hn-word" href="/hanbam-tarot/saju/" aria-label="한밤사주 서재 처음으로">한밤사주</a><nav class="hn-switch" aria-label="한밤타로·한밤사주 전환"><a href="/hanbam-tarot/"><i>한밤</i>타로</a><a href="/hanbam-tarot/saju/" aria-current="page"><i>한밤</i>사주</a></nav><nav class="hn-menu" aria-label="주 메뉴"><a href="/hanbam-tarot/" data-t="home">홈</a><a href="/hanbam-tarot/menu.html#reading" data-t="draw">카드 뽑기</a><a href="/hanbam-tarot/menu.html#event" data-t="event">이벤트</a><a href="/hanbam-tarot/moon-lake.html" data-t="moon">달빛 호수</a><a href="/hanbam-tarot/menu.html#shop" data-t="fill">달 채우기</a><a href="/hanbam-tarot/menu.html#my" data-t="my">마이</a></nav><a class="hn-dal" href="/hanbam-tarot/menu.html#shop" aria-label="보유한 달, 달 채우기로 가기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#3e2f5a"/><path d="M12 3a9 9 0 1 0 0 18 6.6 9 0 0 1 0-18z" fill="#f3dc9a"/></svg><b data-dal>0</b></a></div></header>
 <div class="promo"><p data-promo>하루 한 장, 가입 없이 무료로<small><a href="/hanbam-tarot/guide.html">이용 안내 보기</a></small></p></div>
 '''
 

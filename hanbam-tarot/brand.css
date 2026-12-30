@@ -135,3 +135,7 @@ html .en{font-family:var(--en);font-style:italic;font-weight:500;font-size:17px;
 @media(min-width:1100px){.hn-switch i{display:inline}.hn-switch a{min-height:42px;padding:0 16px;font-size:16px}}
 @media(min-width:1500px){.hn-switch a{min-height:46px;font-size:17px}}
 @media(min-width:720px) and (max-width:979px){.hn .in{gap:8px}.hn-logo img{height:40px}.hn-menu a{padding:0 7px;font-size:15px}.hn-eq{display:none}.hn-eq+.hn-dal,.hn-dal{margin-left:6px}.hn-dal{padding:0 12px 0 10px}}
+/* 2026-12-30 님: 한밤타로 ↔ 한밤사주 전환 때 페이지가 서로 스르륵 (지원 브라우저만, 움직임 줄이기 설정이면 끔) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
