@@ -1,8 +1,8 @@
 /* 시안 v3 (나눔) · 님 08번 원본 그림을 그대로 깔고, 숫자만 그 자리에 살아 움직이게. 그림은 손대지 않음 */
 :root{--ink:#1E1A17;--dim:#5F5245;--brass:#7E5A1F;--line:#E3D3AE;--serif:"Gowun Batang","Nanum Myeongjo","Noto Serif KR","Batang",serif}
 *{box-sizing:border-box}
-html{background:#F6EBD8;color-scheme:light}
-body{margin:0;background:#F6EBD8;color:var(--ink);font-family:var(--serif);-webkit-text-size-adjust:100%}
+html{background:#FCF0E1;color-scheme:light}
+body{margin:0;background:#FCF0E1;color:var(--ink);font-family:var(--serif);-webkit-text-size-adjust:100%}
 .p8-draft{margin:0;padding:6px 10px;background:#EFE3C6;color:var(--brass);font-size:13px;text-align:center}
 .p8-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .p8{max-width:560px;margin:0 auto;padding:0 0 40px}
