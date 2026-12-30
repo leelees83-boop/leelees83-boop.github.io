@@ -61,7 +61,9 @@
     /* 12-30 출석 도장 7일 보너스(님 "1개 주자"): 하루 한 번. 서버 모드면 서버가 날짜를 세고 지급 */
     attend: function () {
       if (remote()) return call("attend").then(function (j) { return j.result || { got: 0 }; }, function () { return { got: 0 }; });
-      var s = loadLocal(), r = K.attend(s, Date.now());
+      var s = loadLocal(), now = Date.now();
+      if (!s.att && window.HBAtt) { var st = HBAtt.streak(); if (st > 1) s.att = { last: K.dayNo(now) - 1, run: st - 1 }; }   /* 보너스 켜기 전 찍힌 도장도 연속으로 이어서 셈 */
+      var r = K.attend(s, now);
       if (r.got) { s.log = s.log || []; s.log.push({ t: Date.now(), type: "att_bonus", bonus: r.got, paid: 0, free: 0, cells: 0 }); }
       if (!r.already) { save(s); if (r.got) fire(); }
       return Promise.resolve(r);
