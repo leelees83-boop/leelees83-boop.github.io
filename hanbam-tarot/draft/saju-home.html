@@ -16,7 +16,9 @@
 <link rel="stylesheet" href="/hanbam-tarot/saju/saju.css?v=1">
 <link rel="stylesheet" href="/hanbam-tarot/saju/saju-theme.css?v=2">
 <link rel="preload" href="/hanbam-tarot/assets/brand/logo-saju.webp?v=1" as="image" type="image/webp">
-<link rel="stylesheet" href="/hanbam-tarot/draft/saju-home.css?v=1">
+<link rel="preload" as="image" type="image/webp" media="(max-width:719px)" imagesrcset="/hanbam-tarot/draft/img/saju-main-m-720.webp 720w, /hanbam-tarot/draft/img/saju-main-m-1200.webp 1200w" imagesizes="100vw">
+<link rel="preload" as="image" type="image/webp" media="(min-width:720px)" imagesrcset="/hanbam-tarot/draft/img/saju-main-pc-1280.webp 1280w, /hanbam-tarot/draft/img/saju-main-pc-1920.webp 1920w, /hanbam-tarot/draft/img/saju-main-pc-2560.webp 2560w" imagesizes="100vw">
+<link rel="stylesheet" href="/hanbam-tarot/draft/saju-home.css?v=2">
 <link rel="apple-touch-icon" href="/hanbam-tarot/icon-192.png">
 </head>
 <body class="saju">
@@ -25,7 +27,7 @@
 <div class="promo"><p data-promo>하루 한 장, 가입 없이 무료로<small><a href="/hanbam-tarot/guide.html">이용 안내 보기</a></small></p></div>
 <main id="main" class="sh">
 <p class="sh-flag">시안 1 · 메뉴 구성과 홈 배치 · 아직 라이브 아님</p>
-<figure class="sh-main" aria-label="메인 이미지 자리"><div><b>메인 이미지 자리</b><span>님이 올릴 그림 · 폰 1200×800 · PC 1920×1080</span></div></figure>
+<figure class="sh-main"><picture><source media="(min-width:720px)" srcset="/hanbam-tarot/draft/img/saju-main-pc-1280.webp 1280w, /hanbam-tarot/draft/img/saju-main-pc-1920.webp 1920w, /hanbam-tarot/draft/img/saju-main-pc-2560.webp 2560w" sizes="100vw" width="1920" height="823"><img src="/hanbam-tarot/draft/img/saju-main-m-720.webp" srcset="/hanbam-tarot/draft/img/saju-main-m-720.webp 720w, /hanbam-tarot/draft/img/saju-main-m-1200.webp 1200w" sizes="100vw" width="1200" height="800" alt="해 뜨는 산 위 마루의 서재, 낮은 책상과 붓, 책" fetchpriority="high" decoding="async"></picture></figure>
 <section class="sh-hero" aria-label="오늘의 아침빛">
   <p class="sh-date" data-today>오늘</p>
   <h1>내 여덟 글자,<br>아침빛에 펼쳐 볼까</h1>
@@ -52,7 +54,7 @@
   <div class="sh-side morning"><b>한밤사주</b><p>위 전환 '사주' → 이 사주 홈</p><nav class="sh-bar"><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg><em>홈</em></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><em>오늘 운세</em></span><span class="mid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><rect x="4" y="6" width="3" height="14"/><rect x="8" y="4" width="3" height="16"/><path d="M13 7.5l2.8-.8 3.6 12.5-2.8.8z"/></svg><em>서재</em></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/><path d="M3 12h4M10 12h4M17 12h4"/></svg><em>내 사주</em></span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg><em>마이</em></span></nav><p class="sh-note">서재 = 지금의 사주 글 목록</p></div>
 </div>
 <h2>필요한 그림</h2>
-<ol class="sh-ask"><li><b>메인 이미지</b> 폰 1200×800, PC 1920×1080 (님이 만듦)</li><li><b>메뉴 칸 그림 14장</b> 각 512×512, 배경 투명, 한 세트 화풍</li><li><b>내 사주 카드 바탕</b> 1200×600</li><li><b>공유 미리보기</b> 1200×630</li><li><b>서재·라운지 표지</b> 각 960×540</li></ol>
+<ol class="sh-ask"><li><b>메인 이미지</b> 받음 · 폰은 오른쪽 3:2로 잘라 씀, PC는 통째로</li><li><b>메뉴 칸 그림 14장</b> 각 512×512, 배경 투명, 한 세트 화풍</li><li><b>내 사주 카드 바탕</b> 1200×600</li><li><b>공유 미리보기</b> 1200×630</li><li><b>서재·라운지 표지</b> 각 960×540</li></ol>
 <h2>확인해 줄 것</h2>
 <ol class="sh-ask">
 <li><b>홈 칸 6묶음</b> 매일 운세 · 내 사주 · 2027 · 궁합 · 좋은 날 · 꿈 풀이. 빼거나 더할 칸?</li>
