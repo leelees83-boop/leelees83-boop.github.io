@@ -1,0 +1,255 @@
+/* home-ui.js — 한밤사주 홈 화면 연결 (2026-12-30 님 작업지시서 17 "한밤사주 계산 엔진 연결").
+   엔진(js/ 5개)은 고치지 않고 불러다 쓰기만 해. 계산은 전부 이 기기 안에서, 바깥으로 보내는 코드 0건.
+   저장은 '이 기기에 저장'을 눌렀을 때만 saveRecord(). 궁합 상대 정보는 저장하지 않아. */
+import { compute } from './js/saju-engine.js';
+import { menu, saveRecord, reopenRecord, removeRecord, DISCLAIMERS } from './js/saju-menus.js';
+
+const READY = ['chart', 'luck', 'today', 'compat', 'luckyNumber', 'archive', 'newyear'];
+const NAME = { chart: '내 사주 · 만세력', luck: '대운·세운', today: '오늘의 사주', compat: '궁합', luckyNumber: '행운의 번호', archive: '내 사주 기록', newyear: '2027 신년운세' };
+const EL = { 목: 'wood', 화: 'fire', 토: 'earth', 금: 'metal', 수: 'water' };
+const DB_BADGE = { midnight: '자정 경계', jasi: '자시 경계(23시)', splitJasi: '야자시·조자시 분리' };
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pad = (n) => String(n).padStart(2, '0');
+
+const form = $('#sjForm'), out = $('#sjOut'), err = $('#sjErr');
+if (!form || !out) throw new Error('사주 홈 자리 없음');
+
+let me = null, meInput = null, pending = null, last = null;
+
+/* ── 입력칸 채우기 ── */
+function fill(sel, from, to, fmt, val) {
+  const s = form.elements[sel]; if (!s || s.options.length) return;
+  for (let i = from; i <= to; i++) s.add(new Option(fmt(i), i, false, i === val));
+}
+function fillPair(f) {
+  fill(f.y, 1900, 2030, (i) => i + '년', 1990);
+  fill(f.mo, 1, 12, (i) => i + '월', 1);
+  fill(f.d, 1, 31, (i) => i + '일', 1);
+  fill(f.h, 0, 23, (i) => pad(i) + '시', 12);
+  fill(f.mi, 0, 59, (i) => pad(i) + '분', 0);
+}
+fillPair({ y: 'y', mo: 'mo', d: 'd', h: 'h', mi: 'mi' });
+
+function syncForm(f, p) {
+  const lunar = f.elements[p + 'cal'].value === 'lunar';
+  const leap = f.querySelector('[data-leap="' + p + '"]'); if (leap) leap.hidden = !lunar;
+  if (!lunar && f.elements[p + 'leap']) f.elements[p + 'leap'].checked = false;
+  const tu = f.elements[p + 'tu'].checked;
+  f.elements[p + 'h'].disabled = tu; f.elements[p + 'mi'].disabled = tu;
+}
+function syncBadge() {
+  const b = $('#sjDb'); if (b) b.textContent = DB_BADGE[form.elements.db.value] || '';
+}
+form.addEventListener('change', () => { syncForm(form, ''); syncBadge(); });
+syncForm(form, ''); syncBadge();
+
+function readInput(f, p, withPlace) {
+  const v = (n) => f.elements[p + n];
+  const input = {
+    calendar: v('cal').value === 'lunar' ? 'lunar' : 'solar',
+    year: +v('y').value, month: +v('mo').value, day: +v('d').value,
+  };
+  if (input.calendar === 'lunar' && v('leap') && v('leap').checked) input.isLeapMonth = true;
+  if (v('tu').checked) input.timeUnknown = true; else { input.hour = +v('h').value; input.minute = +v('mi').value; }
+  const g = v('g') && [...f.querySelectorAll('[name="' + p + 'g"]')].find((r) => r.checked);
+  if (g) input.gender = g.value;
+  if (withPlace) { input.regionLongitude = +f.elements.place.value; input.dayBoundary = f.elements.db.value; }
+  return input;
+}
+function writeInput(i) {
+  const e = form.elements;
+  [...form.querySelectorAll('[name="cal"]')].forEach((r) => (r.checked = r.value === (i.calendar || 'solar')));
+  e.leap.checked = !!i.isLeapMonth;
+  e.y.value = i.year; e.mo.value = i.month; e.d.value = i.day;
+  e.tu.checked = !!i.timeUnknown;
+  if (!i.timeUnknown) { e.h.value = i.hour; e.mi.value = i.minute || 0; }
+  [...form.querySelectorAll('[name="g"]')].forEach((r) => (r.checked = r.value === i.gender));
+  if (i.regionLongitude != null && [...e.place.options].some((o) => +o.value === i.regionLongitude)) e.place.value = String(i.regionLongitude);
+  if (i.dayBoundary) e.db.value = i.dayBoundary;
+  syncForm(form, ''); syncBadge();
+}
+
+/* ── 히어로 네 기둥 미리보기 ── */
+function mini(o) {
+  const box = $('.sh-mini'); if (!box) return;
+  const P = o ? o.pillars : null;
+  const cells = [['hour', '시'], ['day', '일'], ['month', '월'], ['year', '연']];
+  box.innerHTML = cells.map(([k, l]) => {
+    const p = P && P[k];
+    const c = (ch, el) => '<i' + (el ? ' class="e-' + EL[el] + '"' : '') + '>' + (ch || (P ? '·' : '?')) + '</i>';
+    return '<span' + (k === 'day' ? ' class="me"' : '') + '>' + c(p && p.stem, p && p.element.stem) + c(p && p.branch, p && p.element.branch) + '<small>' + l + '</small></span>';
+  }).join('');
+  box.classList.toggle('on', !!o);
+}
+
+/* ── 결과 그리기 ── */
+const SUF = { year: '년', month: '월', day: '일', hour: '시' };
+function pillarsBlock(b) {
+  const line = b.items.slice().reverse().map((p) => esc(p.kor) + SUF[p.position]).join(' · ');
+  return '<p class="sj-pline">' + line + '</p><div class="sj-pil" style="--n:' + b.items.length + '">' + b.items.map((p) =>
+    '<div class="sj-p' + (p.position === 'day' ? ' me' : '') + '"><small>' + esc(p.label) + '</small>' +
+    '<em>' + esc(p.tenGodStem) + '</em><b class="e-' + EL[p.element.stem] + '">' + esc(p.stem) + '<i>' + esc(p.hanja[0]) + '</i></b>' +
+    '<b class="e-' + EL[p.element.branch] + '">' + esc(p.branch) + '<i>' + esc(p.hanja[1]) + '</i></b><em>' + esc(p.tenGodBranch) + '</em>' +
+    '<span>' + esc(p.twelveStage) + '</span><span class="hs">' + p.hiddenStems.map((h) => esc(h.stem)).join(' ') + '</span></div>').join('') + '</div>' +
+    (b.note ? '<p class="sj-note">' + esc(b.note) + '</p>' : '');
+}
+function barsBlock(b) {
+  const max = Math.max(1, ...b.items.map((x) => (x.count != null ? x.count : x.score || 0)));
+  return '<ul class="sj-bars">' + b.items.map((x) => {
+    const val = x.count != null ? x.count : x.score;
+    const w = x.count != null ? (x.count / max) * 100 : x.score;
+    return '<li class="' + (EL[x.label] ? 'e-' + EL[x.label] : 'e-gold') + '"><span>' + esc(x.label) + (x.hanja ? '<i>' + esc(x.hanja) + '</i>' : '') + '</span>' +
+      '<s><u style="width:' + Math.max(4, Math.min(100, w)).toFixed(1) + '%"></u></s><b>' + esc(val) + (x.count != null ? '' : '점') + '</b></li>';
+  }).join('') + '</ul>';
+}
+function timelineBlock(b) {
+  return '<ol class="sj-tl">' + b.items.map((x) =>
+    '<li' + (x.highlight ? ' class="on"' : '') + '><small>' + esc(x.label) + '</small><b>' + esc(x.text) + '</b>' +
+    (x.sub ? '<span>' + esc(x.sub) + '</span>' : '') + (x.note ? '<p>' + esc(x.note) + '</p>' : '') + '</li>').join('') + '</ol>';
+}
+function listBlock(b, id) {
+  return '<ul class="sj-list">' + b.items.map((x) =>
+    '<li><small>' + esc(x.label) + '</small><span>' + esc(x.text) + '</span>' +
+    (id === 'archive' && x.id ? '<p class="sj-act"><button type="button" data-open="' + esc(x.id) + '">다시 열기</button><button type="button" class="ghost" data-del="' + esc(x.id) + '">지우기</button></p>' : '') +
+    '</li>').join('') + '</ul>';
+}
+function block(b, id) {
+  const h = b.title ? '<h3>' + esc(b.title) + '</h3>' : '';
+  if (b.type === 'pillars') return '<section class="sj-b">' + h + pillarsBlock(b) + '</section>';
+  if (b.type === 'bars') return '<section class="sj-b">' + h + barsBlock(b) + '</section>';
+  if (b.type === 'timeline') return '<section class="sj-b">' + h + timelineBlock(b) + '</section>';
+  if (b.type === 'list') return '<section class="sj-b">' + h + listBlock(b, id) + '</section>';
+  return '<section class="sj-b">' + h + (b.lines || []).map((l) => '<p>' + esc(l) + '</p>').join('') + '</section>';
+}
+
+function render(id, r, extra) {
+  last = id;
+  const next = r.next && READY.includes(r.next.menu) && r.next.menu !== id ? '<button type="button" class="sj-next" data-go="' + r.next.menu + '">' + esc(r.next.label) + ' →</button>' : '';
+  const tools = me && id !== 'archive' ? '<p class="sj-tools"><button type="button" data-save>이 기기에 저장</button><button type="button" class="ghost" data-edit>다시 입력</button></p>' : '';
+  out.innerHTML =
+    '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(extra && extra.title || NAME[id] || '') + '</h2>' +
+    '<p class="sj-badges">' + r.badges.map((b) => '<span' + (/주간은 전통/.test(b) ? ' class="warn"' : '') + '>' + esc(b) + '</span>').join('') + '</p></div>' +
+    (extra && extra.pre || '') +
+    '<ol class="sj-sum">' + r.summary3.map((s, i) => '<li><i>' + (i + 1) + '</i>' + esc(s) + '</li>').join('') + '</ol>' +
+    r.blocks.map((b) => block(b, id)).join('') + next + tools +
+    '<div class="sj-disc"><p class="sj-local">기기 안에서만 계산해요 · 서버로 보내지 않아요</p>' + (r.disclaimers || DISCLAIMERS).map((d) => '<p>' + esc(d) + '</p>').join('') + '</div>';
+  out.hidden = false;
+  show();
+}
+function show() {
+  requestAnimationFrame(() => { try { out.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { out.scrollIntoView(); } });
+}
+function fail(e, where) {
+  const m = e && e.message ? e.message : '계산하지 못했어요. 입력을 다시 확인해 주세요.';
+  (where || err).textContent = m;
+}
+
+/* ── 메뉴 열기 ── */
+function todayStr(add) {
+  const d = new Date(); d.setDate(d.getDate() + (add || 0));
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function open(id, opt) {
+  opt = opt || {};
+  if (id === 'archive') { try { render('archive', menu('archive', {})); } catch (e) { fail(e); } return; }
+  if (!me) { pending = { id, opt }; err.textContent = '먼저 생년월일을 넣고 내 사주 펼치기를 눌러 줘.'; form.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  try {
+    if (id === 'compat') return compatForm(opt.mode || 'romance');
+    if (id === 'today' && opt.pick) return pickForm();
+    const ctx = { me };
+    if (id === 'today' && opt.add) ctx.date = todayStr(opt.add);
+    if (id === 'today' && opt.date) ctx.date = opt.date;
+    const r = menu(id, ctx);
+    render(id, r, id === 'today' && (opt.add || opt.date) ? { title: opt.add ? '내일의 사주' : opt.date + ' 그날의 사주' } : null);
+  } catch (e) { fail(e); form.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+
+function pickForm() {
+  last = 'pick';
+  out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>날짜 골라 보기</h2></div>' +
+    '<form class="sj-sub" id="sjPick"><label class="sj-f"><span>보고 싶은 날</span><input type="date" name="day" value="' + todayStr(0) + '" min="1900-01-01" max="2099-12-31" required></label>' +
+    '<p class="sj-err" role="alert"></p><button class="sh-cta">그날의 사주 보기</button></form>';
+  out.hidden = false; show();
+  $('#sjPick').addEventListener('submit', (ev) => {
+    ev.preventDefault(); const v = ev.target.elements.day.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { $('.sj-err', ev.target).textContent = '날짜를 골라 줘.'; return; }
+    open('today', { date: v });
+  });
+}
+
+function compatForm(mode) {
+  last = 'compatForm';
+  const seg = (name, items, val) => '<div class="sj-seg" role="radiogroup">' + items.map(([v, l]) =>
+    '<label><input type="radio" name="' + name + '" value="' + v + '"' + (v === val ? ' checked' : '') + '><span>' + l + '</span></label>').join('') + '</div>';
+  out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>궁합 · 상대 정보</h2><p class="sj-badges"><span>상대 정보는 저장하지 않아요</span></p></div>' +
+    '<form class="sj-sub" id="sjOther" novalidate>' +
+    seg('mode', [['romance', '연인'], ['friend', '친구'], ['work', '동료']], mode) +
+    seg('ocal', [['solar', '양력'], ['lunar', '음력']], 'solar') +
+    '<label class="sj-chk" data-leap="o" hidden><input type="checkbox" name="oleap"> 윤달</label>' +
+    '<div class="sj-r3"><select name="oy" aria-label="상대 태어난 해"></select><select name="omo" aria-label="상대 태어난 달"></select><select name="od" aria-label="상대 태어난 날"></select></div>' +
+    '<div class="sj-r3"><select name="oh" aria-label="상대 태어난 시"></select><select name="omi" aria-label="상대 태어난 분"></select><label class="sj-chk"><input type="checkbox" name="otu"> 시각 모름</label></div>' +
+    seg('og', [['female', '여성'], ['male', '남성']], '') +
+    '<p class="sj-err" role="alert"></p><button class="sh-cta">궁합 보기</button></form>';
+  out.hidden = false;
+  const f = $('#sjOther');
+  fillOther(f);
+  f.addEventListener('change', () => syncForm(f, 'o'));
+  syncForm(f, 'o');
+  f.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const e = $('.sj-err', f); e.textContent = '';
+    try {
+      const other = compute(readInput(f, 'o', false));
+      const md = f.elements.mode.value;
+      const r = menu('compat', { me, other, mode: md });
+      render('compat', r, { title: { romance: '연인 궁합', friend: '친구 궁합', work: '동료 궁합' }[md] });
+    } catch (x) { fail(x, e); }
+  });
+  show();
+}
+function fillOther(f) {
+  const add = (n, from, to, fmt, val) => { const s = f.elements[n]; for (let i = from; i <= to; i++) s.add(new Option(fmt(i), i, false, i === val)); };
+  add('oy', 1900, 2030, (i) => i + '년', 1990); add('omo', 1, 12, (i) => i + '월', 1); add('od', 1, 31, (i) => i + '일', 1);
+  add('oh', 0, 23, (i) => pad(i) + '시', 12); add('omi', 0, 59, (i) => pad(i) + '분', 0);
+}
+
+/* ── 내 사주 펼치기 ── */
+form.addEventListener('submit', (ev) => {
+  ev.preventDefault(); err.textContent = '';
+  try {
+    const input = readInput(form, '', true);
+    const o = compute(input);
+    me = o; meInput = input; mini(o);
+    const p = pending; pending = null;
+    if (p) open(p.id, p.opt); else render('chart', menu('chart', { me }));
+  } catch (e) { me = null; meInput = null; mini(null); fail(e); }
+});
+
+/* ── 누르기 ── */
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-m],[data-go],[data-save],[data-edit],[data-open],[data-del]');
+  if (!t) return;
+  if (t.dataset.m) {
+    ev.preventDefault();
+    const o = {}; if (t.dataset.add) o.add = +t.dataset.add; if (t.dataset.pick) o.pick = true; if (t.dataset.mode) o.mode = t.dataset.mode;
+    open(t.dataset.m, o); return;
+  }
+  if (t.dataset.go) { open(t.dataset.go); return; }
+  if (t.hasAttribute('data-save')) {
+    const rec = meInput && saveRecord(meInput);
+    t.textContent = rec ? '저장했어 ✓' : '저장하지 못했어'; t.disabled = !!rec; return;
+  }
+  if (t.hasAttribute('data-edit')) { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (t.dataset.open) {
+    const i = reopenRecord(t.dataset.open); if (!i) return;
+    try { writeInput(i); me = compute(i); meInput = i; mini(me); render('chart', menu('chart', { me })); } catch (e) { fail(e); }
+    return;
+  }
+  if (t.dataset.del) { removeRecord(t.dataset.del); open('archive'); }
+});
+
+/* 아래 탭 '오늘 운세'(#today) — 이미 펼쳤으면 오늘의 사주로 */
+window.addEventListener('hashchange', () => { if (location.hash === '#today' && me) open('today'); });
+
