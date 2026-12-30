@@ -14,7 +14,9 @@ html.sj-room .page-h p,html.sj-room .sj-cat,html.sj-room .promo small,html.sj-ro
 html.sj-room .skip{background:#7E5A1F;color:#FFFDF6}
 /* 헤더 */
 html.sj-room .hn{background:linear-gradient(180deg,#FFFDF6 12%,#F7EEDA 88%);color:#2A2130;border-bottom-color:var(--hb-line);box-shadow:0 4px 14px rgba(126,90,31,.10)}
-html.sj-room .hn-word{text-decoration:none;color:#2A2130;font:700 22px/1 var(--hb-serif);letter-spacing:.02em;padding:0 6px 0 8px;white-space:nowrap}
+/* 간판 그림 logo-saju.webp: 높이는 brand.css .hn-logo img 규칙 그대로, 좁은 화면에선 폭이 줄어도 비율 유지 */
+html.sj-room .hn-logo{flex:0 1 auto;min-width:0}
+html.sj-room .hn-logo img{max-width:100%;object-fit:contain;object-position:left center}
 html.sj-room .hn-menu a{color:#2A2130}
 html.sj-room .hn-menu a:hover{background:rgba(126,90,31,.08);color:#7E5A1F}
 html.sj-room .hn-menu a.on{color:#7E5A1F;background:rgba(126,90,31,.08)}
