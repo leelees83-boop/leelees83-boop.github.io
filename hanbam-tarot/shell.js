@@ -239,7 +239,7 @@
   }
   function cgrid(list, cls) { return '<div class="cgrid' + (cls ? " " + cls : "") + '">' + list.map(ct).join("") + '</div>'; }
   var SITS = [["love", "연애"], ["money", "돈"], ["work", "일"], ["relation", "관계"]];
-  var MORE = [{ href: "#event", k: "event", aria: "이벤트" }, { href: "#tutorial", k: "tutorial", aria: "튜토리얼" }, { href: "#notice", k: "notice", aria: "공지사항" }, { href: "#help", k: "help", aria: "고객센터" }, { href: "#settings", k: "settings", aria: "설정" }, { href: "#terms", k: "terms", aria: "약관" }];
+  var MORE = [{ href: "#event", k: "event", aria: "이벤트" }, { href: "#tutorial", k: "tutorial", aria: "튜토리얼" }, { href: "/hanbam-tarot/guide.html", k: "guide", aria: "이용 가이드" }, { href: "#notice", k: "notice", aria: "공지사항" }, { href: "#help", k: "help", aria: "고객센터" }, { href: "#settings", k: "settings", aria: "설정" }, { href: "#terms", k: "terms", aria: "약관" }];
   function head(kick, title, sub) { return '<p class="kick">' + kick + '</p><h1>' + title + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : ""); }
 
   var pages = {
@@ -318,7 +318,7 @@
       var pgT = function (t, sub) { return '<div class="pgh"><i>✦</i><b>' + t + '</b><i>✦</i></div>' + (sub ? '<p class="pgs">' + sub + '</p>' : ""); };
       var pMoon = pgT("나의 달", fc(cells) + "칸") + moonCard +
         '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 보유</span></div><div class="stat"><b>' + freeDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 무료</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>';
-      var pLog = pgT("기록", "지나온 밤 " + rs.length + "장") + cgrid([{ href: "/hanbam-tarot/calendar.html", k: "diary", aria: "내 기록" }, { href: "/hanbam-tarot/guide.html", k: "guide", aria: "이용 가이드" }]);
+      var pLog = pgT("기록", "지나온 밤 " + rs.length + "장") + cgrid([{ href: "/hanbam-tarot/calendar.html", k: "diary", aria: "내 기록" }]);
       var pMe = pgT("나", u ? esc(u.name || "") : "로그인 전") + top + inviteCard() +
         '<h3 class="bh">곁에 둔 덱·꾸미기</h3><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 비어 있어. <a href="#deco">나만의 밤 꾸미러 가기</a></p>') + '</div>' +
         '<h3 class="bh">결제 내역</h3><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : "이전 상품 (추가 뽑기)") + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험(이 기기)" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>';
