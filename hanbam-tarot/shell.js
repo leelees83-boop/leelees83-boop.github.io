@@ -65,7 +65,7 @@
     var days = A.last7(), st = A.streak(), S = A.STREAK, WD = "일월화수목금토";
     return xcard("old att7", '<div class="att-h"><b>출석 도장</b><small>' + (st >= S.DAYS ? S.DAYS + "일 연속 출석했어" : "연속 " + st + "일째") + '</small></div>' +
       '<ol class="att-row">' + days.map(function (x) { var d = new Date(x.d + "T00:00:00Z"); return '<li class="' + (x.on ? "on" : "") + (x.today ? " now" : "") + '"><i aria-hidden="true">' + (x.on ? moonSvg(0.32, MCOL[0], 22) : "") + '</i><small>' + (x.today ? "오늘" : WD[d.getUTCDay()]) + '</small><span class="att-sr">' + x.d + (x.on ? " 출석" : " 빈 날") + '</span></li>'; }).join("") + '</ol>' +
-      '<p class="att-n">들어온 날마다 무료 달파편 1개가 쌓여(최대 5개). ' + S.DAYS + '일 연속 보너스는 준비 중이고, 기프티콘 교환도 열릴 예정이야. 열리면 이 자리에 먼저 알려 줄게.</p>');
+      '<p class="att-n">무료 달파편은 매일 0시 1개씩 쌓여(최대 5개). 도장은 들어온 날에 찍혀. ' + S.DAYS + '일 연속 보너스는 준비 중이고, 기프티콘 교환도 열릴 예정이야. 열리면 이 자리에 먼저 알려 줄게.</p>');
   }
   /* 12-30 님 벤치마크 지시서 6번: 광고 없음 한 줄 */
   /* 12-30 님 벤치마크 지시서 2번: 운세 랭킹 — 서버 전까지 내 기기 기록만 셈(다른 사람 데이터 없음, 비교 랭킹은 준비 중) */
@@ -76,6 +76,23 @@
     var cols = [["오늘", n(function (d) { return d === t; })], ["이번 주", n(function (d) { return d >= wk && d <= t; })], ["이번 달", n(function (d) { return d.slice(0, 7) === mo; })], ["지금까지", rs.length]];
     return '<h3 class="bh">운세 랭킹 <small class="soon-t">준비 중</small></h3><div class="card rank4"><div class="rk-g">' + cols.map(function (c) { return '<div><b>' + c[1] + '</b><small>' + c[0] + '</small></div>'; }).join("") + '</div>' +
       '<p class="note" style="margin:8px 0 0">지금은 이 기기에서 펼친 내 카드 수만 세. 다른 사람과 견주는 일간·주간·월간·평생 랭킹은 서버가 생기면 열려.</p></div>';
+  }
+  /* 12-30 님 벤치마크 지시서 9번: 달파편 30일 패스 — 자동 갱신 없음, 가격 가안(1,000~3,000원대)·미정, 대표님 승인 전까지 잠금.
+     catalog.js에 넣지 않아 결제·승인 서버로 가는 길이 아예 없음. 열 때는 상품표에 정식으로 넣고 2중 승인 뒤 */
+  var PASS30 = { days: 30, autoRenew: false, priceDraft: "1,000~3,000원대 가안 · 가격 미정", open: false };
+  function passCard() {
+    return '<div class="pass30"><span class="bd">곧 출시</span><div class="p3-t"><b>달파편 30일 패스</b><small>30일 동안 매일 달파편을 받는 이용권 · 자동 갱신 없음(한 번 사면 30일로 끝)</small><small>' + PASS30.priceDraft + '</small></div><button class="btn sm" type="button" disabled aria-disabled="true">곧 출시</button></div>';
+  }
+  /* 12-30 님 벤치마크 지시서 8번: 아침 알림 — 켜기/끄기 + 시각만 이 기기에 저장. 푸시 서버가 없어서 정해진 시각에 오는 알림은 아직 안 가.
+     여기서 되는 건 기기 알림 허락 받기와 지금 바로 한 번 보내 보는 시험 알림까지 */
+  function pushCard() {
+    var on = lsGet("mtPush", "off") === "on", at = lsGet("mtPushAt", "08:00"), perm = ("Notification" in window) ? Notification.permission : "none";
+    var pl = { granted: "허락됨", denied: "막힘 (브라우저 설정에서 풀어야 해)", default: "아직 안 물어봄", none: "이 브라우저는 알림을 못 써" }[perm] || perm;
+    return '<div class="card push"><div class="switch"><span>아침 알림</span><div class="seg" data-key="mtPush"><button data-v="on" class="' + (on ? "on" : "") + '">켜기</button><button data-v="off" class="' + (on ? "" : "on") + '">끄기</button></div></div>' +
+      '<div class="row"><span>알림 시각</span><input type="time" id="pushAt" value="' + esc(at) + '" step="300" aria-label="아침 알림 시각"></div>' +
+      '<div class="row"><span>기기 알림</span><small>' + esc(pl) + '</small></div>' +
+      '<div class="row" style="gap:8px;justify-content:flex-end">' + (perm === "default" ? '<button class="pill" type="button" data-act="pushperm">알림 허락하기</button>' : "") + (perm === "granted" ? '<button class="pill" type="button" data-act="pushtest">시험 알림 보내기</button>' : "") + '</div>' +
+      '<p class="note" style="margin:6px 0 0">정해 둔 시각에 오는 알림은 푸시 서버를 붙인 뒤에 열려. 지금은 켜기·시각만 이 기기에 저장돼.</p></div>';
   }
   function adFree() { return '<p class="adfree">광고 없이 하루 한 장 · 팝업·배너 광고 없음</p>'; }
   function fc(c) { return DS && DS.fmtCells ? DS.fmtCells(c) : String(Math.round(c)); }
@@ -300,7 +317,7 @@
         '<p class="note" style="margin:10px 0 0">모든 리딩은 무료 달파편부터 먼저 빠지고, 모자란 만큼 유료 달파편에서 빠져. 무료 달파편은 매일 0시에 1개씩 들어오고(1개로 한 장 타로 하루 세 번 · 잔돈 0.1개) 5일까지만 쌓여(최대 5개), 그보다 오래된 것부터 사라지고, 유료로 바꿀 수 없어. 상점에서 덱·꾸미기를 살 때는 유료 달파편만 쓰고, 무료 달파편은 리딩 전용이야.</p>') +
         '<div class="tiers">' + tiers.map(function (x) {
           return '<div class="tier">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + moonSvg(1, MCOL[2], 30) + '<div class="tn"><b>' + x.grant.dal + '개</b><small>' + esc(x.desc) + '</small></div><button class="btn sm" data-buy="' + x.id + '">' + MTPay.won(x.price) + '</button></div>';
-        }).join("") + '</div>' +
+        }).join("") + '</div>' + passCard() +
         xcard("new fn", '<p class="fine">' + DAL_NOTE + '</p>' +
         '<p class="fine">유료 달파편으로 리딩을 1회라도 펼친 사용분은 청약철회가 안 돼. 미사용 유료 달파편의 유효기간과 부분환불 기준은 <a href="/hanbam-tarot/terms.html#dal">이용약관</a>에 있어.</p>');
     },
@@ -415,6 +432,7 @@
         '<div class="card"><div class="row"><span>계정</span>' + (u ? '<button class="pill" data-act="logout">로그아웃</button>' : '<button class="pill on" data-act="login">로그인</button>') + '</div>' +
         '<div class="row"><span>로그인 방식</span><small>' + (MTAuth.isLive() ? "Firebase" : "시험 로그인") + '</small></div>' +
         '<div class="row"><span>결제 모드</span><small>' + (MTPay.isTest() ? "토스 테스트" : "실결제") + (MTPay.hasServer() ? " · 승인 서버 연결" : " · 승인 서버 없음") + '</small></div></div>' +
+        pushCard() +
         '<p class="note">앱처럼 쓰려면: 휴대폰 브라우저 메뉴에서 "홈 화면에 추가".</p>';
     },
     terms: function () {
@@ -575,12 +593,15 @@
       });
       return;
     }
+    if (t.dataset.act === "pushperm") { if ("Notification" in window) Notification.requestPermission().then(function () { render(); }); return; }
+    if (t.dataset.act === "pushtest") { try { new Notification("한밤타로", { body: "오늘 밤의 한 장이 기다리고 있어 ✦", icon: "/hanbam-tarot/icon-192.png" }); toast("시험 알림을 보냈어"); } catch (_) { toast("이 기기에선 시험 알림을 띄울 수 없어"); } return; }
     if (t.dataset.act === "logout") { MTAuth.signOut().then(function () { ent = { credits: 0, decks: [], frames: [], backs: [] }; toast("로그아웃했어"); render(); }); return; }
     if (t.dataset.login === "google") { MTAuth.signInGoogle().then(afterLogin).catch(function (er) { toast(er.message || "로그인 실패"); }); return; }
     if (t.dataset.login === "test") { MTAuth.signInTest().then(afterLogin); return; }
     var seg = t.closest(".seg"); if (seg && t.dataset.v) { if (seg.dataset.key === "mtDeck" && window.HB_DECKS) HB_DECKS.choose(t.dataset.v); else lsSet(seg.dataset.key, t.dataset.v); render(); toast("저장했어"); }
   });
   sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.hidden = true; });
+  document.addEventListener("change", function (e) { if (e.target && e.target.id === "pushAt" && /^\d\d:\d\d$/.test(e.target.value)) { lsSet("mtPushAt", e.target.value); toast("알림 시각을 저장했어"); } });
   if (!MTPay.isTest()) $("#testBar").hidden = true;
   addEventListener("hashchange", render);
   MTAuth.onChange(function () { refresh(); });
