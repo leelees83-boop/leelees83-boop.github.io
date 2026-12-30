@@ -7,7 +7,9 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 BASE = "https://leelees83-boop.github.io/hanbam-tarot/lounge/"
 OG_IMG = "https://leelees83-boop.github.io/hanbam-tarot/assets/brand/share-v2.jpg"
-CSS_V = "1"
+CSS_V = "2"
+LIST = "/hanbam-tarot/lounge/"
+ORDER = ['tarot-78-cards', 'tarot-1-3-7', 'tarot-reversed', 'tarot-one-card-first']
 
 def front(text):
     m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", text, re.S)
@@ -40,6 +42,7 @@ def md(body):
             continue
         if not t: flush(); continue
         if t.startswith("## "): flush(); out.append("<h2>" + inline(t[3:]) + "</h2>"); continue
+        if t.startswith("> "): flush(); out.append('<blockquote class="sj-note"><p>' + inline(t[2:]) + "</p></blockquote>"); continue
         if t.startswith("- "): para and flush(); lst.append(t[2:]); continue
         lst and flush(); para.append(t)
     if raw: out.append("\n".join(raw))
@@ -103,9 +106,13 @@ def main():
             print("건너뜀(draft):", fn)
             continue
         posts.append((meta, slug, body))
+    # 읽는 순서: ORDER에 적힌 차례, 없는 글은 그 뒤에 날짜 새것부터
     posts.sort(key=lambda p: p[0]["date"], reverse=True)
+    posts.sort(key=lambda p: ORDER.index(p[1]) if p[1] in ORDER else len(ORDER))
 
-    for meta, slug, body in posts:
+    for n, (meta, slug, body) in enumerate(posts):
+        nx = posts[(n + 1) % len(posts)] if len(posts) > 1 else None
+        nxt = (f'<nav class="sj-next" aria-label="다음에 볼 것"><span>다음에 볼 것</span><a href="{LIST}{nx[1]}.html"><b>{html.escape(nx[0]["title"])}</b><small>{html.escape(nx[0]["summary"])}</small></a></nav>\n') if nx else ""
         url = BASE + slug + ".html"
         page = head(meta["title"] + " · 한밤타로 라운지", meta["summary"], url, "article")
         page += f'''<main id="main" class="sj">
@@ -116,7 +123,7 @@ def main():
 {md(body)}
 </div>
 </article>
-<p class="sj-back"><a href="/hanbam-tarot/lounge/">← 라운지로 돌아가기</a></p>
+{nxt}<p class="sj-back"><a href="/hanbam-tarot/lounge/">← 라운지로 돌아가기</a></p>
 </main>
 '''
         open(os.path.join(ROOT, slug + ".html"), "w", encoding="utf-8").write(page + FOOT)
