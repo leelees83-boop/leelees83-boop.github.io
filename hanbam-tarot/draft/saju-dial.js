@@ -1,5 +1,5 @@
-// 시안 v2 · 님 08번 원본 그림 위에서 돌리는 다이얼. 그림은 그대로, 숫자만 살아 있음.
-// 한 칸 바뀔 때마다 딸깍 소리 + 짧은 진동을 같은 순간에 한 번. 계산은 기존 엔진 그대로. 저장·외부 전송 없음.
+// 시안 v3 · 님 08번 원본 그림 위에서 돌리는 다이얼. 그림은 그대로, 숫자만 살아 있음.
+// 한 칸 바뀔 때마다 태엽 소리 + 짧은 진동을 같은 순간에 한 번. 계산은 기존 엔진 그대로. 저장·외부 전송 없음.
 import { compute } from '/hanbam-tarot/saju/js/saju-engine.js';
 import { lunarToSolar } from '/hanbam-tarot/saju/js/vendor/manseryeok-2.0.0.esm.js';
 
@@ -18,39 +18,65 @@ function fix() { S.y = Math.min(YMAX, Math.max(YMIN, S.y | 0)); if (S.cal !== 'l
 const wrap = (v, lo, hi) => (v < lo ? hi - ((lo - v - 1) % (hi - lo + 1)) : lo + ((v - lo) % (hi - lo + 1)));
 const key = () => [S.y, S.mo, S.d, S.h, S.mi, S.leap].join();
 
-/* ── 딸깍 소리 + 진동 (첫 터치 뒤에만, 사이트 소리 끔이면 조용히) ── */
-let ac = null, sndOn = true;
+/* ── 태엽 소리 + 진동 ──
+   자동 시계 용두를 감을 때 나는 "따라라락": 아주 잘게 이어지는 금속 딸깍 몇 개를 한 묶음으로,
+   첫 터치 때 소리판을 한 번만 만들어 두고, 숫자가 바뀌는 바로 그 순간에 지금 시각으로 울림.
+   빠르게 끌 때는 밀린 소리를 쌓지 않고 버림(늦게 따라오는 소리 없음). 사이트 소리 끔이면 조용히. */
+let ac = null, buf = null, sndOn = true, lastSnd = 0, lastVib = 0;
 try { if (localStorage.getItem('mtBgm') === 'off') sndOn = false; } catch (_) { /* 없음 */ }
 const sb = $('#p8Snd');
-const setSnd = (v) => { sndOn = v; sb.setAttribute('aria-pressed', String(v)); sb.textContent = v ? '딸깍 소리 켬' : '딸깍 소리 끔'; };
+const setSnd = (v) => { sndOn = v; sb.setAttribute('aria-pressed', String(v)); sb.textContent = v ? '태엽 소리 켬' : '태엽 소리 끔'; };
 setSnd(sndOn);
-sb.addEventListener('click', () => setSnd(!sndOn));
-function unlock() { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); } if (ac && ac.state === 'suspended') ac.resume(); }
-function tick(k) {
-  if (sndOn && ac && ac.state === 'running') {
-    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime({ y: 1500, mo: 1250, d: 1400, h: 1150 }[k] || 1300, t); o.frequency.exponentialRampToValueAtTime(600, t + 0.03);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.04);
+sb.addEventListener('click', () => { unlock(); setSnd(!sndOn); });
+function makeRatchet(ctx) {
+  // 46ms 안에 잘게 4번(따·라·라·락), 마지막이 조금 더 또렷. 금속 울림 3개 + 아주 짧은 잡음.
+  const sr = ctx.sampleRate, len = Math.round(sr * 0.05), b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0);
+  const hits = [[0, 0.55], [0.011, 0.42], [0.021, 0.46], [0.032, 0.8]];
+  const modes = [[3150, 1], [4720, 0.7], [6930, 0.45], [9800, 0.25]];
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  for (const [t0, amp] of hits) {
+    const i0 = Math.round(t0 * sr);
+    for (let i = 0; i < len - i0; i++) {
+      const t = i / sr, env = Math.exp(-t / 0.0016);
+      let v = 0; for (const [f, a] of modes) v += a * Math.sin(2 * Math.PI * f * t);
+      v = v * env * 0.5 + rnd() * Math.exp(-t / 0.0004) * 0.6;
+      d[i0 + i] += v * amp;
+    }
   }
-  if (navigator.vibrate) { try { navigator.vibrate(7); } catch (_) { /* 없음 */ } }
+  let m = 0; for (let i = 0; i < len; i++) m = Math.max(m, Math.abs(d[i]));
+  for (let i = 0; i < len; i++) d[i] /= m || 1;
+  return b;
+}
+function unlock() {
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) { try { ac = new A({ latencyHint: 'interactive' }); } catch (_) { ac = new A(); } buf = makeRatchet(ac); } }
+  if (ac && ac.state !== 'running') ac.resume();
+}
+const RATE = { y: 1, mo: 0.92, d: 1.06, h: 0.86 };
+function tick(k) {
+  const now = performance.now();
+  if (sndOn && ac && buf && ac.state === 'running' && now - lastSnd > 38) {
+    lastSnd = now;
+    const s = ac.createBufferSource(), g = ac.createGain();
+    s.buffer = buf; s.playbackRate.value = RATE[k] || 1; g.gain.value = 0.32;
+    s.connect(g).connect(ac.destination); s.start(0);
+  }
+  if (navigator.vibrate && now - lastVib > 45) { lastVib = now; try { navigator.vibrate(10); } catch (_) { /* 없음 */ } }
   const v = $('.v-' + k); if (v && !reduce) { v.classList.remove('tick'); void v.offsetWidth; v.classList.add('tick'); }
 }
 
-/* ── 한 칸 움직이기: 값이 실제로 바뀔 때만 소리·진동 ── */
-function step(k, s) {
-  const before = key();
+/* ── 한 칸(또는 몇 칸) 움직이기: 값이 실제로 바뀔 때만, 바뀐 그 자리에서 바로 소리·진동 ── */
+function move(k, s) {
   if (k === 'y') S.y = Math.min(YMAX, Math.max(YMIN, S.y + s));
   else if (k === 'mo') S.mo = wrap(S.mo + s, 1, 12);
   else if (k === 'd') { fix(); S.d = wrap(S.d + s, 1, dim()); }
   else if (k === 'h') { if (S.tu) return; S.h = wrap(S.h + s, 0, 23); }
+}
+function step(k, s, times = 1) {
+  const before = key();
+  for (let i = 0; i < times; i++) move(k, s);
   fix(); draw();
   if (key() !== before) tick(k);
 }
-// 끌기에서 여러 칸이 한꺼번에 넘어가면 한 칸씩 28ms 간격으로: 숫자·소리·진동이 늘 같이
-let q = [], qt = 0;
-function queue(k, n, unit) { for (let i = 0; i < Math.abs(n); i++) q.push([k, Math.sign(n) * unit]); if (!qt) run(); }
-function run() { const j = q.shift(); if (!j) { qt = 0; return; } step(j[0], j[1]); qt = setTimeout(run, 28); }
 
 /* ── 그리기 ── */
 const pad = (v) => String(v).padStart(2, '0');
@@ -92,7 +118,7 @@ art.addEventListener('pointermove', (e) => {
   const sp = Math.abs(d) / Math.max(1, e.timeStamp - act.t);
   act.x = e.clientX; act.y = e.clientY; act.t = e.timeStamp; act.acc += d;
   const n = Math.trunc(act.acc / PX[act.k]);
-  if (n) { act.acc -= n * PX[act.k]; queue(act.k, n, act.k === 'y' && sp > 0.9 ? 5 : 1); }
+  if (n) { act.acc -= n * PX[act.k]; step(act.k, Math.sign(n) * (act.k === 'y' && sp > 0.9 ? 5 : 1), Math.abs(n)); }
 });
 function end(e) {
   if (!act || (e && e.pointerId !== act.id)) return;
@@ -155,5 +181,7 @@ form.addEventListener('submit', (e) => {
   out.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 });
 
+document.addEventListener('touchstart', unlock, { passive: true, once: true });
+document.addEventListener('pointerdown', unlock, { passive: true, once: true });
 fix(); draw();
 window.__gd = { S, step, dim, leapExists };
