@@ -72,13 +72,13 @@ def head(title, desc, url, kind):
 </head>
 <body class="saju">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="hn"><div class="in"><a class="hn-logo" href="/hanbam-tarot/" aria-label="한밤타로 처음으로"><img src="/hanbam-tarot/assets/brand/logo.webp?v=2" alt="한밤타로" width="570" height="180"></a><nav class="hn-menu" aria-label="주 메뉴"><a href="/hanbam-tarot/" data-t="home">홈</a><a href="/hanbam-tarot/menu.html#reading" data-t="draw">카드 뽑기</a><a href="/hanbam-tarot/menu.html#event" data-t="event">이벤트</a><a href="/hanbam-tarot/moon-lake.html" data-t="moon">달빛 호수</a><a href="/hanbam-tarot/menu.html#shop" data-t="fill">달 채우기</a><a href="/hanbam-tarot/menu.html#my" data-t="my">마이</a></nav><a class="hn-dal" href="/hanbam-tarot/menu.html#shop" aria-label="보유한 달, 달 채우기로 가기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#3e2f5a"/><path d="M12 3a9 9 0 1 0 0 18 6.6 9 0 0 1 0-18z" fill="#f3dc9a"/></svg><b data-dal>0</b></a></div></header>
+<header class="hn"><div class="in"><a class="hn-logo" href="/hanbam-tarot/" aria-label="한밤타로 처음으로"><img src="/hanbam-tarot/assets/brand/logo.webp?v=2" alt="한밤타로" width="570" height="180"></a><nav class="hn-menu" aria-label="주 메뉴"><a href="/hanbam-tarot/" data-t="home">홈</a><a href="/hanbam-tarot/menu.html#reading" data-t="draw">카드 뽑기</a><a href="/hanbam-tarot/saju/" data-t="saju">사주</a><a href="/hanbam-tarot/moon-lake.html" data-t="moon">달빛 호수</a><a href="/hanbam-tarot/menu.html#shop" data-t="fill">달 채우기</a><a href="/hanbam-tarot/menu.html#my" data-t="my">마이</a></nav><a class="hn-dal" href="/hanbam-tarot/menu.html#shop" aria-label="보유한 달, 달 채우기로 가기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#3e2f5a"/><path d="M12 3a9 9 0 1 0 0 18 6.6 9 0 0 1 0-18z" fill="#f3dc9a"/></svg><b data-dal>0</b></a></div></header>
 <div class="promo"><p data-promo>하루 한 장, 가입 없이 무료로<small><a href="/hanbam-tarot/guide.html">이용 안내 보기</a></small></p></div>
 '''
 
 FOOT = '''<footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로 · <span data-footer>하루 한 장, 스스로에게 묻는 시간</span></p></footer>
 <script src="/hanbam-tarot/fx.js?v=deeaa83e" defer></script>
-<script src="/hanbam-tarot/tabs.js?v=15" defer></script>
+<script src="/hanbam-tarot/tabs.js?v=16" defer></script>
 </body>
 </html>
 '''
