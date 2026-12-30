@@ -207,7 +207,7 @@ function drawMonth() {
   box.innerHTML = `<h2 class="sf-h">이번 달<small>${esc(MONTH_KOR[now.mo])} · ${esc(g.kor)}</small></h2>` +
     `<div class="sf-mhead">${flipCard(mc, ['이번 달(' + MONTH_KOR[now.mo] + ')의 간지 카드예요.'], MONTH_KOR[now.mo] + ' · ' + g.kor, 'md')}` +
     `<div><p class="sf-one">${esc(mc.line)}</p><button type="button" class="sf-paid" disabled aria-disabled="true">${esc(productLabel('month_deep'))}</button></div></div>` +
-    `<div class="cal"><div class="cal-nav"><button type="button" data-cal="-1" aria-label="지난달">‹</button><b>${calY}년 ${calM + 1}월</b><button type="button" data-cal="1" aria-label="다음 달">›</button></div>` +
+    `<div class="sf-cal"><div class="cal-nav"><button type="button" data-cal="-1" aria-label="지난달">‹</button><b>${calY}년 ${calM + 1}월</b><button type="button" data-cal="1" aria-label="다음 달">›</button></div>` +
     `<div class="cal-w" aria-hidden="true">${[...WD].map((w) => `<span>${w}</span>`).join('')}</div><div class="cal-g">${cells}</div></div>` +
     `<div class="sf-dayd" id="sfDay" aria-live="polite"></div>` +
     `<h3 class="sf-h3">12개월 미리보기 <small>${now.sajuYear}년 입춘부터</small></h3>${monthStrip(now.sajuYear, now.mo)}`;
