@@ -55,6 +55,21 @@
   function xcard(cls, inner, attr) { return '<div class="xcard ' + cls + '"' + (attr || "") + '>' + inner + '</div>'; }
   function fc(c) { return DS && DS.fmtCells ? DS.fmtCells(c) : String(Math.round(c)); }
   /* 친구 초대: 링크로 가입한 친구 +10, 그 친구가 처음 뽑으면 나 +5 (서버 확인 붙기 전까지는 기록만 쌓임) */
+  /* 관리자(님) 모드: 12-30 님 구글 계정으로 로그인했을 때만 보임(dal.js). 이 기기 시험 지갑만 바꿈 */
+  function adminCard() {
+    if (!DS || !DS.admin || !DS.admin.on()) return "";
+    if (!DS.admin.ok()) return '<div class="card adm"><b>관리자 모드</b><p class="sub">지금은 서버 지갑으로 로그인돼 있어서 여기선 안 바꿔. 서버 지갑은 서버에서만 바뀌어.</p></div>';
+    var s = DS.state(), cyc = s.cycle, cells = s.cells;
+    var steps = MOON.steps.map(function (x) { return '<button class="pill' + (cells >= x[1] && (MOON.steps[MOON.steps.indexOf(x) + 1] || [0, 1e9])[1] > cells ? " on" : "") + '" data-adm="cells" data-v="' + x[1] + '">' + x[0] + ' ' + x[1] + '</button>'; }).join("");
+    var nudge = [[-10, "-10칸"], [-1, "-1칸"], [1, "+1칸"], [10, "+10칸"]].map(function (x) { return '<button class="pill" data-adm="cells" data-v="' + Math.max(0, Math.min(180, cells + x[0])) + '">' + x[1] + '</button>'; }).join("");
+    var cols = MOON.colors.map(function (c, k) { return '<button class="pill' + (k === Math.min(cyc, 2) ? " on" : "") + '" data-adm="cycle" data-v="' + k + '">' + (k + 1) + '번째 · ' + c + '</button>'; }).join("");
+    return '<div class="card adm"><div class="row"><b>관리자 모드 · 이 기기만</b><span class="ok">켜짐</span></div>' +
+      '<div class="row"><span>달파편</span><b>' + DS.paid() + '개</b></div><button class="btn sm" data-adm="fill">달파편 10000개로 채우기</button>' +
+      '<p class="k2">달 칸 · 지금 ' + fc(cells) + '칸</p><div class="chips">' + steps + '</div><div class="chips">' + nudge + '</div>' +
+      '<p class="k2">달 색</p><div class="chips">' + cols + '</div>' +
+      '<div class="chips"><button class="pill" data-adm="seen">승급 연출 다시 안 보게</button><a class="pill" href="/hanbam-tarot/moon-lake.html">달빛 호수 보기</a></div>' +
+      '<p class="note" style="margin:8px 0 0">끄기: 로그아웃하면 꺼지고, 이 기기 시험 달파편은 0이 돼. 다른 사람에겐 안 보여.</p></div>';
+  }
   function inviteCard() {
     var u = window.MTAuth && MTAuth.user(), link = u && DS && DS.invite ? DS.invite.link(u.uid) : "";
     return '<div class="card invite"><b>친구 초대하고 달 받기</b><p class="sub" style="margin:4px 0 10px">내 링크로 친구가 가입하면 친구에게 ' + moonSvg(0.32, MCOL[0], 14) + (DS ? DS.INVITE_JOIN : 10) + '개, 그 친구가 카드를 처음 뽑으면 나에게 ' + moonSvg(0.32, MCOL[0], 14) + (DS ? DS.INVITE_INVITER : 5) + '개. 같은 친구는 한 번만, 내 계정끼리는 안 돼.</p>' +
@@ -308,9 +323,9 @@
         '<h3 class="bh">곁에 둔 덱·꾸미기</h3><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 비어 있어. <a href="#deco">나만의 밤 꾸미러 가기</a></p>') + '</div>' +
         '<h3 class="bh">결제 내역</h3><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : "이전 상품 (추가 뽑기)") + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험(이 기기)" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>';
       var pMore = pgT("더 많은 밤") + cgrid(MORE);
-      var adm = "";
-      var book = eqHTML([["달", "#a07a1e", pMoon], ["기록", "#2c6b8e", pLog], ["나", "#8e3f5c", pMe], ["더보기", "#4a4a6a", pMore]]);
-      return head("MY", "나의 밤") + (book || (top + moonCard + inviteCard() + cgrid(MORE)));
+      var adm = adminCard();
+      var book = eqHTML([["달", "#a07a1e", pMoon], ["기록", "#2c6b8e", pLog], ["나", "#8e3f5c", pMe], ["더보기", "#4a4a6a", pMore], ["관리", "#555", adm ? pgT("관리자") + adm : ""]]);
+      return head("MY", "나의 밤") + (book || (adm + top + moonCard + inviteCard() + cgrid(MORE)));
     },
     tutorial: function () {
       return head("HOW TO", "카드와 처음 만나기", "처음이라면 이 순서로 천천히.") +
@@ -462,6 +477,14 @@
     if (t.dataset.kind) { shopKind = t.dataset.kind; render(); return; }
     if (t.dataset.buy) { buyClick(t.dataset.buy); return; }
     if (t.dataset.act === "login") { openLogin(); return; }
+    if (t.dataset.adm && DS && DS.admin) {
+      var a = t.dataset.adm, v = t.dataset.v;
+      if (a === "fill") DS.admin.fill();
+      else if (a === "cells") DS.admin.setCells(v);
+      else if (a === "cycle") DS.admin.setCycle(v);
+      else if (a === "seen") DS.admin.seenNow();
+      toast("관리자: 바꿨어"); render(); return;
+    }
     if (t.dataset.act === "invcopy") {
       var lk = t.dataset.link, sh = { title: "한밤타로", text: "한밤타로에서 오늘의 카드 뽑아 봐. 이 링크로 가입하면 달파편 10개를 받아.", url: lk };
       if (navigator.share) navigator.share(sh).catch(function () {});
@@ -490,6 +513,7 @@
   addEventListener("hashchange", render);
   MTAuth.onChange(function () { refresh(); });
   addEventListener("mt:dal-sync", function () { render(); });
+  addEventListener("mt:admin", function (e) { render(); if (e.detail) toast("관리자 모드 켜짐 · 마이 > 관리"); });
   addEventListener("mt:invite-bonus", function (e) { dalToast("초대 선물로 달 " + ((e.detail && e.detail.got) || 10) + "개가 들어왔어", 1); render(); });
   /* 2026-12-27 깜박임: 로그인 모듈(파이어베이스)을 기다리는 동안 빈 흰 화면이 보였다가 카드가 확 나타났음.
      이제 기기에 있는 정보로 바로 그리고, 로그인 확인이 끝나면 바뀐 부분만 그 자리에서 바꿈 */

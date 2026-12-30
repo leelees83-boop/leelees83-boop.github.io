@@ -152,8 +152,49 @@
     resetTest: function () { if (!isTest() || remote()) return false; lsSet(KEY, K.blank(Date.now())); return true; }
   };
   function fire() { try { window.dispatchEvent(new CustomEvent("mt:dal-sync")); } catch (e) {} }
-  /* 12-29 님 "4개 다 정리해": ?free=1 관리자 모드 삭제. 예전에 켰던 기기는 시험 지갑(adminInit)만 0으로 되돌리고 표시를 지움. 서버 지갑은 안 건드림 */
-  (function () { try { var had = localStorage.getItem("mt.nolimit"); localStorage.removeItem("mt.nolimit"); var s = lsGet(KEY, null); if (s && (s.adminInit || had)) { if (s.adminInit) s.paid = 0; delete s.adminInit; lsSet(KEY, s); } } catch (e) {} })();
+  /* ── 관리자(님) 모드 ── 12-30 님 "관리자 테스트 하게해줘" → 님 구글 계정으로 로그인했을 때만 켜짐 (예전 ?free=1 은 12-29에 지움, 주소로는 못 켬)
+     · 확인: Firebase 구글 로그인 + 이메일 확인됨 + 이메일 SHA-256 이 아래 값과 같을 때. 코드엔 이메일 대신 이 값만 둠
+     · 로그인 화면이 없는 페이지(moon.html 등)는 로그인 페이지에서 확인해 둔 표시(mt.adm.v1)를 씀
+     · 이 기기 시험 지갑만 바꿈. 서버 지갑(dalApi)이 붙으면 자동으로 꺼짐. 로그아웃하거나 다른 계정이면 꺼지고 시험 달파편은 0으로 */
+  var ADMIN_DAL = 10000, AKEY = "mt.adm.v1", ADMIN_H = "9d9c2e6d01f963ad44475e24481c91ba55892cae15444a25c374d7a19451a64a";
+  try { localStorage.removeItem("mt.nolimit"); } catch (e) {}
+  function adminOn() { var a = lsGet(AKEY, null); return !!(a && a.ok && a.h === ADMIN_H) && !cfg().dalApi; }
+  function admReset() { var s = lsGet(KEY, null); if (s && s.adminInit) { s.paid = 0; delete s.adminInit; lsSet(KEY, s); } }
+  function admSet(on, uid) {
+    var was = adminOn();
+    if (on) { lsSet(AKEY, { ok: 1, h: ADMIN_H, uid: uid, at: Date.now() }); try { var s0 = loadLocal(); if (!s0.adminInit) { s0.paid = Math.max(s0.paid, ADMIN_DAL); s0.adminInit = Date.now(); save(s0); } } catch (e) {} }
+    else { try { localStorage.removeItem(AKEY); } catch (e) {} admReset(); }
+    if (was !== adminOn()) { fire(); try { window.dispatchEvent(new CustomEvent("mt:admin", { detail: adminOn() })); } catch (e) {} }
+  }
+  function sha256(t) {
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.resolve("");
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); });
+  }
+  function admCheck(u) {
+    var cu = null; try { cu = window.firebase && firebase.auth && firebase.auth().currentUser; } catch (e) {}
+    if (!u || u.test || !cu || !cu.emailVerified || !cu.email || cu.uid !== u.uid) { admSet(false); return; }
+    sha256(String(cu.email).trim().toLowerCase()).then(function (h) { admSet(h === ADMIN_H, cu.uid); }, function () { admSet(false); });
+  }
+  if (!adminOn()) admReset(); else try { var sA = loadLocal(); if (!sA.adminInit) { sA.paid = Math.max(sA.paid, ADMIN_DAL); sA.adminInit = Date.now(); save(sA); } } catch (e) {}
+  D.admin = {
+    on: adminOn,
+    ok: function () { return adminOn() && !remote(); },
+    fill: function (n) { if (!D.admin.ok()) return false; var s = loadLocal(); s.paid = n == null ? ADMIN_DAL : Math.max(0, Math.floor(n)); s.adminInit = s.adminInit || Date.now(); save(s); fire(); return true; },
+    setCells: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cells = Math.max(0, Math.min(C.FULL, +c || 0)); save(s); fire(); return true; },
+    setCycle: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cycle = Math.max(0, Math.min(C.COLORS.length - 1, +c || 0)); save(s); fire(); return true; },
+    seenNow: function () { if (!D.admin.ok()) return false; D.markSeen(); fire(); return true; },
+    /* 내 달 별 손으로 켜기: kind = basic(3장) | deep(일곱 장 리딩) | off(끄기). 지금 회차, 이 기기 시험 지갑만 */
+    setStar: function (card, kind) {
+      if (!D.admin.ok()) return false; card = +card; if (!(card >= 0 && card <= 77)) return false;
+      var s = loadLocal(), now = Date.now(), m = s.stars[s.cycle] || (s.stars[s.cycle] = {});
+      if (kind === "off") delete m[card];
+      else { var st = m[card] || { n: 0, first: now, last: now, deep: 0 }; st.n++; st.last = now; if (kind === "deep") st.deep = (st.deep || 0) + 1; else st.basic = (st.basic || 0) + 1; m[card] = st; }
+      save(s); fire(); return true;
+    },
+    clearStars: function () { if (!D.admin.ok()) return false; var s = loadLocal(); s.stars[s.cycle] = {}; save(s); fire(); return true; }
+  };
+  /* 로그인 화면이 있는 페이지: 로그인 상태가 정해질 때마다 다시 확인 */
+  (function () { function h() { if (!(window.MTAuth && MTAuth.onChange)) return false; MTAuth.onChange(admCheck); if (MTAuth.ready && MTAuth.ready.then) MTAuth.ready.then(function () { if (MTAuth.isLive && MTAuth.isLive() && !MTAuth.user()) admSet(false); }); return true; } if (!h()) document.addEventListener("DOMContentLoaded", h); })();
   D.invite.capture();
   /* 로그인 상태가 바뀌면: 서버 모드면 지갑 받아 오고, 초대 가입 보상 확인 */
   function hook() {
