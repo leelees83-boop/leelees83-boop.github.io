@@ -373,3 +373,30 @@ body[data-pg="reading"]{background:#150c28}
 
 /* 12-29 카드 뽑기 마크 새로 그림: 은은한 속 채움 */
 .mart .ln .sf,.mart .ln .sf *{fill:currentColor;stroke:none;opacity:.2}.cgrid .mart .ln .sf,.cgrid .mart .ln .sf *{fill:color-mix(in srgb,var(--l) 55%,var(--hb-gold));opacity:.22}.cgrp .ct[data-k] .mart .ln .sf,.cgrp .ct[data-k] .mart .ln .sf *{fill:color-mix(in srgb,var(--tc,#d9b65c) 78%,#fff);opacity:.22}
+
+/* 12-30 님 작업지시서 "질문별 한 장 카드 고르기": 밤하늘 결, 카테고리 고유 색(--qc 글자·테두리·버튼 / --qbg 은은한 바탕). 흰 칩·밑줄 목록·이모지 없음 */
+.qp{margin:14px 0 0;padding:18px 14px 16px;border-radius:18px;background:linear-gradient(180deg,#1b0f32,#130927);box-shadow:inset 0 0 0 1px rgba(243,220,154,.16),0 10px 28px rgba(5,2,14,.35);color:#f6f1e6;font-family:var(--hb-serif,serif)}
+.qp h2{margin:0;font-size:21px;font-weight:700;letter-spacing:.02em;color:#f6f1e6}
+.qp-sub{margin:6px 0 12px;font-size:14px;line-height:1.5;color:#c9bfd8}
+.qp-chips{display:flex;gap:8px;margin:0 -14px 12px;padding:2px 14px 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.qp-chips::-webkit-scrollbar{display:none}
+.qp-chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:#22163b;color:#e9e2f2;font:inherit;font-size:15px;cursor:pointer}
+.qp-chip i{width:8px;height:8px;border-radius:50%;background:var(--qc);box-shadow:0 0 8px var(--qc)}
+.qp-chip.on{border-color:var(--qc);background:linear-gradient(var(--qbg),var(--qbg)),#22163b;color:#fff;font-weight:700}
+.qp-chip:focus-visible,.qp-main:focus-visible,.qp-one:focus-visible,.qp-bar button:focus-visible{outline:2px solid var(--qc,#f3dc9a);outline-offset:2px}
+.qp-list{display:grid;grid-template-columns:1fr;gap:10px}
+.qp-card{display:grid;grid-template-columns:1fr auto;align-items:stretch;border-radius:16px;background:linear-gradient(var(--qbg),var(--qbg)),#1d1235;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--qc) 35%,transparent),0 0 18px -8px var(--qc);overflow:hidden}
+.qp-card.open{box-shadow:inset 0 0 0 1.5px var(--qc),0 0 22px -6px var(--qc)}
+.qp-main{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px;padding:14px 12px 14px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.qp-main small{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--qc)}
+.qp-main b{font-size:16.5px;line-height:1.45;font-weight:700;color:#f6f1e6;word-break:keep-all}
+.qp-main span{font-size:13.5px;color:#c9bfd8}
+.qp-one{align-self:center;margin:0 12px 0 0;min-width:64px;min-height:56px;padding:6px 12px;border:1px solid var(--qc);border-radius:14px;background:var(--qbg);color:var(--qc);font:inherit;font-size:14px;font-weight:700;line-height:1.25;cursor:pointer}
+.qp-one:active{background:color-mix(in srgb,var(--qc) 28%,transparent)}
+.qp-bar{grid-column:1/-1;display:flex;gap:8px;padding:0 12px 12px}
+.qp-bar[hidden]{display:none}
+.qp-bar button{flex:1;min-height:48px;border-radius:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.qp-gh{border:1px solid rgba(255,255,255,.22);background:transparent;color:#e9e2f2}
+.qp-go{flex:1.4!important;border:0;background:var(--qc);color:#1b0f32}
+@media(min-width:1100px){.qp{padding:22px 22px 20px}.qp h2{font-size:24px}.qp-list{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:no-preference){.qp-chip,.qp-card{transition:background-color .15s,box-shadow .15s,border-color .15s}}

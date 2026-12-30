@@ -239,6 +239,32 @@
   }
   function cgrid(list, cls) { return '<div class="cgrid' + (cls ? " " + cls : "") + '">' + list.map(ct).join("") + '</div>'; }
   var SITS = [["love", "연애"], ["money", "돈"], ["work", "일"], ["relation", "관계"]];
+  /* 12-30 님 작업지시서 "질문별 한 장 카드 고르기": 카테고리마다 고유 색(--qc 글자·테두리 / --qbg 은은한 바탕), 밤하늘 결의 질문 카드.
+     뽑기는 기존 한 장(light) 흐름·값·무료 규칙 그대로, 고른 물음만 결과 화면에 실어 보냄 */
+  var QCAT = [["all", "전체", "#e6dcc4", "rgba(230,220,196,.12)"], ["ny", "2027 신년", "#f0c975", "rgba(240,201,117,.14)"], ["love", "연애/결혼", "#e8a5b2", "rgba(232,165,178,.15)"], ["crush", "짝사랑/재회", "#d97f9e", "rgba(217,127,158,.15)"], ["money", "재물/일", "#5ec2b7", "rgba(94,194,183,.14)"], ["health", "건강/마음", "#7bc88d", "rgba(123,200,141,.14)"], ["study", "취업/학업", "#9faef5", "rgba(159,174,245,.15)"]];
+  var QLIST = [
+    ["q1", "ny", "2027, 내 한 해에 가장 먼저 올 변화는?", "한 해 흐름 · 첫 변화 · 새 출발"], ["q2", "ny", "올해 나에게 판이 뒤집히는 순간이 있을까?", "전환점 · 기회 · 타이밍"],
+    ["q3", "love", "2027, 나를 설레게 할 인연이 가까이 있을까?", "새 인연 · 설렘 · 만남"], ["q4", "love", "지금 연애, 다음 단계로 넘어가도 괜찮을까?", "관계 흐름 · 확신 · 약속"], ["q5", "love", "우리 사이를 지키려면 내가 놓아줄 것은?", "커플 · 조율 · 마음"],
+    ["q6", "crush", "그 사람도 가끔 나를 떠올리고 있을까?", "속마음 · 잔상 · 신호"], ["q7", "crush", "먼저 연락해 보면 지금 분위기가 어떨까?", "연락 · 재회 · 타이밍"],
+    ["q8", "money", "2027, 돈이 들어오는 길은 어디서 열릴까?", "수입 · 기회 · 흐름"], ["q9", "money", "지금 하는 일, 밀고 갈까 방향을 틀까?", "선택 · 전략 · 결단"],
+    ["q10", "health", "요즘 내 몸과 마음이 가장 필요로 하는 건?", "컨디션 · 회복 · 균형"], ["q11", "health", "올해 지치지 않고 버티려면 무엇을 비워야 할까?", "휴식 · 리듬 · 비움"],
+    ["q12", "study", "준비 중인 시험·면접, 지금 필요한 기운은?", "취업 · 학업 · 집중"], ["q13", "study", "이직·새 도전, 움직이기 좋은 시기는?", "이직 · 도전 · 출발"]];
+  function qcatOf(id) { return QCAT.filter(function (c) { return c[0] === id; })[0] || QCAT[0]; }
+  function qById(id) { return QLIST.filter(function (q) { return q[0] === id; })[0]; }
+  var qCat = "all", qOpen = (location.search.match(/[?&]q=(q\d{1,2})(?:&|$)/) || [])[1] || "", qJump = !!qOpen;
+  if (qOpen && !qById(qOpen)) { qOpen = ""; qJump = false; }
+  function qPick(cost) {
+    var vis = QLIST.filter(function (q) { return qCat === "all" || q[1] === qCat; });
+    return '<section class="qp" id="qPick" aria-labelledby="qpH"><h2 id="qpH">오늘 밤, 마음에 걸리는 물음</h2><p class="qp-sub">물음 하나를 고르면 그 물음으로 한 장을 펼쳐. 한 장 · 달 ' + dn(cost) + '개, 무료 달부터 먼저 빠져.</p>' +
+      '<div class="qp-chips" role="group" aria-label="물음 갈래">' + QCAT.map(function (c) { return '<button type="button" class="qp-chip' + (c[0] === qCat ? " on" : "") + '" data-qcat="' + c[0] + '" aria-pressed="' + (c[0] === qCat) + '" style="--qc:' + c[2] + ';--qbg:' + c[3] + '"><i aria-hidden="true"></i>' + esc(c[1]) + '</button>'; }).join("") + '</div>' +
+      '<div class="qp-list">' + vis.map(function (q) {
+        var c = qcatOf(q[1]), on = qOpen === q[0];
+        return '<article class="qp-card' + (on ? " open" : "") + '" id="qc-' + q[0] + '" style="--qc:' + c[2] + ';--qbg:' + c[3] + '">' +
+          '<button type="button" class="qp-main" data-qo="' + q[0] + '" aria-expanded="' + on + '" aria-controls="qb-' + q[0] + '"><small>' + esc(c[1]) + '</small><b>' + esc(q[2]) + '</b><span>' + esc(q[3]) + '</span></button>' +
+          '<button type="button" class="qp-one" data-qgo="' + q[0] + '" aria-label="' + esc(q[2]) + ' · 한 장 뽑기">한 장<br>뽑기</button>' +
+          '<div class="qp-bar" id="qb-' + q[0] + '"' + (on ? "" : " hidden") + '><button type="button" class="qp-gh" data-qx="' + q[0] + '">다시 고르기</button><button type="button" class="qp-go" data-qgo="' + q[0] + '">이 물음으로 한 장 ✦</button></div></article>';
+      }).join("") + '</div></section>';
+  }
   var MORE = [{ href: "/hanbam-tarot/moon-lake.html", k: "mymoon", aria: "달빛 호수" }, { href: "#event", k: "event", aria: "이벤트" }, { href: "#tutorial", k: "tutorial", aria: "튜토리얼" }, { href: "/hanbam-tarot/guide.html", k: "guide", aria: "이용 가이드" }, { href: "#notice", k: "notice", aria: "공지사항" }, { href: "#help", k: "help", aria: "고객센터" }, { href: "#settings", k: "settings", aria: "설정" }, { href: "#terms", k: "terms", aria: "약관" }];
   function head(kick, title, sub) { return '<p class="kick">' + kick + '</p><h1>' + title + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : ""); }
 
@@ -271,6 +297,7 @@
       var seven = [paidTile("deep", cD, "whole", "전체")].concat(SITS.map(function (x) { return paidTile("deep", cD, x[0], x[1], x[0]); }));
       return xcard("old", head("READING", "어떤 밤을 펼칠까", "마음 가는 카드를 누르면 바로 펼쳐져.") + balCard()) +
         row("무료", free2) +
+        qPick(cL) +
         row(1, one) +
         row(3, three) +
         row(7, seven);
@@ -409,7 +436,9 @@
     view.innerHTML = html;
     requestAnimationFrame(function () { requestAnimationFrame(function () { view.style.transition = "transform .18s ease-out"; view.style.transform = "none"; }); });
     if (window.HNav) { HNav.mark(); HNav.dal(); }
-    if (location.hash === "#deco") { var dc = $("#deco"); if (dc) dc.scrollIntoView(); } else scrollTo(0, 0);
+    if (location.hash === "#deco") { var dc = $("#deco"); if (dc) dc.scrollIntoView(); }
+    else if (k === "reading" && qJump) { qJump = false; var qe = $("#qc-" + qOpen); try { history.replaceState(null, "", location.pathname + "#reading"); } catch (_) {} if (qe) qe.scrollIntoView({ block: "center" }); else scrollTo(0, 0); }
+    else scrollTo(0, 0);
   }
   function refresh() {
     return Promise.all([
@@ -489,6 +518,23 @@
       var lk = t.dataset.link, sh = { title: "한밤타로", text: "한밤타로에서 오늘의 카드 뽑아 봐. 이 링크로 가입하면 달파편 10개를 받아.", url: lk };
       if (navigator.share) navigator.share(sh).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(lk).then(function () { toast("링크를 복사했어"); }, function () { toast("링크를 길게 눌러 복사해 줘"); });
+      return;
+    }
+    if (t.dataset.qcat) { qCat = t.dataset.qcat; render(); return; }
+    if (t.dataset.qo) { qOpen = qOpen === t.dataset.qo ? "" : t.dataset.qo; render(); return; }
+    if (t.dataset.qx) { qOpen = ""; render(); return; }
+    if (t.dataset.qgo) {
+      var qq = qById(t.dataset.qgo); if (!qq || !DS) return;
+      if (!DS.canPay("light")) { toast("달빛이 모자라요"); location.hash = "#dal"; return; }
+      if (t.disabled) return; t.disabled = true;
+      try { sessionStorage.setItem("mt.sit", ""); } catch (_) {}
+      DS.spendAsync("light").then(function (r) {
+        t.disabled = false;
+        if (!r || !r.ok) { toast(r && r.error && !r.need ? "지금은 펼칠 수 없어. 잠시 뒤에 다시 해 줘" : "달빛이 모자라요"); if (r && r.need) location.hash = "#dal"; render(); return; }
+        var qc0 = qcatOf(qq[1]); r.qid = qq[0]; r.q = qq[2]; r.cat = qc0[1]; r.qc = qc0[2];
+        try { sessionStorage.setItem("mt.reading", JSON.stringify(r)); } catch (_) {}
+        location.href = "/hanbam-tarot/?reading=" + encodeURIComponent(r.type);
+      });
       return;
     }
     if (t.dataset.read) {
