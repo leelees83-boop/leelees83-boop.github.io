@@ -83,17 +83,6 @@
   function passCard() {
     return '<div class="pass30"><span class="bd">곧 출시</span><div class="p3-t"><b>달파편 30일 패스</b><small>30일 동안 매일 달파편을 받는 이용권 · 자동 갱신 없음(한 번 사면 30일로 끝)</small><small>' + PASS30.priceDraft + '</small></div><button class="btn sm" type="button" disabled aria-disabled="true">곧 출시</button></div>';
   }
-  /* 12-30 님 벤치마크 지시서 8번: 아침 알림 — 켜기/끄기 + 시각만 이 기기에 저장. 푸시 서버가 없어서 정해진 시각에 오는 알림은 아직 안 가.
-     여기서 되는 건 기기 알림 허락 받기와 지금 바로 한 번 보내 보는 시험 알림까지 */
-  function pushCard() {
-    var on = lsGet("mtPush", "off") === "on", at = lsGet("mtPushAt", "08:00"), perm = ("Notification" in window) ? Notification.permission : "none";
-    var pl = { granted: "허락됨", denied: "막힘 (브라우저 설정에서 풀어야 해)", default: "아직 안 물어봄", none: "이 브라우저는 알림을 못 써" }[perm] || perm;
-    return '<div class="card push"><div class="switch"><span>아침 알림</span><div class="seg" data-key="mtPush"><button data-v="on" class="' + (on ? "on" : "") + '">켜기</button><button data-v="off" class="' + (on ? "" : "on") + '">끄기</button></div></div>' +
-      '<div class="row"><span>알림 시각</span><input type="time" id="pushAt" value="' + esc(at) + '" step="300" aria-label="아침 알림 시각"></div>' +
-      '<div class="row"><span>기기 알림</span><small>' + esc(pl) + '</small></div>' +
-      '<div class="row" style="gap:8px;justify-content:flex-end">' + (perm === "default" ? '<button class="pill" type="button" data-act="pushperm">알림 허락하기</button>' : "") + (perm === "granted" ? '<button class="pill" type="button" data-act="pushtest">시험 알림 보내기</button>' : "") + '</div>' +
-      '<p class="note" style="margin:6px 0 0">정해 둔 시각에 오는 알림은 푸시 서버를 붙인 뒤에 열려. 지금은 켜기·시각만 이 기기에 저장돼.</p></div>';
-  }
   function adFree() { return '<p class="adfree">광고 없이 하루 한 장 · 팝업·배너 광고 없음</p>'; }
   function fc(c) { return DS && DS.fmtCells ? DS.fmtCells(c) : String(Math.round(c)); }
   /* 친구 초대: 링크로 가입한 친구 +10, 그 친구가 처음 뽑으면 나 +5 (서버 확인 붙기 전까지는 기록만 쌓임) */
@@ -432,7 +421,7 @@
         '<div class="card"><div class="row"><span>계정</span>' + (u ? '<button class="pill" data-act="logout">로그아웃</button>' : '<button class="pill on" data-act="login">로그인</button>') + '</div>' +
         '<div class="row"><span>로그인 방식</span><small>' + (MTAuth.isLive() ? "Firebase" : "시험 로그인") + '</small></div>' +
         '<div class="row"><span>결제 모드</span><small>' + (MTPay.isTest() ? "토스 테스트" : "실결제") + (MTPay.hasServer() ? " · 승인 서버 연결" : " · 승인 서버 없음") + '</small></div></div>' +
-        pushCard() +
+        (window.HBPush ? HBPush.card() : "") + /* 12-30 아침 7시 푸시 (push.js) — 벤치 8번 알림 칸을 이걸로 바꿈 */
         '<p class="note">앱처럼 쓰려면: 휴대폰 브라우저 메뉴에서 "홈 화면에 추가".</p>';
     },
     terms: function () {
@@ -543,6 +532,7 @@
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest("button,a"); if (!t) return;
+    if (window.HBPush && HBPush.handle(t, toast, render)) return;
     if ((t.dataset.bk || t.dataset.bkd) && t.closest(".book")) { var bkE = t.closest(".book"), wd = matchMedia("(min-width:900px)").matches, cp = +bkE.dataset.p; bookGo(bkE, t.dataset.bk ? +t.dataset.bk : cp + (+t.dataset.bkd) * (wd ? 2 : 1), t.dataset.bk ? 0 : +t.dataset.bkd); return; }
     if (t.dataset.eq && window.HB_DECKS) { var nm = (HB_DECKS.by[t.dataset.eq] || {}).name; if (HB_DECKS.mode() === "pick") { HB_DECKS.choose(t.dataset.eq); render(); toast(nm + " 장착했어"); } else { var was = HB_DECKS.pool().indexOf(t.dataset.eq) >= 0; if (HB_DECKS.togglePool(t.dataset.eq)) { render(); toast(nm + (was ? " 뺐어" : " 넣었어")); } else toast("2개 이상은 켜 둬야 해"); } return; }
     if (t.dataset.eqm && window.HB_DECKS) { var wm = HB_DECKS.mode(); HB_DECKS.setMode(t.dataset.eqm); render(); toast(wm === t.dataset.eqm ? (HB_DECKS.by[HB_DECKS.current()] || {}).name + " 하나로 장착했어" : t.dataset.eqm === "random" ? "랜덤 · 불 켜진 덱 중 무작위" : "로테이션 · 불 켜진 덱 차례대로"); return; }
@@ -593,15 +583,12 @@
       });
       return;
     }
-    if (t.dataset.act === "pushperm") { if ("Notification" in window) Notification.requestPermission().then(function () { render(); }); return; }
-    if (t.dataset.act === "pushtest") { try { new Notification("한밤타로", { body: "오늘 밤의 한 장이 기다리고 있어 ✦", icon: "/hanbam-tarot/icon-192.png" }); toast("시험 알림을 보냈어"); } catch (_) { toast("이 기기에선 시험 알림을 띄울 수 없어"); } return; }
     if (t.dataset.act === "logout") { MTAuth.signOut().then(function () { ent = { credits: 0, decks: [], frames: [], backs: [] }; toast("로그아웃했어"); render(); }); return; }
     if (t.dataset.login === "google") { MTAuth.signInGoogle().then(afterLogin).catch(function (er) { toast(er.message || "로그인 실패"); }); return; }
     if (t.dataset.login === "test") { MTAuth.signInTest().then(afterLogin); return; }
     var seg = t.closest(".seg"); if (seg && t.dataset.v) { if (seg.dataset.key === "mtDeck" && window.HB_DECKS) HB_DECKS.choose(t.dataset.v); else lsSet(seg.dataset.key, t.dataset.v); render(); toast("저장했어"); }
   });
   sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.hidden = true; });
-  document.addEventListener("change", function (e) { if (e.target && e.target.id === "pushAt" && /^\d\d:\d\d$/.test(e.target.value)) { lsSet("mtPushAt", e.target.value); toast("알림 시각을 저장했어"); } });
   if (!MTPay.isTest()) $("#testBar").hidden = true;
   addEventListener("hashchange", render);
   MTAuth.onChange(function () { refresh(); });

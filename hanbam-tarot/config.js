@@ -33,6 +33,11 @@ window.MT_CONFIG = {
      배포 뒤 나온 주소를 넣어: 예) https://asia-northeast3-modu-tarot.cloudfunctions.net/dalApi */
   dalApi: "",
 
+  /* 5) 매일 아침 7시 웹 푸시 (2026-12-30). 둘 다 채워야 설정의 알림 스위치가 켜져. 하나라도 비면 「준비 중」.
+        vapidPublicKey = 공개 키(여기 넣어도 됨). 비밀 키는 절대 여기 말고 Firebase 시크릿 VAPID_PRIVATE_KEY 에만.
+        pushApi = 배포 뒤 나온 pushApi 주소. 예) https://asia-northeast3-modu-tarot.cloudfunctions.net/pushApi */
+  push: { vapidPublicKey: "", pushApi: "" },
+
   /* 로그인 전 맛보기 뽑기 횟수 / 오늘의 한 장 하루 무료 횟수 (2026-12-25 v2: 1 / 1) */
   guestTrial: 1,
   freePerDay: 1

@@ -6,6 +6,7 @@
    1) confirmPayment  결제 승인: 로그인 확인 → 상품표 가격 대조 → 토스 승인 → 달파편이면 wallets/{uid}.paid 에 더함 (같은 주문 한 번)
    2) dalApi          달파편 지갑: state / spend / record / friend / invite_join  (잔액·칸·보상은 여기서만 바뀜)
    3) tossWebhook     토스 결제 취소 알림 → 토스에 다시 물어 확인 → 취소된 만큼 잔액·달 칸 차감
+   4) pushApi · dailyPush · dailySajuPush · pushTest   매일 아침 7시 웹 푸시 (push.js, 2026-12-30)
 
    Firestore 모양
    wallets/{uid}            { paid, freeB, freeLast, cells, cycle, friend, stars, inviteCode, devices[], createdAt, updatedAt }  본인 읽기만
@@ -217,6 +218,13 @@ exports.tossWebhook = onRequest({ region: REGION, secrets: [TOSS_SECRET_KEY] }, 
     return res.status(500).send("error");
   }
 });
+
+/* ── 매일 아침 7시 웹 푸시 (push.js): pushApi · dailyPush · dailySajuPush · pushTest ── */
+const PUSH = require("./push.js");
+exports.pushApi = PUSH.pushApi;
+exports.dailyPush = PUSH.dailyPush;
+exports.dailySajuPush = PUSH.dailySajuPush;
+exports.pushTest = PUSH.pushTest;
 
 /* 옛 추가 뽑기(이전 상품) 차감 — 남겨 둠 */
 exports.useCredit = onCall({ region: REGION }, async (req) => {

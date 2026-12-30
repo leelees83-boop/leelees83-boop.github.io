@@ -56,6 +56,9 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // 아침 7시 웹 푸시 구독: 서버(pushApi)만 읽고 씀 (2026-12-30)
+    match /pushSubs/{id} { allow read, write: if false; }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

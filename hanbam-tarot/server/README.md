@@ -43,3 +43,18 @@
 - 부분환불 수수료 % (약관 자리만 있음)
 - 토스 가맹 계약(사업자 서류) 뒤 라이브 키: `config.js` toss.clientKey → live_gck_…, mode → "live"
 - 카카오·네이버 로그인: 버튼 자리만
+
+
+## 매일 아침 7시 웹 푸시 (2026-12-30 추가, 아직 배포 안 함)
+
+함수: `pushApi`(구독 저장·해제) · `dailyPush`(07:00 오늘의 한 장) · `dailySajuPush`(07:00 한밤사주, 지금은 준비 중이라 안 보냄) · `pushTest`(본인 시험 발송). 코드는 `functions/push.js`.
+
+1. **VAPID 키 한 쌍 만들기** (님 컴퓨터에서, 한 번만): `cd server/functions && npm install && npx web-push generate-vapid-keys`
+   - 나온 **Public Key** → 화면 `config.js` 의 `push.vapidPublicKey` 에 넣기 (공개돼도 됨)
+   - 나온 **Private Key** → 절대 파일·채팅에 붙이지 말고 바로 다음 줄에서 시크릿으로만
+2. **비밀 키 넣기**: `firebase functions:secrets:set VAPID_PRIVATE_KEY` → 물어보면 Private Key 붙여 넣기
+3. **연락 메일**: `functions/push.js` 맨 위 `VAPID_SUBJECT = "mailto:CHANGE_ME@example.com"` 을 님 메일로 바꾸기
+4. **배포**: `firebase deploy --only functions:pushApi,functions:dailyPush,functions:dailySajuPush,functions:pushTest,firestore:rules`
+   - 예약 함수(dailyPush)는 Cloud Scheduler 를 써서 Blaze 요금제가 필요해
+5. **주소 넣기**: 나온 pushApi 주소 → `config.js` 의 `push.pushApi`. (pushTest 는 같은 주소에서 이름만 바뀐 걸로 자동 계산)
+6. **시험**: 휴대폰에서 마이 > 설정 > 「매일 아침 7시 · 오늘의 한 장」 켜기 → 「시험 알림 보내기」. 아이폰은 홈 화면에 추가한 앱에서만 돼.
