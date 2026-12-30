@@ -53,6 +53,31 @@
 
   /* 12-28 님 "상점메뉴,뽑기메뉴 글씨를 전부다 카드안으로": 카드 밖 글씨는 이 상자 안에. old = 고서 양피지(메뉴), new = 신식(상점) */
   function xcard(cls, inner, attr) { return '<div class="xcard ' + cls + '"' + (attr || "") + '>' + inner + '</div>'; }
+  /* 12-30 님 벤치마크 지시서 1번: 2027 신년 한 장 — 오늘의 무료 한 장으로 바로 (새 재화·새 규칙 없음) */
+  function nyCard() {
+    var left = window.TarotStore ? TarotStore.freeLeft() : 1;
+    return xcard("old ny27", '<a class="ny27-in" href="/hanbam-tarot/?open=ny"><span class="ny27-yr" aria-hidden="true">2027</span><span class="ny27-t"><b>2027 신년 한 장</b><small>' + (left > 0 ? "오늘의 무료 한 장으로 새해 첫 물음을 펼쳐 봐" : "오늘 무료 한 장은 이미 펼쳤어 · 내일 0시에 다시") + '</small></span><span class="ny27-go">' + (left > 0 ? "무료로 펼치기 ✦" : "내일 다시") + '</span></a>' +
+      '<p class="ny27-more"><a href="/hanbam-tarot/2027.html">2027 신년 타로·사주 모아 보기</a></p>');
+  }
+  /* 12-30 님 벤치마크 지시서 4번: 매일 무료 달파편 1개를 7일 출석 도장으로 보여 줌. 지급 규칙은 그대로(dalcore.js), 연속 보너스는 att.js 상수(지금 0 = 꺼짐) */
+  function attCard() {
+    var A = window.HBAtt; if (!A) return "";
+    var days = A.last7(), st = A.streak(), S = A.STREAK, WD = "일월화수목금토";
+    return xcard("old att7", '<div class="att-h"><b>출석 도장</b><small>' + (st >= S.DAYS ? S.DAYS + "일 연속 출석했어" : "연속 " + st + "일째") + '</small></div>' +
+      '<ol class="att-row">' + days.map(function (x) { var d = new Date(x.d + "T00:00:00Z"); return '<li class="' + (x.on ? "on" : "") + (x.today ? " now" : "") + '"><i aria-hidden="true">' + (x.on ? moonSvg(0.32, MCOL[0], 22) : "") + '</i><small>' + (x.today ? "오늘" : WD[d.getUTCDay()]) + '</small><span class="att-sr">' + x.d + (x.on ? " 출석" : " 빈 날") + '</span></li>'; }).join("") + '</ol>' +
+      '<p class="att-n">들어온 날마다 무료 달파편 1개가 쌓여(최대 5개). ' + S.DAYS + '일 연속 보너스는 준비 중이고, 기프티콘 교환도 열릴 예정이야. 열리면 이 자리에 먼저 알려 줄게.</p>');
+  }
+  /* 12-30 님 벤치마크 지시서 6번: 광고 없음 한 줄 */
+  /* 12-30 님 벤치마크 지시서 2번: 운세 랭킹 — 서버 전까지 내 기기 기록만 셈(다른 사람 데이터 없음, 비교 랭킹은 준비 중) */
+  function rankCard(rs) {
+    var t = window.TarotStore ? TarotStore.kstDay() : new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    var dt = new Date(t + "T00:00:00Z"), wk = new Date(dt.getTime() - dt.getUTCDay() * 864e5).toISOString().slice(0, 10), mo = t.slice(0, 7);
+    var n = function (f) { return rs.filter(function (r) { return r && r.date && f(r.date); }).length; };
+    var cols = [["오늘", n(function (d) { return d === t; })], ["이번 주", n(function (d) { return d >= wk && d <= t; })], ["이번 달", n(function (d) { return d.slice(0, 7) === mo; })], ["지금까지", rs.length]];
+    return '<h3 class="bh">운세 랭킹 <small class="soon-t">준비 중</small></h3><div class="card rank4"><div class="rk-g">' + cols.map(function (c) { return '<div><b>' + c[1] + '</b><small>' + c[0] + '</small></div>'; }).join("") + '</div>' +
+      '<p class="note" style="margin:8px 0 0">지금은 이 기기에서 펼친 내 카드 수만 세. 다른 사람과 견주는 일간·주간·월간·평생 랭킹은 서버가 생기면 열려.</p></div>';
+  }
+  function adFree() { return '<p class="adfree">광고 없이 하루 한 장 · 팝업·배너 광고 없음</p>'; }
   function fc(c) { return DS && DS.fmtCells ? DS.fmtCells(c) : String(Math.round(c)); }
   /* 친구 초대: 링크로 가입한 친구 +10, 그 친구가 처음 뽑으면 나 +5 (서버 확인 붙기 전까지는 기록만 쌓임) */
   /* 관리자(님) 모드: 12-30 님 구글 계정으로 로그인했을 때만 보임(dal.js). 이 기기 시험 지갑만 바꿈 */
@@ -296,11 +321,12 @@
       var three = [paidTile("basic", cB, "flow", "흐름")].concat(SITS.map(function (x) { return paidTile("basic", cB, x[0], x[1], x[0]); }));
       var seven = [paidTile("deep", cD, "whole", "전체")].concat(SITS.map(function (x) { return paidTile("deep", cD, x[0], x[1], x[0]); }));
       return xcard("old", head("READING", "어떤 밤을 펼칠까", "마음 가는 카드를 누르면 바로 펼쳐져.") + balCard()) +
+        nyCard() + attCard() +
         row("무료", free2) +
         qPick(cL) +
         row(1, one) +
         row(3, three) +
-        row(7, seven);
+        row(7, seven) + adFree();
     },
     shop: function () {
       var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).filter(function (k) { return k !== "dal"; }).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
@@ -314,7 +340,7 @@
               ? '<button class="btn buy" data-buy="' + x.id + '"' + (confirmDal === x.id ? ' data-confirm="1"' : '') + '>' + (confirmDal === x.id ? '유료 ' + dn(x.dalPrice) + '개 내고 얻기' : '유료 달파편으로 얻기') + '</button>'
               : '<button class="btn buy" data-buy="' + x.id + '">' + (x.kind === "dal" ? "달 채우기" : "구매") + '</button>') + '</div>';
         }).join("") + '</div>' +
-        xcard("new fn", '<p class="note" style="margin:0">카드 그림은 심사를 거친 작가 덱만 들어와. 확률로 나오는 상품(랜덤 팩)은 팔지 않아.</p>');
+        xcard("new fn", '<p class="note" style="margin:0">카드 그림은 심사를 거친 작가 덱만 들어와. 확률로 나오는 상품(랜덤 팩)은 팔지 않아.</p>') + adFree();
     },
     event: function () { /* 12-28 님 "그림 카드로 바꿔": 이벤트 세 개 = 그림 카드, 글은 카드 안 한 줄 */
       var u = window.MTAuth && MTAuth.user(), link = u && DS && DS.invite ? DS.invite.link(u.uid) : "";
@@ -345,14 +371,14 @@
       var pgT = function (t, sub) { return '<div class="pgh"><i>✦</i><b>' + t + '</b><i>✦</i></div>' + (sub ? '<p class="pgs">' + sub + '</p>' : ""); };
       var pMoon = pgT("나의 달", fc(cells) + "칸") + moonCard +
         '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 보유</span></div><div class="stat"><b>' + freeDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 무료</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>';
-      var pLog = pgT("기록", "지나온 밤 " + rs.length + "장") + cgrid([{ href: "/hanbam-tarot/calendar.html", k: "diary", aria: "내 기록" }]);
+      var pLog = pgT("기록", "지나온 밤 " + rs.length + "장") + cgrid([{ href: "/hanbam-tarot/calendar.html", k: "diary", aria: "내 기록" }]) + rankCard(rs);
       var pMe = pgT("나", u ? esc(u.name || "") : "로그인 전") + top + inviteCard() +
         '<h3 class="bh">곁에 둔 덱·꾸미기</h3><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 비어 있어. <a href="#deco">나만의 밤 꾸미러 가기</a></p>') + '</div>' +
         '<h3 class="bh">결제 내역</h3><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : "이전 상품 (추가 뽑기)") + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험(이 기기)" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>';
       var pMore = pgT("더 많은 밤") + cgrid(MORE);
       var adm = adminCard();
       var book = eqHTML([["달", "#a07a1e", pMoon], ["기록", "#2c6b8e", pLog], ["나", "#8e3f5c", pMe], ["더보기", "#4a4a6a", pMore], ["관리", "#555", adm ? pgT("관리자") + adm : ""]]);
-      return head("MY", "나의 밤") + (book || (adm + top + moonCard + inviteCard() + cgrid(MORE)));
+      return head("MY", "나의 밤") + (book || (adm + top + moonCard + inviteCard() + cgrid(MORE))) + adFree();
     },
     tutorial: function () {
       return head("HOW TO", "카드와 처음 만나기", "처음이라면 이 순서로 천천히.") +
