@@ -44,6 +44,12 @@
     ['밤 12시가 지나면 새 카드가 열려', '오늘 카드 뽑기', './#draw'],
     ['78장 카드 뜻을 한 장씩', '카드 둘러보기', 'cards.html']
   ];
+  /* 2026-12-30 님: 사주 쪽(html.sj-room)은 사주 문구만 */
+  if (document.documentElement.classList.contains("sj-room")) msgs = [
+    ['사주 기초부터 한 편씩, 서재에서', '서재 보기', 'saju/seojae.html'],
+    ['여덟 글자가 뭔지 처음부터', '첫 글 읽기', 'saju/saju-palja-first-step.html'],
+    ['결과 전 광고 없이, 웹에서 전부', '사주 홈', 'saju/']
+  ];
   if (promo && !reduce) {
     var k = 0;
     setInterval(function () {
