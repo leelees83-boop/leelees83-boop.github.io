@@ -21,7 +21,7 @@
 .pillars .pl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border:1px solid var(--hb-line);border-radius:6px;background:var(--hb-bg-0);text-align:center;min-height:184px}
 .pillars .pl b{font-size:15px;color:var(--hb-gold)}
 .pillars .pl i{display:grid;place-items:center;width:100%;max-width:78px;aspect-ratio:1;font-style:normal;font-size:14px;line-height:1.3;border:1px solid var(--hb-line-soft);border-radius:4px;background:var(--hb-bg-2);color:var(--hb-ink)}
-.pillars .pl small{font-size:12px;line-height:1.4;color:var(--hb-dim)}
+.pillars .pl small{font-size:13px;line-height:1.4;color:var(--hb-dim)}
 .pillars .pl.me{border-color:var(--hb-gold)}
 .pillars .pl.me i:first-of-type{border-color:var(--hb-gold);color:var(--hb-gold)}
 .sj-back{margin:26px 0 0;text-align:center}

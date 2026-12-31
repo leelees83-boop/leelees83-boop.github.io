@@ -84,7 +84,7 @@
 .gz-back svg{width:62%;fill:none}
 .gz-back .bk-o{stroke:#7E5A1F;stroke-width:1.6}.gz-back .bk-m{fill:#B58D45;opacity:.55}.gz-back .bk-s{fill:#B58D45}
 .gz-back b{font-size:calc(var(--w) * .13);letter-spacing:.12em}
-.gz-back .bk-seal{width:calc(var(--w) * .06);height:calc(var(--w) * .06);background:#A65F65;opacity:.8}
+.gz-back .bk-seal{width:calc(var(--w) * .06);height:calc(var(--w) * .06);background:#A9668A;opacity:.8}
 .gz-mini{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:63/88;border-radius:5px;background:linear-gradient(180deg,color-mix(in srgb,var(--t1) 75%,#FFFDF6) 0 22%,#FBF5E7 22% 78%,color-mix(in srgb,var(--t2) 75%,#FFFDF6) 78%);box-shadow:0 0 0 1px rgba(126,90,31,.32)}
 .gz-mini b{font-size:12px;line-height:1.05;writing-mode:vertical-rl;letter-spacing:.05em;color:#2A2130}
 
@@ -193,3 +193,13 @@
   .gz-card.sm{--w:90px}
   .cal-d i{font-size:14px}.cal-d .gz-mini{max-width:66px}.cal-d .gz-mini b{font-size:15px}.gz-mini b{font-size:14px}
 }
+
+/* 12-31 님 "가독성 색도 살짝": 작은 글씨 한 단계 키우고, 아랫줄 안내는 줄간격 넉넉히, 준비 중 버튼 글자가 한 글자씩 끊기지 않게. 배치·문구·그림은 그대로 */
+.sh-t em,.sh-dream em{font-size:12.5px}
+.sh-mini small,.sh-read .sh-cat,.sh-bar span,.sj-dbb,.sj-kick,.sj-badges span,.sj-p small,.sj-p em,.sj-p span,.sj-bars li>span i,.sj-tl small,.sj-tl span,.sj-list small{font-size:13px}
+.sj-p b i{font-size:12.5px;opacity:.95}
+.sj-p .hs{font-size:12px}
+.sj-disc p{font-size:13px;line-height:1.65;word-break:keep-all;color:#54483C}
+.cal-w span,.sf-strip li small,.sf-ai{font-size:13px}
+.fl-svg .g-t{font-size:12px}.fl-svg .g-t.b,.fl-svg .g-tt{font-size:13px}
+.sf-paid{padding:8px 12px;line-height:1.45;word-break:keep-all;opacity:1}

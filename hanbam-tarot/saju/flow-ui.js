@@ -13,7 +13,7 @@ const pad = (n) => String(n).padStart(2, '0');
 const WD = '일월화수목금토';
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const SEEN_KEY = 'hanbam.saju.iljin.seen.v1'; // 오늘 일진 카드 연출을 본 날짜(이 기기만)
-const AX_COLOR = { all: '#7E5A1F', money: '#A6824E', love: '#A65F65', health: '#5E7F52' };
+const AX_COLOR = { all: '#7E5A1F', money: '#A6824E', love: '#A9668A', health: '#5E7F52' };
 
 let me = null;
 const today = new Date(); today.setHours(0, 0, 0, 0);
