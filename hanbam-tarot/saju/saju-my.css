@@ -1,0 +1,41 @@
+/* 01-01 님 "사주쪽 마이는 사주스타일로": 사주에서 연 마이(menu.html?sj=1) = 아침빛 서재 톤. 타로 쪽 마이는 그대로 (html.sj-my 일 때만) */
+html.sj-my,html.sj-my body{background:#FBF5E7!important;color:#2A2130}
+html.sj-my .hn{visibility:hidden}html.sj-my .hn.hn-ok{visibility:visible}
+html.sj-my .test{background:#F1E6CE;color:#7E5A1F;border-bottom-color:rgba(126,90,31,.25)}
+html.sj-my main .kick,html.sj-my main>p:first-child{color:#7E5A1F}
+html.sj-my main h1{color:#2A2130}
+/* 수집책: 밤 가죽 → 밝은 고서(연한 가죽 표지 + 미색 종이), 금박 → 놋쇠 */
+html.sj-my .book{background:radial-gradient(120% 80% at 30% 10%,rgba(255,255,255,.35),transparent 60%),repeating-linear-gradient(35deg,rgba(126,90,31,.05) 0 2px,transparent 2px 5px),linear-gradient(160deg,#E9D6AE,#D9BF8C 60%,#C9AA72);
+ box-shadow:inset 0 0 0 2px #F7EEDA,inset 0 0 0 4px rgba(126,90,31,.55),inset 0 0 0 7px #F7EEDA,inset 0 0 0 8px rgba(126,90,31,.25),0 18px 36px rgba(126,90,31,.22),0 4px 0 #B8975E}
+html.sj-my .book::before,html.sj-my .book::after{color:#7E5A1F;text-shadow:none}
+html.sj-my .pg{color:#2A2130;background:radial-gradient(130% 90% at 50% 40%,#FFFDF6 0%,#FBF4E3 60%,#F3E7CC 100%);
+ box-shadow:inset 0 0 0 1px rgba(126,90,31,.28),inset 0 0 30px rgba(126,90,31,.10),inset 10px 0 18px -10px rgba(126,90,31,.22),2px 3px 0 #E4D2AA,4px 6px 0 #D2BA86}
+html.sj-my .pg::before{background:repeating-radial-gradient(circle at 30% 20%,rgba(126,90,31,.04) 0 2px,transparent 2px 7px)}
+@media(min-width:900px){html.sj-my .pages::after{background:linear-gradient(90deg,transparent,rgba(126,90,31,.18) 45%,rgba(126,90,31,.18) 55%,transparent)}
+ html.sj-my .pg:nth-child(even){box-shadow:inset 0 0 0 1px rgba(126,90,31,.28),inset 0 0 30px rgba(126,90,31,.10),inset -10px 0 18px -10px rgba(126,90,31,.22),-2px 3px 0 #E4D2AA,2px 3px 0 #E4D2AA,4px 6px 0 #D2BA86}}
+html.sj-my .pgh b{color:#7E5A1F}html.sj-my .pgh i{color:#B58D45}
+html.sj-my .pgs,html.sj-my .pgf{color:#5F5245}
+html.sj-my .pgb{background:rgba(126,90,31,.08);color:#7E5A1F;box-shadow:inset 0 0 0 1px rgba(126,90,31,.25)}
+html.sj-my .rib{color:#FFFDF6;box-shadow:inset 0 0 0 1px rgba(255,253,246,.45)}
+/* 카드·상자 */
+html.sj-my .pgi .card,html.sj-my .card,html.sj-my .xcard.new,html.sj-my .xcard.new.fn{background:#FFFDF6;color:#2A2130;border:1px solid rgba(126,90,31,.28);box-shadow:inset 0 0 0 3px #FFFDF6,inset 0 0 0 4px rgba(126,90,31,.14),0 2px 8px rgba(126,90,31,.08)}
+html.sj-my .pgi .card.mooncard,html.sj-my .mooncard,html.sj-my .bal>div,html.sj-my .read.grow{background:linear-gradient(180deg,#FFF8E6,#F4E6C6);color:#2A2130;border:1px solid rgba(126,90,31,.38)}
+html.sj-my .xcard.old{color:#2A2130;background:radial-gradient(120% 90% at 50% 0%,#FFFDF6 0%,#FBF4E3 55%,#F3E7CC 100%);box-shadow:inset 0 0 0 1px rgba(126,90,31,.3)}
+html.sj-my .xcard.old .bal>div{background:rgba(255,253,246,.8);color:#2A2130;box-shadow:inset 0 0 0 1px rgba(126,90,31,.2)}
+html.sj-my .card.adm,html.sj-my .pgi .card.adm{background:#F7EEDA;border-color:rgba(126,90,31,.45)}
+html.sj-my .card p,html.sj-my .card small,html.sj-my .note,html.sj-my .sub,html.sj-my .fine{color:#5F5245}
+html.sj-my .card b,html.sj-my h2,html.sj-my h3{color:#2A2130}
+html.sj-my .pgi h3{color:#7E5A1F}
+html.sj-my .btn.big{background:linear-gradient(#F7EEDA,#EAD9B4);color:#5A3E12;border:1px solid rgba(126,90,31,.5)}
+html.sj-my .pill:not(.on):not(.gold){background:#FFFDF6;color:#7E5A1F;border-color:rgba(126,90,31,.45)}
+html.sj-my .invite .invrow input{background:#FFFDF6;color:#2A2130;border-color:rgba(126,90,31,.35)}
+html.sj-my .mnt{background:#F1E6CE}html.sj-my .mnt .ph{background:#E9DBBE}
+html.sj-my .mnt em.new{background:#FFF8E6;color:#7E5A1F}
+html.sj-my .altar .hero img{box-shadow:0 0 0 1px #B58D45,0 0 0 4px #FBF5E7,0 0 0 5px #B58D45,0 12px 22px rgba(126,90,31,.3)}
+html.sj-my .altar::before{background:radial-gradient(circle,rgba(181,141,69,.28),rgba(181,141,69,.08) 45%,transparent 70%)}
+html.sj-my .seal{color:#2A2130}
+html.sj-my .mrow2{color:#2A2130;border-color:rgba(126,90,31,.22)}html.sj-my .mrow2 .ic{color:#7E5A1F;background:radial-gradient(circle at 35% 30%,#FFF8E6,#EAD9B4)}
+html.sj-my .sheet{background:rgba(42,33,48,.45)}
+html.sj-my .sheet .pn{background:#FFFDF6;color:#2A2130}
+html.sj-my .toast,html.sj-my .dtoast{background:#FFFDF6;color:#7E5A1F;border-color:rgba(126,90,31,.4)}
+html.sj-my .ok{color:#2E7D4F}

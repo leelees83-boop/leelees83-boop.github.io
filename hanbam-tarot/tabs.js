@@ -57,7 +57,7 @@
   /* 4번째 칸(달빛 호수)은 토글: 달빛 호수에서는 '한밤타로'(홈으로) · 다른 화면에서는 '달빛 호수'(호수로) — 2026-12-27 대표님 */
   var onLake = location.pathname === B + "moon-lake.html", onSaju = document.documentElement.classList.contains("sj-room");
   /* 2026-12-30 님: 사주 쪽은 따로 돌아가는 홈처럼 — 홈 · 오늘 운세 · 서재 · 내 사주 · 마이 */
-  if (onSaju) T = [["shome", "홈", B + "saju/", "home"], ["stoday", "오늘 운세", B + "saju/#today", "sun"], ["seojae", "서재", B + "saju/seojae.html", "shelf"], ["sme", "내 사주", B + "saju/#me", "pillar"], ["my", "마이", B + "menu.html#my"]];
+  if (onSaju) T = [["shome", "홈", B + "saju/", "home"], ["stoday", "오늘 운세", B + "saju/#today", "sun"], ["seojae", "서재", B + "saju/seojae.html", "shelf"], ["sme", "내 사주", B + "saju/#me", "pillar"], ["my", "마이", B + "menu.html?sj=1#my"]];
   if (!document.querySelector(".htabs")) {
     var nav = document.createElement("nav");
     nav.className = "htabs"; nav.setAttribute("aria-label", "아래 메뉴");
