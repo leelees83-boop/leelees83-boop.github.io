@@ -141,7 +141,7 @@ def main():
         cats.setdefault(meta["category"], []).append((meta, slug))
     lists = ""
     for cat, items in cats.items():
-        if all(m.get("card") for m, _ in items):
+        if False:  # 라운지는 서재처럼 글 목록만 (사용자 1/1 "카드 삭제하고 서재처럼")
             tiles = "".join(f'<li><a href="/hanbam-tarot/lounge/{slug}.html"><img src="/hanbam-tarot/assets/packs/dalbit/t/{int(m["card"])}.webp" width="320" height="480" alt="" loading="lazy" decoding="async"><b>{html.escape(m.get("name", m["title"]))}</b></a></li>' for m, slug in items)
             lists += f'<section class="sj-sec"><h2>{html.escape(cat)}<small>{len(items)}편</small></h2><ul class="lg-grid">{tiles}</ul></section>\n'
             continue
@@ -152,7 +152,7 @@ def main():
     desc = "타로 이야기를 한 편씩, 밤에 천천히 읽는 한밤타로 글 모음."
     idx = head("라운지 · 한밤타로", desc, BASE, "website")
     idx += f'''<main id="main" class="sj">
-<div class="page-h"><p>한밤타로</p><h1>라운지</h1><p class="sub">카드 한 장 너머의 이야기, 한 편씩 꽂아 두는 타로 글.</p><p class="lg-count">타로 글 {len(posts)}편 · 카드 {sum(1 for p in posts if p[0].get("card"))}장 풀이</p></div>
+<div class="page-h"><p>한밤타로</p><h1>라운지</h1><p class="sub">카드 한 장 너머의 이야기, 한 편씩 꽂아 두는 타로 글.</p><p class="lg-count">타로 글 {len(posts)}편</p></div>
 {lists}</main>
 '''
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(idx + FOOT)

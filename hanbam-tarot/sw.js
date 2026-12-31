@@ -3,7 +3,7 @@
    - 화면(HTML)은 늘 인터넷 먼저 → 새로 올린 게 바로 보임. 끊겼을 때만 저장본.
    - 같은 폴더의 js·css·아이콘만 저장. 결제(토스)·로그인(Firebase) 같은 바깥 주소는 절대 저장 안 함.
    고친 걸 올릴 때 VER 숫자만 올리면 옛 저장본이 지워져. */
-var VER = "mt-v205";
+var VER = "mt-v206";
 var CORE = ["m.css?v=40", "config.js?v=7", "catalog.js?v=32", "auth.js?v=9", "pay.js?v=5", "push.js?v=1", "shell.js?v=80", "decks.js?v=5", "tabs.js?v=23", "tts.js?v=1", "icon-192.png", "saju/home-ui.js?v=8", "saju/dial-ui.js?v=1", "saju/flow-ui.js?v=8", "saju/js/saju-engine.js", "saju/js/saju-extra.js", "saju/js/saju-luck.js", "saju/js/saju-menus.js", "saju/js/saju-60gapja.js", "saju/js/saju-flow.js", "saju/js/saju-products.js", "saju/js/saju-more.js", "saju/js/vendor/manseryeok-2.0.0.esm.js"];
 /* 2026-12-27 최적화: 그림·글꼴은 한 번 받으면 기기에 저장(IMG 저장함, 판 올려도 안 지움) → 두 번째부터 바로 뜸.
    저장본을 먼저 보여 주고 뒤에서 새로 받아 바꿔 둠(그림을 같은 이름으로 바꿔 올려도 다음 방문엔 새 그림). 600장 넘으면 오래된 것부터 지움. */
