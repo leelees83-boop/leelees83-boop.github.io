@@ -178,7 +178,7 @@ function elementTone(e) {
     ? `가장 도드라지는 기운은 ${e.dominant.join('·')} 쪽이에요.`
     : '다섯 기운이 고르게 퍼져 있어요.';
   const lackLine = e.lacking.length
-    ? `비어 있는 기운은 ${e.lacking.join('·')}이며, 의식해 채우면 균형이 편해져요.`
+    ? `비어 있는 기운은 ${josaText(e.lacking.join('·'), '이며', '며')}, 의식해 채우면 균형이 편해져요.`
     : '다섯 오행이 모두 자리해 한쪽으로 치우침이 적어요.';
   return { domLine, lackLine };
 }
@@ -267,9 +267,9 @@ function menuToday(ctx) {
 
   const relLine = relationSentence(rel, '오늘 일진이 내 일주와');
   const summary3 = [
-    `오늘은 ${dp.kor}(${dp.hanja}) 일진으로 ${easyTenGod(tg)}이 흐르는 날이에요.`,
+    `오늘은 ${dp.kor}(${dp.hanja}) 일진으로 ${josaText(easyTenGod(tg), '이', '가')} 흐르는 날이에요.`,
     relLine,
-    `이번 달은 ${month.monthLabel}(${month.kor})으로 ${easyTenGod(month.tenGod)}이 흐르는 달이에요.`,
+    `이번 달은 ${month.monthLabel}(${month.kor})로 ${josaText(easyTenGod(month.tenGod), '이', '가')} 흐르는 달이에요.`,
   ];
 
   const blocks = [
@@ -364,8 +364,8 @@ function menuChart(ctx) {
     `일간은 ${dm.stem}(${dm.hanja.slice(0, 1)})이며 오행은 ${copula(dm.element.stem)}. 원국의 중심을 잡아요.`,
     `${domLine} ${lackLine}`,
     sinsal.length
-      ? `공망은 ${voidTxt}이며, 대표 신살로는 ${sinsalNames(sinsal).join('·')}이 보여요.`
-      : `공망은 ${voidTxt}이며, 대표 신살 8종 중 뚜렷이 보이는 자리는 없어요.`,
+      ? `공망은 ${josaText(voidTxt, '이며', '며')}, 대표 신살로는 ${josaText(sinsalNames(sinsal).join('·'), '이', '가')} 보여요.`
+      : `공망은 ${josaText(voidTxt, '이며', '며')}, 대표 신살 8종 중 뚜렷이 보이는 자리는 없어요.`,
   ];
   // summary3는 정확히 3줄 — 각 줄이 80자 이하인지 아래 lint에서 확인한다
   void summaryParts;
@@ -392,14 +392,14 @@ function menuChart(ctx) {
     {
       type: 'text',
       title: '오행 읽기',
-      lines: [domLine, lackLine, `전체 ${me.elements.total}글자를 세면 ${elementsLine(me.elements)}이에요.`],
+      lines: [domLine, lackLine, `전체 ${me.elements.total}글자를 세면 ${copula(elementsLine(me.elements))}.`],
     },
     {
       type: 'text',
       title: '일간과 공망',
       lines: [
         `일간은 ${dm.stem}(${dm.hanja.slice(0, 1)})이며 오행은 ${copula(dm.element.stem)}.`,
-        `공망은 ${voidTxt}이라 이 자리의 기운은 한 박자 느리게 드러나기 쉬워요.`,
+        `공망은 ${josaText(voidTxt, '이라', '라')} 이 자리의 기운은 한 박자 느리게 드러나기 쉬워요.`,
       ],
     },
     {
@@ -474,7 +474,7 @@ function menuNewyear(ctx) {
   }
 
   const summary3 = [
-    `${targetYear}년은 ${ganjiYearName} 세운으로 ${tgEasy}이 흐르는 해예요.`,
+    `${targetYear}년은 ${ganjiYearName} 세운으로 ${josaText(tgEasy, '이', '가')} 흐르는 해예요.`,
     relationSentence(relDay, '세운이 내 일주와'),
     yl.samjae
       ? `년지 기준으로 삼재 ${yl.samjae.stage}에 해당해 준비와 정리로 채워 가면 좋아요.`
@@ -486,7 +486,7 @@ function menuNewyear(ctx) {
       type: 'text',
       title: `${targetYear} ${ganjiYearName} 흐름`,
       lines: [
-        `${targetYear}년 세운은 ${ganjiYearName}이에요.`,
+        `${targetYear}년 세운은 ${copula(ganjiYearName)}.`,
         `내 일간 기준으로 ${tgEasy}(${yl.tenGod})이 흐르는 해예요.`,
         `십이운성으로는 ${yl.twelveStage} 자리에 해당해요.`,
       ],
@@ -499,7 +499,7 @@ function menuNewyear(ctx) {
         { label: '대운과의 관계', text: yl.relationToDaYun.length ? yl.relationToDaYun.join(', ') : '대운과의 두드러진 합충은 없어요.' },
         { label: '입춘 안내', text: yl.yearlyGanjiNote },
         ...(yl.samjae
-          ? [{ label: `삼재 ${yl.samjae.stage}`, text: `삼재는 ${yl.samjae.hint}이라는 뜻으로, 새 계획을 다지는 데 쓰면 좋아요.` }]
+          ? [{ label: `삼재 ${yl.samjae.stage}`, text: `삼재는 ${josaText(yl.samjae.hint || SINSAL_8.find((s) => s.id === 'samjae').hint, '이라는', '라는')} 뜻으로, 새 계획을 다지는 데 쓰면 좋아요.` }]
           : []),
       ],
     },
@@ -675,6 +675,7 @@ function menuCompat(ctx) {
 /** '과/와', '은/는' 조사 — menus 내 문구용 간단 버전 */
 function hasBatchim(word) {
   const ch = String(word).trim().slice(-1);
+  if (/[0-9]/.test(ch)) return '013678'.indexOf(ch) >= 0;   /* 12-31 님 "조사만 고쳐": 숫자는 읽는 소리로 */
   const code = ch.charCodeAt(0);
   if (code < 0xac00 || code > 0xd7a3) return false;
   return (code - 0xac00) % 28 !== 0;
@@ -766,8 +767,8 @@ function menuLuck(ctx) {
 
   const summary3 = [
     `대운은 ${dirKor}으로 흐르고, 첫 대운은 ${lk.startAgeYears}년 ${lk.startAgeMonths}개월 뒤 ${lk.startDate}에 시작해요.`,
-    `지금은 ${cur.kor}(${cur.hanja}) 대운으로 ${easyTenGod(cur.tenGod)}이 흐르는 구간이고, ${thisYear.year}년 세운은 ${thisYear.kor} ${easyTenGod(thisYear.tenGod)}이에요.`,
-    `이번 달은 ${curMonth.monthLabel}(${curMonth.kor})으로 ${easyTenGod(curMonth.tenGod)}이 흐르는 달이에요.`,
+    `지금은 ${cur.kor}(${cur.hanja}) 대운으로 ${josaText(easyTenGod(cur.tenGod), '이', '가')} 흐르는 구간이고, ${thisYear.year}년 세운은 ${thisYear.kor} ${copula(easyTenGod(thisYear.tenGod))}.`,
+    `이번 달은 ${curMonth.monthLabel}(${curMonth.kor})로 ${josaText(easyTenGod(curMonth.tenGod), '이', '가')} 흐르는 달이에요.`,
   ];
 
   const blocks = [
@@ -846,7 +847,7 @@ function menuSalpuri(ctx) {
 
   const summary3 = [
     names.length
-      ? `원국에 보이는 대표 신살은 ${names.join('·')}이에요.`
+      ? `원국에 보이는 대표 신살은 ${copula(names.join('·'))}.`
       : '원국에는 대표 신살 8종 가운데 뚜렷이 보이는 것이 없어요.',
     yl.samjae
       ? `${year}년 세운 기준으로 삼재 ${yl.samjae.stage}에 해당해요.`
@@ -872,9 +873,9 @@ function menuSalpuri(ctx) {
       type: 'text',
       title: `${year}년 세운의 결`,
       lines: [
-        `${year}년 세운은 ${yl.kor}(${yl.hanja})이며 ${easyTenGod(yl.tenGod)}이 흐르는 해예요.`,
+        `${year}년 세운은 ${yl.kor}(${yl.hanja})${hasBatchim(yl.kor) ? '이며' : '며'} ${josaText(easyTenGod(yl.tenGod), '이', '가')} 흐르는 해예요.`,
         yl.samjae
-          ? `삼재 ${yl.samjae.stage}은 ${SINSAL_8.find((s) => s.id === 'samjae').hint}이라는 뜻으로 풀어요.`
+          ? `삼재 ${josaText(yl.samjae.stage, '은', '는')} ${josaText(SINSAL_8.find((s) => s.id === 'samjae').hint, '이라는', '라는')} 뜻으로 풀어요.`
           : '세운에서 삼재에 해당하는 해는 아니에요.',
       ],
     },
@@ -1055,7 +1056,7 @@ function menuLuckyNumber(ctx) {
   const n = luckyNumbers(me);
   const summary3 = [
     '생년월일과 일주를 씨앗으로 삼아 번호 6개를 골랐어요.',
-    `기본 번호는 ${n.main.join(', ')}이고 보너스는 ${n.bonus}이에요.`,
+    `기본 번호는 ${josaText(n.main.join(', '), '이고', '고')} 보너스는 ${copula(n.bonus)}.`,
     '같은 생년월일이면 언제 다시 봐도 같은 번호가 나와요.',
   ];
 
@@ -1073,7 +1074,7 @@ function menuLuckyNumber(ctx) {
       type: 'text',
       title: '번호가 나온 이유',
       lines: [
-        `생년월일 ${me.meta.solarDate}와 일주 ${me.pillars.day.kor}를 씨앗으로 삼았어요.`,
+        `생년월일 ${josaText(me.meta.solarDate, '과', '와')} 일주 ${josaText(me.pillars.day.kor, '을', '를')} 씨앗으로 삼았어요.`,
         '번호는 재미로 보는 참고이며 어떤 결과도 약속하지 않아요.',
       ],
     },
