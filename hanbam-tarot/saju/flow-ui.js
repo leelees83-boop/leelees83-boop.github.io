@@ -340,7 +340,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('.sf-share'); if (!b) return;
   const no = +b.dataset.no, c = CARDS.find((x) => x.no === no); if (!c) return;
   const url = location.origin + '/hanbam-tarot/saju/c/' + cardCode(c) + '.html' + (b.dataset.k === 'today' ? '?k=today' : '');
-  const text = (b.dataset.k === 'today' ? '오늘 일진 카드는 ' : '내 일주 카드는 ') + c.kor + ' · ' + c.alias + ' ✦ 너도 펼쳐 봐';
+  const text = b.dataset.msg ? (b.dataset.self ? '내 한밤사주 기록 · ' : '한밤사주에서 본 ') + b.dataset.msg + (b.dataset.self ? '' : ' ✦ 너도 펼쳐 봐') : (b.dataset.k === 'today' ? '오늘 일진 카드는 ' : '내 일주 카드는 ') + c.kor + ' · ' + c.alias + ' ✦ 너도 펼쳐 봐';
   const said = (t) => { const o = b.textContent; b.textContent = t; setTimeout(() => { b.textContent = o; }, 2200); };
   if (navigator.share) { navigator.share({ title: '한밤사주', text, url }).catch(() => {}); return; }
   const done = () => said('링크 복사했어 ✓');

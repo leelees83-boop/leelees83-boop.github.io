@@ -156,3 +156,9 @@
 .sj-unlock{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:16px;padding:0 28px;border:0;border-radius:999px;background:#7E5A1F;color:#FFFDF6;font:700 17px/1 inherit;text-decoration:none;cursor:pointer}
 .sj-unlock[disabled]{opacity:.6}
 @media(min-width:1100px){.sj-lock-n{font-size:24px}.sj-lock-s,.sj-lock-f{font-size:16px}.sj-unlock{min-height:60px;font-size:20px}}
+
+/* 12-31 결과 보내기 두 버튼 */
+.sj-share{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 6px}
+.sj-share .sf-share{min-height:48px;padding:0 22px;border-radius:999px;border:1px solid #7E5A1F;background:#7E5A1F;color:#FFFDF6;font:700 16px/1 inherit;cursor:pointer}
+.sj-share .sf-share.ghost{background:#FFFDF6;color:#7E5A1F}
+@media(min-width:1100px){.sj-share .sf-share{min-height:56px;font-size:18px}}

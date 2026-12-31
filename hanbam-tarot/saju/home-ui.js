@@ -4,7 +4,8 @@
 import { compute } from './js/saju-engine.js';
 import { menu, saveRecord, reopenRecord, removeRecord, DISCLAIMERS } from './js/saju-menus.js';
 import { MORE, MORE_NAME, PURPOSES, DREAMS } from './js/saju-more.js'; // 12-31 준비 중이던 7개 메뉴 엔진
-import { PRODUCTS, priceOf } from './js/saju-products.js'; // 12-31 님 "다른 데서 잠그는 건 우리도 값 매겨 잠궈"
+import { PRODUCTS, priceOf } from './js/saju-products.js';
+import { cardOfPillar } from './js/saju-60gapja.js'; // 12-31 결과 보내기 미리보기 = 님 60갑자 카드 // 12-31 님 "다른 데서 잠그는 건 우리도 값 매겨 잠궈"
 
 const READY = ['chart', 'luck', 'today', 'compat', 'luckyNumber', 'archive', 'newyear', ...Object.keys(MORE)];
 const NAME = { chart: '내 사주 · 만세력', luck: '대운·세운', today: '오늘의 사주', compat: '궁합', luckyNumber: '행운의 번호', archive: '내 사주 기록', newyear: '2027 신년운세', ...MORE_NAME };
@@ -141,7 +142,7 @@ function render(id, r, extra) {
     '<p class="sj-badges">' + r.badges.map((b) => '<span' + (/주간은 전통/.test(b) ? ' class="warn"' : '') + '>' + esc(b) + '</span>').join('') + '</p></div>' +
     (extra && extra.pre || '') +
     '<ol class="sj-sum">' + r.summary3.map((s, i) => '<li><i>' + (i + 1) + '</i>' + esc(s) + '</li>').join('') + '</ol>' +
-    r.blocks.map((b) => block(b, id)).join('') + next + tools +
+    r.blocks.map((b) => block(b, id)).join('') + next + tools + shareRow(id, r, extra) +
     '<div class="sj-disc"><p class="sj-local">기기 안에서만 계산해요 · 서버로 보내지 않아요</p>' + (r.disclaimers || DISCLAIMERS).map((d) => '<p>' + esc(d) + '</p>').join('') + '</div>';
   out.hidden = false;
   show();
@@ -166,6 +167,7 @@ function open(id, opt) {
   if (id === 'archive') { try { render('archive', menu('archive', {})); } catch (e) { fail(e); } return; }
   if (id === 'dream') return dreamForm(opt.q || '');
   if (!me) { pending = { id, opt }; err.textContent = '먼저 생년월일을 넣고 내 사주 펼치기를 눌러 줘.'; form.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (needLogin(id, opt) && !signedIn()) return loginPanel(id, opt);
   try {
     if (id === 'compat') return compatForm(opt.mode || 'romance');
     if (id === 'today' && opt.pick) return pickForm();
@@ -177,6 +179,41 @@ function open(id, opt) {
     const r = menu(id, ctx);
     render(id, r, id === 'today' && (opt.add || opt.date) ? { title: opt.add ? '내일의 사주' : opt.date + ' 그날의 사주' } : null);
   } catch (e) { fail(e); form.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+
+/* ── 12-31 님 "3단으로": ① 로그인 없이(기본) ② 로그인하면 ③ 달파편(심화). ②에 둔 것 ── */
+const LOGIN_IDS = ['luck', 'newyear', 'compat', 'month_deep'];
+function needLogin(id, opt) { return LOGIN_IDS.includes(id) || priceOf(id) > 0 || (id === 'today' && !!(opt.add || opt.pick || opt.date)); }
+function signedIn() { try { return !!(window.MTAuth && MTAuth.user()); } catch (_) { return false; } }
+let loginWait = null;
+function loginPanel(id, opt, note) {
+  last = id; loginWait = { id, opt };
+  const name = (PRODUCTS[id] && PRODUCTS[id].name) || NAME[id] || (id === 'today' ? (opt.add ? '내일의 운세' : '날짜 골라 보기') : '');
+  const live = !!(window.MTAuth && MTAuth.isLive && MTAuth.isLive());
+  out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(name) + '</h2><p class="sj-badges"><span>로그인하면 열려</span></p></div>' +
+    '<div class="sj-lock"><p class="sj-lock-n">로그인하고 <b>무료로</b> 펼쳐 봐</p><p class="sj-lock-s">오늘의 운세·만세력·오행·꿈 풀이는 로그인 없이도 볼 수 있어</p>' +
+    (note ? '<p class="sj-lock-e">' + esc(note) + '</p>' : '') +
+    (live ? '<button type="button" class="sj-unlock" data-sjlogin="google">구글로 로그인</button>' : '<button type="button" class="sj-unlock" data-sjlogin="test">시험 로그인 (이 기기에만)</button>') +
+    '<p class="sj-lock-f">로그인하면 내 기록과 달이 계정에 남아</p></div>';
+  out.hidden = false; show();
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-sjlogin]'); if (!b || !window.MTAuth) return;
+  const w = loginWait; b.disabled = true; b.textContent = '로그인하는 중…';
+  const p = b.dataset.sjlogin === 'google' ? MTAuth.signInGoogle() : MTAuth.signInTest();
+  Promise.resolve(p).then(() => { if (w && signedIn()) open(w.id, w.opt); }, (e) => { if (w) loginPanel(w.id, w.opt, (e && e.message) || '로그인하지 못했어'); });
+});
+function hookAuth() { if (window.MTAuth && MTAuth.onChange) MTAuth.onChange(() => { const w = loginWait; if (w && signedIn() && last === w.id) { loginWait = null; open(w.id, w.opt); } }); else setTimeout(hookAuth, 400); }
+hookAuth();
+
+/* ── 12-31 님 "사주 결과 보내기 버튼, 나에게든 친구한테든": 결과마다 두 버튼. 링크는 내 일주 카드 미리보기 쪽(saju/c/NN.html)만, 생년월일·시간은 안 실음 ── */
+function shareRow(id, r, extra) {
+  if (!me || id === 'archive') return '';
+  let no = 0; try { const p = me.pillars.day; const c = cardOfPillar(p.kor || p.stem + p.branch); no = c && c.no; } catch (_) {}
+  if (!no) return '';
+  const name = (extra && extra.title) || NAME[id] || '사주';
+  const one = String((r.summary3 && r.summary3[0]) || '').slice(0, 70);
+  return '<p class="sj-share"><button type="button" class="sf-share" data-no="' + no + '" data-k="res" data-msg="' + esc(name + ' · ' + one) + '">친구에게 보내기</button><button type="button" class="sf-share ghost" data-no="' + no + '" data-k="res" data-self="1" data-msg="' + esc(name + ' · ' + one) + '">나에게 보내기</button></p>';
 }
 
 /* ── 12-31 유료 풀이 잠금: 달파편(유료)으로 한 번 열면 같은 사람·같은 범위는 이 기기에서 다시 안 받음 ── */
