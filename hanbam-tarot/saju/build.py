@@ -7,10 +7,10 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 BASE = "https://leelees83-boop.github.io/hanbam-tarot/saju/"
 OG_IMG = "https://leelees83-boop.github.io/hanbam-tarot/assets/share/saju-brand.jpg"
-CSS_V = "3"
+CSS_V = "4"
 LIST = "/hanbam-tarot/saju/"
 HOME_PRELOAD = '<link rel="preload" as="image" type="image/webp" imagesrcset="/hanbam-tarot/assets/saju/gate/page08-760.webp 760w, /hanbam-tarot/assets/saju/gate/page08-1011.webp 1011w, /hanbam-tarot/assets/saju/gate/page08-2022.webp 2022w" imagesizes="min(100vw,600px)" fetchpriority="high">\n<link rel="preload" as="image" type="image/webp" media="(max-width:719px)" imagesrcset="/hanbam-tarot/assets/saju/main-m-720.webp 720w, /hanbam-tarot/assets/saju/main-m-1200.webp 1200w" imagesizes="100vw">\n<link rel="preload" as="image" type="image/webp" media="(min-width:720px)" imagesrcset="/hanbam-tarot/assets/saju/main-pc-1280.webp 1280w, /hanbam-tarot/assets/saju/main-pc-1920.webp 1920w, /hanbam-tarot/assets/saju/main-pc-2560.webp 2560w" imagesizes="100vw">\n'
-ORDER = ['saju-palja-first-step', 'saju-five-elements', 'saju-ten-gods', 'saju-ilju-60', 'saju-daeun-seun', 'saju-compat', 'saju-birth-time-unknown', 'saju-terms', 'saju-when-to-read']
+ORDER = ["saju-palja-first-step", "saju-five-elements", "saju-ten-gods", "saju-ilju-60", "saju-daeun-seun", "saju-compat", "saju-birth-time-unknown", "saju-terms", "saju-when-to-read", "saju-ilju-01-gapja", "saju-ilju-02-eulchuk", "saju-ilju-03-byeongin", "saju-ilju-04-jeongmyo", "saju-ilju-05-mujin", "saju-ilju-06-gisa", "saju-ilju-07-gyeongo", "saju-ilju-08-sinmi", "saju-ilju-09-imsin", "saju-ilju-10-gyeyu", "saju-ilju-11-gapsul", "saju-ilju-12-eulhae", "saju-ilju-13-byeongja", "saju-ilju-14-jeongchuk", "saju-ilju-15-muin", "saju-ilju-16-gimyo", "saju-ilju-17-gyeongjin", "saju-ilju-18-sinsa", "saju-ilju-19-imo", "saju-ilju-20-gyemi", "saju-ilju-21-gapsin", "saju-ilju-22-eulyu", "saju-ilju-23-byeongsul", "saju-ilju-24-jeonghae", "saju-ilju-25-muja", "saju-ilju-26-gichuk", "saju-ilju-27-gyeongin", "saju-ilju-28-sinmyo", "saju-ilju-29-imjin", "saju-ilju-30-gyesa", "saju-ilju-31-gabo", "saju-ilju-32-eulmi", "saju-ilju-33-byeongsin", "saju-ilju-34-jeongyu", "saju-ilju-35-musul", "saju-ilju-36-gihae", "saju-ilju-37-gyeongja", "saju-ilju-38-sinchuk", "saju-ilju-39-imin", "saju-ilju-40-gyemyo", "saju-ilju-41-gapjin", "saju-ilju-42-eulsa", "saju-ilju-43-byeongo", "saju-ilju-44-jeongmi", "saju-ilju-45-musin", "saju-ilju-46-giyu", "saju-ilju-47-gyeongsul", "saju-ilju-48-sinhae", "saju-ilju-49-imja", "saju-ilju-50-gyechuk", "saju-ilju-51-gapin", "saju-ilju-52-eulmyo", "saju-ilju-53-byeongjin", "saju-ilju-54-jeongsa", "saju-ilju-55-muo", "saju-ilju-56-gimi", "saju-ilju-57-gyeongsin", "saju-ilju-58-sinyu", "saju-ilju-59-imsul", "saju-ilju-60-gyehae"]
 
 def front(text):
     m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", text, re.S)
@@ -144,6 +144,10 @@ def main():
         cats.setdefault(meta["category"], []).append((meta, slug))
     lists = ""
     for cat, items in cats.items():
+        if all(m.get("card") for m, _ in items):
+            tiles = "".join(f'<li><a href="/hanbam-tarot/saju/{slug}.html"><img src="/hanbam-tarot/assets/saju/cards/{int(m["card"]):02d}.webp" width="480" height="720" alt="" loading="lazy" decoding="async"><b>{html.escape(m.get("name", m["title"]))}</b></a></li>' for m, slug in items)
+            lists += f'<section class="sj-sec"><h2>{html.escape(cat)}<small>{len(items)}편</small></h2><ul class="lg-grid">{tiles}</ul></section>\n'
+            continue
         cards = "".join(f'<li><a class="sj-card" href="/hanbam-tarot/saju/{slug}.html"><span class="sj-cat">{html.escape(cat)}</span><b>{html.escape(m["title"])}</b><span class="sj-sum">{html.escape(m["summary"])}</span><time datetime="{html.escape(m["date"])}">{kdate(m["date"])}</time></a></li>' for m, slug in items)
         lists += f'<section class="sj-sec"><h2>{html.escape(cat)}<small>{len(items)}편</small></h2><ul class="sj-list">{cards}</ul></section>\n'
     if not lists:
@@ -161,7 +165,7 @@ def main():
     reads = "".join(f'<a class="sh-read" href="/hanbam-tarot/saju/{slug}.html"><div><span class="sh-cat">{html.escape(m["category"])}</span><b>{html.escape(m["title"])}</b></div></a>' for m, slug, _ in posts[:3])
     READ = f'<section class="sh-sec"><h2>서재에서 읽기<small>사주 글 {len(posts)}편</small></h2><div class="sh-reads">{reads}</div><p class="sh-more"><a href="/hanbam-tarot/saju/seojae.html">서재 전체 보기 →</a></p></section>'
     home = open(os.path.join(ROOT, "home-body.html"), encoding="utf-8").read().replace("{READ}", READ)
-    extra = HOME_PRELOAD + '<link rel="stylesheet" href="/hanbam-tarot/saju/saju-home.css?v=5">\n<link rel="stylesheet" href="/hanbam-tarot/saju/saju-flow.css?v=7">\n<link rel="stylesheet" href="/hanbam-tarot/saju/dial.css?v=1">\n' + ''.join('<link rel="modulepreload" href="/hanbam-tarot/saju/%s">\n' % f for f in ('home-ui.js?v=6', 'dial-ui.js?v=1', 'flow-ui.js?v=7', 'js/saju-menus.js', 'js/saju-engine.js', 'js/saju-luck.js', 'js/saju-extra.js', 'js/saju-60gapja.js', 'js/saju-flow.js', 'js/saju-products.js', 'js/saju-more.js', 'js/vendor/manseryeok-2.0.0.esm.js'))
+    extra = HOME_PRELOAD + '<link rel="stylesheet" href="/hanbam-tarot/saju/saju-home.css?v=5">\n<link rel="stylesheet" href="/hanbam-tarot/saju/saju-flow.css?v=8">\n<link rel="stylesheet" href="/hanbam-tarot/saju/dial.css?v=1">\n' + ''.join('<link rel="modulepreload" href="/hanbam-tarot/saju/%s">\n' % f for f in ('home-ui.js?v=7', 'dial-ui.js?v=1', 'flow-ui.js?v=8', 'js/saju-menus.js', 'js/saju-engine.js', 'js/saju-luck.js', 'js/saju-extra.js', 'js/saju-60gapja.js', 'js/saju-flow.js', 'js/saju-products.js', 'js/saju-more.js', 'js/vendor/manseryeok-2.0.0.esm.js'))
     hp = head("한밤사주 · 아침빛에 펼쳐 보는 사주", "오늘의 운세부터 내 사주, 궁합, 좋은 날까지. 한밤사주 아침빛 서재.", BASE, "website", extra)
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(hp + home + FOOT)
     print("사주 홈: index.html")

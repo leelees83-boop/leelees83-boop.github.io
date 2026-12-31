@@ -208,3 +208,6 @@
 .sf-shr{justify-content:flex-start;margin-top:10px}
 .sf-share{border-color:var(--hb-gold)!important;background:var(--hb-gold)!important;color:#FFFDF6!important}
 .sf-paid.on{border-style:solid;cursor:pointer;background:#FFFDF6;font-weight:700}
+/* 12-31 내 일주 이야기 읽기 (서재 글로) */
+.sf-rv-act .sf-read{min-height:40px;padding:0 14px;border:1px solid var(--hb-gold);border-radius:999px;background:var(--hb-gold);color:#FFFDF6;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
+.sf-rv-act .sf-read[hidden]{display:none}

@@ -168,6 +168,7 @@ function open(id, opt) {
   if (id === 'dream') return dreamForm(opt.q || '');
   if (!me) { pending = { id, opt }; err.textContent = '먼저 생년월일을 넣고 내 사주 펼치기를 눌러 줘.'; form.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (needLogin(id, opt) && !signedIn()) return loginPanel(id, opt);
+  if ((id === 'compat' || id === 'luck') && !entOk(id, opt)) return lockPanel(id, opt);
   try {
     if (id === 'compat') return compatForm(opt.mode || 'romance');
     if (id === 'today' && opt.pick) return pickForm();
@@ -182,7 +183,7 @@ function open(id, opt) {
 }
 
 /* ── 12-31 님 "3단으로": ① 로그인 없이(기본) ② 로그인하면 ③ 달파편(심화). ②에 둔 것 ── */
-const LOGIN_IDS = ['luck', 'newyear', 'compat', 'month_deep'];
+const LOGIN_IDS = ['newyear', 'month_deep']; // 궁합·대운세운은 12-31 달파편으로 옮김
 function needLogin(id, opt) { return LOGIN_IDS.includes(id) || priceOf(id) > 0 || (id === 'today' && !!(opt.add || opt.pick || opt.date)); }
 function signedIn() { try { return !!(window.MTAuth && MTAuth.user()); } catch (_) { return false; } }
 let loginWait = null;
@@ -224,6 +225,8 @@ function scopeOf(id, opt) {
   if (id === 'year_deep') return String(opt.year || Y);
   if (id === 'tojeong') return String(opt.year || (d.getMonth() >= 10 ? Y + 1 : Y));
   if (id === 'goodday') return todayStr(0) + ':' + (opt.purpose || '');
+  if (id === 'luck') return 'all';
+  if (id === 'compat') return todayStr(0) + ':' + (opt.mode || 'romance');
   return todayStr(0);
 }
 function whoKey() { const i = meInput || {}; return [i.y, i.mo, i.d, i.h, i.mi, i.cal, i.leap, i.tu, i.g].join('.'); }
@@ -235,7 +238,7 @@ function paidDal() { try { return (window.DalStore && DalStore.paid()) || 0; } c
 function lockPanel(id, opt, note) {
   last = id;
   const n = priceOf(id), have = paidDal(), name = (PRODUCTS[id] && PRODUCTS[id].name) || NAME[id] || '';
-  const sc = id === 'day_deep' ? scopeOf(id, opt) + ' 하루' : id === 'year_deep' || id === 'tojeong' ? scopeOf(id, opt) + '년' : '오늘부터 펼쳐 보는 날짜';
+  const sc = id === 'day_deep' ? scopeOf(id, opt) + ' 하루' : id === 'year_deep' || id === 'tojeong' ? scopeOf(id, opt) + '년' : id === 'luck' ? '한 번 열면 계속' : id === 'compat' ? '오늘 하루 몇 명이든' : '오늘부터 펼쳐 보는 날짜';
   out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(name) + '</h2><p class="sj-badges"><span>' + esc(sc) + '</span></p></div>' +
     '<div class="sj-lock"><p class="sj-lock-n"><b>달 ' + n + '개</b>로 펼쳐 봐</p><p class="sj-lock-s">한 번 펼치면 같은 범위는 이 기기에서 다시 달이 들지 않아 · 내 유료 달 ' + have + '개</p>' +
     (note ? '<p class="sj-lock-e">' + esc(note) + '</p>' : '') +

@@ -6,6 +6,8 @@ import { flowSeries, goodDays, actionLine, AXES } from './js/saju-flow.js';
 import { productLabel } from './js/saju-products.js';
 import { monthGanjiOf, yearGanjiOfSajuYear, termInstantMs, MONTH_START_TERM, MONTH_KOR, sajuYearOfSolarDate } from './js/saju-engine.js';
 import { menu } from './js/saju-menus.js';
+/* 12-31 서재 60갑자 일주 글 주소 (카드 번호 순) */
+const ILJU = ["saju-ilju-01-gapja", "saju-ilju-02-eulchuk", "saju-ilju-03-byeongin", "saju-ilju-04-jeongmyo", "saju-ilju-05-mujin", "saju-ilju-06-gisa", "saju-ilju-07-gyeongo", "saju-ilju-08-sinmi", "saju-ilju-09-imsin", "saju-ilju-10-gyeyu", "saju-ilju-11-gapsul", "saju-ilju-12-eulhae", "saju-ilju-13-byeongja", "saju-ilju-14-jeongchuk", "saju-ilju-15-muin", "saju-ilju-16-gimyo", "saju-ilju-17-gyeongjin", "saju-ilju-18-sinsa", "saju-ilju-19-imo", "saju-ilju-20-gyemi", "saju-ilju-21-gapsin", "saju-ilju-22-eulyu", "saju-ilju-23-byeongsul", "saju-ilju-24-jeonghae", "saju-ilju-25-muja", "saju-ilju-26-gichuk", "saju-ilju-27-gyeongin", "saju-ilju-28-sinmyo", "saju-ilju-29-imjin", "saju-ilju-30-gyesa", "saju-ilju-31-gabo", "saju-ilju-32-eulmi", "saju-ilju-33-byeongsin", "saju-ilju-34-jeongyu", "saju-ilju-35-musul", "saju-ilju-36-gihae", "saju-ilju-37-gyeongja", "saju-ilju-38-sinchuk", "saju-ilju-39-imin", "saju-ilju-40-gyemyo", "saju-ilju-41-gapjin", "saju-ilju-42-eulsa", "saju-ilju-43-byeongo", "saju-ilju-44-jeongmi", "saju-ilju-45-musin", "saju-ilju-46-giyu", "saju-ilju-47-gyeongsul", "saju-ilju-48-sinhae", "saju-ilju-49-imja", "saju-ilju-50-gyechuk", "saju-ilju-51-gapin", "saju-ilju-52-eulmyo", "saju-ilju-53-byeongjin", "saju-ilju-54-jeongsa", "saju-ilju-55-muo", "saju-ilju-56-gimi", "saju-ilju-57-gyeongsin", "saju-ilju-58-sinyu", "saju-ilju-59-imsul", "saju-ilju-60-gyehae"];
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -127,10 +129,10 @@ function reveal(c, lines, title, quiet) {
   if (!rv) return;
   rvTimer.forEach(clearTimeout); rvTimer = [];
   rv.innerHTML = `<div class="sf-rv-in"><div class="sf-burst" aria-hidden="true"></div>${flipCard(c, lines, title, 'big')}` +
-    `<p class="sf-rv-act"><button type="button" class="sf-skip">바로 보기</button><button type="button" class="sf-more2" hidden>자세히 보기 ↓</button><button type="button" class="sf-close" hidden>다시 돌리기</button><button type="button" class="sf-share" data-no="${c.no}" data-k="me" hidden>내 일주 카드 보내기</button></p></div>`;
+    `<p class="sf-rv-act"><button type="button" class="sf-skip">바로 보기</button><button type="button" class="sf-more2" hidden>자세히 보기 ↓</button><button type="button" class="sf-close" hidden>다시 돌리기</button><button type="button" class="sf-share" data-no="${c.no}" data-k="me" hidden>내 일주 카드 보내기</button><a class="sf-read" href="/hanbam-tarot/saju/${ILJU[c.no - 1]}.html" hidden>내 일주 이야기 읽기</a></p></div>`;
   rv.hidden = false;
   const box = rv.firstElementChild, fl = rv.querySelector('.gz-flip');
-  const done = () => { rvTimer.forEach(clearTimeout); box.classList.add('on', 'rise', 'glow', 'shown'); fl.classList.add('flipped'); rv.querySelector('.sf-skip').hidden = true; rv.querySelector('.sf-more2').hidden = false; rv.querySelector('.sf-close').hidden = false; rv.querySelector('.sf-share').hidden = false; };
+  const done = () => { rvTimer.forEach(clearTimeout); box.classList.add('on', 'rise', 'glow', 'shown'); fl.classList.add('flipped'); rv.querySelector('.sf-skip').hidden = true; rv.querySelector('.sf-more2').hidden = false; rv.querySelector('.sf-close').hidden = false; rv.querySelector('.sf-share').hidden = false; const rd = rv.querySelector('.sf-read'); if (rd) rd.hidden = false; };
   if (quiet || RM.matches) { box.classList.add('instant'); done(); return; }
   // 그림이 다 그려진 뒤에 떠오르게 (깜박임 방지, 최대 0.8초만 기다림)
   const im = rv.querySelector('.gz-front img');
