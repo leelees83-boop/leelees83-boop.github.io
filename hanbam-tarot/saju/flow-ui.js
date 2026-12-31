@@ -30,7 +30,7 @@ function cardStyle(c) {
 export function front(c, size = '') {
   const art = cardArt(c);
   const inner = art
-    ? `<img src="${art}" alt="${esc(c.no + '번 ' + c.kor + ' ' + c.alias)}" width="744" height="1039" decoding="async">`
+    ? `<img src="${art}" alt="${esc(c.no + '번 ' + c.kor + ' ' + c.alias)}" width="480" height="720" decoding="async"${size === 'sm' ? ' loading="lazy"' : ''}>`
     : `<span class="gz-no">${cardCode(c)}</span><span class="gz-kor">${esc(c.kor)}</span>` +
       `<span class="gz-win" aria-hidden="true"><b style="color:var(--d1)">${esc(c.hanja[0])}</b><b style="color:var(--d2)">${esc(c.hanja[1])}</b><i>${esc(c.animal)}</i></span>` +
       `<span class="gz-alias">${esc(c.alias)}</span><span class="gz-tick" aria-hidden="true"><i style="left:${((c.no - 1) / 59 * 100).toFixed(1)}%"></i></span>`;
@@ -132,13 +132,16 @@ function reveal(c, lines, title, quiet) {
   const box = rv.firstElementChild, fl = rv.querySelector('.gz-flip');
   const done = () => { rvTimer.forEach(clearTimeout); box.classList.add('on', 'rise', 'glow', 'shown'); fl.classList.add('flipped'); rv.querySelector('.sf-skip').hidden = true; rv.querySelector('.sf-more2').hidden = false; rv.querySelector('.sf-close').hidden = false; };
   if (quiet || RM.matches) { box.classList.add('instant'); done(); return; }
-  requestAnimationFrame(() => {
+  // 그림이 다 그려진 뒤에 떠오르게 (깜박임 방지, 최대 0.8초만 기다림)
+  const im = rv.querySelector('.gz-front img');
+  const ready = im && !im.complete && im.decode ? Promise.race([im.decode().catch(() => {}), new Promise((r) => setTimeout(r, 800))]) : Promise.resolve();
+  ready.then(() => requestAnimationFrame(() => {
     box.classList.add('on');
     rvTimer.push(setTimeout(() => box.classList.add('rise'), 60));
     rvTimer.push(setTimeout(() => box.classList.add('glow'), 900));
     rvTimer.push(setTimeout(() => fl.classList.add('flipped'), 1500));
     rvTimer.push(setTimeout(done, 2500));
-  });
+  }));
 }
 if (rv) rv.addEventListener('click', (e) => {
   if (e.target.closest('.sf-skip')) { rv.firstElementChild.classList.add('instant'); rvTimer.forEach(clearTimeout); rvTimer = []; const fl = rv.querySelector('.gz-flip'); rv.firstElementChild.classList.add('on', 'rise', 'glow', 'shown'); fl.classList.add('flipped'); e.target.hidden = true; rv.querySelector('.sf-more2').hidden = false; rv.querySelector('.sf-close').hidden = false; return; }
@@ -312,10 +315,12 @@ document.addEventListener('sj:me', (e) => {
   let lines = [];
   try { const r = menu('chart', { me }); lines = r.summary3.slice(0, 2); } catch (_) {}
   if (c) reveal(c, lines, '내 일주 · ' + c.kor, e.detail.quiet);
-  drawToday(null); drawMonth(); drawFlow(); drawYear();
+  { const a = cardArt(cardOfDate(today)); if (a) { const w = new Image(); w.decoding = 'async'; w.src = a; } }
+drawToday(null); drawMonth(); drawFlow(); drawYear();
 });
 
 /* 첫 그림: 오늘 카드 · 이번 달 · 그래프 자리 · 2027 (계산 전에도 카드는 날짜로 정해져 있어 그대로 보여) */
+{ const a = cardArt(cardOfDate(today)); if (a) { const w = new Image(); w.decoding = 'async'; w.src = a; } }
 drawToday(null); drawMonth(); drawFlow(); drawYear();
 // 오늘 일진 카드: 그날 처음 보면 빛나며 뒤집히는 연출 한 번, 그 뒤엔 짧게
 const tBox = $('#sfToday');

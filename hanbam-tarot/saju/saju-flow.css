@@ -69,7 +69,8 @@
 .gz-card::before{top:0;background:color-mix(in srgb,var(--t1) 60%,#FFFDF6)}
 .gz-card::after{bottom:0;background:color-mix(in srgb,var(--t2) 60%,#FFFDF6)}
 .gz-card.art::before,.gz-card.art::after{display:none}
-.gz-card img{display:block;width:100%;height:100%;object-fit:cover}
+.gz-card.art{background:#FAECD8}
+.gz-card img{display:block;width:100%;height:100%;object-fit:contain}
 .gz-no{position:absolute;z-index:1;top:2.2%;right:8%;font-size:calc(var(--w) * .1);letter-spacing:.08em}
 .gz-kor{position:absolute;z-index:1;top:2.6%;left:8%;font-size:calc(var(--w) * .085);color:#5F5245}
 .gz-win{position:absolute;left:12%;right:12%;top:16%;height:56%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;border-radius:calc(var(--w) * .08);background:linear-gradient(180deg,color-mix(in srgb,var(--t1) 70%,#FFFDF6),color-mix(in srgb,var(--t2) 70%,#FFFDF6));box-shadow:inset 0 0 0 1px rgba(126,90,31,.2)}

@@ -5,7 +5,7 @@
    무작위 없음: 카드는 날짜 간지·내 일주로만 정해져. 바깥 전송 코드 0건. */
 
 export const CARD_DIR = '/hanbam-tarot/assets/saju/cards/';
-export const ART = Object.freeze([]);
+export const ART = Object.freeze(Array.from({ length: 60 }, (_, i) => i + 1)); // 님 그림 60장 (480×720 원본 그대로, 2026-12-31)
 export const BACK_ART = false;
 
 /** 오행 5색 (문서 §2.2 제안 hex) — main 면 · deep 선·문양 · tint 바탕 */
