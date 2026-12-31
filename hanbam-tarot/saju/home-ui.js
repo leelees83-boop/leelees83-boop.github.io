@@ -140,7 +140,7 @@ function render(id, r, extra) {
   out.innerHTML =
     '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(extra && extra.title || NAME[id] || '') + '</h2>' +
     '<p class="sj-badges">' + r.badges.map((b) => '<span' + (/주간은 전통/.test(b) ? ' class="warn"' : '') + '>' + esc(b) + '</span>').join('') + '</p></div>' +
-    (extra && extra.pre || '') +
+    '<p class="adz adz-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 15l1.6-6 1.6 6M7.5 13.2h2.2M13 9v6h1.4a3 3 0 0 0 0-6z"/><path d="M3.5 20.5 20.5 3.5"/></svg><b>광고 0</b><span>이 결과 앞뒤로 광고 없어</span></p>' + (extra && extra.pre || '') +
     '<ol class="sj-sum">' + r.summary3.map((s, i) => '<li><i>' + (i + 1) + '</i>' + esc(s) + '</li>').join('') + '</ol>' +
     r.blocks.map((b) => block(b, id)).join('') + next + tools + shareRow(id, r, extra) +
     '<div class="sj-disc"><p class="sj-local">기기 안에서만 계산해요 · 서버로 보내지 않아요</p>' + (r.disclaimers || DISCLAIMERS).map((d) => '<p>' + esc(d) + '</p>').join('') + '</div>';

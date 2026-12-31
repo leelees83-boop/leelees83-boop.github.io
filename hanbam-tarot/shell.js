@@ -83,7 +83,7 @@
   function passCard() {
     return '<div class="pass30"><span class="bd">곧 출시</span><div class="p3-t"><b>달파편 30일 패스</b><small>30일 동안 매일 달파편을 받는 이용권 · 자동 갱신 없음(한 번 사면 30일로 끝)</small><small>' + PASS30.priceDraft + '</small></div><button class="btn sm" type="button" disabled aria-disabled="true">곧 출시</button></div>';
   }
-  function adFree() { return '<p class="adfree">광고 없이 하루 한 장 · 팝업·배너 광고 없음</p>'; }
+  function adFree() { return '<p class="adz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 15l1.6-6 1.6 6M7.5 13.2h2.2M13 9v6h1.4a3 3 0 0 0 0-6z"/><path d="M3.5 20.5 20.5 3.5"/></svg><b>광고 0</b><span>결과 전에도 후에도 팝업·배너 광고 없이</span></p>'; }
   function fc(c) { return DS && DS.fmtCells ? DS.fmtCells(c) : String(Math.round(c)); }
   /* 친구 초대: 링크로 가입한 친구 +10, 그 친구가 처음 뽑으면 나 +5 (서버 확인 붙기 전까지는 기록만 쌓임) */
   /* 관리자(님) 모드: 12-30 님 구글 계정으로 로그인했을 때만 보임(dal.js). 이 기기 시험 지갑만 바꿈 */

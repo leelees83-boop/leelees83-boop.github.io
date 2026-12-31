@@ -77,7 +77,7 @@ def head(title, desc, url, kind, extra=""):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{d}"><meta name="twitter:image" content="{OG_IMG}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z' fill='%23111'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/hanbam-tarot/site.css?v=701420dd">
-<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=19">
+<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=20">
 <link rel="stylesheet" href="/hanbam-tarot/saju/saju.css?v={CSS_V}">
 <link rel="stylesheet" href="/hanbam-tarot/saju/saju-theme.css?v=3">
 <link rel="preload" href="/hanbam-tarot/assets/brand/logo-saju.webp?v=1" as="image" type="image/webp">
@@ -165,8 +165,8 @@ def main():
     reads = "".join(f'<a class="sh-read" href="/hanbam-tarot/saju/{slug}.html"><div><span class="sh-cat">{html.escape(m["category"])}</span><b>{html.escape(m["title"])}</b></div></a>' for m, slug, _ in posts[:3])
     READ = f'<section class="sh-sec"><h2>서재에서 읽기<small>사주 글 {len(posts)}편</small></h2><div class="sh-reads">{reads}</div><p class="sh-more"><a href="/hanbam-tarot/saju/seojae.html">서재 전체 보기 →</a></p></section>'
     home = open(os.path.join(ROOT, "home-body.html"), encoding="utf-8").read().replace("{READ}", READ)
-    extra = HOME_PRELOAD + '<link rel="stylesheet" href="/hanbam-tarot/saju/saju-home.css?v=5">\n<link rel="stylesheet" href="/hanbam-tarot/saju/saju-flow.css?v=8">\n<link rel="stylesheet" href="/hanbam-tarot/saju/dial.css?v=1">\n' + ''.join('<link rel="modulepreload" href="/hanbam-tarot/saju/%s">\n' % f for f in ('home-ui.js?v=7', 'dial-ui.js?v=1', 'flow-ui.js?v=8', 'js/saju-menus.js', 'js/saju-engine.js', 'js/saju-luck.js', 'js/saju-extra.js', 'js/saju-60gapja.js', 'js/saju-flow.js', 'js/saju-products.js', 'js/saju-more.js', 'js/vendor/manseryeok-2.0.0.esm.js'))
-    hp = head("한밤사주 · 아침빛에 펼쳐 보는 사주", "오늘의 운세부터 내 사주, 궁합, 좋은 날까지. 한밤사주 아침빛 서재.", BASE, "website", extra)
+    extra = HOME_PRELOAD + '<link rel="stylesheet" href="/hanbam-tarot/saju/saju-home.css?v=5">\n<link rel="stylesheet" href="/hanbam-tarot/saju/saju-flow.css?v=8">\n<link rel="stylesheet" href="/hanbam-tarot/saju/dial.css?v=1">\n' + ''.join('<link rel="modulepreload" href="/hanbam-tarot/saju/%s">\n' % f for f in ('home-ui.js?v=8', 'dial-ui.js?v=1', 'flow-ui.js?v=8', 'js/saju-menus.js', 'js/saju-engine.js', 'js/saju-luck.js', 'js/saju-extra.js', 'js/saju-60gapja.js', 'js/saju-flow.js', 'js/saju-products.js', 'js/saju-more.js', 'js/vendor/manseryeok-2.0.0.esm.js'))
+    hp = head("한밤사주 · 아침빛에 펼쳐 보는 사주", "광고 없이 보는 오늘의 운세부터 내 사주, 궁합, 좋은 날까지. 한밤사주 아침빛 서재.", BASE, "website", extra)
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(hp + home + FOOT)
     print("사주 홈: index.html")
 

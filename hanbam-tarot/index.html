@@ -6,9 +6,9 @@
 <link rel="canonical" href="https://leelees83-boop.github.io/hanbam-tarot/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>한밤타로 · 오늘 밤, 나에게 온 한 장</title>
-<meta name="description" content="잠들기 전, 오늘 밤의 타로 한 장을 만나 봐. 소중한 사람을 떠올리며 대신 뽑아 카드로 건넬 수도 있어.">
+<meta name="description" content="잠들기 전, 광고 없이 오늘 밤의 타로 한 장을 만나 봐. 소중한 사람을 떠올리며 대신 뽑아 카드로 건넬 수도 있어.">
 <meta property="og:title" content="한밤타로 · 오늘의 카드 한 장">
-<meta property="og:description" content="잠들기 전, 오늘 밤의 타로 한 장을 만나 봐. 소중한 사람을 떠올리며 대신 뽑아 카드로 건넬 수도 있어.">
+<meta property="og:description" content="잠들기 전, 광고 없이 오늘 밤의 타로 한 장을 만나 봐. 소중한 사람을 떠올리며 대신 뽑아 카드로 건넬 수도 있어.">
 <meta property="og:image" content="https://leelees83-boop.github.io/hanbam-tarot/assets/brand/share-v2.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://leelees83-boop.github.io/hanbam-tarot/assets/brand/share-v2.jpg"><meta property="og:site_name" content="한밤타로"><meta property="og:locale" content="ko_KR"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="preload" href="/hanbam-tarot/assets/brand/hisscat-poster.webp" as="image" fetchpriority="high">
@@ -1016,6 +1016,7 @@ body{background:#150c28;color:var(--hb-ink);font-family:var(--hb-serif)}
   <div class="scroll-cue" aria-hidden="true"><b>살짝 내리면 밤하늘로 들어가</b>SCROLL<i></i></div>
 </section>
 
+<p class="adz adz-hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 15l1.6-6 1.6 6M7.5 13.2h2.2M13 9v6h1.4a3 3 0 0 0 0-6z"/><path d="M3.5 20.5 20.5 3.5"/></svg><b>광고 0</b><span>결과 전에도 후에도 팝업·배너 광고 없이</span></p>
 <div class="ticker" aria-hidden="true"><span id="tick"></span></div>
 
 <section class="friend" id="friend" aria-labelledby="h-fr">
@@ -1079,7 +1080,7 @@ body{background:#150c28;color:var(--hb-ink);font-family:var(--hb-serif)}
   <div class="reveal" id="reveal" hidden aria-live="polite"></div>
 </div>
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 점"></div>
-<p class="adfree-h">광고 없이 하루 한 장 · 팝업·배너 광고 없음</p>
+<p class="adz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 15l1.6-6 1.6 6M7.5 13.2h2.2M13 9v6h1.4a3 3 0 0 0 0-6z"/><path d="M3.5 20.5 20.5 3.5"/></svg><b>광고 0</b><span>하루 한 장, 광고 없이 끝까지</span></p>
 <footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로<br>배경 음악: Scott Buckley (CC-BY 4.0) · Universfield via Pixabay · <a href="/hanbam-tarot/about.html">자세히</a></p></footer>
 
 <script src="/hanbam-tarot/content.js?v=11" defer></script><script src="/hanbam-tarot/store.js?v=5" defer></script><script src="/hanbam-tarot/att.js?v=3" defer></script><script src="/hanbam-tarot/config.js?v=7" defer></script><script src="/hanbam-tarot/dalcore.js?v=10" defer></script><script src="/hanbam-tarot/dal.js?v=14" defer></script><script src="/hanbam-tarot/auth.js?v=9" defer></script>
@@ -2187,7 +2188,7 @@ if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("
  (function f(now){var dt=now-last;last=now;T.push([now,dt]);while(T.length&&now-T[0][0]>1000)T.shift();tot++;if(dt>50)slow++;requestAnimationFrame(f)})(last);
  setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
-<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=19">
+<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=20">
 <script src="/hanbam-tarot/tabs.js?v=23" defer></script>
 </body>
 </html>
