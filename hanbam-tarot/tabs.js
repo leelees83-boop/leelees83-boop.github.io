@@ -118,3 +118,6 @@
     document.addEventListener("focusin", function (e) { if (t(e)) R.classList.add("hb-kb"); });
     document.addEventListener("focusout", function (e) { if (t(e)) setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) R.classList.remove("hb-kb"); }, 300); }); })();
 })();
+
+/* 12-31 님 "마이 누르면 바로 나가 제일 먼저": 마이로 가는 링크를 누르면 마이 책을 첫 장(나)부터 */
+document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href$="menu.html#my"],a[href="#my"]'); if (a) try { sessionStorage.removeItem("hbBookP"); } catch (x) {} }, true);

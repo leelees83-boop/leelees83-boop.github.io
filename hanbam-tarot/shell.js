@@ -237,10 +237,10 @@
     var pages = opt.skip4 ? [] : [p1, p2, col("frame", "테두리"), col("back", "카드 뒷면")];
     var ribs = opt.skip4 ? [] : [["장착", "#8e1f2c"], ["덱", "#2c3f8e"], ["테두리", "#2f6b4c"], ["뒷면", "#71429d"]];
     /* 12-28 님 "마이 메뉴 책안으로 전부 이동": 마이의 나머지 메뉴도 이 책의 장으로 */
-    (more || []).forEach(function (x) { if (x && x[2]) { pages.push(x[2]); ribs.push([x[0], x[1]]); } });
+    (more || []).forEach(function (x) { if (x && x[2]) { pages.push(x[2]); ribs.push([x[0], x[1], x[3]]); } });
     BOOK_N = pages.length; if (bp >= BOOK_N) bp = 0;
     var wide0 = matchMedia("(min-width:900px)").matches, v0 = wide0 ? bp - bp % 2 : bp;
-    return '<div class="book" data-p="' + bp + '" data-key="' + BKEY + '"><div class="ribs">' + ribs.map(function (r, k) { return '<button type="button" class="rib" data-bk="' + k + '" style="--rc:' + r[1] + '" aria-label="' + r[0] + ' 페이지로">' + r[0] + '</button>'; }).join("") + '</div>' +
+    return '<div class="book" data-p="' + bp + '" data-key="' + BKEY + '"><div class="ribs">' + ribs.map(function (r, k) { return r[2] ? '<a class="rib" href="' + r[2] + '" style="--rc:' + r[1] + '" aria-label="' + r[0] + ' 바로 열기">' + r[0] + '</a>' : '<button type="button" class="rib" data-bk="' + k + '" style="--rc:' + r[1] + '" aria-label="' + r[0] + ' 페이지로">' + r[0] + '</button>'; }).join("") + '</div>' +
       '<div class="pages">' + pages.map(function (h, k) { return '<section class="pg' + (k === v0 || (wide0 && k === v0 + 1) ? " vis" : "") + (k === BOOK_N - 1 ? " last" : "") + '" data-k="' + k + '"><div class="pgi">' + h + '</div><div class="pgf"><button type="button" class="pgb" data-bkd="-1" aria-label="앞 장">‹</button><span>' + RN[k] + '</span><button type="button" class="pgb" data-bkd="1" aria-label="다음 장">›</button></div></section>'; }).join("") + '</div></div>';
   }
   /* 책장 넘기기: 다시 그리지 않고 보이는 장만 바꿈(그림이 다시 안 불려서 깜박임 없음) */
@@ -269,6 +269,21 @@
     if (o.act) return '<button type="button" class="ct" data-act="' + o.act + '"' + (o.link ? ' data-link="' + esc(o.link) + '"' : "") + al + '>' + inner + '</button>';
     if (o.read) return '<button type="button" class="ct" data-read="' + o.read + '"' + (o.sit ? ' data-sit="' + o.sit + '"' : "") + al + '>' + inner + '</button>';
     return '<a class="ct' + (o.dim ? " dim" : "") + '" href="' + o.href + '"' + al + '>' + inner + '</a>';
+  }
+  /* 12-31 님 "더보기 가독성 안 좋으니 한 줄 카드, 이해하기 좋은 그림으로": 한 줄에 그림 하나 + 이름 + 짧은 뜻 (그림은 코드로 그린 선화라 따로 안 불러옴, 깜박임 없음) */
+  var ROWI = {
+    mymoon: ['달빛 호수', '조용히 머무는 물가', '<path d="M15.5 4.5a6 6 0 1 0 4 8.6 5 5 0 0 1-4-8.6z"/><path d="M3 17c2 1.3 4 1.3 6 0s4-1.3 6 0 4 1.3 6 0M5 20.5c1.6.9 3.2.9 4.8 0s3.2-.9 4.8 0 3.2.9 4.8 0"/>'],
+    event: ['이벤트', '지금 열린 선물과 행사', '<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19v-3h-19zM12 6v14M12 6c-1.5-3-5-3.5-5-1.2C7 6 9.5 6 12 6zm0 0c1.5-3 5-3.5 5-1.2C17 6 14.5 6 12 6z"/>'],
+    tutorial: ['튜토리얼', '처음 오면 한 번 따라 하기', '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>'],
+    guide: ['이용 가이드', '뽑기·달·꾸미기 사용법', '<path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5v13c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13"/>'],
+    notice: ['공지사항', '새 소식과 바뀐 점', '<path d="M4 10v4h3l6 4V6L7 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>'],
+    help: ['고객센터', '궁금한 것 물어보기', '<path d="M5 13v-1a7 7 0 0 1 14 0v1"/><rect x="3.5" y="13" width="4" height="6" rx="1.5"/><rect x="16.5" y="13" width="4" height="6" rx="1.5"/><path d="M18.5 19c0 1.5-2 2.5-5 2.5"/>'],
+    settings: ['설정', '소리·알림·역방향', '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/>'],
+    terms: ['약관', '이용약관·개인정보 처리', '<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M15 3.5V7h3.5M9 11h6M9 14h6M9 17h4"/>']
+  };
+  function rowList(list) {
+    return '<ul class="mrow-list">' + list.map(function (o) { var r = ROWI[o.k] || [o.aria || "", "", '<circle cx="12" cy="12" r="8"/>'];
+      return '<li><a class="mrow2" href="' + o.href + '"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + r[2] + '</svg></span><span class="tx"><b>' + esc(r[0]) + '</b><small>' + esc(r[1]) + '</small></span><i aria-hidden="true">›</i></a></li>'; }).join("") + '</ul>';
   }
   function cgrid(list, cls) { return '<div class="cgrid' + (cls ? " " + cls : "") + '">' + list.map(ct).join("") + '</div>'; }
   var SITS = [["love", "연애"], ["money", "돈"], ["work", "일"], ["relation", "관계"]];
@@ -383,9 +398,10 @@
       var pMe = pgT("나", u ? esc(u.name || "") : "로그인 전") + top + inviteCard() +
         '<h3 class="bh">곁에 둔 덱·꾸미기</h3><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 비어 있어. <a href="#deco">나만의 밤 꾸미러 가기</a></p>') + '</div>' +
         '<h3 class="bh">결제 내역</h3><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : "이전 상품 (추가 뽑기)") + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험(이 기기)" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>';
-      var pMore = pgT("더 많은 밤") + cgrid(MORE);
+      var pMore = pgT("더 많은 밤") + rowList(MORE);
       var adm = adminCard();
-      var book = eqHTML([["달", "#a07a1e", pMoon], ["기록", "#2c6b8e", pLog], ["나", "#8e3f5c", pMe], ["더보기", "#4a4a6a", pMore], ["관리", "#555", adm ? pgT("관리자") + adm : ""]], { skip4: true, key: "hbBookP" });
+      /* 12-31 님 "마이 누르면 나가 제일 먼저", "기록 누르면 지나온 밤의 기록이 바로": 나를 맨 앞(첫 장), 기록 띠는 내 기록 화면으로 바로 */
+      var book = eqHTML([["나", "#8e3f5c", pMe], ["달", "#a07a1e", pMoon], ["기록", "#2c6b8e", pLog, "/hanbam-tarot/calendar.html"], ["더보기", "#4a4a6a", pMore], ["관리", "#555", adm ? pgT("관리자") + adm : ""]], { skip4: true, key: "hbBookP" });
       return head("MY", "나의 밤") + (book || (adm + top + moonCard + inviteCard() + cgrid(MORE))) + adFree();
     },
     /* 12-31 님 "보유 덱·장착·테두리… 나의밤 맨 앞 네 개 메뉴를 요 카드 메뉴에": 아래 4번째 탭 '카드' = 장착·덱·테두리·카드 뒷면 + 78장 도감 */
