@@ -204,3 +204,6 @@
 .cal-w span,.sf-strip li small,.sf-ai{font-size:13px}
 .fl-svg .g-t{font-size:12px}.fl-svg .g-t.b,.fl-svg .g-tt{font-size:13px}
 .sf-paid{padding:8px 12px;line-height:1.45;word-break:keep-all;opacity:1}
+/* 12-31 카드 보내기 버튼 */
+.sf-shr{justify-content:flex-start;margin-top:10px}
+.sf-share{border-color:var(--hb-gold)!important;background:var(--hb-gold)!important;color:#FFFDF6!important}

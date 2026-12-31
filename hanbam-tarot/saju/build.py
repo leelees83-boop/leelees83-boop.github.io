@@ -6,7 +6,7 @@ import html, os, re, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 BASE = "https://leelees83-boop.github.io/hanbam-tarot/saju/"
-OG_IMG = "https://leelees83-boop.github.io/hanbam-tarot/assets/brand/share-v2.jpg"
+OG_IMG = "https://leelees83-boop.github.io/hanbam-tarot/assets/share/saju-brand.jpg"
 CSS_V = "3"
 LIST = "/hanbam-tarot/saju/"
 HOME_PRELOAD = '<link rel="preload" as="image" type="image/webp" imagesrcset="/hanbam-tarot/assets/saju/gate/page08-760.webp 760w, /hanbam-tarot/assets/saju/gate/page08-1011.webp 1011w, /hanbam-tarot/assets/saju/gate/page08-2022.webp 2022w" imagesizes="min(100vw,600px)" fetchpriority="high">\n<link rel="preload" as="image" type="image/webp" media="(max-width:719px)" imagesrcset="/hanbam-tarot/assets/saju/main-m-720.webp 720w, /hanbam-tarot/assets/saju/main-m-1200.webp 1200w" imagesizes="100vw">\n<link rel="preload" as="image" type="image/webp" media="(min-width:720px)" imagesrcset="/hanbam-tarot/assets/saju/main-pc-1280.webp 1280w, /hanbam-tarot/assets/saju/main-pc-1920.webp 1920w, /hanbam-tarot/assets/saju/main-pc-2560.webp 2560w" imagesizes="100vw">\n'
@@ -50,6 +50,10 @@ def md(body):
     flush()
     return "\n".join(out)
 
+def ld_article(meta, url, site, home):
+    import json as _j
+    return '<script type="application/ld+json">' + _j.dumps({"@context": "https://schema.org", "@type": "Article", "headline": meta["title"], "description": meta["summary"], "datePublished": meta["date"], "inLanguage": "ko", "mainEntityOfPage": url, "image": OG_IMG, "author": {"@type": "Organization", "name": site, "url": home}, "publisher": {"@type": "Organization", "name": site, "url": home}}, ensure_ascii=False) + '</script>\n'
+
 def head(title, desc, url, kind, extra=""):
     t, d = html.escape(title), html.escape(desc)
     return f'''<!DOCTYPE html>
@@ -69,6 +73,8 @@ def head(title, desc, url, kind, extra=""):
 <meta property="og:title" content="{t}">
 <meta property="og:description" content="{d}">
 <meta property="og:image" content="{OG_IMG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:site_name" content="한밤사주"><meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{d}"><meta name="twitter:image" content="{OG_IMG}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z' fill='%23111'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/hanbam-tarot/site.css?v=701420dd">
 <link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=19">
@@ -118,7 +124,7 @@ def main():
         nx = posts[(n + 1) % len(posts)] if len(posts) > 1 else None
         nxt = (f'<nav class="sj-next" aria-label="다음에 볼 것"><span>다음에 볼 것</span><a href="{LIST}{nx[1]}.html"><b>{html.escape(nx[0]["title"])}</b><small>{html.escape(nx[0]["summary"])}</small></a></nav>\n') if nx else ""
         url = BASE + slug + ".html"
-        page = head(meta["title"] + " · 한밤사주", meta["summary"], url, "article")
+        page = head(meta["title"] + " · 한밤사주", meta["summary"], url, "article", ld_article(meta, url, "한밤사주", "https://leelees83-boop.github.io/hanbam-tarot/saju/"))
         page += f'''<main id="main" class="sj">
 <nav class="sj-crumb" aria-label="위치"><a href="/hanbam-tarot/saju/seojae.html">한밤사주 서재</a><span aria-hidden="true">›</span><span>{html.escape(meta["category"])}</span></nav>
 <article class="sj-post">
@@ -155,7 +161,7 @@ def main():
     reads = "".join(f'<a class="sh-read" href="/hanbam-tarot/saju/{slug}.html"><div><span class="sh-cat">{html.escape(m["category"])}</span><b>{html.escape(m["title"])}</b></div></a>' for m, slug, _ in posts[:3])
     READ = f'<section class="sh-sec"><h2>서재에서 읽기<small>사주 글 {len(posts)}편</small></h2><div class="sh-reads">{reads}</div><p class="sh-more"><a href="/hanbam-tarot/saju/seojae.html">서재 전체 보기 →</a></p></section>'
     home = open(os.path.join(ROOT, "home-body.html"), encoding="utf-8").read().replace("{READ}", READ)
-    extra = HOME_PRELOAD + '<link rel="stylesheet" href="/hanbam-tarot/saju/saju-home.css?v=2">\n<link rel="stylesheet" href="/hanbam-tarot/saju/saju-flow.css?v=5">\n<link rel="stylesheet" href="/hanbam-tarot/saju/dial.css?v=1">\n' + ''.join('<link rel="modulepreload" href="/hanbam-tarot/saju/%s">\n' % f for f in ('home-ui.js?v=3', 'dial-ui.js?v=1', 'flow-ui.js?v=4', 'js/saju-menus.js', 'js/saju-engine.js', 'js/saju-luck.js', 'js/saju-extra.js', 'js/saju-60gapja.js', 'js/saju-flow.js', 'js/saju-products.js', 'js/vendor/manseryeok-2.0.0.esm.js'))
+    extra = HOME_PRELOAD + '<link rel="stylesheet" href="/hanbam-tarot/saju/saju-home.css?v=2">\n<link rel="stylesheet" href="/hanbam-tarot/saju/saju-flow.css?v=6">\n<link rel="stylesheet" href="/hanbam-tarot/saju/dial.css?v=1">\n' + ''.join('<link rel="modulepreload" href="/hanbam-tarot/saju/%s">\n' % f for f in ('home-ui.js?v=3', 'dial-ui.js?v=1', 'flow-ui.js?v=5', 'js/saju-menus.js', 'js/saju-engine.js', 'js/saju-luck.js', 'js/saju-extra.js', 'js/saju-60gapja.js', 'js/saju-flow.js', 'js/saju-products.js', 'js/vendor/manseryeok-2.0.0.esm.js'))
     hp = head("한밤사주 · 아침빛에 펼쳐 보는 사주", "오늘의 운세부터 내 사주, 궁합, 좋은 날까지. 한밤사주 아침빛 서재.", BASE, "website", extra)
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(hp + home + FOOT)
     print("사주 홈: index.html")

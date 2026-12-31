@@ -1,7 +1,7 @@
 /* flow-ui.js — 한밤사주 홈: 팔괘 다이얼 · 60갑자 카드 연출 · 오늘 일진 · 이번 달 달력 · 흐름 그래프 · 2027년
    (2026-12-30 님 작업지시서 19). 계산은 saju/js 엔진·표를 불러만 써. 바깥 전송 0건, 무작위 없음.
    유료 상세 풀이(일·월·연)는 버튼만 그리고 내용 문단은 만들지도 싣지도 않아(saju-products.js, 전부 준비 중·가격 미정). */
-import { cardOfPillar, cardOfDate, cardArt, cardCode, ELEMENT_COLORS, BACK_ART, CARD_DIR } from './js/saju-60gapja.js';
+import { CARDS, cardOfPillar, cardOfDate, cardArt, cardCode, ELEMENT_COLORS, BACK_ART, CARD_DIR } from './js/saju-60gapja.js';
 import { flowSeries, goodDays, actionLine, AXES } from './js/saju-flow.js';
 import { productLabel } from './js/saju-products.js';
 import { monthGanjiOf, yearGanjiOfSajuYear, termInstantMs, MONTH_START_TERM, MONTH_KOR, sajuYearOfSolarDate } from './js/saju-engine.js';
@@ -127,10 +127,10 @@ function reveal(c, lines, title, quiet) {
   if (!rv) return;
   rvTimer.forEach(clearTimeout); rvTimer = [];
   rv.innerHTML = `<div class="sf-rv-in"><div class="sf-burst" aria-hidden="true"></div>${flipCard(c, lines, title, 'big')}` +
-    `<p class="sf-rv-act"><button type="button" class="sf-skip">바로 보기</button><button type="button" class="sf-more2" hidden>자세히 보기 ↓</button><button type="button" class="sf-close" hidden>다시 돌리기</button></p></div>`;
+    `<p class="sf-rv-act"><button type="button" class="sf-skip">바로 보기</button><button type="button" class="sf-more2" hidden>자세히 보기 ↓</button><button type="button" class="sf-close" hidden>다시 돌리기</button><button type="button" class="sf-share" data-no="${c.no}" data-k="me" hidden>내 일주 카드 보내기</button></p></div>`;
   rv.hidden = false;
   const box = rv.firstElementChild, fl = rv.querySelector('.gz-flip');
-  const done = () => { rvTimer.forEach(clearTimeout); box.classList.add('on', 'rise', 'glow', 'shown'); fl.classList.add('flipped'); rv.querySelector('.sf-skip').hidden = true; rv.querySelector('.sf-more2').hidden = false; rv.querySelector('.sf-close').hidden = false; };
+  const done = () => { rvTimer.forEach(clearTimeout); box.classList.add('on', 'rise', 'glow', 'shown'); fl.classList.add('flipped'); rv.querySelector('.sf-skip').hidden = true; rv.querySelector('.sf-more2').hidden = false; rv.querySelector('.sf-close').hidden = false; rv.querySelector('.sf-share').hidden = false; };
   if (quiet || RM.matches) { box.classList.add('instant'); done(); return; }
   // 그림이 다 그려진 뒤에 떠오르게 (깜박임 방지, 최대 0.8초만 기다림)
   const im = rv.querySelector('.gz-front img');
@@ -144,7 +144,7 @@ function reveal(c, lines, title, quiet) {
   }));
 }
 if (rv) rv.addEventListener('click', (e) => {
-  if (e.target.closest('.sf-skip')) { rv.firstElementChild.classList.add('instant'); rvTimer.forEach(clearTimeout); rvTimer = []; const fl = rv.querySelector('.gz-flip'); rv.firstElementChild.classList.add('on', 'rise', 'glow', 'shown'); fl.classList.add('flipped'); e.target.hidden = true; rv.querySelector('.sf-more2').hidden = false; rv.querySelector('.sf-close').hidden = false; return; }
+  if (e.target.closest('.sf-skip')) { rv.firstElementChild.classList.add('instant'); rvTimer.forEach(clearTimeout); rvTimer = []; const fl = rv.querySelector('.gz-flip'); rv.firstElementChild.classList.add('on', 'rise', 'glow', 'shown'); fl.classList.add('flipped'); e.target.hidden = true; rv.querySelector('.sf-more2').hidden = false; rv.querySelector('.sf-close').hidden = false; rv.querySelector('.sf-share').hidden = false; return; }
   if (e.target.closest('.sf-more2')) { const o = $('#sjOut'); if (o && !o.hidden) o.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' }); return; }
   if (e.target.closest('.sf-close')) { rv.hidden = true; rv.innerHTML = ''; return; }
 });
@@ -165,7 +165,7 @@ function drawToday(play) {
     `<div class="sf-today"><div class="sf-tcard">${flipCard(c, lines, '오늘 · ' + c.kor + '일')}</div>` +
     `<div class="sf-tside"><p class="sf-one">${esc(c.line)}</p>` +
     (me ? scoreBars(flowSeries(me, today, 1)[0]) : `<p class="sf-note">내 사주를 펼치면 오늘 흐름도 함께 보여</p>`) +
-    `<p class="sf-hint">카드를 누르면 뒤집혀</p></div></div>`;
+    `<p class="sf-hint">카드를 누르면 뒤집혀</p><p class="sf-rv-act sf-shr"><button type="button" class="sf-share" data-no="${c.no}" data-k="today">오늘 카드 보내기</button></p></div></div>`;
   const fl = box.querySelector('.gz-flip');
   if (play && !RM.matches) {
     fl.classList.add('pre');
@@ -334,3 +334,16 @@ if (tBox && 'IntersectionObserver' in window) {
   }, { threshold: 0.5 });
   io.observe(tBox);
 }
+
+/* 12-31 친구에게 카드 보내기: 카드마다 미리보기 그림이 있는 saju/c/NN.html 링크만 보냄 (생일·사주 내용은 안 보냄) */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.sf-share'); if (!b) return;
+  const no = +b.dataset.no, c = CARDS.find((x) => x.no === no); if (!c) return;
+  const url = location.origin + '/hanbam-tarot/saju/c/' + cardCode(c) + '.html' + (b.dataset.k === 'today' ? '?k=today' : '');
+  const text = (b.dataset.k === 'today' ? '오늘 일진 카드는 ' : '내 일주 카드는 ') + c.kor + ' · ' + c.alias + ' ✦ 너도 펼쳐 봐';
+  const said = (t) => { const o = b.textContent; b.textContent = t; setTimeout(() => { b.textContent = o; }, 2200); };
+  if (navigator.share) { navigator.share({ title: '한밤사주', text, url }).catch(() => {}); return; }
+  const done = () => said('링크 복사했어 ✓');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(done, () => said('복사가 안 됐어'));
+  else said('복사가 안 됐어');
+});

@@ -9,7 +9,8 @@
 <meta name="description" content="잠들기 전, 오늘 밤의 타로 한 장을 만나 봐. 소중한 사람을 떠올리며 대신 뽑아 카드로 건넬 수도 있어.">
 <meta property="og:title" content="한밤타로 · 오늘의 카드 한 장">
 <meta property="og:description" content="잠들기 전, 오늘 밤의 타로 한 장을 만나 봐. 소중한 사람을 떠올리며 대신 뽑아 카드로 건넬 수도 있어.">
-<meta property="og:image" content="https://leelees83-boop.github.io/hanbam-tarot/assets/brand/share-v2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="https://leelees83-boop.github.io/hanbam-tarot/assets/brand/share-v2.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://leelees83-boop.github.io/hanbam-tarot/assets/brand/share-v2.jpg"><meta property="og:site_name" content="한밤타로"><meta property="og:locale" content="ko_KR"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="preload" as="image" href="/hanbam-tarot/assets/brand/hisscat2-480.webp" imagesrcset="/hanbam-tarot/assets/brand/hisscat2-480.webp 480w, /hanbam-tarot/assets/brand/hisscat2-800.webp 800w" imagesizes="min(78vw,440px)" fetchpriority="high">
 <style>/* 2026-12-30 님이 만든 반반 히스캣(왼쪽 청록·오른쪽 금빛, 갓) 그림으로 바꿈: 영상 대신 정사각 그림 한 장, 자리 먼저 잡고 미리 받음. 이전: 2026-12-27 대표님 "로딩 때 로고로 시간 벌기, 고양이로, 제작팀처럼": 대표님이 보낸 히스캣 1초 영상을 다듬어 씀(검은 끝 2프레임 빼고 완성 장면 0.5초 유지, 노이즈 줄임, 가운데 맞춰 자름, 소리 뺌, 55KB). 영상과 같은 검은 바탕(원래 고양이 얼굴 검정 그대로), 첫 장면은 완성 로고 그림(poster)으로 바로 보임, 첫 방문(탭마다 한 번)만. 팀 이름은 정해지면 #hbSplash b에 */
 #hbSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 45%,#2a0a66 0,#14033f 60%,#0b0226 100%);transition:opacity .25s ease,visibility 0s .25s}
@@ -983,6 +984,7 @@ body{background:#150c28;color:var(--hb-ink);font-family:var(--hb-serif)}
 @media(min-width:1024px){.post .tts-bar{min-height:64px;max-width:520px;gap:12px}.post .tts-bar button{min-height:48px;padding:0 22px;font-size:18px}.post .tts-bar svg{width:19px;height:19px}.post .tts-bar .tts-n{font-size:16px}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "한밤타로", "alternateName": "Hanbam Tarot", "url": "https://leelees83-boop.github.io/hanbam-tarot/", "inLanguage": "ko", "description": "하루 한 장, 가입 없이 무료로 펼쳐 보는 타로. 결과 전 광고 없음."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "한밤타로", "alternateName": ["Hanbam Tarot", "한밤사주"], "url": "https://leelees83-boop.github.io/hanbam-tarot/", "logo": "https://leelees83-boop.github.io/hanbam-tarot/icon-512.png"}</script>
 </head>
 <body>
 <div id="hbSplash" aria-hidden="true"><img src="/hanbam-tarot/assets/brand/hisscat2-480.webp" srcset="/hanbam-tarot/assets/brand/hisscat2-480.webp 480w, /hanbam-tarot/assets/brand/hisscat2-800.webp 800w" sizes="min(78vw,440px)" width="800" height="800" alt="" fetchpriority="high" decoding="sync"><i></i></div>
@@ -2004,7 +2006,8 @@ function drawShare(cv,name,idx,isRev){var W=cv.width,H=cv.height,k=W/1080,cx=cv.
   cx.fillStyle="rgba(255,255,255,.85)";cx.font="500 "+(34*k)+"px 'Gowun Batang','Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',AppleMyungjo,Batang,serif";wrapText(cx,isRev?S1.rev:S1.up,W/2,ty+140*k,860*k,50*k);
   cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 "+(28*k)+"px 'Gowun Batang','Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',AppleMyungjo,Batang,serif";cx.fillText("너도 누군가를 떠올려 봐 → 한밤타로",W/2,H-80*k);
  })}
-function shareURL(name,idx,isRev){return location.origin+location.pathname+"?to="+encodeURIComponent(name)+"&c="+idx+"&r="+(isRev?1:0)}
+/* 12-31 공유 미리보기: 카드마다 그림 있는 c/N.html 로 보냄(카톡·문자 미리보기에 그 카드가 보임), 그 페이지가 바로 ?to= 화면으로 넘겨 줌 */
+function shareURL(name,idx,isRev){return location.origin+"/hanbam-tarot/c/"+idx+".html?to="+encodeURIComponent(name)+"&r="+(isRev?1:0)}
 function wireShare(name,idx,isRev){var cv=document.createElement("canvas");cv.width=1080;cv.height=1920;var url=shareURL(name,idx,isRev),msg=R$("shMsg"),ready=drawShare(cv,name,idx,isRev),blobP=ready.then(function(){return new Promise(function(r){cv.toBlob(r,"image/png")})});
  var text=name+"님, 너를 떠올리며 뽑은 카드야 ✦";
  /* 12-28 님 "친구 보내면 링크도 같이 가야징": 그림 파일과 같이 보내면 글·링크를 버리는 메신저가 있어서 링크만 보냄(그림은 이미지 저장 버튼) */
@@ -2030,7 +2033,7 @@ function drawMine(cv,items,title,closing){var W=cv.width,H=cv.height,k=W/1080,cx
    var fs=(n<=1?64:32)*k;cx.fillStyle="#fff";cx.font="800 "+fs+"px "+F;var nm=cc.n+(x.rev?" · 역":"");while(cx.measureText(nm).width>cw+20*k&&fs>18*k){fs-=2*k;cx.font="800 "+fs+"px "+F}cx.fillText(nm,X+cw/2,ly)});
   if(closing){cx.fillStyle="rgba(255,255,255,.85)";cx.font="500 "+(32*k)+"px "+F;wrapText(cx,closing,W/2,H-250*k,880*k,48*k)}
   cx.fillStyle="rgba(255,255,255,.55)";cx.font="600 "+(26*k)+"px "+F;cx.fillText("한밤타로 · 하루 한 장, 스스로에게 묻는 시간",W/2,H-70*k)})}
-function wireMine(items,title,closing){var cv=document.createElement("canvas");cv.width=1080;cv.height=1920;var msg=R$("svMsg"),url=location.origin+"/hanbam-tarot/",d=new Date(),fn="hanbam-reading-"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+".png",
+function wireMine(items,title,closing){var cv=document.createElement("canvas");cv.width=1080;cv.height=1920;var msg=R$("svMsg"),url=location.origin+"/hanbam-tarot/"+(items&&items[0]&&items[0].c!=null?"c/"+items[0].c+".html":""),d=new Date(),fn="hanbam-reading-"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+".png",
   ready=drawMine(cv,items,title,closing),blobP=ready.then(function(){return new Promise(function(r){cv.toBlob(r,"image/png")})}),text="오늘 밤 한밤타로에서 펼친 내 카드야 ✦";
  (R$("svImg")||{}).onclick=function(){var me=this;blobP.then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);me.textContent="저장했어 ✓"})};
  R$("svShare").onclick=function(){blobP.then(function(b){var f=new File([b],fn,{type:"image/png"});

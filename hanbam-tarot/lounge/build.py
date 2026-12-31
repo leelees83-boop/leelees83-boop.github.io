@@ -49,7 +49,11 @@ def md(body):
     flush()
     return "\n".join(out)
 
-def head(title, desc, url, kind):
+def ld_article(meta, url, site, home):
+    import json as _j
+    return '<script type="application/ld+json">' + _j.dumps({"@context": "https://schema.org", "@type": "Article", "headline": meta["title"], "description": meta["summary"], "datePublished": meta["date"], "inLanguage": "ko", "mainEntityOfPage": url, "image": OG_IMG, "author": {"@type": "Organization", "name": site, "url": home}, "publisher": {"@type": "Organization", "name": site, "url": home}}, ensure_ascii=False) + '</script>\n'
+
+def head(title, desc, url, kind, extra=""):
     t, d = html.escape(title), html.escape(desc)
     return f'''<!DOCTYPE html>
 <html lang="ko">
@@ -67,11 +71,13 @@ def head(title, desc, url, kind):
 <meta property="og:title" content="{t}">
 <meta property="og:description" content="{d}">
 <meta property="og:image" content="{OG_IMG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:site_name" content="한밤타로"><meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{d}"><meta name="twitter:image" content="{OG_IMG}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z' fill='%23111'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/hanbam-tarot/site.css?v=701420dd">
 <link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=19">
 <link rel="stylesheet" href="/hanbam-tarot/saju/saju.css?v={CSS_V}">
-<link rel="apple-touch-icon" href="/hanbam-tarot/icon-192.png">
+{extra}<link rel="apple-touch-icon" href="/hanbam-tarot/icon-192.png">
 </head>
 <body class="lounge">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -114,7 +120,7 @@ def main():
         nx = posts[(n + 1) % len(posts)] if len(posts) > 1 else None
         nxt = (f'<nav class="sj-next" aria-label="다음에 볼 것"><span>다음에 볼 것</span><a href="{LIST}{nx[1]}.html"><b>{html.escape(nx[0]["title"])}</b><small>{html.escape(nx[0]["summary"])}</small></a></nav>\n') if nx else ""
         url = BASE + slug + ".html"
-        page = head(meta["title"] + " · 한밤타로 라운지", meta["summary"], url, "article")
+        page = head(meta["title"] + " · 한밤타로 라운지", meta["summary"], url, "article", ld_article(meta, url, "한밤타로", "https://leelees83-boop.github.io/hanbam-tarot/"))
         page += f'''<main id="main" class="sj">
 <nav class="sj-crumb" aria-label="위치"><a href="/hanbam-tarot/lounge/">한밤타로 라운지</a><span aria-hidden="true">›</span><span>{html.escape(meta["category"])}</span></nav>
 <article class="sj-post">
