@@ -148,3 +148,11 @@
 .sj-tags button{min-height:36px;padding:0 12px;border:1px solid var(--hb-line);border-radius:999px;background:var(--hb-bg-1);color:var(--hb-gold);font:inherit;font-size:14px;cursor:pointer}
 .sj-sub input[type=search]{width:100%;box-sizing:border-box;min-height:46px;padding:0 14px;border:1px solid var(--hb-line);border-radius:10px;background:#FFFDF6;color:var(--hb-ink);font:inherit;font-size:16px}
 @media (min-width:1100px){.sj-gz{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}.sj-gz b{font-size:16px}.sj-gz span{font-size:14px}}
+/* 12-31 유료 풀이 잠금 칸 (고전 결, 밝은 서재) */
+.sj-lock{margin:14px 0 18px;padding:22px 18px 18px;border-radius:14px;text-align:center;background:linear-gradient(180deg,#FFFDF6,#F7EEDA);box-shadow:inset 0 0 0 1px rgba(126,90,31,.4),inset 0 0 0 4px #FFFDF6,inset 0 0 0 5px rgba(181,141,69,.25)}
+.sj-lock-n{margin:0;font-size:20px;color:#2A2130}.sj-lock-n b{color:#7E5A1F}
+.sj-lock-s,.sj-lock-f{margin:8px 0 0;font-size:14px;line-height:1.5;color:#5F5245;word-break:keep-all}
+.sj-lock-e{margin:10px 0 0;font-size:14.5px;font-weight:700;color:#8A4B5A}
+.sj-unlock{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:16px;padding:0 28px;border:0;border-radius:999px;background:#7E5A1F;color:#FFFDF6;font:700 17px/1 inherit;text-decoration:none;cursor:pointer}
+.sj-unlock[disabled]{opacity:.6}
+@media(min-width:1100px){.sj-lock-n{font-size:24px}.sj-lock-s,.sj-lock-f{font-size:16px}.sj-unlock{min-height:60px;font-size:20px}}

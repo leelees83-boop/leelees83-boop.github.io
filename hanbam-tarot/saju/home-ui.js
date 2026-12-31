@@ -4,6 +4,7 @@
 import { compute } from './js/saju-engine.js';
 import { menu, saveRecord, reopenRecord, removeRecord, DISCLAIMERS } from './js/saju-menus.js';
 import { MORE, MORE_NAME, PURPOSES, DREAMS } from './js/saju-more.js'; // 12-31 준비 중이던 7개 메뉴 엔진
+import { PRODUCTS, priceOf } from './js/saju-products.js'; // 12-31 님 "다른 데서 잠그는 건 우리도 값 매겨 잠궈"
 
 const READY = ['chart', 'luck', 'today', 'compat', 'luckyNumber', 'archive', 'newyear', ...Object.keys(MORE)];
 const NAME = { chart: '내 사주 · 만세력', luck: '대운·세운', today: '오늘의 사주', compat: '궁합', luckyNumber: '행운의 번호', archive: '내 사주 기록', newyear: '2027 신년운세', ...MORE_NAME };
@@ -169,7 +170,7 @@ function open(id, opt) {
     if (id === 'compat') return compatForm(opt.mode || 'romance');
     if (id === 'today' && opt.pick) return pickForm();
     if (id === 'goodday' && !opt.purpose) return goodForm();
-    if (MORE[id]) { render(id, MORE[id]({ me, date: opt.date, purpose: opt.purpose, year: opt.year })); return; }
+    if (MORE[id]) { if (!entOk(id, opt)) return lockPanel(id, opt); render(id, MORE[id]({ me, date: opt.date, purpose: opt.purpose, year: opt.year })); return; }
     const ctx = { me };
     if (id === 'today' && opt.add) ctx.date = todayStr(opt.add);
     if (id === 'today' && opt.date) ctx.date = opt.date;
@@ -177,6 +178,44 @@ function open(id, opt) {
     render(id, r, id === 'today' && (opt.add || opt.date) ? { title: opt.add ? '내일의 사주' : opt.date + ' 그날의 사주' } : null);
   } catch (e) { fail(e); form.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
+
+/* ── 12-31 유료 풀이 잠금: 달파편(유료)으로 한 번 열면 같은 사람·같은 범위는 이 기기에서 다시 안 받음 ── */
+const ENT = 'sj.ent.v1';
+function scopeOf(id, opt) {
+  const d = new Date(), Y = d.getFullYear();
+  if (id === 'day_deep') return opt.date || todayStr(0);
+  if (id === 'year_deep') return String(opt.year || Y);
+  if (id === 'tojeong') return String(opt.year || (d.getMonth() >= 10 ? Y + 1 : Y));
+  if (id === 'goodday') return todayStr(0) + ':' + (opt.purpose || '');
+  return todayStr(0);
+}
+function whoKey() { const i = meInput || {}; return [i.y, i.mo, i.d, i.h, i.mi, i.cal, i.leap, i.tu, i.g].join('.'); }
+function entKey(id, opt) { return id + '|' + scopeOf(id, opt) + '|' + whoKey(); }
+function entAll() { try { return JSON.parse(localStorage.getItem(ENT) || '{}') || {}; } catch (_) { return {}; } }
+function entOk(id, opt) { return !priceOf(id) || !!entAll()[entKey(id, opt)]; }
+function entPut(id, opt) { const m = entAll(); m[entKey(id, opt)] = Date.now(); try { localStorage.setItem(ENT, JSON.stringify(m)); } catch (_) {} }
+function paidDal() { try { return (window.DalStore && DalStore.paid()) || 0; } catch (_) { return 0; } }
+function lockPanel(id, opt, note) {
+  last = id;
+  const n = priceOf(id), have = paidDal(), name = (PRODUCTS[id] && PRODUCTS[id].name) || NAME[id] || '';
+  const sc = id === 'day_deep' ? scopeOf(id, opt) + ' 하루' : id === 'year_deep' || id === 'tojeong' ? scopeOf(id, opt) + '년' : '오늘부터 펼쳐 보는 날짜';
+  out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(name) + '</h2><p class="sj-badges"><span>' + esc(sc) + '</span></p></div>' +
+    '<div class="sj-lock"><p class="sj-lock-n"><b>달 ' + n + '개</b>로 펼쳐 봐</p><p class="sj-lock-s">한 번 펼치면 같은 범위는 이 기기에서 다시 달이 들지 않아 · 내 유료 달 ' + have + '개</p>' +
+    (note ? '<p class="sj-lock-e">' + esc(note) + '</p>' : '') +
+    (have >= n ? '<button type="button" class="sj-unlock" data-unlock="' + id + '">달 ' + n + '개로 펼치기</button>' : '<a class="sj-unlock" href="/hanbam-tarot/menu.html#shop">달 채우러 가기</a>') +
+    '<p class="sj-lock-f">기본 풀이와 이번 달 월운은 무료야</p></div>';
+  out.dataset.lock = JSON.stringify(opt || {});
+  out.hidden = false; show();
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-unlock]'); if (!b || !window.DalStore) return;
+  const id = b.dataset.unlock, opt = JSON.parse(out.dataset.lock || '{}'), n = priceOf(id);
+  b.disabled = true; b.textContent = '펼치는 중…';
+  Promise.resolve(DalStore.spendItemAsync(n, 'saju_' + id)).then((r) => {
+    if (r && r.ok) { entPut(id, opt); try { window.HNav && HNav.dal(); } catch (_) {} open(id, opt); }
+    else lockPanel(id, opt, r && r.need ? '유료 달이 ' + r.need + '개 모자라' : '지금은 펼치지 못했어. 잠시 뒤에 다시 해 줘');
+  }, () => lockPanel(id, opt, '지금은 펼치지 못했어. 잠시 뒤에 다시 해 줘'));
+});
 
 function goodForm() {
   last = 'goodForm';
