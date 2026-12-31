@@ -982,6 +982,14 @@ body{background:#150c28;color:var(--hb-ink);font-family:var(--hb-serif)}
 .post .tts-bar .tts-n:empty{display:none}
 .post .rv-int .tts-bar{margin:4px auto 16px}
 @media(min-width:1024px){.post .tts-bar{min-height:64px;max-width:520px;gap:12px}.post .tts-bar button{min-height:48px;padding:0 22px;font-size:18px}.post .tts-bar svg{width:19px;height:19px}.post .tts-bar .tts-n{font-size:16px}}
+
+/* 12-31 님 "그 밑에 있는 글씨 가독성 떨어지니까 색깔 다 매겨서": 대문 해시태그마다 색(주황·빨강 없이), 바탕은 더 짙게 */
+.gtags a{background:rgba(16,8,36,.84);border-color:color-mix(in srgb,var(--tc,#f3dc9a) 60%,transparent);color:var(--tc,#f3dc9a);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.gtags a:nth-child(7n+1){--tc:#F3DC9A}.gtags a:nth-child(7n+2){--tc:#D2C2FF}.gtags a:nth-child(7n+3){--tc:#A9DCFF}.gtags a:nth-child(7n+4){--tc:#AEEDCF}
+.gtags a:nth-child(7n+5){--tc:#FFC4E6}.gtags a:nth-child(7n+6){--tc:#FFF0B8}.gtags a:nth-child(7n){--tc:#BFD0FF}
+.gtags a.hot{background:color-mix(in srgb,var(--tc,#f3dc9a) 22%,rgba(16,8,36,.84));border-color:var(--tc,#f3dc9a);color:#fff;box-shadow:0 0 14px color-mix(in srgb,var(--tc,#f3dc9a) 35%,transparent)}
+.gtags a:hover,.gate .gtags a:focus-visible{border-color:var(--tc,#f3dc9a);background:color-mix(in srgb,var(--tc,#f3dc9a) 18%,rgba(16,8,36,.84));color:#fff}
+.enter-card{opacity:.88;aspect-ratio:2/3}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "한밤타로", "alternateName": "Hanbam Tarot", "url": "https://leelees83-boop.github.io/hanbam-tarot/", "inLanguage": "ko", "description": "하루 한 장, 가입 없이 무료로 펼쳐 보는 타로. 결과 전 광고 없음."}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "한밤타로", "alternateName": ["Hanbam Tarot", "한밤사주"], "url": "https://leelees83-boop.github.io/hanbam-tarot/", "logo": "https://leelees83-boop.github.io/hanbam-tarot/icon-512.png"}</script>
@@ -1074,9 +1082,9 @@ body{background:#150c28;color:var(--hb-ink);font-family:var(--hb-serif)}
 <p class="adfree-h">광고 없이 하루 한 장 · 팝업·배너 광고 없음</p>
 <footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로<br>배경 음악: Scott Buckley (CC-BY 4.0) · Universfield via Pixabay · <a href="/hanbam-tarot/about.html">자세히</a></p></footer>
 
-<script src="/hanbam-tarot/content.js?v=11" defer></script><script src="/hanbam-tarot/store.js?v=5" defer></script><script src="/hanbam-tarot/att.js?v=2" defer></script><script src="/hanbam-tarot/config.js?v=7" defer></script><script src="/hanbam-tarot/dalcore.js?v=9" defer></script><script src="/hanbam-tarot/dal.js?v=14" defer></script><script src="/hanbam-tarot/auth.js?v=9" defer></script>
+<script src="/hanbam-tarot/content.js?v=11" defer></script><script src="/hanbam-tarot/store.js?v=5" defer></script><script src="/hanbam-tarot/att.js?v=3" defer></script><script src="/hanbam-tarot/config.js?v=7" defer></script><script src="/hanbam-tarot/dalcore.js?v=10" defer></script><script src="/hanbam-tarot/dal.js?v=14" defer></script><script src="/hanbam-tarot/auth.js?v=9" defer></script>
 <script src="/hanbam-tarot/decks.js?v=5"></script>
-<script>/* 12-28 히스캣 첫 로딩 동안 뽑기 장면 그림 미리 받기: 장착 덱 뒷면 3종 + 달 시계 원판 */(function(){try{var D=window.HB_DECKS,c=D&&D.by[D.current()],d=c?c.dir:"/hanbam-tarot/assets/packs/dalbit/",L=[d+"back-ring.webp",d+"back.webp",d+"t/back.webp","/hanbam-tarot/assets/clock/stage1.webp?v=2","/hanbam-tarot/assets/clock/stage2.webp?v=2","/hanbam-tarot/assets/clock/stage3.webp?v=2","/hanbam-tarot/assets/clock/stage4.webp?v=2"];window.__hbPre=L.map(function(u){var i=new Image();i.decoding="async";i.src=u;if(i.decode)i.decode().catch(function(){});return i})}catch(_){}})()</script>
+<script>/* 12-28 히스캣 첫 로딩 동안 뽑기 장면 그림 미리 받기: 장착 덱 뒷면 3종 + 달 시계 원판 (12-31 + 대문 카드 = 가장 새 덱 뒷면) */(function(){try{var ND=window.HB_DECKS&&HB_DECKS.by[HB_DECKS.newest];if(ND){var ni=new Image();ni.decoding="async";ni.src=ND.dir+"back.webp"}}catch(e){}try{var D=window.HB_DECKS,c=D&&D.by[D.current()],d=c?c.dir:"/hanbam-tarot/assets/packs/dalbit/",L=[d+"back-ring.webp",d+"back.webp",d+"t/back.webp","/hanbam-tarot/assets/clock/stage1.webp?v=2","/hanbam-tarot/assets/clock/stage2.webp?v=2","/hanbam-tarot/assets/clock/stage3.webp?v=2","/hanbam-tarot/assets/clock/stage4.webp?v=2"];window.__hbPre=L.map(function(u){var i=new Image();i.decoding="async";i.src=u;if(i.decode)i.decode().catch(function(){});return i})}catch(_){}})()</script>
 <script src="/hanbam-tarot/tarot-v2-engine.js?v=1" defer></script>
 <script src="/hanbam-tarot/tarot-seven-engine.js?v=8" defer></script>
 <script src="/hanbam-tarot/talk.js?v=11" defer></script>
@@ -1350,7 +1358,8 @@ function backHD(){var W=240,H=412,cx=120,cy=206,P=function(n){return n.toFixed(2
 
 
 /* 대문: 은은하게 빛나는 카드 뒷면 */
-var gEC=document.getElementById("gEnterCard");if(gEC)gEC.innerHTML=backSVG(DEF);
+/* 12-31 님 "달나라로 떠나기 뒤에 카드 … 항상 최신에 나온 카드 뒷면으로": decks.js 맨 앞(가장 새로 나온 덱)의 뒷면 그림. 새 덱을 넣으면 저절로 바뀜 */
+var gEC=document.getElementById("gEnterCard");if(gEC){var gND=window.HB_DECKS&&HB_DECKS.by[HB_DECKS.newest];gEC.innerHTML=gND?'<img src="'+gND.dir+'back.webp" width="640" height="960" alt="" decoding="async" fetchpriority="high">':backSVG(DEF)}
 
 document.getElementById("tick").textContent=" 오늘 밤의 한 장 ✦ 마음이 닿는 밤 ✦ 달빛이 모이는 곳 ✦ 꿈을 짓는 시간 ✦ 곁에 머무는 사람들 ✦ 새 카드팩 ✦ 테두리 ✦ 카드 뒷면 ✦".repeat(8);
 
@@ -2131,7 +2140,7 @@ drawShare(R$("frMock"),"지민",17,false).catch(function(){});
 .gate .hero-art{animation:hfade 1.4s ease-out both}@keyframes hfade{from{opacity:0}}
 .gate .enter{position:relative;display:flex;align-items:center;justify-content:center;min-height:clamp(250px,32vw,340px);margin:0 auto 4px;opacity:0;transform:translateY(18px);animation:up .8s .35s cubic-bezier(.2,.8,.2,1) forwards}
 .gate .enter-card{position:absolute;left:50%;top:50%;width:clamp(124px,15vw,170px);aspect-ratio:240/412;transform:translate(-50%,-50%) rotate(-4deg);border-radius:12px;overflow:hidden;opacity:.6;box-shadow:0 0 0 1px rgba(243,220,154,.6),0 0 80px rgba(243,220,154,.45);animation:eglow 3.4s ease-in-out infinite}
-.gate .enter-card svg{width:100%;height:100%;display:block}
+.gate .enter-card svg,.enter-card img{width:100%;height:100%;display:block;object-fit:cover}
 @keyframes eglow{50%{opacity:.85}}
 .gate .enter-btn{position:relative;z-index:2;height:62px;padding:0 38px;font-size:clamp(18px,2vw,21px)}
 /* 12-28 대표님 "우주로 들어가기 양옆에 해시태그": 버튼 좌우로 바로 가는 태그 */
@@ -2176,6 +2185,6 @@ if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("
  setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
 <link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=19">
-<script src="/hanbam-tarot/tabs.js?v=20" defer></script>
+<script src="/hanbam-tarot/tabs.js?v=21" defer></script>
 </body>
 </html>

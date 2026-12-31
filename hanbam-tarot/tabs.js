@@ -18,7 +18,7 @@
     cards: '<rect x="3.5" y="6" width="10" height="15" rx="1.6" transform="rotate(-10 8.5 13.5)"/><rect x="10" y="3.5" width="10" height="15" rx="1.6" transform="rotate(8 15 11)"/>',
     my: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>'
   };
-  var T = [["home", "홈", B], ["draw", "카드 뽑기", B + "menu.html#reading"], ["saju", "사주", B + "saju/"], ["cards", "카드", B + "cards.html"], ["my", "마이", B + "menu.html#my"]];
+  var T = [["home", "홈", B], ["draw", "카드 뽑기", B + "menu.html#reading"], ["saju", "사주", B + "saju/"], ["cards", "카드", B + "menu.html#cards"], ["my", "마이", B + "menu.html#my"]];
 
   /* 지금 어디인지: home · draw · saju · friend · moon · fill(달 채우기) · my */
   function where() {
@@ -34,6 +34,7 @@
       if (h === "event") return "event";
       if (h === "shop" || h === "dal" || h === "deco" || !h) return "fill";
       if (h === "moon") return "moon";
+      if (h === "cards") return "cards";
       return "my";
     }
     if (/\/(calendar|deck-79|deck-dalbit|deck-hanbam|deck-mimiel|deck-fantasy|deck-purple|deck-dark|deck-baekya|deck-sogeum|guide)\.html$/.test(p)) return "my";
@@ -75,7 +76,7 @@
     var dalB = document.querySelector(".hn .hn-dal"); if (!dalB || !window.HB_DECKS) return;
     var D = HB_DECKS, d = D.by[D.current()], m = D.mode(); if (!d) return;
     var a = document.querySelector(".hn-eq");
-    if (!a) { a = document.createElement("a"); a.className = "hn-eq"; a.href = B + "menu.html#my"; dalB.parentNode.insertBefore(a, dalB); }
+    if (!a) { a = document.createElement("a"); a.className = "hn-eq"; a.href = B + "menu.html#cards"; dalB.parentNode.insertBefore(a, dalB); }
     var key = d.id + ":" + m; if (a.dataset.k === key) return; a.dataset.k = key;
     a.setAttribute("aria-label", "장착한 카드 · " + d.name + (m === "random" ? " · 랜덤" : m === "rotate" ? " · 로테이션" : ""));
     var f = d.dir + "t/" + d.art[0] + ".webp", b = d.dir + "t/back.webp", n = 0;

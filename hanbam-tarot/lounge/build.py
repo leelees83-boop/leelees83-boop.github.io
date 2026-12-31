@@ -9,7 +9,8 @@ BASE = "https://leelees83-boop.github.io/hanbam-tarot/lounge/"
 OG_IMG = "https://leelees83-boop.github.io/hanbam-tarot/assets/brand/share-v2.jpg"
 CSS_V = "2"
 LIST = "/hanbam-tarot/lounge/"
-ORDER = ['tarot-78-cards', 'tarot-1-3-7', 'tarot-reversed', 'tarot-one-card-first']
+ORDER = ["tarot-78-cards", "tarot-major-minor", "tarot-four-suits", "tarot-1-3-7", "tarot-reversed", "tarot-one-card-first", "tarot-yes-no", "tarot-love-questions", "tarot-money-questions", "tarot-work-questions", "tarot-card-00-fool", "tarot-card-01-magician", "tarot-card-02-high-priestess", "tarot-card-03-empress", "tarot-card-04-emperor", "tarot-card-05-hierophant", "tarot-card-06-lovers", "tarot-card-07-chariot", "tarot-card-08-strength", "tarot-card-09-hermit", "tarot-card-10-wheel-of-fortune", "tarot-card-11-justice", "tarot-card-12-hanged-man", "tarot-card-13-death", "tarot-card-14-temperance", "tarot-card-15-devil", "tarot-card-16-tower", "tarot-card-17-star", "tarot-card-18-moon", "tarot-card-19-sun", "tarot-card-20-judgement", "tarot-card-21-world", "tarot-card-22-ace-of-wands", "tarot-card-23-two-of-wands", "tarot-card-24-three-of-wands", "tarot-card-25-four-of-wands", "tarot-card-26-five-of-wands", "tarot-card-27-six-of-wands", "tarot-card-28-seven-of-wands", "tarot-card-29-eight-of-wands", "tarot-card-32-ace-of-cups", "tarot-card-33-two-of-cups", "tarot-card-34-three-of-cups", "tarot-card-35-four-of-cups", "tarot-card-36-five-of-cups", "tarot-card-37-six-of-cups", "tarot-card-38-seven-of-cups", "tarot-card-39-eight-of-cups", "tarot-card-42-ace-of-swords", "tarot-card-43-two-of-swords", "tarot-card-44-three-of-swords", "tarot-card-45-four-of-swords", "tarot-card-46-five-of-swords", "tarot-card-47-six-of-swords", "tarot-card-48-seven-of-swords", "tarot-card-49-eight-of-swords", "tarot-card-52-ace-of-pentacles", "tarot-card-53-two-of-pentacles", "tarot-card-54-three-of-pentacles", "tarot-card-55-four-of-pentacles", "tarot-card-56-five-of-pentacles", "tarot-card-57-six-of-pentacles", "tarot-card-58-seven-of-pentacles", "tarot-card-59-eight-of-pentacles"]
+LG_V = "1"
 
 def front(text):
     m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", text, re.S)
@@ -76,7 +77,7 @@ def head(title, desc, url, kind, extra=""):
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z' fill='%23111'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/hanbam-tarot/site.css?v=701420dd">
 <link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=19">
-<link rel="stylesheet" href="/hanbam-tarot/saju/saju.css?v={CSS_V}">
+<link rel="stylesheet" href="/hanbam-tarot/saju/saju.css?v={CSS_V}"><link rel="stylesheet" href="/hanbam-tarot/lounge/lounge.css?v={LG_V}">
 {extra}<link rel="apple-touch-icon" href="/hanbam-tarot/icon-192.png">
 </head>
 <body class="lounge">
@@ -87,7 +88,7 @@ def head(title, desc, url, kind, extra=""):
 
 FOOT = '''<footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/hanbam-tarot/about.html">서비스 소개</a><a href="/hanbam-tarot/terms.html">이용약관</a><a href="/hanbam-tarot/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로 · <span data-footer>하루 한 장, 스스로에게 묻는 시간</span></p></footer>
 <script src="/hanbam-tarot/fx.js?v=sj1" defer></script>
-<script src="/hanbam-tarot/tabs.js?v=20" defer></script>
+<script src="/hanbam-tarot/tabs.js?v=21" defer></script>
 </body>
 </html>
 '''
@@ -140,6 +141,10 @@ def main():
         cats.setdefault(meta["category"], []).append((meta, slug))
     lists = ""
     for cat, items in cats.items():
+        if all(m.get("card") for m, _ in items):
+            tiles = "".join(f'<li><a href="/hanbam-tarot/lounge/{slug}.html"><img src="/hanbam-tarot/assets/packs/dalbit/t/{int(m["card"])}.webp" width="320" height="480" alt="" loading="lazy" decoding="async"><b>{html.escape(m.get("name", m["title"]))}</b></a></li>' for m, slug in items)
+            lists += f'<section class="sj-sec"><h2>{html.escape(cat)}<small>{len(items)}편</small></h2><ul class="lg-grid">{tiles}</ul></section>\n'
+            continue
         cards = "".join(f'<li><a class="sj-card" href="/hanbam-tarot/lounge/{slug}.html"><span class="sj-cat">{html.escape(cat)}</span><b>{html.escape(m["title"])}</b><span class="sj-sum">{html.escape(m["summary"])}</span><time datetime="{html.escape(m["date"])}">{kdate(m["date"])}</time></a></li>' for m, slug in items)
         lists += f'<section class="sj-sec"><h2>{html.escape(cat)}<small>{len(items)}편</small></h2><ul class="sj-list">{cards}</ul></section>\n'
     if not lists:
@@ -147,7 +152,7 @@ def main():
     desc = "타로 이야기를 한 편씩, 밤에 천천히 읽는 한밤타로 글 모음."
     idx = head("라운지 · 한밤타로", desc, BASE, "website")
     idx += f'''<main id="main" class="sj">
-<div class="page-h"><p>한밤타로</p><h1>라운지</h1><p class="sub">카드 한 장 너머의 이야기, 한 편씩 꽂아 두는 타로 글.</p></div>
+<div class="page-h"><p>한밤타로</p><h1>라운지</h1><p class="sub">카드 한 장 너머의 이야기, 한 편씩 꽂아 두는 타로 글.</p><p class="lg-count">타로 글 {len(posts)}편 · 카드 {sum(1 for p in posts if p[0].get("card"))}장 풀이</p></div>
 {lists}</main>
 '''
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(idx + FOOT)

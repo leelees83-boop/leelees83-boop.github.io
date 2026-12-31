@@ -1,0 +1,23 @@
+/* 라운지 카드 글: 그림 자리 크기 먼저 잡기 */
+.lg-card{margin:4px auto 22px;max-width:300px;text-align:center}
+.lg-card img{display:block;width:100%;height:auto;aspect-ratio:2/3;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#1b0f32}
+.lg-card figcaption{margin-top:10px;font-size:14px;color:var(--hb-dim)}
+.lg-kw{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.lg-kw span{padding:7px 12px;border-radius:999px;font-size:14.5px;line-height:1.4;border:1px solid var(--hb-line)}
+.lg-kw .up{color:#F3DC9A;background:rgba(243,220,154,.1)}
+.lg-kw .rv{color:#D2C2FF;background:rgba(210,194,255,.1)}
+.lg-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 6px}
+.lg-row a{display:block}
+.lg-row img{display:block;width:100%;height:auto;aspect-ratio:2/3;border-radius:8px;background:#1b0f32}
+.lg-cap{margin:0 0 14px;font-size:14px;color:var(--hb-dim);text-align:center}
+.lg-links{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}
+.lg-links a{flex:1 1 200px;padding:13px 16px;border:1px solid var(--hb-gold);border-radius:10px;text-align:center;color:var(--hb-gold);text-decoration:none;font-weight:700}
+.lg-src{margin-top:18px;font-size:13px;color:var(--hb-dim)}
+.lg-count{margin-top:8px;font-size:14px;color:var(--hb-dim)}
+.lg-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lg-grid a{display:block;text-decoration:none;color:var(--hb-ink);text-align:center}
+.lg-grid img{display:block;width:100%;height:auto;aspect-ratio:2/3;border-radius:8px;background:#1b0f32;box-shadow:var(--hb-ring)}
+.lg-grid b{display:block;margin-top:6px;font-size:14.5px;line-height:1.4;word-break:keep-all}
+.lg-grid a:hover img,.lg-grid a:focus-visible img{outline:2px solid var(--hb-gold);outline-offset:2px}
+@media(min-width:700px){.lg-grid{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:1100px){.lg-card{max-width:360px}.lg-grid{grid-template-columns:repeat(6,1fr)}.lg-grid b{font-size:16px}.lg-kw span{font-size:16px}}

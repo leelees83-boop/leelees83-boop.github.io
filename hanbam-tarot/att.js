@@ -6,7 +6,7 @@
 (function (root) {
   "use strict";
   var KEY = "mt.att", KEEP = 60;
-  var STREAK = { DAYS: 7, BONUS: 1 };
+  var STREAK = { DAYS: 7, BONUS: 3 }; /* 12-31 님 "세 개로 바꾸고" */
   function kst(ts) { return new Date((ts || Date.now()) + 9 * 3600e3).toISOString().slice(0, 10); }
   function shift(d, n) { var t = Date.parse(d + "T00:00:00Z") + n * 864e5; return new Date(t).toISOString().slice(0, 10); }
   function load() { try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a.filter(function (x) { return /^\d{4}-\d\d-\d\d$/.test(x); }) : []; } catch (_) { return []; } }

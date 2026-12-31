@@ -207,3 +207,4 @@
 /* 12-31 카드 보내기 버튼 */
 .sf-shr{justify-content:flex-start;margin-top:10px}
 .sf-share{border-color:var(--hb-gold)!important;background:var(--hb-gold)!important;color:#FFFDF6!important}
+.sf-paid.on{border-style:solid;cursor:pointer;background:#FFFDF6;font-weight:700}

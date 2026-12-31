@@ -3,9 +3,10 @@
    저장은 '이 기기에 저장'을 눌렀을 때만 saveRecord(). 궁합 상대 정보는 저장하지 않아. */
 import { compute } from './js/saju-engine.js';
 import { menu, saveRecord, reopenRecord, removeRecord, DISCLAIMERS } from './js/saju-menus.js';
+import { MORE, MORE_NAME, PURPOSES, DREAMS } from './js/saju-more.js'; // 12-31 준비 중이던 7개 메뉴 엔진
 
-const READY = ['chart', 'luck', 'today', 'compat', 'luckyNumber', 'archive', 'newyear'];
-const NAME = { chart: '내 사주 · 만세력', luck: '대운·세운', today: '오늘의 사주', compat: '궁합', luckyNumber: '행운의 번호', archive: '내 사주 기록', newyear: '2027 신년운세' };
+const READY = ['chart', 'luck', 'today', 'compat', 'luckyNumber', 'archive', 'newyear', ...Object.keys(MORE)];
+const NAME = { chart: '내 사주 · 만세력', luck: '대운·세운', today: '오늘의 사주', compat: '궁합', luckyNumber: '행운의 번호', archive: '내 사주 기록', newyear: '2027 신년운세', ...MORE_NAME };
 const EL = { 목: 'wood', 화: 'fire', 토: 'earth', 금: 'metal', 수: 'water' };
 const DB_BADGE = { midnight: '자정 경계', jasi: '자시 경계(23시)', splitJasi: '야자시·조자시 분리' };
 
@@ -116,8 +117,13 @@ function listBlock(b, id) {
     (id === 'archive' && x.id ? '<p class="sj-act"><button type="button" data-open="' + esc(x.id) + '">다시 열기</button><button type="button" class="ghost" data-del="' + esc(x.id) + '">지우기</button></p>' : '') +
     '</li>').join('') + '</ul>';
 }
+function cardsBlock(b) {
+  return '<ul class="sj-gz">' + b.items.map((x) =>
+    '<li><img src="/hanbam-tarot/assets/saju/cards/' + pad(x.no) + '.webp" width="480" height="720" alt="' + esc(x.label) + '" decoding="async"><b>' + esc(x.label) + '</b><span>' + esc(x.text) + '</span></li>').join('') + '</ul>';
+}
 function block(b, id) {
   const h = b.title ? '<h3>' + esc(b.title) + '</h3>' : '';
+  if (b.type === 'cards') return '<section class="sj-b">' + h + cardsBlock(b) + '</section>';
   if (b.type === 'pillars') return '<section class="sj-b">' + h + pillarsBlock(b) + '</section>';
   if (b.type === 'bars') return '<section class="sj-b">' + h + barsBlock(b) + '</section>';
   if (b.type === 'timeline') return '<section class="sj-b">' + h + timelineBlock(b) + '</section>';
@@ -128,7 +134,7 @@ function block(b, id) {
 function render(id, r, extra) {
   last = id;
   const next = r.next && READY.includes(r.next.menu) && r.next.menu !== id ? '<button type="button" class="sj-next" data-go="' + r.next.menu + '">' + esc(r.next.label) + ' →</button>' : '';
-  const tools = me && id !== 'archive' ? '<p class="sj-tools"><button type="button" data-save>이 기기에 저장</button><button type="button" class="ghost" data-edit>다시 입력</button></p>' : '';
+  const tools = me && id !== 'archive' && id !== 'dream' ? '<p class="sj-tools"><button type="button" data-save>이 기기에 저장</button><button type="button" class="ghost" data-edit>다시 입력</button></p>' : '';
   out.innerHTML =
     '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(extra && extra.title || NAME[id] || '') + '</h2>' +
     '<p class="sj-badges">' + r.badges.map((b) => '<span' + (/주간은 전통/.test(b) ? ' class="warn"' : '') + '>' + esc(b) + '</span>').join('') + '</p></div>' +
@@ -157,10 +163,13 @@ function todayStr(add) {
 function open(id, opt) {
   opt = opt || {};
   if (id === 'archive') { try { render('archive', menu('archive', {})); } catch (e) { fail(e); } return; }
+  if (id === 'dream') return dreamForm(opt.q || '');
   if (!me) { pending = { id, opt }; err.textContent = '먼저 생년월일을 넣고 내 사주 펼치기를 눌러 줘.'; form.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   try {
     if (id === 'compat') return compatForm(opt.mode || 'romance');
     if (id === 'today' && opt.pick) return pickForm();
+    if (id === 'goodday' && !opt.purpose) return goodForm();
+    if (MORE[id]) { render(id, MORE[id]({ me, date: opt.date, purpose: opt.purpose, year: opt.year })); return; }
     const ctx = { me };
     if (id === 'today' && opt.add) ctx.date = todayStr(opt.add);
     if (id === 'today' && opt.date) ctx.date = opt.date;
@@ -169,6 +178,26 @@ function open(id, opt) {
   } catch (e) { fail(e); form.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
 
+function goodForm() {
+  last = 'goodForm';
+  out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>좋은 날 고르기</h2><p class="sj-badges"><span>건제 12신</span><span>내 일주와의 결</span></p></div>' +
+    '<form class="sj-sub" id="sjGood"><p class="sj-q">어떤 날을 찾을까?</p><div class="sj-seg" role="radiogroup">' +
+    PURPOSES.map(([v, l], i) => '<label><input type="radio" name="purpose" value="' + v + '"' + (i === 0 ? ' checked' : '') + '><span>' + esc(l) + '</span></label>').join('') +
+    '</div><button class="sh-cta">좋은 날 다섯 곳 보기</button><p class="sj-note">이사는 위 \'이사 날짜\' 칸에서 따로 골라 줘.</p></form>';
+  out.hidden = false; show();
+  $('#sjGood').addEventListener('submit', (ev) => { ev.preventDefault(); open('goodday', { purpose: ev.target.elements.purpose.value }); });
+}
+function dreamForm(q) {
+  last = 'dream';
+  const tags = ['물', '돼지', '뱀', '돈', '이가 빠지는 꿈', '돌아가신 분', '똥', '불', '쫓기는 꿈', '시험', '나는 꿈', '전 연인'];
+  const pre = '<form class="sj-sub" id="sjDream"><label class="sj-f"><span>꿈에서 가장 또렷했던 낱말</span><input type="search" name="q" value="' + esc(q) + '" placeholder="예: 뱀, 물, 이가 빠지는 꿈" maxlength="20" enterkeyhint="search"></label>' +
+    '<p class="sj-tags">' + tags.map((t) => '<button type="button" data-dq="' + esc(t) + '">#' + esc(t) + '</button>').join('') + '</p><button class="sh-cta">꿈 풀이 찾기</button></form>';
+  render('dream', MORE.dream({ q }), { title: '꿈 풀이', pre });
+  const f = $('#sjDream');
+  f.addEventListener('submit', (ev) => { ev.preventDefault(); dreamForm(f.elements.q.value.trim()); });
+  f.addEventListener('click', (ev) => { const b = ev.target.closest('[data-dq]'); if (b) dreamForm(b.dataset.dq); });
+}
+void DREAMS;
 function pickForm() {
   last = 'pick';
   out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>날짜 골라 보기</h2></div>' +
@@ -237,7 +266,7 @@ document.addEventListener('click', (ev) => {
   if (!t) return;
   if (t.dataset.m) {
     ev.preventDefault();
-    const o = {}; if (t.dataset.add) o.add = +t.dataset.add; if (t.dataset.pick) o.pick = true; if (t.dataset.mode) o.mode = t.dataset.mode;
+    const o = {}; if (t.dataset.date) o.date = t.dataset.date; if (t.dataset.year) o.year = +t.dataset.year; if (t.dataset.purpose) o.purpose = t.dataset.purpose; if (t.dataset.add) o.add = +t.dataset.add; if (t.dataset.pick) o.pick = true; if (t.dataset.mode) o.mode = t.dataset.mode;
     open(t.dataset.m, o); return;
   }
   if (t.dataset.go) { open(t.dataset.go); return; }

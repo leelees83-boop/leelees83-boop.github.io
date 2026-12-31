@@ -201,8 +201,10 @@
      한밤 수집책: 가죽 표지 큰 고서, 양피지 페이지 4장(장착 · 덱 · 테두리 · 카드 뒷면). 책갈피 리본·화살표로 넘김.
      폰은 한 페이지씩, 넓은 화면은 두 페이지를 펼쳐서. 그림·장식은 모두 직접 만든 코드. */
   var BOOK_N = 4;
-  function bookP() { var p = +(sessionStorage.getItem("hbBookP") || 0); return p >= 0 && p < BOOK_N ? p : 0; }
-  function eqHTML(more) {
+  var BKEY = "hbBookP"; /* 12-31 님 "나의 밤 맨 앞 네 개 메뉴를 카드 메뉴에": 카드 탭 책(hbBookC)과 마이 책(hbBookP)이 넘긴 장을 따로 기억 */
+  function bookP() { var p = +(sessionStorage.getItem(BKEY) || 0); return p >= 0 && p < BOOK_N ? p : 0; }
+  function eqHTML(more, opt) {
+    opt = opt || {}; BKEY = opt.key || "hbBookP";
     if (!window.HB_DECKS) return "";
     var D = HB_DECKS, m = D.mode(), cur = D.current(), L = D.list, P = m === "pick" ? [] : D.pool(), cd = D.by[cur], bp = bookP();
     var bk = function (id) { return D.by[id].dir + "t/back.webp"; };
@@ -231,21 +233,21 @@
     var col = function (kind, title) { var it = items(kind), own = it.filter(owned).length;
       return head2(title, "수집 " + own + " / " + it.length) + '<div class="mounts sm">' + it.map(function (x) { var o = owned(x), nm = x.name.replace(/ (테두리|뒷면)$/, "");
         var pic = x.img && x.under ? '<span class="ph fr"><img src="' + x.under + '" alt="" width="320" height="480" decoding="async"><img src="' + x.img + '" alt="" width="320" height="480" decoding="async"></span>' : x.img ? '<span class="ph"><img src="' + x.img + '" alt="" width="320" height="480" decoding="async"></span>' : kind === "frame" ? '<span class="ph cf" data-f="' + esc(((x.grant || {}).frames || [""])[0]) + '"><img src="/hanbam-tarot/assets/packs/dalbit/t/' + (it.indexOf(x) % 22) + '.webp" alt="" width="320" height="480" decoding="async"></span>' : '<span class="ph cb" data-b="' + esc(((x.grant || {}).backs || [""])[0]) + '"><i>' + ({ moon: "☾", sun: "☀", eye: "◉", cat: "🐈\uFE0E" }[((x.grant || {}).backs || [""])[0]] || "✦") + '</i></span>';
-        return '<div class="mt2' + (o ? " on" : " lock") + '"><a class="mnt" href="' + (o ? "#my" : "#deco") + '" aria-label="' + esc(x.name) + (o ? " 보유" : " 아직 없음, 꾸미기에서 보기") + '">' + pic + (o ? '<em>보유</em>' : '<u class="lk">' + svg("lock") + '</u>') + '</a><b>' + esc(nm) + '</b></div>'; }).join("") + '</div>'; };
-    var pages = [p1, p2, col("frame", "테두리"), col("back", "카드 뒷면")];
-    var ribs = [["장착", "#8e1f2c"], ["덱", "#2c3f8e"], ["테두리", "#2f6b4c"], ["뒷면", "#71429d"]];
+        return '<div class="mt2' + (o ? " on" : " lock") + '"><a class="mnt" href="' + (o ? "#cards" : "#deco") + '" aria-label="' + esc(x.name) + (o ? " 보유" : " 아직 없음, 꾸미기에서 보기") + '">' + pic + (o ? '<em>보유</em>' : '<u class="lk">' + svg("lock") + '</u>') + '</a><b>' + esc(nm) + '</b></div>'; }).join("") + '</div>'; };
+    var pages = opt.skip4 ? [] : [p1, p2, col("frame", "테두리"), col("back", "카드 뒷면")];
+    var ribs = opt.skip4 ? [] : [["장착", "#8e1f2c"], ["덱", "#2c3f8e"], ["테두리", "#2f6b4c"], ["뒷면", "#71429d"]];
     /* 12-28 님 "마이 메뉴 책안으로 전부 이동": 마이의 나머지 메뉴도 이 책의 장으로 */
     (more || []).forEach(function (x) { if (x && x[2]) { pages.push(x[2]); ribs.push([x[0], x[1]]); } });
     BOOK_N = pages.length; if (bp >= BOOK_N) bp = 0;
     var wide0 = matchMedia("(min-width:900px)").matches, v0 = wide0 ? bp - bp % 2 : bp;
-    return '<div class="book" data-p="' + bp + '"><div class="ribs">' + ribs.map(function (r, k) { return '<button type="button" class="rib" data-bk="' + k + '" style="--rc:' + r[1] + '" aria-label="' + r[0] + ' 페이지로">' + r[0] + '</button>'; }).join("") + '</div>' +
+    return '<div class="book" data-p="' + bp + '" data-key="' + BKEY + '"><div class="ribs">' + ribs.map(function (r, k) { return '<button type="button" class="rib" data-bk="' + k + '" style="--rc:' + r[1] + '" aria-label="' + r[0] + ' 페이지로">' + r[0] + '</button>'; }).join("") + '</div>' +
       '<div class="pages">' + pages.map(function (h, k) { return '<section class="pg' + (k === v0 || (wide0 && k === v0 + 1) ? " vis" : "") + (k === BOOK_N - 1 ? " last" : "") + '" data-k="' + k + '"><div class="pgi">' + h + '</div><div class="pgf"><button type="button" class="pgb" data-bkd="-1" aria-label="앞 장">‹</button><span>' + RN[k] + '</span><button type="button" class="pgb" data-bkd="1" aria-label="다음 장">›</button></div></section>'; }).join("") + '</div></div>';
   }
   /* 책장 넘기기: 다시 그리지 않고 보이는 장만 바꿈(그림이 다시 안 불려서 깜박임 없음) */
   function bookGo(book, p, dir) {
     var wide = matchMedia("(min-width:900px)").matches; BOOK_N = book.querySelectorAll(".pg").length; p = Math.max(0, Math.min(BOOK_N - 1, p)); if (wide) p -= p % 2;
     var was = +book.dataset.p; if (wide) was -= was % 2; if (p === was) return;
-    book.dataset.p = p; try { sessionStorage.setItem("hbBookP", p); } catch (e) {}
+    book.dataset.p = p; try { sessionStorage.setItem(book.dataset.key || "hbBookP", p); } catch (e) {}
     var d = dir || (p > was ? 1 : -1);
     book.querySelectorAll(".pg").forEach(function (g) { var k = +g.dataset.k, vis = wide ? (k === p || k === p + 1) : k === p; g.classList.remove("tn", "tp"); g.classList.toggle("vis", vis); if (vis && !matchMedia("(prefers-reduced-motion:reduce)").matches) { void g.offsetWidth; g.classList.add(d > 0 ? "tn" : "tp"); } });
   }
@@ -383,8 +385,15 @@
         '<h3 class="bh">결제 내역</h3><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : "이전 상품 (추가 뽑기)") + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험(이 기기)" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>';
       var pMore = pgT("더 많은 밤") + cgrid(MORE);
       var adm = adminCard();
-      var book = eqHTML([["달", "#a07a1e", pMoon], ["기록", "#2c6b8e", pLog], ["나", "#8e3f5c", pMe], ["더보기", "#4a4a6a", pMore], ["관리", "#555", adm ? pgT("관리자") + adm : ""]]);
+      var book = eqHTML([["달", "#a07a1e", pMoon], ["기록", "#2c6b8e", pLog], ["나", "#8e3f5c", pMe], ["더보기", "#4a4a6a", pMore], ["관리", "#555", adm ? pgT("관리자") + adm : ""]], { skip4: true, key: "hbBookP" });
       return head("MY", "나의 밤") + (book || (adm + top + moonCard + inviteCard() + cgrid(MORE))) + adFree();
+    },
+    /* 12-31 님 "보유 덱·장착·테두리… 나의밤 맨 앞 네 개 메뉴를 요 카드 메뉴에": 아래 4번째 탭 '카드' = 장착·덱·테두리·카드 뒷면 + 78장 도감 */
+    cards: function () {
+      var pgT = function (t, sub) { return '<div class="pgh"><i>✦</i><b>' + t + '</b><i>✦</i></div>' + (sub ? '<p class="pgs">' + sub + '</p>' : ""); };
+      var dex = cgrid([{ href: "/hanbam-tarot/cards.html", k: "cards", aria: "카드 78장 도감" }]);
+      var book = eqHTML([["도감", "#7a5a1e", pgT("도감", "카드 78장") + dex]], { key: "hbBookC" });
+      return head("CARDS", "나의 카드") + (book || dex);
     },
     tutorial: function () {
       return head("HOW TO", "카드와 처음 만나기", "처음이라면 이 순서로 천천히.") +

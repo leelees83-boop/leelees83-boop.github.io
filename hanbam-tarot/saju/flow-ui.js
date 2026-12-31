@@ -1,6 +1,6 @@
 /* flow-ui.js — 한밤사주 홈: 팔괘 다이얼 · 60갑자 카드 연출 · 오늘 일진 · 이번 달 달력 · 흐름 그래프 · 2027년
    (2026-12-30 님 작업지시서 19). 계산은 saju/js 엔진·표를 불러만 써. 바깥 전송 0건, 무작위 없음.
-   유료 상세 풀이(일·월·연)는 버튼만 그리고 내용 문단은 만들지도 싣지도 않아(saju-products.js, 전부 준비 중·가격 미정). */
+   상세 풀이(일·월·연) 버튼은 12-31부터 home-ui.js 의 saju-more.js 엔진을 열어(무료 공개). */
 import { CARDS, cardOfPillar, cardOfDate, cardArt, cardCode, ELEMENT_COLORS, BACK_ART, CARD_DIR } from './js/saju-60gapja.js';
 import { flowSeries, goodDays, actionLine, AXES } from './js/saju-flow.js';
 import { productLabel } from './js/saju-products.js';
@@ -209,7 +209,7 @@ function drawMonth() {
   }
   box.innerHTML = `<h2 class="sf-h">이번 달<small>${esc(MONTH_KOR[now.mo])} · ${esc(g.kor)}</small></h2>` +
     `<div class="sf-mhead">${flipCard(mc, ['이번 달(' + MONTH_KOR[now.mo] + ')의 간지 카드예요.'], MONTH_KOR[now.mo] + ' · ' + g.kor, 'md')}` +
-    `<div><p class="sf-one">${esc(mc.line)}</p><button type="button" class="sf-paid" disabled aria-disabled="true">${esc(productLabel('month_deep'))}</button></div></div>` +
+    `<div><p class="sf-one">${esc(mc.line)}</p><button type="button" class="sf-paid on" data-m="month_deep">${esc(productLabel('month_deep'))}</button></div></div>` +
     `<div class="sf-cal"><div class="cal-nav"><button type="button" data-cal="-1" aria-label="지난달">‹</button><b>${calY}년 ${calM + 1}월</b><button type="button" data-cal="1" aria-label="다음 달">›</button></div>` +
     `<div class="cal-w" aria-hidden="true">${[...WD].map((w) => `<span>${w}</span>`).join('')}</div><div class="cal-g">${cells}</div></div>` +
     `<div class="sf-dayd" id="sfDay" aria-live="polite"></div>` +
@@ -223,7 +223,7 @@ function dayDetail(k) {
     const s = flowSeries(me, dt, 1)[0];
     h += `<p class="sf-act">${esc(act(s, topAxis(s)))}</p>${scoreBars(s)}`;
   } else h += `<p class="sf-note">내 사주를 펼치면 그날 흐름도 보여</p>`;
-  return h + `<button type="button" class="sf-paid" disabled aria-disabled="true">${esc(productLabel('day_deep'))}</button></div></div>`;
+  return h + `<button type="button" class="sf-paid on" data-m="day_deep" data-date="${k}">${esc(productLabel('day_deep'))}</button></div></div>`;
 }
 function topAxis(s) { let b = 'all', v = -1; for (const a of AXES) if (a.id !== 'all' && s.scores[a.id] > v) { v = s.scores[a.id]; b = a.id; } return v >= s.scores.all ? b : 'all'; }
 function drawDay(k) { const el = $('#sfDay'); if (el) el.innerHTML = dayDetail(k); }
@@ -304,7 +304,7 @@ function drawYear() {
   const lines = [Y + '년 입춘부터 한 해의 간지가 ' + g.kor + '로 바뀌어요.'];
   if (me) { try { const n = menu('newyear', { me }); if (n && n.summary3) lines.push(n.summary3[0]); } catch (_) {} }
   box.innerHTML = `<h2 class="sf-h">${Y}년<small>${esc(g.kor)}(${esc(g.hanja)})년</small></h2>` +
-    `<div class="sf-mhead">${flipCard(c, lines, Y + '년 · ' + g.kor, 'md')}<div><p class="sf-one">${esc(c.line)}</p><button type="button" class="sf-paid" disabled aria-disabled="true">${esc(productLabel('year_deep'))}</button></div></div>` +
+    `<div class="sf-mhead">${flipCard(c, lines, Y + '년 · ' + g.kor, 'md')}<div><p class="sf-one">${esc(c.line)}</p><button type="button" class="sf-paid on" data-m="year_deep" data-year="${Y}">${esc(productLabel('year_deep'))}</button></div></div>` +
     `<h3 class="sf-h3">${Y}년 열두 달 <small>절기 기준</small></h3>${monthStrip(Y, 0)}`;
 }
 

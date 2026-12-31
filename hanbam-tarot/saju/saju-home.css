@@ -137,3 +137,14 @@
 @media(min-width:720px){.sj-r2{grid-template-columns:1fr 1fr}.sj-p b{font-size:30px}}
 @media(min-width:1100px){.sj-form,.sj-sub{max-width:36rem}.sj-out{padding:30px 34px}.sj-head h2{font-size:30px}.sj-sum li{font-size:18px}.sj-b h3{font-size:20px}.sj-b>p,.sj-list span{font-size:17px}.sj-p b{max-width:84px;font-size:36px}.sj-tl li{flex-basis:15rem}}
 .sj-pline{margin:0 0 10px;text-align:center;font-size:17px;font-weight:700;letter-spacing:.02em;color:var(--hb-ink)}
+/* 12-31 새 메뉴 7개: 60갑자 카드 그림 줄 · 꿈 낱말 칩 */
+.sj-gz{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.sj-gz li{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sj-gz img{display:block;width:100%;height:auto;aspect-ratio:2/3;border-radius:8px;background:#FAECD8;box-shadow:0 0 0 1px rgba(126,90,31,.35),0 3px 10px rgba(126,90,31,.18)}
+.sj-gz b{font-size:14px;line-height:1.35;color:var(--hb-ink);word-break:keep-all}
+.sj-gz span{font-size:13px;line-height:1.45;color:var(--hb-dim);word-break:keep-all}
+.sj-q{margin:0 0 8px;font-size:15px;color:var(--hb-ink)}
+.sj-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.sj-tags button{min-height:36px;padding:0 12px;border:1px solid var(--hb-line);border-radius:999px;background:var(--hb-bg-1);color:var(--hb-gold);font:inherit;font-size:14px;cursor:pointer}
+.sj-sub input[type=search]{width:100%;box-sizing:border-box;min-height:46px;padding:0 14px;border:1px solid var(--hb-line);border-radius:10px;background:#FFFDF6;color:var(--hb-ink);font:inherit;font-size:16px}
+@media (min-width:1100px){.sj-gz{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}.sj-gz b{font-size:16px}.sj-gz span{font-size:14px}}

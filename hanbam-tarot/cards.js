@@ -56,6 +56,7 @@
   }
   var topQ = document.querySelector(".search input"); if (topQ && q) topQ.value = q;
 
+  var LG = {"0":"tarot-card-00-fool","1":"tarot-card-01-magician","2":"tarot-card-02-high-priestess","3":"tarot-card-03-empress","4":"tarot-card-04-emperor","5":"tarot-card-05-hierophant","6":"tarot-card-06-lovers","7":"tarot-card-07-chariot","8":"tarot-card-08-strength","9":"tarot-card-09-hermit","10":"tarot-card-10-wheel-of-fortune","11":"tarot-card-11-justice","12":"tarot-card-12-hanged-man","13":"tarot-card-13-death","14":"tarot-card-14-temperance","15":"tarot-card-15-devil","16":"tarot-card-16-tower","17":"tarot-card-17-star","18":"tarot-card-18-moon","19":"tarot-card-19-sun","20":"tarot-card-20-judgement","21":"tarot-card-21-world","22":"tarot-card-22-ace-of-wands","23":"tarot-card-23-two-of-wands","24":"tarot-card-24-three-of-wands","25":"tarot-card-25-four-of-wands","26":"tarot-card-26-five-of-wands","27":"tarot-card-27-six-of-wands","28":"tarot-card-28-seven-of-wands","29":"tarot-card-29-eight-of-wands","32":"tarot-card-32-ace-of-cups","33":"tarot-card-33-two-of-cups","34":"tarot-card-34-three-of-cups","35":"tarot-card-35-four-of-cups","36":"tarot-card-36-five-of-cups","37":"tarot-card-37-six-of-cups","38":"tarot-card-38-seven-of-cups","39":"tarot-card-39-eight-of-cups","42":"tarot-card-42-ace-of-swords","43":"tarot-card-43-two-of-swords","44":"tarot-card-44-three-of-swords","45":"tarot-card-45-four-of-swords","46":"tarot-card-46-five-of-swords","47":"tarot-card-47-six-of-swords","48":"tarot-card-48-seven-of-swords","49":"tarot-card-49-eight-of-swords","52":"tarot-card-52-ace-of-pentacles","53":"tarot-card-53-two-of-pentacles","54":"tarot-card-54-three-of-pentacles","55":"tarot-card-55-four-of-pentacles","56":"tarot-card-56-five-of-pentacles","57":"tarot-card-57-six-of-pentacles","58":"tarot-card-58-seven-of-pentacles","59":"tarot-card-59-eight-of-pentacles"};
   function show(i, scroll) {
     var c = CARDS[i]; if (!c) return;
     items.forEach(function (el) { el.classList.toggle("on", +el.dataset.i === i); });
@@ -70,7 +71,7 @@
           '<div class="tags"><span class="tag on">정방향 · ' + esc(c.a) + '</span><span class="tag">역방향 · ' + esc(c.r) + '</span></div>',
           '<p class="rtext"><b>정방향.</b> ' + esc(c.d) + '</p>',
           '<p class="rtext"><b>역방향.</b> ' + esc(c.dr) + '</p>',
-          '<div class="share"><button class="pill dark" id="copyBtn" type="button">이 카드 링크 복사</button><a class="pill line" href="./">오늘 밤의 한 장 만나러 가기</a></div>',
+          '<div class="share">' + (LG[i] ? '<a class="pill line" href="/hanbam-tarot/lounge/' + LG[i] + '.html">이 카드 이야기 읽기</a>' : '') + '<button class="pill dark" id="copyBtn" type="button">이 카드 링크 복사</button><a class="pill line" href="./">오늘 밤의 한 장 만나러 가기</a></div>',
         '</div>',
       '</div>'
     ].join("");
