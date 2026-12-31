@@ -73,7 +73,7 @@
   /* 2026-12-27 님: 위쪽 달 배지 옆에 지금 장착한 카드(덱)를 작게, 1초마다 뒤집힘. 누르면 마이의 카드 장착으로 */
   var EQI = { random: '<path d="M4 7h3.5c2 0 3 1 4.5 3.5S14.5 17 16.5 17H20M4 17h3.5c1.2 0 2-.4 2.8-1.2M14.2 8.2C15 7.4 15.8 7 17 7h3M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/>', rotate: '<path d="M19 12a7 7 0 1 1-2-4.9M19 4v4h-4"/>' };
   function eq() {
-    var dalB = document.querySelector(".hn .hn-dal"); if (!dalB || !window.HB_DECKS) return;
+    var dalB = document.querySelector(".hn .hn-dal"); if (!dalB || !window.HB_DECKS || onSaju) return; /* 12-31 사주 쪽은 달 숫자만, 타로 장착 카드는 안 띄움 */
     var D = HB_DECKS, d = D.by[D.current()], m = D.mode(); if (!d) return;
     var a = document.querySelector(".hn-eq");
     if (!a) { a = document.createElement("a"); a.className = "hn-eq"; a.href = B + "menu.html#cards"; dalB.parentNode.insertBefore(a, dalB); }
@@ -83,7 +83,7 @@
     function put() { if (++n < 2 || a.dataset.k !== key) return; a.innerHTML = '<i><img src="' + f + '" alt="" width="64" height="96"><img class="b" src="' + b + '" alt="" width="64" height="96"></i>' + (EQI[m] ? '<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + EQI[m] + "</svg></b>" : ""); }
     [f, b].forEach(function (u) { var im = new Image(); im.onload = im.onerror = function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(put); }; im.src = u; });
   }
-  if (window.HB_DECKS) eq(); else if (document.querySelector(".hn .hn-dal")) { var dk = document.createElement("script"); dk.src = B + "decks.js?v=3"; dk.onload = eq; document.head.appendChild(dk); }
+  if (window.HB_DECKS) eq(); else if (!onSaju && document.querySelector(".hn .hn-dal")) { var dk = document.createElement("script"); dk.src = B + "decks.js?v=3"; dk.onload = eq; document.head.appendChild(dk); }
   addEventListener("hb:deck", eq);
   addEventListener("storage", function (e) { if (e.key && e.key.indexOf("mtDeck") === 0) eq(); });
   window.HNav = { mark: mark, dal: dal, eq: eq };
