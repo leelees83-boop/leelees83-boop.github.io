@@ -523,8 +523,9 @@
     pendingBuy = after || null;
     var p = MTAuth.providers(), live = MTAuth.isLive(), h = "";
     h += '<button class="btn" data-login="google"' + (live && p.google ? "" : " disabled") + '>구글로 계속하기</button>';
-    h += '<button class="btn kakao" disabled>카카오로 계속하기 (준비 중)</button>';
-    h += '<button class="btn naver" disabled>네이버로 계속하기 (준비 중)</button>';
+    /* 01-01 님 "네이버 카톡 로그인도 추가": 키가 들어와 켜졌을 때만 버튼이 보임 */
+    if (MTAuth.canKakao && MTAuth.canKakao()) h += '<button class="btn kakao" data-login="kakao">카카오로 계속하기</button>';
+    if (MTAuth.canNaver && MTAuth.canNaver()) h += '<button class="btn naver" data-login="naver">네이버로 계속하기</button>';
     if (!live) h += '<button class="btn line" data-login="test">시험 로그인 (이 기기에만)</button>';
     $("#loginBtns").innerHTML = h;
     $("#loginNote").textContent = live ? "구글 계정으로 들어와. 기록과 산 덱·꾸미기가 계정에 저장돼." : "실제 로그인은 Firebase 설정 뒤 켜져. 지금은 시험 로그인으로 흐름만 볼 수 있어.";
@@ -623,6 +624,8 @@
     }
     if (t.dataset.act === "logout") { MTAuth.signOut().then(function () { ent = { credits: 0, decks: [], frames: [], backs: [] }; toast("로그아웃했어"); render(); }); return; }
     if (t.dataset.login === "google") { MTAuth.signInGoogle().then(afterLogin).catch(function (er) { toast(er.message || "로그인 실패"); }); return; }
+    if (t.dataset.login === "kakao") { MTAuth.signInKakao().then(afterLogin).catch(function (er) { toast(er.message || "로그인 실패"); }); return; }
+    if (t.dataset.login === "naver") { MTAuth.signInNaver().catch(function (er) { toast(er.message || "로그인 실패"); }); return; }
     if (t.dataset.login === "test") { MTAuth.signInTest().then(afterLogin); return; }
     var seg = t.closest(".seg"); if (seg && t.dataset.v) { if (seg.dataset.key === "mtDeck" && window.HB_DECKS) HB_DECKS.choose(t.dataset.v); else lsSet(seg.dataset.key, t.dataset.v); render(); toast("저장했어"); }
   });

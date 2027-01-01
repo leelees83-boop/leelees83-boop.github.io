@@ -244,3 +244,6 @@ exports.useCredit = onCall({ region: REGION }, async (req) => {
     return { credits: n - 1 };
   });
 });
+
+/* 01-01 네이버 로그인 (naver.js) */
+Object.assign(exports, require("./naver.js"));

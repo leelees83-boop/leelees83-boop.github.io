@@ -386,14 +386,14 @@ function loginPanel(id, opt, note) {
   out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(name) + '</h2><p class="sj-badges"><span>로그인하면 열려</span></p></div>' +
     '<div class="sj-lock"><p class="sj-lock-n">' + (priceOf(id) ? '로그인하고 <b>달 ' + priceOf(id) + '개</b>로 펼쳐 봐' : '로그인하고 <b>무료로</b> 펼쳐 봐') + '</p><p class="sj-lock-s">오늘의 운세·만세력·오행·꿈 풀이는 로그인 없이도 볼 수 있어</p>' +
     (note ? '<p class="sj-lock-e">' + esc(note) + '</p>' : '') +
-    (live ? '<button type="button" class="sj-unlock" data-sjlogin="google">구글로 로그인</button>' : '<button type="button" class="sj-unlock" data-sjlogin="test">시험 로그인 (이 기기에만)</button>') +
+    (live ? '<button type="button" class="sj-unlock" data-sjlogin="google">구글로 로그인</button>' + (MTAuth.canKakao && MTAuth.canKakao() ? '<button type="button" class="sj-unlock sj-kakao" data-sjlogin="kakao">카카오로 로그인</button>' : '') + (MTAuth.canNaver && MTAuth.canNaver() ? '<button type="button" class="sj-unlock sj-naver" data-sjlogin="naver">네이버로 로그인</button>' : '') : '<button type="button" class="sj-unlock" data-sjlogin="test">시험 로그인 (이 기기에만)</button>') +
     '<p class="sj-lock-f">로그인하면 내 기록과 달이 계정에 남아</p></div>';
   out.hidden = false; show();
 }
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-sjlogin]'); if (!b || !window.MTAuth) return;
   const w = loginWait; b.disabled = true; b.textContent = '로그인하는 중…';
-  const p = b.dataset.sjlogin === 'google' ? MTAuth.signInGoogle() : MTAuth.signInTest();
+  const k = b.dataset.sjlogin, p = k === 'google' ? MTAuth.signInGoogle() : k === 'kakao' ? MTAuth.signInKakao() : k === 'naver' ? MTAuth.signInNaver() : MTAuth.signInTest();
   Promise.resolve(p).then(() => { if (w && signedIn()) open(w.id, w.opt); }, (e) => { if (w) loginPanel(w.id, w.opt, (e && e.message) || '로그인하지 못했어'); });
 });
 function hookAuth() { if (window.MTAuth && MTAuth.onChange) MTAuth.onChange(() => { const w = loginWait; if (w && signedIn() && last === w.id) { loginWait = null; open(w.id, w.opt); } }); else setTimeout(hookAuth, 400); }

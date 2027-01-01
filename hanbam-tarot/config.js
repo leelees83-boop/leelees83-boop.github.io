@@ -15,8 +15,14 @@ window.MT_CONFIG = {
   },
 
   /* 2) 로그인 방법. google은 Firebase만 있으면 바로 됨.
-        kakao·naver는 자리만 — 붙이려면 서버(맞춤 토큰) 또는 Identity Platform OIDC 설정이 필요해. */
+        01-01 님 "네이버 카톡 로그인도 추가": 코드는 다 붙어 있고, 아래 값만 켜면 버튼이 나타나 (꺼져 있으면 버튼 자체가 안 보임).
+        카카오 = Firebase 'OpenID Connect' 로그인 (Identity Platform 업그레이드 필요). 콘솔에서 만든 제공업체 ID를 kakaoProviderId 에.
+        네이버 = OIDC 표준 안내가 없어서 서버(server/functions/naver.js)가 네이버 로그인 → Firebase 맞춤 토큰으로 바꿔 줌. 배포 뒤 naverLogin 주소 넣기.
+        순서는 server/README-login.md */
   providers: { google: true, kakao: false, naver: false },
+  kakaoProviderId: "oidc.kakao",
+  /* 예) https://asia-northeast3-modu-tarot.cloudfunctions.net/naverLogin */
+  naverLogin: "",
 
   /* 3) 토스페이먼츠 결제위젯.
         mode "test" = 실제 돈 안 나감. clientKey는 토스 문서 화면에 공개된 문서용 테스트 키.

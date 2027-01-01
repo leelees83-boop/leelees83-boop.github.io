@@ -13,7 +13,7 @@
 
   function authMsg(e) {
     var c = (e && e.code) || "";
-    if (/operation-not-allowed/.test(c)) return "구글 로그인이 Firebase에서 아직 안 켜졌어.";
+    if (/operation-not-allowed/.test(c)) return "이 로그인 방법이 Firebase에서 아직 안 켜졌어.";
     if (/unauthorized-domain/.test(c)) return "이 주소가 Firebase 승인된 도메인에 아직 없어.";
     if (/popup-closed/.test(c)) return "로그인 창을 닫았어.";
     if (/network/.test(c)) return "인터넷 연결을 확인해 줘.";
@@ -54,11 +54,15 @@
         var app = firebase.initializeApp(CFG.firebase);
         state.fb = { auth: firebase.auth(), db: null };
         state.fb.auth.getRedirectResult().catch(function (e) { state.authError = authMsg(e); });
+        /* 01-01 네이버: 서버(naverCallback)가 #fbct=맞춤토큰 을 붙여 돌려보내면 그걸로 로그인하고 주소에서 바로 지움 */
+        var mt = location.hash.match(/[#&]fbct=([A-Za-z0-9._-]+)/);
+        if (mt) { try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {} state.fb.auth.signInWithCustomToken(mt[1]).catch(function (e) { state.authError = authMsg(e); }); }
         return new Promise(function (done) {
           var first = true;
           state.fb.auth.onAuthStateChanged(function (u) {
             var md = u && u.metadata, isNew = !!(md && md.creationTime && md.lastSignInTime && Math.abs(Date.parse(md.lastSignInTime) - Date.parse(md.creationTime)) < 60000); /* 방금 만든 계정 = 새로 가입 (초대 보상용) */
-            state.user = u ? { uid: u.uid, name: u.displayName || "", email: u.email || "", provider: "google", test: false, isNew: isNew } : null;
+            var pv = u ? (/^naver:/.test(u.uid) ? "naver" : /kakao/.test(((u.providerData || [])[0] || {}).providerId || "") ? "kakao" : "google") : "";
+            state.user = u ? { uid: u.uid, name: u.displayName || "", email: u.email || "", provider: pv, test: false, isNew: isNew } : null;
             if (u) migrate(state.user);
             if (first) { first = false; done(); }
             emit();
@@ -125,6 +129,27 @@
         throw new Error(authMsg(e));
       });
     },
+    /* 01-01 카카오: Firebase OpenID Connect (콘솔에 oidc.kakao 제공업체를 만들고 config providers.kakao=true 일 때만) */
+    signInKakao: function () {
+      var p0 = CFG.providers || {};
+      if (!state.live || !p0.kakao) return Promise.reject(new Error("카카오 로그인은 아직 준비 중이야."));
+      if (!state.fb) return ready.then(function () { return A.signInKakao(); });
+      var p = new firebase.auth.OAuthProvider(CFG.kakaoProviderId || "oidc.kakao");
+      p.addScope("openid");
+      return state.fb.auth.signInWithPopup(p).catch(function (e) {
+        if (e && /popup-blocked|operation-not-supported|cancelled-popup/.test(e.code || "")) return state.fb.auth.signInWithRedirect(p);
+        throw new Error(authMsg(e));
+      });
+    },
+    /* 01-01 네이버: 서버 naverLogin 으로 보냈다가 #fbct= 로 돌아옴 (config naverLogin 주소 + providers.naver=true 일 때만) */
+    signInNaver: function () {
+      var p0 = CFG.providers || {};
+      if (!state.live || !p0.naver || !CFG.naverLogin) return Promise.reject(new Error("네이버 로그인은 아직 준비 중이야."));
+      location.href = CFG.naverLogin + "?back=" + encodeURIComponent(location.origin + location.pathname + location.search);
+      return new Promise(function () {});
+    },
+    canKakao: function () { var p0 = CFG.providers || {}; return !!(state.live && p0.kakao); },
+    canNaver: function () { var p0 = CFG.providers || {}; return !!(state.live && p0.naver && CFG.naverLogin); },
     signInTest: function (name) {
       if (state.live) return Promise.reject(new Error("실제 로그인이 켜져 있어서 시험 로그인은 꺼져 있어."));
       var u = { uid: "test-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: name || "시험 사용자", email: "", provider: "test", test: true, isNew: true };

@@ -162,3 +162,7 @@
 .sj-share .sf-share{min-height:48px;padding:0 22px;border-radius:999px;border:1px solid #7E5A1F;background:#7E5A1F;color:#FFFDF6;font:700 16px/1 inherit;cursor:pointer}
 .sj-share .sf-share.ghost{background:#FFFDF6;color:#7E5A1F}
 @media(min-width:1100px){.sj-share .sf-share{min-height:56px;font-size:18px}}
+/* 01-01 카카오·네이버 로그인 버튼 (켜졌을 때만 나타남) */
+.sj-lock .sj-unlock+.sj-unlock{margin-left:8px}
+.sj-unlock.sj-kakao{background:#FEE500;color:#191919}.sj-unlock.sj-naver{background:#03C75A;color:#fff}
+@media(max-width:560px){.sj-lock .sj-unlock{display:flex;width:100%}.sj-lock .sj-unlock+.sj-unlock{margin-left:0;margin-top:10px}}
