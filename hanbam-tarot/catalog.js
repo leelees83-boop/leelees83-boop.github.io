@@ -21,6 +21,7 @@
     /* 12-29 님 "덱2개 추가해 소금은 25별파편" + "백야" + "백야는 9800원": 백야 9,800원(원화, 그믐 왕국처럼 토스), 소금별 25 달파편. → 같은 날 그림 78장+뒷면 들어와 '곧 출시' 풀고 판매·뽑기 반영.
        소금별은 님 드라이브 '소금별' 폴더의 뒷면 1장을 표지로. 앞면 78장 들어오면 soon 빼고 view·decks.js 한 줄 추가 */
     { id: "deck_baekya", kind: "deck", name: "백야 덱", desc: "한지 종이극장 · 78장 + 뒷면, 한 번 사면 계속 소장", price: 9800, grant: { decks: ["baekya"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/baekya/6.webp", view: "/hanbam-tarot/deck-baekya.html" },
+    { id: "deck_romance", kind: "deck", name: "로맨틱 감성 덱", desc: "장미빛 수채화 · 78장 + 뒷면, 한 번 사면 계속 소장", price: 9800, grant: { decks: ["romance"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/romance/6.webp", view: "/hanbam-tarot/deck-romance.html" },
     { id: "deck_sogeum", kind: "deck", name: "소금별 덱", desc: "소금 결정 행성 · 78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["sogeum"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/sogeum/6.webp", view: "/hanbam-tarot/deck-sogeum.html" },
     { id: "deck_purple", kind: "deck", name: "자정의 은선 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["purple"] }, badge: "NEW", img: "/hanbam-tarot/assets/packs/purple/6.webp", view: "/hanbam-tarot/deck-purple.html" },
     /* 12-30 님 작업지시서 19 + 기획 18 A안: 한밤사주 육십갑자 덱 60장 — 가격·문구 모두 가안(미정), 그림도 아직이라 '곧 출시'(구매 잠금).

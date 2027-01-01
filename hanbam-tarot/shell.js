@@ -191,7 +191,7 @@
     terms: ["Terms", "약관", "doc", "soft"], tos: ["Terms of Use", "이용약관", "doc", "soft"], privacy: ["Privacy", "개인정보처리방침", "shield", "soft"],
     draw: ["Draw", "오늘 밤 카드 뽑기", "fan", "deep"], fill: ["Moonlight", "달빛 채우기", "full", "money"], me: ["Me", "나의 밤", "me", "gen"],
     d_dalbit: ["Golden Night", "황금 달밤", "", "moon", "dalbit"], d_hanbam: ["Violet Letter", "보랏빛 연서", "", "gen", "hanbam"],
-    d_mimiel: ["Lily Court", "백합 궁정", "", "money", "mimiel"], d_fantasy: ["Starlit Tale", "별빛 동화", "", "love", "fantasy"], d_purple: ["Silver Midnight", "자정의 은선", "", "deep", "purple"], d_dark: ["Dusk Kingdom", "그믐 왕국", "", "soft", "dark"], d_baekya: ["White Night", "백야", "", "soft", "baekya"], d_sogeum: ["Salt Star", "소금별", "", "love", "sogeum"], d_basic: ["Classic", "기본 덱", "", "soft", "basic"]
+    d_mimiel: ["Lily Court", "백합 궁정", "", "money", "mimiel"], d_fantasy: ["Starlit Tale", "별빛 동화", "", "love", "fantasy"], d_purple: ["Silver Midnight", "자정의 은선", "", "deep", "purple"], d_dark: ["Dusk Kingdom", "그믐 왕국", "", "soft", "dark"], d_baekya: ["White Night", "백야", "", "soft", "baekya"], d_romance: ["Romantic Rose", "로맨틱 감성", "", "love", "romance"], d_sogeum: ["Salt Star", "소금별", "", "love", "sogeum"], d_basic: ["Classic", "기본 덱", "", "soft", "basic"]
   };
   /* 2026-12-26 대표님이 드라이브에 올린 메뉴 카드 그림(한밤타로 메뉴 카드 3종 WebP): 글씨가 그림에 들어 있어서 그림만 보여 줌.
      스타일 3종: moonlib(01 달빛서재)·dawn(02 새벽편지)·garden(03 꿈의정원). 바꾸려면 MSTYLE만 바꾸면 됨. */

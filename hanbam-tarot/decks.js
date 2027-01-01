@@ -14,7 +14,9 @@
     { id: "dark", name: "그믐 왕국", added: "2026-12-27", desc: "은빛 테두리의 어두운 왕국 그림", art: [6, 19] },
     /* 12-29 님 "2덱 드라이브 올라감 라이브 적용해": 드라이브 '백야'·'소금별' 폴더 78장+뒷면, 사이트 카드 순서로 번호 맞춤 */
     { id: "sogeum", name: "소금별", added: "2026-12-29a", desc: "소금 결정 행성의 수채 그림", art: [6, 19] },
-    { id: "baekya", name: "백야", added: "2026-12-29b", desc: "한지 종이극장 입체 그림", art: [6, 19] }
+    { id: "baekya", name: "백야", added: "2026-12-29b", desc: "한지 종이극장 입체 그림", art: [6, 19] },
+    /* 01-01 님 "신규덱 2개 올려" + "둘다 9800원": 드라이브 '로맨틱 감성 타로 WebP' 78장+뒷면 그대로, 사이트 카드 순서로 번호 맞춤 */
+    { id: "romance", name: "로맨틱 감성", added: "2027-01-01a", desc: "장미빛 수채화 속 연인들", art: [6, 25] }
   ];
   L.sort(function (a, b) { return a.added < b.added ? 1 : a.added > b.added ? -1 : 0; });
   var by = {}; L.forEach(function (d, i) { d.dir = "/hanbam-tarot/assets/packs/" + d.id + "/"; d.isNew = i === 0; by[d.id] = d; });
