@@ -3,7 +3,7 @@
    상세 풀이(일·월·연) 버튼은 12-31부터 home-ui.js 의 saju-more.js 엔진을 열어(무료 공개). */
 import { CARDS, cardOfPillar, cardOfDate, cardArt, cardCode, ELEMENT_COLORS, BACK_ART, CARD_DIR } from './js/saju-60gapja.js';
 import { flowSeries, goodDays, actionLine, AXES } from './js/saju-flow.js';
-import { productLabel } from './js/saju-products.js';
+import { productLabel } from './js/saju-products.js?v=2';
 import { monthGanjiOf, yearGanjiOfSajuYear, termInstantMs, MONTH_START_TERM, MONTH_KOR, sajuYearOfSolarDate } from './js/saju-engine.js';
 import { menu } from './js/saju-menus.js';
 /* 12-31 서재 60갑자 일주 글 주소 (카드 번호 순) */

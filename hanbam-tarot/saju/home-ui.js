@@ -4,7 +4,7 @@
 import { compute } from './js/saju-engine.js';
 import { menu, saveRecord, reopenRecord, removeRecord, DISCLAIMERS } from './js/saju-menus.js';
 import { MORE, MORE_NAME, PURPOSES, DREAMS } from './js/saju-more.js'; // 12-31 준비 중이던 7개 메뉴 엔진
-import { PRODUCTS, priceOf } from './js/saju-products.js';
+import { PRODUCTS, priceOf } from './js/saju-products.js?v=2';
 import { DETAIL, DETAIL_NAME } from './js/saju-detail.js?v=3'; // 01-01 님 "상세 풀이 엔진 전부"
 import { cardOfPillar } from './js/saju-60gapja.js'; // 12-31 결과 보내기 미리보기 = 님 60갑자 카드 // 12-31 님 "다른 데서 잠그는 건 우리도 값 매겨 잠궈"
 
@@ -374,7 +374,7 @@ function open(id, opt) {
 }
 
 /* ── 12-31 님 "3단으로": ① 로그인 없이(기본) ② 로그인하면 ③ 달파편(심화). ②에 둔 것 ── */
-const LOGIN_IDS = ['newyear', 'month_deep']; // 01-01 정통 사주 상세는 원래 무료 칸 자리라 로그인 없이 // 궁합·대운세운은 12-31 달파편으로 옮김
+const LOGIN_IDS = ['newyear']; // 01-01 월운 상세는 달 7개로 // 01-01 정통 사주 상세는 원래 무료 칸 자리라 로그인 없이 // 궁합·대운세운은 12-31 달파편으로 옮김
 function needLogin(id, opt) { return LOGIN_IDS.includes(id) || priceOf(id) > 0 || (id === 'today' && !!(opt.add || opt.pick || opt.date)); }
 function signedIn() { try { return !!(window.MTAuth && MTAuth.user()); } catch (_) { return false; } }
 let loginWait = null;
@@ -384,7 +384,7 @@ function loginPanel(id, opt, note) {
   const name = (PRODUCTS[id] && PRODUCTS[id].name) || NAME[id] || (id === 'today' ? (opt.add ? '내일의 운세' : '날짜 골라 보기') : '');
   const live = !!(window.MTAuth && MTAuth.isLive && MTAuth.isLive());
   out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(name) + '</h2><p class="sj-badges"><span>로그인하면 열려</span></p></div>' +
-    '<div class="sj-lock"><p class="sj-lock-n">로그인하고 <b>무료로</b> 펼쳐 봐</p><p class="sj-lock-s">오늘의 운세·만세력·오행·꿈 풀이는 로그인 없이도 볼 수 있어</p>' +
+    '<div class="sj-lock"><p class="sj-lock-n">' + (priceOf(id) ? '로그인하고 <b>달 ' + priceOf(id) + '개</b>로 펼쳐 봐' : '로그인하고 <b>무료로</b> 펼쳐 봐') + '</p><p class="sj-lock-s">오늘의 운세·만세력·오행·꿈 풀이는 로그인 없이도 볼 수 있어</p>' +
     (note ? '<p class="sj-lock-e">' + esc(note) + '</p>' : '') +
     (live ? '<button type="button" class="sj-unlock" data-sjlogin="google">구글로 로그인</button>' : '<button type="button" class="sj-unlock" data-sjlogin="test">시험 로그인 (이 기기에만)</button>') +
     '<p class="sj-lock-f">로그인하면 내 기록과 달이 계정에 남아</p></div>';
@@ -415,6 +415,7 @@ function scopeOf(id, opt) {
   const d = new Date(), Y = d.getFullYear();
   if (id === 'day_deep') return opt.date || todayStr(0);
   if (id === 'year_deep') return String(opt.year || Y);
+  if (id === 'month_deep') return (opt.date || todayStr(0)).slice(0, 7);
   if (id === 'tojeong') return String(opt.year || (d.getMonth() >= 10 ? Y + 1 : Y));
   if (id === 'goodday') return todayStr(0) + ':' + (opt.purpose || '');
   if (id === 'luck') return 'all';
@@ -431,12 +432,12 @@ function lockPanel(id, opt, note) {
   toOut();
   last = id;
   const n = priceOf(id), have = paidDal(), name = (PRODUCTS[id] && PRODUCTS[id].name) || NAME[id] || '';
-  const sc = id === 'day_deep' ? scopeOf(id, opt) + ' 하루' : id === 'year_deep' || id === 'tojeong' ? scopeOf(id, opt) + '년' : id === 'luck' ? '한 번 열면 계속' : id === 'compat' ? '오늘 하루 몇 명이든' : '오늘부터 펼쳐 보는 날짜';
+  const sc = id === 'day_deep' ? scopeOf(id, opt) + ' 하루' : id === 'year_deep' || id === 'tojeong' ? scopeOf(id, opt) + '년' : id === 'month_deep' ? scopeOf(id, opt).replace('-', '년 ') + '월 한 달' : id === 'luck' ? '한 번 열면 계속' : id === 'compat' ? '오늘 하루 몇 명이든' : '오늘부터 펼쳐 보는 날짜';
   out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(name) + '</h2><p class="sj-badges"><span>' + esc(sc) + '</span></p></div>' +
     '<div class="sj-lock"><p class="sj-lock-n"><b>달 ' + n + '개</b>로 펼쳐 봐</p><p class="sj-lock-s">한 번 펼치면 같은 범위는 이 기기에서 다시 달이 들지 않아 · 내 유료 달 ' + have + '개</p>' +
     (note ? '<p class="sj-lock-e">' + esc(note) + '</p>' : '') +
     (have >= n ? '<button type="button" class="sj-unlock" data-unlock="' + id + '">달 ' + n + '개로 펼치기</button>' : '<a class="sj-unlock" href="/hanbam-tarot/menu.html#shop">달 채우러 가기</a>') +
-    '<p class="sj-lock-f">기본 풀이와 이번 달 월운은 무료야</p></div>';
+    '<p class="sj-lock-f">기본 풀이와 오늘의 운세·정통 사주 상세는 무료야</p></div>';
   out.dataset.lock = JSON.stringify(opt || {});
   out.hidden = false; show();
 }
