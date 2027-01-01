@@ -34,6 +34,7 @@
 .sr-it b{display:block;font-size:16px;color:#2A2130}.sr-it small{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:#5F5245}
 .sr-it em{font-style:normal;font-size:12px;color:#7E5A1F;white-space:nowrap}
 .sr-tools{margin:26px 0 8px;text-align:center}.sr-tools button{border:1px solid rgba(126,90,31,.4);background:none;color:#7E5A1F;border-radius:999px;padding:8px 16px;font:inherit;font-size:13px}
+.sr-d{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#7E5A1F;color:#FFFDF6;font-style:normal;font-size:11px;vertical-align:2px}
 .sr-note{margin:14px 0 0;text-align:center;font-size:12px;color:#5F5245}
 @media(min-width:1100px){.sr-it{grid-template-columns:72px 1fr auto;padding:14px 18px}.sr-it img{width:72px;height:108px}.sr-it b{font-size:19px}.sr-it small{font-size:15px}}
 </style>
@@ -51,7 +52,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function pad(n){return(n<10?"0":"")+n}
 function draw(){if(!a.length){o.innerHTML='<div class="sr-empty">아직 본 사주 풀이가 없어.<br><a href="/hanbam-tarot/saju/#me">내 사주 펼치러 가기</a></div>';return}
 var h="",cur="";a.forEach(function(e){var d=new Date(e.t),day=d.getFullYear()+". "+(d.getMonth()+1)+". "+d.getDate()+".";if(day!==cur){if(cur)h+="</ul>";h+='<h2 class="sr-day">'+day+'</h2><ul class="sr-list">';cur=day}
-var no=+e.no||0;h+='<li><a class="sr-it" href="/hanbam-tarot/saju/?r='+esc(e.k)+'#me">'+(no?'<img src="/hanbam-tarot/assets/saju/cards/'+pad(no)+'.webp" width="480" height="720" alt="" loading="lazy" decoding="async">':'<span style="width:58px;height:87px;border-radius:6px;background:#F1E6CE;display:block"></span>')+'<span><b>'+esc(e.title)+'</b><small>'+esc(e.line)+'</small></span><em>'+esc(e.dp||"")+'일주 · '+pad(d.getHours())+':'+pad(d.getMinutes())+'</em></a></li>'});
+var no=+e.no||0;h+='<li><a class="sr-it" href="/hanbam-tarot/saju/?r='+esc(e.k)+'#me">'+(no?'<img src="/hanbam-tarot/assets/saju/cards/'+pad(no)+'.webp" width="480" height="720" alt="" loading="lazy" decoding="async">':'<span style="width:58px;height:87px;border-radius:6px;background:#F1E6CE;display:block"></span>')+'<span><b>'+esc(e.title)+(e.d?' <i class="sr-d">상세</i>':'')+'</b><small>'+esc(e.line)+'</small></span><em>'+esc(e.dp||"")+'일주 · '+pad(d.getHours())+':'+pad(d.getMinutes())+'</em></a></li>'});
 h+="</ul>";h+='<p class="sr-tools"><button type="button" id="srClr">기록 모두 지우기</button></p>';o.innerHTML=h;
 document.getElementById("srClr").onclick=function(){if(!confirm("이 기기에 남은 사주 기록을 모두 지울까?"))return;try{localStorage.removeItem("sj.log.v1")}catch(_){}a=[];draw()}}
 draw()})();

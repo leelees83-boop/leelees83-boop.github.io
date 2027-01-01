@@ -5,10 +5,14 @@ import { compute } from './js/saju-engine.js';
 import { menu, saveRecord, reopenRecord, removeRecord, DISCLAIMERS } from './js/saju-menus.js';
 import { MORE, MORE_NAME, PURPOSES, DREAMS } from './js/saju-more.js'; // 12-31 준비 중이던 7개 메뉴 엔진
 import { PRODUCTS, priceOf } from './js/saju-products.js';
+import { DETAIL, DETAIL_NAME } from './js/saju-detail.js'; // 01-01 님 "상세 풀이 엔진 전부"
 import { cardOfPillar } from './js/saju-60gapja.js'; // 12-31 결과 보내기 미리보기 = 님 60갑자 카드 // 12-31 님 "다른 데서 잠그는 건 우리도 값 매겨 잠궈"
 
-const READY = ['chart', 'luck', 'today', 'compat', 'luckyNumber', 'archive', 'newyear', ...Object.keys(MORE)];
-const NAME = { chart: '내 사주 · 만세력', luck: '대운·세운', today: '오늘의 사주', compat: '궁합', luckyNumber: '행운의 번호', archive: '내 사주 기록', newyear: '2027 신년운세', ...MORE_NAME };
+const READY = ['chart', 'luck', 'today', 'compat', 'luckyNumber', 'archive', 'newyear', ...Object.keys(MORE), ...Object.keys(DETAIL)];
+const NAME = { chart: '내 사주 · 만세력', luck: '대운·세운', today: '오늘의 사주', compat: '궁합', luckyNumber: '행운의 번호', archive: '내 사주 기록', newyear: '2027 신년운세', ...MORE_NAME, ...DETAIL_NAME };
+/* 01-01 상세 풀이 = 다른 화면(#sjDetail)에서 로딩 연출 뒤 펼침. 기본 결과 아래 '상세 풀이' 버튼이 여기로 이어짐 */
+const DEEP = ['chart_deep', 'compat_deep', 'luck_deep', 'day_deep', 'month_deep', 'year_deep', 'tojeong', 'move', 'goodday'];
+let lastOther = null, lastMode = 'romance'; // 궁합 상대: 이 화면 메모리에만, 저장 안 함
 const EL = { 목: 'wood', 화: 'fire', 토: 'earth', 금: 'metal', 수: 'water' };
 const DB_BADGE = { midnight: '자정 경계', jasi: '자시 경계(23시)', splitJasi: '야자시·조자시 분리' };
 
@@ -141,13 +145,27 @@ function logPut(id, r, extra) {
   try {
     const day = todayStr(0), title = (extra && extra.title) || NAME[id] || (MORE_NAME && MORE_NAME[id]) || '사주';
     let no = 0; try { const p = me.pillars.day; const c = cardOfPillar(p.kor || p.stem + p.branch); no = c && c.no; } catch (_) {}
-    const e = { k: Date.now().toString(36), t: Date.now(), day, id, title, line: String(r.summary3[0] || '').slice(0, 90), dp: me.pillars.day.kor, no, in: meInput, opt: lastOpt || {} };
+    const e = { k: Date.now().toString(36), t: Date.now(), day, id, title, d: DEEP.includes(id) ? 1 : 0, line: String(r.summary3[0] || '').slice(0, 90), dp: me.pillars.day.kor, no, in: meInput, opt: lastOpt || {} };
     const a = logAll().filter((x) => !(x.day === day && x.id === id && x.title === title));
     a.unshift(e); localStorage.setItem(LOG, JSON.stringify(a.slice(0, 80)));
   } catch (_) {}
 }
 let lastOpt = null;
+function deepBtn(id, opt) {
+  opt = opt || lastOpt || {};
+  let to = null, o = {};
+  if (id === 'chart') to = 'chart_deep';
+  else if (id === 'luck') to = 'luck_deep';
+  else if (id === 'compat') { to = 'compat_deep'; o.mode = lastMode; }
+  else if (id === 'newyear') { to = 'year_deep'; o.year = 2027; }
+  else if (id === 'today') { to = 'day_deep'; o.date = opt.date || todayStr(opt.add || 0); }
+  if (!to) return '';
+  const n = priceOf(to), nm = to === 'day_deep' ? (opt.add ? '내일' : opt.date ? '그날' : '오늘') + ' 상세 풀이' : to === 'year_deep' ? '2027 상세 풀이' : '상세 풀이';
+  return '<button type="button" class="sj-deep" data-m="' + to + '"' + (o.date ? ' data-date="' + o.date + '"' : '') + (o.year ? ' data-year="' + o.year + '"' : '') + (o.mode ? ' data-mode="' + o.mode + '"' : '') + '>✦ ' + nm + ' 펼치기' + (n ? ' <small>달 ' + n + '개</small>' : '') + '</button>';
+}
 function render(id, r, extra) {
+  if (DEEP.includes(id)) return renderDetail(id, r, extra);
+  toOut();
   last = id; logPut(id, r, extra);
   const next = r.next && READY.includes(r.next.menu) && r.next.menu !== id ? '<button type="button" class="sj-next" data-go="' + r.next.menu + '">' + esc(r.next.label) + ' →</button>' : '';
   const tools = me && id !== 'archive' && id !== 'dream' ? '<p class="sj-tools"><button type="button" data-save>이 기기에 저장</button><button type="button" class="ghost" data-edit>다시 입력</button></p>' : '';
@@ -156,7 +174,7 @@ function render(id, r, extra) {
     '<p class="sj-badges">' + r.badges.map((b) => '<span' + (/주간은 전통/.test(b) ? ' class="warn"' : '') + '>' + esc(b) + '</span>').join('') + '</p></div>' +
     '<p class="adz adz-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 15l1.6-6 1.6 6M7.5 13.2h2.2M13 9v6h1.4a3 3 0 0 0 0-6z"/><path d="M3.5 20.5 20.5 3.5"/></svg><b>광고 0</b><span>이 결과 앞뒤로 광고 없어</span></p>' + (extra && extra.pre || '') +
     '<ol class="sj-sum">' + r.summary3.map((s, i) => '<li><i>' + (i + 1) + '</i>' + esc(s) + '</li>').join('') + '</ol>' +
-    r.blocks.map((b) => block(b, id)).join('') + next + tools + shareRow(id, r, extra) +
+    r.blocks.map((b) => block(b, id)).join('') + deepBtn(id) + next + tools + shareRow(id, r, extra) +
     '<div class="sj-disc"><p class="sj-local">기기 안에서만 계산해요 · 서버로 보내지 않아요</p>' + (r.disclaimers || DISCLAIMERS).map((d) => '<p>' + esc(d) + '</p>').join('') + '</div>';
   out.hidden = false;
   show();
@@ -165,6 +183,63 @@ let quiet = false; // 팔괘 연출 중엔 결과 칸으로 끌어내리지 않�
 function show() {
   if (quiet) { quiet = false; return; }
   requestAnimationFrame(() => { try { out.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { out.scrollIntoView(); } });
+}
+/* ── 01-01 상세 풀이 화면 ── */
+let dEl = null, dOpen = false, dTimer = 0;
+function dBuild() {
+  if (dEl) return dEl;
+  dEl = document.createElement('div');
+  dEl.id = 'sjDetail'; dEl.className = 'sjd'; dEl.hidden = true;
+  dEl.setAttribute('role', 'dialog'); dEl.setAttribute('aria-modal', 'true');
+  dEl.innerHTML = '<header class="sjd-h"><button type="button" class="sjd-x" aria-label="상세 풀이 닫기">‹</button><b></b><span></span></header>' +
+    '<div class="sjd-sc"><div class="sjd-load" aria-live="polite"><div class="sjd-card"><i><img alt="" width="480" height="720" decoding="async"></i></div><p></p><span class="sjd-dots" aria-hidden="true"><u></u><u></u><u></u></span></div><div class="sjd-body sj-out" hidden></div></div>';
+  document.body.appendChild(dEl);
+  dEl.querySelector('.sjd-x').addEventListener('click', dBack);
+  dEl.addEventListener('click', (ev) => { if (ev.target.closest('[data-dclose]')) dBack(); });
+  return dEl;
+}
+function dBack() { if (history.state && history.state.sjd) history.back(); else dClose(); }
+function dClose() {
+  if (!dEl || !dOpen) return;
+  clearTimeout(dTimer); dOpen = false; dEl.hidden = true; document.documentElement.classList.remove('sjd-on');
+}
+window.addEventListener('popstate', () => { if (dOpen && !(history.state && history.state.sjd)) dClose(); });
+function toOut() { if (dOpen) { if (history.state && history.state.sjd) { try { history.replaceState(null, '', location.pathname + location.search + '#me'); } catch (_) {} } dClose(); } }
+function renderDetail(id, r, extra) {
+  last = id; logPut(id, r, extra);
+  const el = dBuild(), title = (extra && extra.title) || NAME[id] || '상세 풀이';
+  const cb = r.blocks.find((b) => b.type === 'cards' && b.items && b.items[0]);
+  let no = cb ? cb.items[0].no : 0;
+  if (!no) { try { no = cardOfPillar(me.pillars.day.kor).no; } catch (_) { no = 1; } }
+  el.querySelector('.sjd-h b').textContent = title;
+  el.setAttribute('aria-label', title);
+  const load = el.querySelector('.sjd-load'), body = el.querySelector('.sjd-body'), img = load.querySelector('img'), sc = el.querySelector('.sjd-sc');
+  load.querySelector('p').textContent = title + ' 펼치는 중';
+  const next = r.next && READY.includes(r.next.menu) && r.next.menu !== id ? '<button type="button" class="sj-next" data-go="' + r.next.menu + '">' + esc(r.next.label) + ' →</button>' : '';
+  const parts = [
+    '<div class="sj-head"><p class="sj-kick">한밤사주 · 상세 풀이</p><h2>' + esc(title) + '</h2><p class="sj-badges">' + r.badges.map((b) => '<span' + (/주간은 전통/.test(b) ? ' class="warn"' : '') + '>' + esc(b) + '</span>').join('') + '</p></div>',
+    '<p class="adz adz-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 15l1.6-6 1.6 6M7.5 13.2h2.2M13 9v6h1.4a3 3 0 0 0 0-6z"/><path d="M3.5 20.5 20.5 3.5"/></svg><b>광고 0</b><span>이 풀이 앞뒤로 광고 없어 · 내 사주 기록에 남았어</span></p>',
+    '<ol class="sj-sum">' + r.summary3.map((s2, i) => '<li><i>' + (i + 1) + '</i>' + esc(s2) + '</li>').join('') + '</ol>',
+    ...r.blocks.map((b) => block(b, id)),
+    next + shareRow(id, r, extra),
+    '<div class="sj-disc"><p class="sj-local">기기 안에서만 계산해요 · 서버로 보내지 않아요</p>' + (r.disclaimers || DISCLAIMERS).map((d) => '<p>' + esc(d) + '</p>').join('') + '</div>',
+    '<p class="sjd-end"><button type="button" data-dclose>풀이 닫기</button></p>',
+  ];
+  body.innerHTML = parts.map((h, i) => h.replace(/^<(\w+)/, '<$1 style="--i:' + Math.min(i, 14) + '"')).join('');
+  body.hidden = true; load.hidden = false; sc.scrollTop = 0;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = reduce ? 250 : 1150;
+  const flip = load.querySelector('.sjd-card i');
+  const go = () => {
+    flip.style.animation = 'none'; void flip.offsetWidth; flip.style.animation = '';
+    if (!dOpen) { dOpen = true; el.hidden = false; document.documentElement.classList.add('sjd-on'); try { if (!(history.state && history.state.sjd)) history.pushState({ sjd: 1 }, '', location.pathname + location.search + '#detail'); } catch (_) {} }
+    el.querySelector('.sjd-x').focus({ preventScroll: true });
+    clearTimeout(dTimer);
+    dTimer = setTimeout(() => { load.hidden = true; body.hidden = false; sc.scrollTop = 0; }, wait);
+  };
+  const src = '/hanbam-tarot/assets/saju/cards/' + pad(no) + '.webp';
+  if (img.getAttribute('src') === src) go();
+  else { img.src = src; (img.decode ? img.decode() : Promise.resolve()).then(go, go); }
 }
 function fail(e, where) {
   const m = e && e.message ? e.message : '계산하지 못했어요. 입력을 다시 확인해 주세요.';
@@ -183,6 +258,14 @@ function open(id, opt) {
   if (!me) { pending = { id, opt }; err.textContent = '먼저 생년월일을 넣고 내 사주 펼치기를 눌러 줘.'; form.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (needLogin(id, opt) && !signedIn()) return loginPanel(id, opt);
   if ((id === 'compat' || id === 'luck') && !entOk(id, opt)) return lockPanel(id, opt);
+  if (id === 'luck_deep' && !entOk('luck', opt)) return lockPanel('luck', opt);
+  if (id === 'compat_deep') {
+    const md = opt.mode || lastMode;
+    if (!lastOther || !entOk('compat', { mode: md })) return open('compat', { mode: md });
+    try { render('compat_deep', DETAIL.compat_deep({ me, other: lastOther, mode: md }), { title: { romance: '연인', friend: '친구', work: '동료' }[md] + ' 궁합 상세 풀이' }); } catch (e) { fail(e); }
+    return;
+  }
+  if (DETAIL[id]) { try { render(id, DETAIL[id]({ me })); } catch (e) { fail(e); } return; }
   try {
     if (id === 'compat') return compatForm(opt.mode || 'romance');
     if (id === 'today' && opt.pick) return pickForm();
@@ -197,11 +280,12 @@ function open(id, opt) {
 }
 
 /* ── 12-31 님 "3단으로": ① 로그인 없이(기본) ② 로그인하면 ③ 달파편(심화). ②에 둔 것 ── */
-const LOGIN_IDS = ['newyear', 'month_deep']; // 궁합·대운세운은 12-31 달파편으로 옮김
+const LOGIN_IDS = ['newyear', 'month_deep', 'chart_deep']; // 궁합·대운세운은 12-31 달파편으로 옮김
 function needLogin(id, opt) { return LOGIN_IDS.includes(id) || priceOf(id) > 0 || (id === 'today' && !!(opt.add || opt.pick || opt.date)); }
 function signedIn() { try { return !!(window.MTAuth && MTAuth.user()); } catch (_) { return false; } }
 let loginWait = null;
 function loginPanel(id, opt, note) {
+  toOut();
   last = id; loginWait = { id, opt };
   const name = (PRODUCTS[id] && PRODUCTS[id].name) || NAME[id] || (id === 'today' ? (opt.add ? '내일의 운세' : '날짜 골라 보기') : '');
   const live = !!(window.MTAuth && MTAuth.isLive && MTAuth.isLive());
@@ -250,6 +334,7 @@ function entOk(id, opt) { return !priceOf(id) || !!entAll()[entKey(id, opt)]; }
 function entPut(id, opt) { const m = entAll(); m[entKey(id, opt)] = Date.now(); try { localStorage.setItem(ENT, JSON.stringify(m)); } catch (_) {} }
 function paidDal() { try { return (window.DalStore && DalStore.paid()) || 0; } catch (_) { return 0; } }
 function lockPanel(id, opt, note) {
+  toOut();
   last = id;
   const n = priceOf(id), have = paidDal(), name = (PRODUCTS[id] && PRODUCTS[id].name) || NAME[id] || '';
   const sc = id === 'day_deep' ? scopeOf(id, opt) + ' 하루' : id === 'year_deep' || id === 'tojeong' ? scopeOf(id, opt) + '년' : id === 'luck' ? '한 번 열면 계속' : id === 'compat' ? '오늘 하루 몇 명이든' : '오늘부터 펼쳐 보는 날짜';
@@ -272,6 +357,7 @@ document.addEventListener('click', (ev) => {
 });
 
 function goodForm() {
+  toOut();
   last = 'goodForm';
   out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>좋은 날 고르기</h2><p class="sj-badges"><span>건제 12신</span><span>내 일주와의 결</span></p></div>' +
     '<form class="sj-sub" id="sjGood"><p class="sj-q">어떤 날을 찾을까?</p><div class="sj-seg" role="radiogroup">' +
@@ -292,6 +378,7 @@ function dreamForm(q) {
 }
 void DREAMS;
 function pickForm() {
+  toOut();
   last = 'pick';
   out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>날짜 골라 보기</h2></div>' +
     '<form class="sj-sub" id="sjPick"><label class="sj-f"><span>보고 싶은 날</span><input type="date" name="day" value="' + todayStr(0) + '" min="1900-01-01" max="2099-12-31" required></label>' +
@@ -305,6 +392,7 @@ function pickForm() {
 }
 
 function compatForm(mode) {
+  toOut();
   last = 'compatForm';
   const seg = (name, items, val) => '<div class="sj-seg" role="radiogroup">' + items.map(([v, l]) =>
     '<label><input type="radio" name="' + name + '" value="' + v + '"' + (v === val ? ' checked' : '') + '><span>' + l + '</span></label>').join('') + '</div>';
@@ -328,6 +416,7 @@ function compatForm(mode) {
     try {
       const other = compute(readInput(f, 'o', false));
       const md = f.elements.mode.value;
+      lastOther = other; lastMode = md;
       const r = menu('compat', { me, other, mode: md });
       render('compat', r, { title: { romance: '연인 궁합', friend: '친구 궁합', work: '동료 궁합' }[md] });
     } catch (x) { fail(x, e); }
