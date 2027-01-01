@@ -28,6 +28,7 @@
     if (p === B + "cards.html") return "cards";
     if (p.indexOf(B + "lounge/") === 0) return "saju";
     if (p === B + "saju/" || p === B + "saju/index.html") return h === "today" ? "stoday" : h === "me" ? "sme" : "shome";
+    if (p === B + "saju/records.html") return "my";
     if (p.indexOf(B + "saju/") === 0) return "seojae";
     if (p === B + "menu.html") {
       if (h === "reading") return "draw";

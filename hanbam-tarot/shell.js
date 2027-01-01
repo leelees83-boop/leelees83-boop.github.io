@@ -279,6 +279,13 @@
     notice: ['공지사항', '새 소식과 바뀐 점', '<path d="M4 10v4h3l6 4V6L7 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>'],
     help: ['고객센터', '궁금한 것 물어보기', '<path d="M5 13v-1a7 7 0 0 1 14 0v1"/><rect x="3.5" y="13" width="4" height="6" rx="1.5"/><rect x="16.5" y="13" width="4" height="6" rx="1.5"/><path d="M18.5 19c0 1.5-2 2.5-5 2.5"/>'],
     settings: ['설정', '소리·알림·역방향', '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/>'],
+    /* 01-01 님 "사주 쪽 마이 더보기도 전부 사주에 맞게": 사주에서 연 마이(html.sj-my)에서만 쓰는 줄 */
+    sseojae: ['사주 서재', '60갑자 일주·사주 기초 글', '<path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5v13c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13M7 9h2.5M7 12h2.5M14.5 9H17M14.5 12H17"/>'],
+    sfirst: ['사주 처음이라면', '팔자 여덟 글자, 첫걸음', '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M8 4v16M12 4v16M16 4v16M4 12h16"/>'],
+    swhen: ['사주 보는 법', '언제, 무엇을 물어볼까', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>'],
+    sterm: ['사주 용어 풀이', '오행·십신·대운 낱말', '<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M15 3.5V7h3.5M9 11h6M9 14h6M9 17h4"/>'],
+    sset: ['설정', '소리·알림', '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/>'],
+    srec: ['내 사주 기록', '내가 본 풀이를 날짜별로', '<path d="M5 4h11l3 3v13H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>'],
     terms: ['약관', '이용약관·개인정보 처리', '<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M15 3.5V7h3.5M9 11h6M9 14h6M9 17h4"/>']
   };
   function rowList(list) {
@@ -313,6 +320,10 @@
           '<div class="qp-bar" id="qb-' + q[0] + '"' + (on ? "" : " hidden") + '><button type="button" class="qp-gh" data-qx="' + q[0] + '">다시 고르기</button><button type="button" class="qp-go" data-qgo="' + q[0] + '">이 물음으로 한 장 ✦</button></div></article>';
       }).join("") + '</div></section>';
   }
+  var SJ = document.documentElement.classList.contains("sj-my"), SJREC = "/hanbam-tarot/saju/records.html";
+  /* 사주 쪽 더보기: 달빛 호수·튜토리얼·타로 이용 가이드는 빼고 사주 글로, 이벤트·공지·고객센터·설정·약관은 그대로(설정은 역방향 빼고) */
+  var MORE_SJ = [{ href: "/hanbam-tarot/saju/seojae.html", k: "sseojae" }, { href: "/hanbam-tarot/saju/saju-palja-first-step.html", k: "sfirst" }, { href: "/hanbam-tarot/saju/saju-when-to-read.html", k: "swhen" }, { href: "/hanbam-tarot/saju/saju-terms.html", k: "sterm" }, { href: "#event", k: "event" }, { href: "#notice", k: "notice" }, { href: "#help", k: "help" }, { href: "#settings", k: "sset" }, { href: "#terms", k: "terms" }];
+  function sjLog() { try { return JSON.parse(localStorage.getItem("sj.log.v1") || "[]") || []; } catch (_) { return []; } }
   var MORE = [{ href: "/hanbam-tarot/moon-lake.html", k: "mymoon", aria: "달빛 호수" }, { href: "#event", k: "event", aria: "이벤트" }, { href: "#tutorial", k: "tutorial", aria: "튜토리얼" }, { href: "/hanbam-tarot/guide.html", k: "guide", aria: "이용 가이드" }, { href: "#notice", k: "notice", aria: "공지사항" }, { href: "#help", k: "help", aria: "고객센터" }, { href: "#settings", k: "settings", aria: "설정" }, { href: "#terms", k: "terms", aria: "약관" }];
   function head(kick, title, sub) { return '<p class="kick">' + kick + '</p><h1>' + title + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : ""); }
 
@@ -393,15 +404,16 @@
       /* 12-28 님 "마이 메뉴 책안으로 전부 이동" + "카드보디 삭제"(덱 구경하기 줄은 뺌, 덱마다 78장 보기는 덱 장에 있음): 마이 = 한밤 수집책 하나 */
       var pgT = function (t, sub) { return '<div class="pgh"><i>✦</i><b>' + t + '</b><i>✦</i></div>' + (sub ? '<p class="pgs">' + sub + '</p>' : ""); };
       var pMoon = pgT("나의 달", fc(cells) + "칸") + moonCard +
-        '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 보유</span></div><div class="stat"><b>' + freeDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 무료</span></div><div class="stat"><b>' + rs.length + '</b><span>내 기록</span></div></div>';
-      var pLog = pgT("기록", "지나온 밤 " + rs.length + "장") + cgrid([{ href: "/hanbam-tarot/calendar.html", k: "diary", aria: "내 기록" }]) + rankCard(rs);
+        '<div class="stats"><div class="stat"><b>' + paidDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 보유</span></div><div class="stat"><b>' + freeDal() + '</b><span>' + moonSvg(0.32, MCOL[0], 14) + ' 무료</span></div><div class="stat"><b>' + (SJ ? sjLog().length : rs.length) + '</b><span>내 기록</span></div></div>';
+      var sl = SJ ? sjLog() : null;
+      var pLog = SJ ? pgT("기록", "본 사주 풀이 " + sl.length + "개") + rowList([{ href: SJREC, k: "srec" }]) + (sl.length ? '<ul class="mrow-list">' + sl.slice(0, 4).map(function (e) { return '<li><a class="mrow2" href="/hanbam-tarot/saju/?r=' + esc(e.k) + '#me"><span class="tx"><b>' + esc(e.title) + '</b><small>' + esc(e.line || "") + '</small></span><i aria-hidden="true">›</i></a></li>'; }).join("") + '</ul>' : '<p class="note">아직 본 사주 풀이가 없어. <a href="/hanbam-tarot/saju/#me">내 사주 펼치러 가기</a></p>') : pgT("기록", "지나온 밤 " + rs.length + "장") + cgrid([{ href: "/hanbam-tarot/calendar.html", k: "diary", aria: "내 기록" }]) + rankCard(rs);
       var pMe = pgT("나", u ? esc(u.name || "") : "로그인 전") + top + inviteCard() +
         '<h3 class="bh">곁에 둔 덱·꾸미기</h3><div class="card">' + (owns.length ? owns.map(function (n) { return '<div class="row"><span>' + esc(n) + '</span><span class="ok">보유</span></div>'; }).join("") : '<p class="note" style="margin:0">아직 비어 있어. <a href="#deco">나만의 밤 꾸미러 가기</a></p>') + '</div>' +
         '<h3 class="bh">결제 내역</h3><div class="card">' + (orders.length ? orders.map(function (o) { var it = MT_CATALOG.get(o.itemId); return '<div class="row"><div>' + esc(it ? it.name : "이전 상품 (추가 뽑기)") + '<br><small>' + new Date(o.at).toLocaleString("ko-KR") + (o.stub ? " · 시험(이 기기)" : "") + '</small></div><div style="text-align:right"><b>' + MTPay.won(o.amount) + '</b><br><small>' + (st[o.status] || o.status) + '</small></div></div>'; }).join("") : '<p class="note" style="margin:0">결제 내역이 없어.</p>') + '</div>';
-      var pMore = pgT("더 많은 밤") + rowList(MORE);
+      var pMore = pgT("더 많은 밤") + rowList(SJ ? MORE_SJ : MORE);
       var adm = adminCard();
       /* 12-31 님 "마이 누르면 나가 제일 먼저", "기록 누르면 지나온 밤의 기록이 바로": 나를 맨 앞(첫 장), 기록 띠는 내 기록 화면으로 바로 */
-      var book = eqHTML([["나", "#8e3f5c", pMe], ["달", "#a07a1e", pMoon], ["기록", "#2c6b8e", pLog, "/hanbam-tarot/calendar.html"], ["더보기", "#4a4a6a", pMore], ["관리", "#555", adm ? pgT("관리자") + adm : ""]], { skip4: true, key: "hbBookP" });
+      var book = eqHTML([["나", "#8e3f5c", pMe], ["달", "#a07a1e", pMoon], ["기록", "#2c6b8e", pLog, SJ ? SJREC : "/hanbam-tarot/calendar.html"], ["더보기", "#4a4a6a", pMore], ["관리", "#555", adm ? pgT("관리자") + adm : ""]], { skip4: true, key: "hbBookP" });
       return head("MY", "나의 밤") + (book || (adm + top + moonCard + inviteCard() + cgrid(MORE))) + adFree();
     },
     /* 12-31 님 "보유 덱·장착·테두리… 나의밤 맨 앞 네 개 메뉴를 요 카드 메뉴에": 아래 4번째 탭 '카드' = 장착·덱·테두리·카드 뒷면 + 78장 도감 */

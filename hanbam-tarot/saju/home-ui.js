@@ -133,8 +133,22 @@ function block(b, id) {
   return '<section class="sj-b">' + h + (b.lines || []).map((l) => '<p>' + esc(l) + '</p>').join('') + '</section>';
 }
 
+/* 01-01 님 "사주 쪽 마이의 기록은 사주 기록으로": 본 풀이를 이 기기(localStorage 'sj.log.v1')에 쌓아 둠 → saju/records.html 에서 보고 다시 열기. 서버로 안 보냄 */
+const LOG = 'sj.log.v1';
+function logAll() { try { return JSON.parse(localStorage.getItem(LOG) || '[]') || []; } catch (_) { return []; } }
+function logPut(id, r, extra) {
+  if (!me || !meInput || id === 'archive' || !r || !r.summary3) return;
+  try {
+    const day = todayStr(0), title = (extra && extra.title) || NAME[id] || (MORE_NAME && MORE_NAME[id]) || '사주';
+    let no = 0; try { const p = me.pillars.day; const c = cardOfPillar(p.kor || p.stem + p.branch); no = c && c.no; } catch (_) {}
+    const e = { k: Date.now().toString(36), t: Date.now(), day, id, title, line: String(r.summary3[0] || '').slice(0, 90), dp: me.pillars.day.kor, no, in: meInput, opt: lastOpt || {} };
+    const a = logAll().filter((x) => !(x.day === day && x.id === id && x.title === title));
+    a.unshift(e); localStorage.setItem(LOG, JSON.stringify(a.slice(0, 80)));
+  } catch (_) {}
+}
+let lastOpt = null;
 function render(id, r, extra) {
-  last = id;
+  last = id; logPut(id, r, extra);
   const next = r.next && READY.includes(r.next.menu) && r.next.menu !== id ? '<button type="button" class="sj-next" data-go="' + r.next.menu + '">' + esc(r.next.label) + ' →</button>' : '';
   const tools = me && id !== 'archive' && id !== 'dream' ? '<p class="sj-tools"><button type="button" data-save>이 기기에 저장</button><button type="button" class="ghost" data-edit>다시 입력</button></p>' : '';
   out.innerHTML =
@@ -163,7 +177,7 @@ function todayStr(add) {
   return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 }
 function open(id, opt) {
-  opt = opt || {};
+  opt = opt || {}; lastOpt = opt;
   if (id === 'archive') { try { render('archive', menu('archive', {})); } catch (e) { fail(e); } return; }
   if (id === 'dream') return dreamForm(opt.q || '');
   if (!me) { pending = { id, opt }; err.textContent = '먼저 생년월일을 넣고 내 사주 펼치기를 눌러 줘.'; form.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -361,6 +375,14 @@ document.addEventListener('click', (ev) => {
   }
   if (t.dataset.del) { removeRecord(t.dataset.del); open('archive'); }
 });
+
+/* 01-01 사주 기록에서 '다시 보기' → ?r=기록번호 : 그때 입력으로 펼치고 그 풀이를 다시 열어 */
+(function () {
+  const m = location.search.match(/[?&]r=([a-z0-9]{4,14})(?:&|$)/); if (!m) return;
+  try { history.replaceState(null, '', location.pathname + '#me'); } catch (_) {}
+  const e = logAll().find((x) => x.k === m[1]); if (!e || !e.in) return;
+  try { writeInput(e.in); me = compute(e.in); meInput = e.in; mini(me); document.dispatchEvent(new CustomEvent('sj:me', { detail: { me, input: e.in, quiet: true } })); open(e.id, e.opt || {}); } catch (err2) { fail(err2); }
+})();
 
 /* 아래 탭 '오늘 운세'(#today) — 이미 펼쳤으면 오늘의 사주로 */
 window.addEventListener('hashchange', () => { if (location.hash === '#today' && me) open('today'); });
