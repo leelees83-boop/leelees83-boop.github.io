@@ -149,3 +149,9 @@ html .en{font-family:var(--en);font-style:italic;font-weight:500;font-size:17px;
 .adz.adz-sm{margin:4px 0 14px;padding:7px 14px 7px 10px}.adz.adz-sm b{font-size:15px}.adz.adz-sm span{font-size:13px}.adz.adz-sm svg{width:22px;height:22px}
 html.sj-room .adz{background:#FFFDF6;color:#7E5A1F;box-shadow:inset 0 0 0 1px rgba(126,90,31,.45),0 4px 12px rgba(126,90,31,.08)}html.sj-room .adz span{color:#5F5245}
 @media(min-width:1100px){.adz b{font-size:22px}.adz span{font-size:16px}.adz svg{width:34px;height:34px}.adz.adz-hero b{font-size:26px}.adz.adz-hero span{font-size:18px}}
+/* 01-01 님 "카카오 링크로 열면 좌우가 잘리고 좌우로 미는 게 잘 안 돼 → 어떤 브라우저든 좌우 딱 맞게":
+   한 칸이라도 화면보다 넓으면 카톡·네이버 같은 인앱 브라우저가 페이지 전체를 옆으로 밀리게/작게 보여 줌.
+   → 화면 밖으로 삐져나간 부분은 잘라서 페이지가 절대 옆으로 안 밀리게. clip은 스크롤 상자를 만들지 않아 세로 스크롤·고정 메뉴는 그대로. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@supports (overflow:clip){html{overflow-x:hidden}html body{overflow-x:clip!important;max-width:100%}}
+.sj-tl,.sf-strip,.fl-sc,.chips,.rail,.qp-chips,.sj-gz{overscroll-behavior-x:contain;touch-action:pan-x pan-y}

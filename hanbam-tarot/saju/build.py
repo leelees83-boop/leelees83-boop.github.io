@@ -63,7 +63,7 @@ def head(title, desc, url, kind, extra=""):
 <link rel="preload" href="/hanbam-tarot/assets/fonts/gowun-batang/gb-400-118.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/gowun-batang/gb-400-119.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/gowun-batang/gb-700-118.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/assets/fonts/gowun-batang.css?v=1">
 <link rel="canonical" href="{url}">
 <script>document.documentElement.classList.add("js")</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>{t}</title>
 <meta name="description" content="{d}">
 <meta name="theme-color" content="#FBF5E7">
@@ -77,7 +77,7 @@ def head(title, desc, url, kind, extra=""):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{d}"><meta name="twitter:image" content="{OG_IMG}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1c1.2 8.2 6.8 13.8 15 15-8.2 1.2-13.8 6.8-15 15C14.8 22.8 9.2 17.2 1 16 9.2 14.8 14.8 9.2 16 1z' fill='%23111'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/hanbam-tarot/site.css?v=701420dd">
-<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=20">
+<link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=21">
 <link rel="stylesheet" href="/hanbam-tarot/saju/saju.css?v={CSS_V}">
 <link rel="stylesheet" href="/hanbam-tarot/saju/saju-theme.css?v=3">
 <link rel="preload" href="/hanbam-tarot/assets/brand/logo-saju.webp?v=1" as="image" type="image/webp">
