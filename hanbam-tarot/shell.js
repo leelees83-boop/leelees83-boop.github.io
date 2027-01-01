@@ -354,7 +354,7 @@
     shop: function () {
       var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).filter(function (k) { return k !== "dal"; }).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
       var items = MT_CATALOG.items.filter(function (x) { return x.kind !== "dal" && (shopKind === "all" || x.kind === shopKind); });
-      return pages.dal() + xcard("new", '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:2px 0 10px">황금 달밤은 기본 덱이라 처음부터 곁에 있어. 그믐 왕국·백야 덱은 원화로, 나머지 덱과 테두리·카드 뒷면은 유료 달파편으로 얻어(무료 달파편은 리딩 전용). 한 번 들이면 계속 곁에 남아.</p>' +
+      return pages.dal() + xcard("new", '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:2px 0 10px">황금 달밤은 기본 덱이라 처음부터 곁에 있어. 그믐 왕국·백야·로맨틱 감성 덱은 원화로, 나머지 덱과 테두리·카드 뒷면은 유료 달파편으로 얻어(무료 달파편은 리딩 전용). 한 번 들이면 계속 곁에 남아.</p>' +
         '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>') +
         '<div class="grid">' + items.map(function (x) {
           var own = owned(x), useDal = x.dalPrice != null;
