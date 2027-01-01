@@ -117,7 +117,7 @@ function easy(t) {
   for (const [w, g] of EZ_GLOSS) {
     if (EZ.has(w)) continue;
     const i = x.indexOf(w);
-    if (i < 0 || x.charAt(i + w.length) === '(') continue;
+    if (i < 0 || x.charAt(i + w.length) === '(' || x.charAt(i - 1) === '(') continue; // 이미 괄호 속 설명이면 그대로
     x = x.slice(0, i + w.length) + '(' + g + ')' + x.slice(i + w.length);
     EZ.add(w);
   }
