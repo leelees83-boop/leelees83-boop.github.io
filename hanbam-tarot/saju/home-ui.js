@@ -280,7 +280,7 @@ function open(id, opt) {
 }
 
 /* ── 12-31 님 "3단으로": ① 로그인 없이(기본) ② 로그인하면 ③ 달파편(심화). ②에 둔 것 ── */
-const LOGIN_IDS = ['newyear', 'month_deep', 'chart_deep']; // 궁합·대운세운은 12-31 달파편으로 옮김
+const LOGIN_IDS = ['newyear', 'month_deep']; // 01-01 정통 사주 상세는 원래 무료 칸 자리라 로그인 없이 // 궁합·대운세운은 12-31 달파편으로 옮김
 function needLogin(id, opt) { return LOGIN_IDS.includes(id) || priceOf(id) > 0 || (id === 'today' && !!(opt.add || opt.pick || opt.date)); }
 function signedIn() { try { return !!(window.MTAuth && MTAuth.user()); } catch (_) { return false; } }
 let loginWait = null;
