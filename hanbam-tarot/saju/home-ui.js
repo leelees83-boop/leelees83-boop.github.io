@@ -5,7 +5,7 @@ import { compute } from './js/saju-engine.js';
 import { menu, saveRecord, reopenRecord, removeRecord, DISCLAIMERS } from './js/saju-menus.js';
 import { MORE, MORE_NAME, PURPOSES, DREAMS } from './js/saju-more.js'; // 12-31 준비 중이던 7개 메뉴 엔진
 import { PRODUCTS, priceOf } from './js/saju-products.js';
-import { DETAIL, DETAIL_NAME } from './js/saju-detail.js?v=2'; // 01-01 님 "상세 풀이 엔진 전부"
+import { DETAIL, DETAIL_NAME } from './js/saju-detail.js?v=3'; // 01-01 님 "상세 풀이 엔진 전부"
 import { cardOfPillar } from './js/saju-60gapja.js'; // 12-31 결과 보내기 미리보기 = 님 60갑자 카드 // 12-31 님 "다른 데서 잠그는 건 우리도 값 매겨 잠궈"
 
 const READY = ['chart', 'luck', 'today', 'compat', 'luckyNumber', 'archive', 'newyear', ...Object.keys(MORE), ...Object.keys(DETAIL)];

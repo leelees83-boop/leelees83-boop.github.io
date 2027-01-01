@@ -157,8 +157,8 @@ function chartDeep(ctx) {
   if (luckItems.length) {
     const cur = luckItems[curIdx >= 0 ? curIdx : 0];
     const tgCur = cur && cur.text ? (Object.keys(TEN_GOD_INFO).find((k) => cur.text.includes(TEN_GOD_INFO[k].easy)) || '') : '';
-    blocks.push({ type: 'timeline', title: '10. 인생 흐름 · 10년마다', items: luckItems.map((x) => ({ label: x.label, text: x.text, sub: x.sub, highlight: x.highlight })) });
-    if (tgCur) blocks.push({ type: 'text', title: '지금 지나는 10년', lines: [`지금은 ${cur.text.split(' · ')[0]} 대운이에요.`, DECADE[grpOf(tgCur)]] });
+    /* 01-01 님 "열린 유료는 막아": 10년마다 전체 흐름표는 유료 '대운·세운'(달 10개) 몫이라, 무료 상세에는 지금 10년 한 줄만 */
+    blocks.push({ type: 'text', title: '10. 인생 흐름 · 지금 10년', lines: [tgCur ? `지금은 ${cur.text.split(' · ')[0]} 대운이에요.` : '지금 지나는 10년의 흐름이 이어지고 있어요.', tgCur ? DECADE[grpOf(tgCur)] : '', '지나온 10년과 앞으로의 10년 흐름 전체는 아래 \'대운·세운 상세 보기\'(달 10개)에서 펼쳐져요.'].filter(Boolean) });
   }
   else blocks.push({ type: 'text', title: '10. 인생 흐름 · 10년마다', lines: ['성별을 고르고 다시 펼치면 10년마다 바뀌는 대운 흐름도 함께 보여 줘요.'] });
   blocks.push({ type: 'text', title: '한밤의 한 줄', lines: [`${D.img}처럼, ${GRP[top].name.replace(/\(.+\)/, '')}을 믿고 ${weakest[0]} 기운을 조금씩 채워 가면 돼요.`] });
