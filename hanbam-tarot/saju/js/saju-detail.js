@@ -116,7 +116,7 @@ function chartDeep(ctx) {
   let luckItems = [], curIdx = -1;
   try {
     const L = menu('luck', { me });
-    const tl = L.blocks.find((b) => b.type === 'timeline');
+    const tl = L.blocks.find((b) => b.type === 'timeline' && /대운/.test(b.title || ''));
     if (tl) { luckItems = tl.items; curIdx = tl.items.findIndex((x) => x.highlight); }
   } catch (_) {}
 
@@ -160,6 +160,7 @@ function chartDeep(ctx) {
     blocks.push({ type: 'timeline', title: '10. 인생 흐름 · 10년마다', items: luckItems.map((x) => ({ label: x.label, text: x.text, sub: x.sub, highlight: x.highlight })) });
     if (tgCur) blocks.push({ type: 'text', title: '지금 지나는 10년', lines: [`지금은 ${cur.text.split(' · ')[0]} 대운이에요.`, DECADE[grpOf(tgCur)]] });
   }
+  else blocks.push({ type: 'text', title: '10. 인생 흐름 · 10년마다', lines: ['성별을 고르고 다시 펼치면 10년마다 바뀌는 대운 흐름도 함께 보여 줘요.'] });
   blocks.push({ type: 'text', title: '한밤의 한 줄', lines: [`${D.img}처럼, ${GRP[top].name.replace(/\(.+\)/, '')}을 믿고 ${weakest[0]} 기운을 조금씩 채워 가면 돼요.`] });
 
   return wrap('chart_deep', [
@@ -221,8 +222,8 @@ function compatDeep(ctx) {
 function luckDeep(ctx) {
   const me = need(ctx);
   const L = menu('luck', { me });
-  const tls = L.blocks.filter((b) => b.type === 'timeline');
-  const dae = tls[0] ? tls[0].items : [], se = tls[1] ? tls[1].items : [];
+  const tD = L.blocks.find((b) => b.type === 'timeline' && /대운/.test(b.title || '')), tS = L.blocks.find((b) => b.type === 'timeline' && /세운/.test(b.title || ''));
+  const dae = tD ? tD.items : [], se = tS ? tS.items : [];
   const tgOf = (t) => Object.keys(TEN_GOD_INFO).find((k) => String(t).includes(TEN_GOD_INFO[k].easy)) || '';
   const ci = Math.max(0, dae.findIndex((x) => x.highlight));
   const cur = dae[ci], nxt = dae[ci + 1];
@@ -238,7 +239,8 @@ function luckDeep(ctx) {
     blocks.push({ type: 'text', title: '지금 지나는 10년', lines: [`${cur.label} 무렵 시작한 ${cur.text.split(' · ')[0]} 대운이에요.`, DECADE[grpOf(tgOf(cur.text))] || '', relEasy(cur.note) || '내 사주와 크게 부딪히는 자리 없이 담백하게 흘러요.'].filter(Boolean) });
   }
   if (nxt) blocks.push({ type: 'text', title: '다음 10년 미리 보기', lines: [`${nxt.label}부터는 ${nxt.text.split(' · ')[0]} 대운으로 넘어가요.`, DECADE[grpOf(tgOf(nxt.text))] || '', '대운이 바뀌기 앞뒤 1~2년은 준비하는 마음으로 천천히 움직여요.'].filter(Boolean) });
-  blocks.push({ type: 'timeline', title: '여덟 기둥 한 줄씩', items: dae.map((x) => ({ label: x.label, text: x.text.split(' · ')[0], sub: x.sub, note: DECADE[grpOf(tgOf(x.text))] || '', highlight: x.highlight })) });
+  if (!dae.length) blocks.push({ type: 'text', title: '10년 흐름', lines: ['성별을 고르고 다시 펼치면 10년마다 바뀌는 대운 흐름을 함께 보여 줘요.'] });
+  if (dae.length) blocks.push({ type: 'timeline', title: '여덟 기둥 한 줄씩', items: dae.map((x) => ({ label: x.label, text: x.text.split(' · ')[0], sub: x.sub, note: DECADE[grpOf(tgOf(x.text))] || '', highlight: x.highlight })) });
   if (next3.length) blocks.push({ type: 'timeline', title: '앞으로 3년', items: next3.map((x) => ({ label: x.label + '년', text: x.text, note: x.note || '' })) });
   const g = grpOf(tgOf(cur ? cur.text : ''));
   blocks.push({ type: 'list', title: '지금 할 일', items: [
