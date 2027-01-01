@@ -122,3 +122,66 @@
 
 /* 12-31 님 "마이 누르면 바로 나가 제일 먼저": 마이로 가는 링크를 누르면 마이 책을 첫 장(나)부터 */
 document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href$="menu.html#my"],a[href="#my"]'); if (a) try { sessionStorage.removeItem("hbBookP"); } catch (x) {} }, true);
+
+/* 01-01 님 "친구에게 보내기 누르면 밑에서 카톡 창이 올라와야지, 링크 복사만 돼": 공유는 전부 여기로.
+   1) 카카오 JavaScript 키가 있으면 → 카톡 공유 창(카드 그림·제목·버튼)이 바로 뜸 (카카오 개발자 사이트에 도메인 등록 필요)
+   2) 없으면 → 폰 기본 공유창(카톡·문자·인스타 등 고르는 창)
+   3) 둘 다 안 되는 곳(카톡 안 브라우저 등) → 글과 링크 복사 + '다른 브라우저로 열기' 안내를 아래에 띄움
+   카카오 키는 공개돼도 되는 'JavaScript 키'만 (REST·Admin 키는 절대 넣지 마). 비어 있으면 카카오 코드는 아예 안 불러옴(밖으로 나가는 요청 0). */
+(function () {
+  "use strict";
+  var KAKAO_JS_KEY = ""; /* ← 카카오 개발자 사이트 > 내 애플리케이션 > 앱 키 > JavaScript 키 */
+  var UA = navigator.userAgent || "", IN_KAKAO = /KAKAOTALK/i.test(UA);
+  var kP = null;
+  function kakao() {
+    if (!KAKAO_JS_KEY) return Promise.reject(new Error("no key"));
+    if (kP) return kP;
+    kP = new Promise(function (ok, no) {
+      if (window.Kakao && Kakao.Share) { try { if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); } catch (_) {} return ok(Kakao); }
+      var s = document.createElement("script");
+      s.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"; s.crossOrigin = "anonymous"; s.async = true;
+      s.onload = function () { try { if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); ok(Kakao); } catch (e) { no(e); } };
+      s.onerror = function () { kP = null; no(new Error("sdk")); };
+      document.head.appendChild(s);
+    });
+    return kP;
+  }
+  /* 공유 버튼이 있는 화면에서 손이 닿는 순간 미리 불러 둠(누르자마자 카톡 창이 뜨게) */
+  if (KAKAO_JS_KEY) document.addEventListener("pointerdown", function once() { document.removeEventListener("pointerdown", once, true); kakao().catch(function () {}); }, true);
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return legacy(t); });
+    return Promise.resolve(legacy(t));
+  }
+  function legacy(t) { var ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0"; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (_) {} ta.remove(); return ok; }
+  function note(msg, ext) {
+    var d = document.getElementById("hbShareNote");
+    if (!d) { d = document.createElement("div"); d.id = "hbShareNote"; d.setAttribute("role", "status"); d.style.cssText = "position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10000;width:min(92vw,420px);box-sizing:border-box;padding:14px 16px;border-radius:14px;background:#2A2130;color:#FFFDF6;font:15px/1.5 inherit;box-shadow:0 8px 28px rgba(0,0,0,.35);text-align:center"; document.body.appendChild(d); }
+    d.innerHTML = "<p style=\"margin:0\"></p>" + (ext ? "<p style=\"margin:10px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap\"><a href=\"" + ext + "\" style=\"display:inline-block;padding:9px 16px;border-radius:999px;background:#F3DC9A;color:#291448;font-weight:700;text-decoration:none\">다른 브라우저로 열기</a><button type=\"button\" style=\"padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:none;color:#fff;font:inherit\">닫기</button></p>" : "");
+    d.firstChild.textContent = msg;
+    var b = d.querySelector("button"); if (b) b.onclick = function () { d.remove(); };
+    clearTimeout(d.__t); d.__t = setTimeout(function () { if (d.parentNode) d.remove(); }, ext ? 9000 : 3500);
+  }
+  function share(o) {
+    o = o || {};
+    var title = o.title || "한밤타로", text = o.text || "", url = o.url || location.href, img = o.img || (location.origin + "/hanbam-tarot/assets/share/saju-brand.jpg");
+    var viaSheet = function () {
+      if (navigator.share) return navigator.share({ title: title, text: text, url: url }).then(function () { return "sheet"; }, function (e) { return e && e.name === "AbortError" ? "cancel" : fallback(); });
+      return fallback();
+    };
+    var fallback = function () {
+      return copyText(text + " " + url).then(function (ok) {
+        if (IN_KAKAO) { note(ok ? "카톡 안에서는 공유창이 안 떠서 링크를 복사했어. 대화창에 붙여 넣거나, 다른 브라우저로 열어서 보내 줘." : "카톡 안에서는 공유창이 안 떠. 다른 브라우저로 열어서 보내 줘.", "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href)); return "copied-kakao"; }
+        note(ok ? "이 브라우저엔 공유창이 없어서 링크를 복사했어. 메신저에 붙여 넣어 줘." : "복사가 안 됐어. 링크를 길게 눌러 복사해 줘.");
+        return ok ? "copied" : "fail";
+      });
+    };
+    if (!KAKAO_JS_KEY) return viaSheet();
+    return kakao().then(function (K) {
+      K.Share.sendDefault({ objectType: "feed", content: { title: title, description: text, imageUrl: img, link: { mobileWebUrl: url, webUrl: url } }, buttons: [{ title: o.button || "카드 보러 가기", link: { mobileWebUrl: url, webUrl: url } }] });
+      return "kakao";
+    }).catch(viaSheet);
+  }
+  window.HBShare = share;
+  window.HBShare.kakaoOn = function () { return !!KAKAO_JS_KEY; };
+  window.HBShare.inKakao = IN_KAKAO;
+})();

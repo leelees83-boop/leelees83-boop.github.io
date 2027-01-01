@@ -2031,6 +2031,8 @@ function wireShare(name,idx,isRev){var cv=document.createElement("canvas");cv.wi
  var text=name+"님, 너를 떠올리며 뽑은 카드야 ✦";
  /* 12-28 님 "친구 보내면 링크도 같이 가야징": 그림 파일과 같이 보내면 글·링크를 버리는 메신저가 있어서 링크만 보냄(그림은 이미지 저장 버튼) */
  R$("shGo").onclick=function(){
+   /* 01-01 님 "누르면 카톡 창이 올라와야지": tabs.js HBShare (카카오 키 있으면 카톡 창 → 폰 공유창 → 복사+안내) */
+   if(window.HBShare)return HBShare({title:"한밤타로 · "+name+"님에게 온 카드",text:text,url:url,img:location.origin+"/hanbam-tarot/assets/share/c/"+idx+".jpg",button:"카드 뒤집어 보기"});
    if(navigator.share)return navigator.share({title:"한밤타로",text:text,url:url}).catch(function(){});
    return copy(text+" "+url).then(function(){msg.textContent="이 기기엔 공유창이 없어서 글과 링크를 복사했어. 메신저에 붙여 넣어 줘."})};
  R$("shSave").onclick=function(){blobP.then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="modu-tarot-"+idx+".png";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);msg.textContent="이미지를 저장했어."})};
@@ -2055,7 +2057,7 @@ function drawMine(cv,items,title,closing){var W=cv.width,H=cv.height,k=W/1080,cx
 function wireMine(items,title,closing){var cv=document.createElement("canvas");cv.width=1080;cv.height=1920;var msg=R$("svMsg"),url=location.origin+"/hanbam-tarot/"+(items&&items[0]&&items[0].c!=null?"c/"+items[0].c+".html":""),d=new Date(),fn="hanbam-reading-"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+".png",
   ready=drawMine(cv,items,title,closing),blobP=ready.then(function(){return new Promise(function(r){cv.toBlob(r,"image/png")})}),text="오늘 밤 한밤타로에서 펼친 내 카드야 ✦";
  (R$("svImg")||{}).onclick=function(){var me=this;blobP.then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);me.textContent="저장했어 ✓"})};
- R$("svShare").onclick=function(){blobP.then(function(b){var f=new File([b],fn,{type:"image/png"});
+ R$("svShare").onclick=function(){var sImg=location.origin+"/hanbam-tarot/assets/share/c/"+(items&&items[0]?items[0].c:0)+".jpg";if(window.HBShare&&(HBShare.kakaoOn()||HBShare.inKakao||!navigator.share))return HBShare({title:"한밤타로",text:text,url:url,img:sImg});blobP.then(function(b){var f=new File([b],fn,{type:"image/png"});
    if(navigator.canShare&&navigator.canShare({files:[f]})){copy(url).then(function(){msg.textContent="링크도 복사해 뒀어. 그림만 갔으면 대화창에 붙여 넣어 줘."},function(){});return navigator.share({files:[f],text:text+" "+url})}
    if(navigator.share)return navigator.share({title:"한밤타로",text:text,url:url});
    return copy(text+" "+url).then(function(){msg.textContent="이 기기엔 공유창이 없어서 글과 링크를 복사했어. 메신저에 붙여 넣어 줘."})}).catch(function(){})};
@@ -2195,6 +2197,6 @@ if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("
  setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
 <link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/hanbam-tarot/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/hanbam-tarot/brand.css?v=21">
-<script src="/hanbam-tarot/tabs.js?v=26" defer></script>
+<script src="/hanbam-tarot/tabs.js?v=27" defer></script>
 </body>
 </html>

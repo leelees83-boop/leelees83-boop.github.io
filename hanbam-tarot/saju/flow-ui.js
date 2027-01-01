@@ -344,6 +344,7 @@ document.addEventListener('click', (e) => {
   const url = location.origin + '/hanbam-tarot/saju/c/' + cardCode(c) + '.html' + (b.dataset.k === 'today' ? '?k=today' : '');
   const text = b.dataset.msg ? (b.dataset.self ? '내 한밤사주 기록 · ' : '한밤사주에서 본 ') + b.dataset.msg + (b.dataset.self ? '' : ' ✦ 너도 펼쳐 봐') : (b.dataset.k === 'today' ? '오늘 일진 카드는 ' : '내 일주 카드는 ') + c.kor + ' · ' + c.alias + ' ✦ 너도 펼쳐 봐';
   const said = (t) => { const o = b.textContent; b.textContent = t; setTimeout(() => { b.textContent = o; }, 2200); };
+  if (window.HBShare) { window.HBShare({ title: '한밤사주', text, url, img: location.origin + '/hanbam-tarot/assets/share/s/' + String(c.no).padStart(2, '0') + '.jpg', button: '카드 보러 가기' }); return; } // 01-01 카톡 창·폰 공유창 먼저
   if (navigator.share) { navigator.share({ title: '한밤사주', text, url }).catch(() => {}); return; }
   const done = () => said('링크 복사했어 ✓');
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text + ' ' + url).then(done, () => said('복사가 안 됐어'));

@@ -587,7 +587,8 @@
     }
     if (t.dataset.act === "invcopy") {
       var lk = t.dataset.link, sh = { title: "한밤타로", text: "한밤타로에서 오늘의 카드 뽑아 봐. 이 링크로 가입하면 달파편 10개를 받아.", url: lk };
-      if (navigator.share) navigator.share(sh).catch(function () {});
+      if (window.HBShare) window.HBShare({ title: sh.title, text: sh.text, url: lk, button: "한밤타로 가기" });
+      else if (navigator.share) navigator.share(sh).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(lk).then(function () { toast("링크를 복사했어"); }, function () { toast("링크를 길게 눌러 복사해 줘"); });
       return;
     }
