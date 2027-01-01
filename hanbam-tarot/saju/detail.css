@@ -33,3 +33,13 @@ html.sjd-on,html.sjd-on body{overflow:hidden}
 .sj-deep small{font-weight:400;font-size:13px;opacity:.9}
 @media (prefers-reduced-motion:reduce){.sjd-card i,.sjd-card::after,.sjd-dots u,.sjd-body>*{animation:none}}
 @media (min-width:1100px){.sjd-h{min-height:68px}.sjd-h b{font-size:21px}.sjd-card{width:200px;height:300px}.sjd-load p{font-size:19px}.sjd-body{max-width:54rem;padding:30px 28px 60px}.sjd-body .sj-b{padding:20px 22px 18px}.sj-deep{font-size:20px;min-height:60px}}
+/* 01-01 님 "타로처럼 플레이 누르면 리딩 읽기 버튼" — 풀이 읽어주기 바 (사주 밝은 톤) */
+.sj-tts{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;min-height:54px;box-sizing:border-box;max-width:420px;margin:12px auto 4px;padding:6px 8px;border:1px solid rgba(126,90,31,.35);border-radius:999px;background:#FFFDF6;box-shadow:0 2px 8px rgba(126,90,31,.08)}
+.sj-tts button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #7E5A1F;background:transparent;color:#7E5A1F;font:inherit;font-size:15px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sj-tts button[hidden]{display:none}
+.sj-tts svg{width:16px;height:16px;fill:currentColor;flex:none}
+.sj-tts .i-z{display:none}.sj-tts.on .i-p{display:none}.sj-tts.on .i-z{display:inline}
+.sj-tts.on .sj-tts-go{background:#7E5A1F;color:#FFFDF6}
+.sj-tts-n{min-width:4.5em;text-align:center;font-size:13px;color:#7E5A1F;font-variant-numeric:tabular-nums}
+.sj-tts-n:empty{display:none}
+@media (min-width:1100px){.sj-tts{min-height:64px;max-width:520px;gap:12px}.sj-tts button{min-height:48px;padding:0 22px;font-size:18px}.sj-tts svg{width:19px;height:19px}.sj-tts-n{font-size:16px}}

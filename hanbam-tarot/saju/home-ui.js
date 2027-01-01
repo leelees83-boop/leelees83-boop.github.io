@@ -92,6 +92,93 @@ function mini(o) {
   box.classList.toggle('on', !!o);
 }
 
+/* ── 01-01 님 "초등학생이 알아들을 정도로 한글로 풀어서": 보여 주기 직전에 한자 괄호를 빼고, 어려운 말은 처음 나올 때 괄호로 뜻을 붙임. 엔진 글은 그대로 두고 화면에서만 바꿈 ── */
+const EZ_SWAP = [
+  [/원국(과|와)/g, '타고난 사주와'], [/원국(은|는)/g, '타고난 사주는'], [/원국(이|가)/g, '타고난 사주가'], [/원국(을|를)/g, '타고난 사주를'], [/원국/g, '타고난 사주'],
+  [/\s*\(년간 [^()]*\([^()]*\)[^()]*\)/g, ''], [/(와|과) 합이 이뤄/g, '$1 손을 잡아'], [/(와|과) 충이 있어/g, '$1 부딪히는 결이 있어'], [/명식/g, '사주'], [/진태양시/g, '해 기준 실제 시각'], [/절기 기준 KASI 정본/g, '한국천문연구원 절기 기준'], [/KASI/g, '한국천문연구원'],
+  [/\((?:자형|[\u4e00-\u9fff]{1,6})\)/g, ''], [/절기월/g, '절기로 나눈 달'], [/\s*→\s*[목화토금수]/g, ''],
+];
+const EZ_REL = { 육합: '손잡아요', 삼합: '한편이 돼요', 반합: '반쯤 손잡아요', 가합: '살짝 손잡아요', 합: '손잡아요', 충: '부딪혀요', 형: '긴장해요', 파: '살짝 어긋나요', 해: '살짝 어긋나요' };
+const EZ_GLOSS = [
+  ['오행', '나무·불·흙·쇠·물 다섯 기운'], ['일간', '나를 뜻하는 글자'], ['일주', '태어난 날의 두 글자'], ['일지', '태어난 날의 아래 글자'], ['월지', '태어난 달의 아래 글자'],
+  ['공망', '힘이 잠시 비는 자리'], ['신살', '사주에 붙은 별 이름'], ['대운', '10년마다 바뀌는 큰 흐름'], ['세운', '그해의 흐름'], ['월운', '그달의 흐름'], ['일진', '그날의 기운'],
+  ['입춘', '봄이 시작되는 날'], ['절기', '계절이 바뀌는 날'], ['십신', '나와 다른 글자 사이의 관계'], ['천간', '위 글자'], ['지지', '아래 글자'],
+  ['비견', '나와 닮은 친구 기운'], ['겁재', '함께 겨루는 기운'], ['식신', '재능을 차분히 꺼내는 기운'], ['상관', '표현이 톡톡 튀는 기운'], ['편재', '넓게 움직여 버는 돈 기운'], ['정재', '차곡차곡 모으는 돈 기운'],
+  ['편관', '나를 단단히 다듬는 기운'], ['정관', '규칙과 책임 기운'], ['편인', '혼자 깊이 생각하는 기운'], ['정인', '배우고 도움받는 기운'],
+  ['도화살', '사람을 끄는 매력 별'], ['역마살', '멀리 움직이는 별'], ['화개살', '혼자 깊어지는 별'], ['양인살', '밀어붙이는 힘이 센 별'], ['괴강살', '기세가 강한 별'], ['천을귀인', '도와주는 사람이 오는 별'], ['문창귀인', '공부와 글의 별'],
+  ['삼재', '조심해서 지나가면 좋은 3년'], ['합충', '손잡거나 부딪히는 일'], ['삼합', '셋이 한편이 되는 결'], ['육합', '둘이 손잡는 결'], ['순행', '앞으로 도는 방향'], ['역행', '거꾸로 도는 방향'], ['십이운성', '기운이 자라고 쉬는 12단계'], ['건제', '날마다 도는 12가지 기운'],
+];
+const EZ_EL = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
+let EZ = new Set();
+function easy(t) {
+  let x = String(t == null ? '' : t);
+  for (const [re, to] of EZ_SWAP) x = x.replace(re, to);
+  x = x.replace(/(천간|지지)(육합|삼합|반합|가합|합|충|형|파|해)\s*([가-힣])·([가-힣])/g, (m, a, b, c, d) => `${c}·${d} ${a === '천간' ? '위' : '아래'} 글자가 ${EZ_REL[b]}`);
+  for (const [w, g] of EZ_GLOSS) {
+    if (EZ.has(w)) continue;
+    const i = x.indexOf(w);
+    if (i < 0 || x.charAt(i + w.length) === '(') continue;
+    x = x.slice(0, i + w.length) + '(' + g + ')' + x.slice(i + w.length);
+    EZ.add(w);
+  }
+  x = x.replace(/(^|[^가-힣])([목화토금수])((?:·[목화토금수])*)(?= 기운| 쪽|이 비어|이 많|가 많|이 적|가 적|예요|이에요| \d)/g, (m, pre, a, rest) => {
+    const all = (a + rest).split('·');
+    return pre + all.map((e) => { if (EZ.has('el' + e)) return e; EZ.add('el' + e); return e + '(' + EZ_EL[e] + ')'; }).join('·');
+  });
+  return x.replace(/\s{2,}/g, ' ').trim();
+}
+function ezR(r) { // 결과 전체를 쉬운 말로 (원본 r은 안 건드림)
+  EZ = new Set();
+  const B = (b) => {
+    if (b.type === 'pillars') return b;
+    const o = Object.assign({}, b, { title: b.title ? easy(b.title) : b.title });
+    if (b.lines) o.lines = b.lines.map(easy);
+    if (b.items && b.type !== 'bars') o.items = b.items.map((it) => Object.assign({}, it, { label: it.label != null ? easy(it.label) : it.label, text: it.text != null ? easy(it.text) : it.text, note: it.note ? easy(it.note) : it.note }));
+    return o;
+  };
+  return Object.assign({}, r, { summary3: (r.summary3 || []).map(easy), blocks: (r.blocks || []).map(B), badges: (r.badges || []).map(easy) });
+}
+/* ── 01-01 님 "타로처럼 플레이 누르면 리딩 읽기 버튼": 타로와 같은 tts.js(기기 기본 음성)로 읽음. 못 읽는 기기엔 버튼을 안 그림(자리도 안 잡음) ── */
+function ttsText(title, r) {
+  const out = [title + '.'];
+  (r.summary3 || []).forEach((x) => out.push(x));
+  (r.blocks || []).forEach((b) => {
+    if (b.type === 'pillars') return;
+    const t = [];
+    if (b.title) t.push(b.title.replace(/^\d+\.\s*/, '') + '.');
+    (b.lines || []).forEach((l) => t.push(l));
+    if (b.type === 'bars') b.items.forEach((x) => t.push(x.label + ' ' + (x.count != null ? x.count + '개' : x.score + '점') + '.'));
+    else (b.items || []).forEach((x) => t.push([x.label, x.text, x.note].filter(Boolean).join('. ') + '.'));
+    out.push(t.join(' '));
+  });
+  return out.join('\n\n');
+}
+function ttsBar() {
+  if (!(window.HBTts && HBTts.ok)) return '';
+  return '<div class="sj-tts" role="group" aria-label="풀이 읽어주기"><button type="button" class="sj-tts-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-p" d="M8 5v14l11-7z"/><path class="i-z" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><b>풀이 읽어주기</b></button><button type="button" class="sj-tts-st" hidden>멈추기</button><span class="sj-tts-n" aria-live="polite"></span></div>';
+}
+let ttsSrc = '';
+function ttsUi(bar, s, i, m) {
+  const st = (s === 'play' || s === 'pause') ? s : 'idle';
+  bar.classList.toggle('on', st === 'play'); bar.classList.toggle('pz', st === 'pause');
+  bar.querySelector('.sj-tts-st').hidden = st === 'idle';
+  bar.querySelector('.sj-tts-go b').textContent = st === 'play' ? '잠시 멈춤' : st === 'pause' ? '이어 듣기' : s === 'end' ? '다시 듣기' : s === 'error' ? '이 기기에선 읽기 어려워' : '풀이 읽어주기';
+  bar.querySelector('.sj-tts-n').textContent = st === 'idle' ? '' : (i + ' / ' + m);
+  bar.dataset.s = st;
+}
+function ttsStop() { try { if (window.HBTts && HBTts.state() !== 'idle') HBTts.stop(); } catch (_) {} }
+document.addEventListener('click', (ev) => {
+  const go = ev.target.closest('.sj-tts-go'), stp = ev.target.closest('.sj-tts-st');
+  if (!go && !stp) return;
+  const bar = (go || stp).closest('.sj-tts'); if (!bar || !window.HBTts) return;
+  if (stp) { HBTts.stop(); ttsUi(bar, 'stop', 0, 0); return; }
+  const s = bar.dataset.s || 'idle';
+  if (s === 'play') { HBTts.pause(); return; }
+  if (s === 'pause') { HBTts.resume(); return; }
+  document.querySelectorAll('.sj-tts').forEach((b) => { if (b !== bar) ttsUi(b, 'stop', 0, 0); });
+  if (!HBTts.play(bar.dataset.src || ttsSrc, (st, i, m) => ttsUi(bar, st, i, m))) ttsUi(bar, 'error', 0, 0);
+});
+
 /* ── 결과 그리기 ── */
 const SUF = { year: '년', month: '월', day: '일', hour: '시' };
 function pillarsBlock(b) {
@@ -165,18 +252,21 @@ function deepBtn(id, opt) {
 }
 function render(id, r, extra) {
   if (DEEP.includes(id)) return renderDetail(id, r, extra);
-  toOut();
+  toOut(); ttsStop();
   last = id; logPut(id, r, extra);
+  r = ezR(r);
+  const ttl0 = (extra && extra.title) || NAME[id] || '';
   const next = r.next && READY.includes(r.next.menu) && r.next.menu !== id ? '<button type="button" class="sj-next" data-go="' + r.next.menu + '">' + esc(r.next.label) + ' →</button>' : '';
   const tools = me && id !== 'archive' && id !== 'dream' ? '<p class="sj-tools"><button type="button" data-save>이 기기에 저장</button><button type="button" class="ghost" data-edit>다시 입력</button></p>' : '';
   out.innerHTML =
     '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(extra && extra.title || NAME[id] || '') + '</h2>' +
     '<p class="sj-badges">' + r.badges.map((b) => '<span' + (/주간은 전통/.test(b) ? ' class="warn"' : '') + '>' + esc(b) + '</span>').join('') + '</p></div>' +
-    '<p class="adz adz-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 15l1.6-6 1.6 6M7.5 13.2h2.2M13 9v6h1.4a3 3 0 0 0 0-6z"/><path d="M3.5 20.5 20.5 3.5"/></svg><b>광고 0</b><span>이 결과 앞뒤로 광고 없어</span></p>' + (extra && extra.pre || '') +
+    '<p class="adz adz-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 15l1.6-6 1.6 6M7.5 13.2h2.2M13 9v6h1.4a3 3 0 0 0 0-6z"/><path d="M3.5 20.5 20.5 3.5"/></svg><b>광고 0</b><span>이 결과 앞뒤로 광고 없어</span></p>' + (extra && extra.pre || '') + (id === 'archive' ? '' : ttsBar()) +
     '<ol class="sj-sum">' + r.summary3.map((s, i) => '<li><i>' + (i + 1) + '</i>' + esc(s) + '</li>').join('') + '</ol>' +
     r.blocks.map((b) => block(b, id)).join('') + deepBtn(id) + next + tools + shareRow(id, r, extra) +
     '<div class="sj-disc"><p class="sj-local">기기 안에서만 계산해요 · 서버로 보내지 않아요</p>' + (r.disclaimers || DISCLAIMERS).map((d) => '<p>' + esc(d) + '</p>').join('') + '</div>';
   out.hidden = false;
+  const tb = out.querySelector('.sj-tts'); if (tb) tb.dataset.src = ttsText(ttl0, r);
   show();
 }
 let quiet = false; // 팔괘 연출 중엔 결과 칸으로 끌어내리지 않음
@@ -201,12 +291,14 @@ function dBuild() {
 function dBack() { if (history.state && history.state.sjd) history.back(); else dClose(); }
 function dClose() {
   if (!dEl || !dOpen) return;
-  clearTimeout(dTimer); dOpen = false; dEl.hidden = true; document.documentElement.classList.remove('sjd-on');
+  clearTimeout(dTimer); ttsStop(); dOpen = false; dEl.hidden = true; document.documentElement.classList.remove('sjd-on');
 }
 window.addEventListener('popstate', () => { if (dOpen && !(history.state && history.state.sjd)) dClose(); });
 function toOut() { if (dOpen) { if (history.state && history.state.sjd) { try { history.replaceState(null, '', location.pathname + location.search + '#me'); } catch (_) {} } dClose(); } }
 function renderDetail(id, r, extra) {
+  ttsStop();
   last = id; logPut(id, r, extra);
+  r = ezR(r);
   const el = dBuild(), title = (extra && extra.title) || NAME[id] || '상세 풀이';
   const cb = r.blocks.find((b) => b.type === 'cards' && b.items && b.items[0]);
   let no = cb ? cb.items[0].no : 0;
@@ -219,6 +311,7 @@ function renderDetail(id, r, extra) {
   const parts = [
     '<div class="sj-head"><p class="sj-kick">한밤사주 · 상세 풀이</p><h2>' + esc(title) + '</h2><p class="sj-badges">' + r.badges.map((b) => '<span' + (/주간은 전통/.test(b) ? ' class="warn"' : '') + '>' + esc(b) + '</span>').join('') + '</p></div>',
     '<p class="adz adz-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 15l1.6-6 1.6 6M7.5 13.2h2.2M13 9v6h1.4a3 3 0 0 0 0-6z"/><path d="M3.5 20.5 20.5 3.5"/></svg><b>광고 0</b><span>이 풀이 앞뒤로 광고 없어 · 내 사주 기록에 남았어</span></p>',
+    ttsBar(),
     '<ol class="sj-sum">' + r.summary3.map((s2, i) => '<li><i>' + (i + 1) + '</i>' + esc(s2) + '</li>').join('') + '</ol>',
     ...r.blocks.map((b) => block(b, id)),
     next + shareRow(id, r, extra),
@@ -226,6 +319,7 @@ function renderDetail(id, r, extra) {
     '<p class="sjd-end"><button type="button" data-dclose>풀이 닫기</button></p>',
   ];
   body.innerHTML = parts.map((h, i) => h.replace(/^<(\w+)/, '<$1 style="--i:' + Math.min(i, 14) + '"')).join('');
+  { const tb = body.querySelector('.sj-tts'); if (tb) tb.dataset.src = ttsText(title, r); }
   body.hidden = true; load.hidden = false; sc.scrollTop = 0;
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = reduce ? 250 : 1150;
